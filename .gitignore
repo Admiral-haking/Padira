@@ -66,6 +66,9 @@ src/**/dist/
 # Local preview harness state (see .claude/dev-local.sh)
 .claude/worktrees/
 
+# Local implementation worktrees are scratch checkouts, never repository content.
+.worktrees/
+
 # Windows binaries are never served from the repo — they bloat clones and
 # GitHub rejects anything over 100MB. Ship installers as release assets or place
 # them on the server out of band.
