@@ -5,15 +5,21 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIRECT_MONGO_URI="${DIRECT_MONGO_URI:-mongodb://127.0.0.1:27017/padira-store}"
 DIRECT_MONGO_PORT="${DIRECT_MONGO_PORT:-27017}"
-USE_DIRECT_MONGO="${USE_DIRECT_MONGO:-0}"
+# Prefer a reachable local MongoDB for development. Set USE_DIRECT_MONGO=0 to
+# force the SSH-tunnel path when the local instance is not the intended database.
+USE_DIRECT_MONGO="${USE_DIRECT_MONGO:-1}"
 LOCAL_PORT="${DB_TUNNEL_LOCAL_PORT:-27018}"
-REMOTE_HOST="${DB_TUNNEL_REMOTE_HOST:?Set DB_TUNNEL_REMOTE_HOST for the SSH tunnel}"
-REMOTE_PORT="${DB_TUNNEL_REMOTE_PORT:?Set DB_TUNNEL_REMOTE_PORT for the SSH tunnel}"
-REMOTE_USER="${DB_TUNNEL_REMOTE_USER:?Set DB_TUNNEL_REMOTE_USER for the SSH tunnel}"
+REMOTE_HOST="${DB_TUNNEL_REMOTE_HOST:-}"
+REMOTE_PORT="${DB_TUNNEL_REMOTE_PORT:-}"
+REMOTE_USER="${DB_TUNNEL_REMOTE_USER:-}"
 REMOTE_DB_HOST="${DB_TUNNEL_REMOTE_DB_HOST:-127.0.0.1}"
 REMOTE_DB_PORT="${DB_TUNNEL_REMOTE_DB_PORT:-27017}"
 
 ensure_tunnel() {
+  : "${REMOTE_HOST:?Set DB_TUNNEL_REMOTE_HOST for the SSH tunnel}"
+  : "${REMOTE_PORT:?Set DB_TUNNEL_REMOTE_PORT for the SSH tunnel}"
+  : "${REMOTE_USER:?Set DB_TUNNEL_REMOTE_USER for the SSH tunnel}"
+
   if ssh -p "$REMOTE_PORT" \
     -o BatchMode=yes \
     -o ConnectTimeout=5 \

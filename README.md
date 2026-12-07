@@ -136,8 +136,9 @@ npm install
 npm run dev
 ```
 
-`npm run dev` now uses `scripts/dev-with-db.sh`, which checks the local database
-port or SSH tunnel before starting `next dev --turbopack`.
+`npm run dev` now uses `scripts/dev-with-db.sh`. It prefers a reachable local
+MongoDB on port `27017`; set `USE_DIRECT_MONGO=0` plus the `DB_TUNNEL_*`
+variables when you intentionally want an SSH tunnel to another database.
 
 If you want to bypass that helper and run Next directly:
 
