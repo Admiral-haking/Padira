@@ -1,0 +1,2014 @@
+نمای کلی مستندات
+پرسش از دستیار هوشمند
+معرفی API قاصدک
+API (مخفف Application Programming Interface) پلی ارتباطی میان نرم‌افزار شما و سرویس‌های پیامکی قاصدک است. این رابط به برنامه‌نویسان اجازه می‌دهد بدون نیاز به سخت‌افزار خاصی، صرفاً با ارسال یک درخواست استاندارد HTTP(S)، عملیاتی مانند ارسال پیامک، دریافت گزارش‌ها و ارسال کدهای تایید (OTP) را انجام دهند.
+
+وب‌سرویس قاصدک بر پایه معماری REST طراحی شده است. REST یک روش ساده، انعطاف‌پذیر و محبوب برای پیاده‌سازی API است که از آدرس‌های استاندارد و قابل فهم استفاده می‌کند. این ساختار به شما امکان می‌دهد از هر پلتفرم و زبان برنامه‌نویسی (PHP، Python، Node.js، .NET و ...) درخواست ارسال کرده و پاسخ دریافت کنید.
+
+ساختار تبادل اطلاعات
+در وب‌سرویس قاصدک، بدنه درخواست‌ها (شامل متن پیام، شماره گیرنده و ...) به صورت JSON ارسال می‌شود و پاسخ سرور نیز در قالب استاندارد JSON بازگردانده می‌شود. استفاده از JSON باعث می‌شود پردازش داده‌ها در زبان‌های مختلف ساده و سریع باشد.
+
+Base URL
+
+پرسش از دستیار هوشمند
+
+کپی کد
+https://gateway.ghasedak.me
+احراز هویت و امنیت
+تمامی درخواست‌ها باید از طریق پروتکل امن HTTPS ارسال شوند. برای شناسایی و اعتبارسنجی، API KEY اختصاصی خود را که از پنل کاربری دریافت کرده‌اید، در هدر درخواست‌ها ارسال کنید.
+
+Ghasedak SDK
+C#
+c#
+Python
+Python
+PHP
+PHP
+Laravel
+Laravel
+Node.js
+Node.js
+Go
+Go
+.NET
+.NET
+npm install ghasedaksms
+ghasedaksms
+
+پرسش از دستیار هوشمند
+
+کپی کد
+بخش‌های اصلی مستندات
+مستندات قاصدک در سه بخش اصلی طبقه‌بندی شده است تا دسترسی شما به راهنماها و ابزارهای مورد نیاز ساده‌تر باشد.
+
+کتابخانه‌ها و SDK
+راهنمای نصب، راه‌اندازی اولیه و نمونه‌کدهای کامل برای زبان‌های مختلف برنامه‌نویسی مانند Node.js، PHP، Python، Go، .NET و Laravel.
+
+راهنمای وب‌سرویس REST
+این بخش مستندات کامل متدهای API را برای توسعه‌دهندگانی فراهم می‌کند که ترجیح می‌دهند بدون استفاده از کتابخانه‌های آماده، مستقیماً با سرور ارتباط برقرار کنند.
+
+ماژول‌ها و افزونه‌ها
+راهنمای اتصال سیستم‌های مدیریت محتوا و فروشگاه‌سازها (مانند وردپرس، ووکامرس، دیجیتس و گرویتی) به پنل قاصدک، همراه آموزش‌های متنی، تصویری و ویدئویی.
+
+پشتیبانی
+در صورت بروز مشکل یا نیاز به راهنمایی بیشتر، می‌توانید با تیم پشتیبانی قاصدک تماس بگیرید.
+
+✉️
+ایمیل پشتیبانی:
+support@ghasedak-ict.com
+☎️
+تلفن:
+021-74417700
+🌐
+وب‌سایت:
+ghasedak.me
+
+
+
+
+
+
+
+احراز هویت (Authentication)
+پرسش از دستیار هوشمند
+احراز هویت درخواست‌ها
+برای استفاده از وب‌سرویس قاصدک، احراز هویت درخواست‌ها بر پایه API KEY انجام می‌شود. رعایت نکات زیر باعث می‌شود درخواست‌های شما به‌درستی اعتبارسنجی شوند.
+
+۱. دریافت API KEY
+برای دریافت کلید API، مراحل زیر را انجام دهید:
+
+در پنل کاربری قاصدک وارد شوید (یا ثبت‌نام کنید).
+به بخش برنامه‌نویسان و سپس مدیریت API KEY بروید.
+یک کلید جدید بسازید.
+کلید تولیدشده را کپی کنید و در هدر درخواست‌ها (فیلد apikey) استفاده کنید.
+۲. محدودیت‌های امنیتی IP
+برای افزایش امنیت حساب کاربری، محدودیت‌هایی برای IP در نظر گرفته شده است. قبل از شروع برنامه‌نویسی، شرایط زیر را بررسی کنید:
+
+ثبت IP الزامی است: فراخوانی وب‌سرویس فقط از طریق IPهای ثبت‌شده در پنل کاربری امکان‌پذیر است.
+تطابق IP ضروری است: هنگام ساخت API KEY، IP سرور خود را وارد کنید. درخواست‌های ارسالی از IP غیرمجاز رد می‌شوند.
+در صورت عدم تطابق IP ثبت‌شده با IP سرور، خطای 401 (Unauthorized) بازگردانده می‌شود.
+۳. پیدا کردن IP سرور
+اگر IP سرور خود را نمی‌دانید، عبارت my IP را در مرورگر سرور جستجو کنید. IP نمایش‌داده‌شده همان IP عمومی شماست که باید در لیست API KEY ثبت شود.
+
+
+
+جدول خطاها
+پرسش از دستیار هوشمند
+لیست کامل کدهای خطا
+در صورت بروز خطا هنگام ارسال درخواست به وب‌سرویس قاصدک، کد وضعیت و پیام مربوطه توسط سرور بازگردانده می‌شود. برای بررسی دلیل خطا و راهنمای رفع آن، از جدول زیر استفاده کنید.
+
+⚠
+اکثر خطاها به دلیل تنظیمات نادرست پارامترها، مشکلات احراز هویت (API KEY) یا محدودیت‌های حساب کاربری رخ می‌دهند.
+
+⚠
+اگر پس از مطالعه توضیحات جدول مشکل شما برطرف نشد، لطفاً از طریق تیکت یا تماس با واحد پشتیبانی اقدام کنید
+
+کد خطا	توضیحات
+200	
+با موفقیت انجام شد
+401	
+ApiKey معتبر نمی باشد
+401	
+ApiKey منقضی شده است
+401	
+تاریخ انقضا پلن کاربر گذشته است
+401	
+ApiKey غیرفعال میباشد
+418	
+اعتبار شما کافی نمی‌باشد
+401	
+حساب کاربری فعال نمی باشد
+401	
+شناسه IP سرویس مبدا با تنظیمات مطابقت ندارد
+418	
+محدودیت اعتبار در ApiKey
+412	
+امکان دسترسی به خط مورد نظر وجود ندارد
+406	
+اطلاعات مالکیت خط تائید نشده است
+412	
+خط مورد نظر غیرفعال است
+412	
+بازو مورد نظر تایید نشده است
+412	
+امکان ارسال با خط عمومی وجود ندارد
+412	
+امکان ارسال پیام اعتبارسنجی با خط اختصاصی وجود ندارد
+426	
+استفاده از این متد نیازمند ارتقاء پلن می‌باشد
+451	
+درخواست تکراری می باشد
+412	
+اپراتور پیامکی معتبر نمی باشد
+412	
+پروایدر معتبر نمی باشد
+412	
+ارسال با این سرویس دهنده موقتا غیرفعال میباشد
+419	
+تعرفه ارسال معتبر نمی باشد
+422	
+پیام به دلیل وجود کاراکتر نامناسب قابل ارسال نیست
+420	
+استفاده از لینک غیر مجاز در متن پیامک
+402	
+در حال حاضر سرور قادر به پاسخگویی نیست
+413	
+طول پیام بیشتر از 1000 کاراکتر می باشد
+400	
+پارامتر های ورودی صحیح نمی باشد
+400	
+تعداد پارامترهای ورودی برابر نمیباشد
+428	
+قالب پیام نامعتبر میباشد
+400	
+پارامتر یافت نشد
+413	
+تعداد گیرنده های وارد شده بیش از حد مجاز است
+413	
+تعداد ارسال برای پلن شما در 24 ساعت گذشته بیش از حد مجاز است
+400	
+گیرنده وارد نشده است
+400	
+متن پیام وارد نشده است
+400	
+گیرنده نامعتبر است
+412	
+امکان دسترسی به سرویس مورد نظر وجود ندارد
+412	
+امکان دسترسی به وب سرویس با این خط وجود ندارد
+412	
+تنها امکان ارسال به شماره خود را دارید
+412	
+خط منقضی شده است
+400	
+شناسه پیام وارد نشده است
+400	
+قالب یافت نشد
+400	
+عدم وجود لغو11 در انتهای پیام
+412	
+با استفاده از پلن رایگان و خط خدماتی، تنها امکان ارسال پیام به شماره خود را دارید. برای ارسال، نیاز است پلن خود را ارتقاء دهید.
+412	
+امکان استفاده از این سرویس تنها برای پلن طلایی فراهم میباشد
+412	
+خط غیر خدماتی و کاربر احراز نشده میباشد
+412	
+خط تبلیغاتی و کاربر احراز نشده میباشد
+412	
+کاربر احراز نشده با خط عمومی، تنها امکان ارسال به شماره خود را دارد
+412	
+امکان ارسال بین الملل برای پلن رایگان فراهم نمیباشد
+412	
+کاربر احراز نشده میباشد
+400	
+متن قالب پیامک خالی میباشد
+413	
+طول متن بسیار کوتاه میباشد. (کمتر از 3 ثانیه)
+400	
+حجم فایل بیش از حد مجاز میباشد
+400	
+فرمت فایل صوتی پشتیبانی نمیشود
+400	
+آپلود فایل موفقیت آمیز نبود
+400	
+متن قالب صوتی خالی میباشد
+400	
+فایل صوتی انتخاب شده یافت نشد
+400	
+فایل صوتی تایید نشده است
+
+
+
+
+کتابخانه ارسال پیامک node.js
+پرسش از دستیار هوشمند
+کتابخانه Node.js قاصدک (Ghasedak SDK) راهی ساده و استاندارد برای اتصال به وب‌سرویس پیامک قاصدک در محیط Node.js است. با استفاده از این کتابخانه، می‌توانید بدون نگرانی از جزئیات فنی ارتباط با API، اقدام به ارسال پیامک تکی، گروهی، پیامک OTP و دریافت وضعیت پیام‌ها نمایید.
+
+این راهنما شما را در مراحل نصب، راه‌اندازی اولیه و استفاده از متدهای مختلف کتابخانه همراه می‌کند.
+
+پیش نیازها
+نصب بودن Node.js
+نصب بودن NPM یا Yarn
+1- نصب کتابخانه
+شما می‌توانید از طریق NPM یا Yarn کتابخانه را نصب کنید:
+
+نصب از طریق NPM
+
+پرسش از دستیار هوشمند
+
+کپی کد
+ npm install ghasedaksms
+نصب از طریق Yarn
+
+پرسش از دستیار هوشمند
+
+کپی کد
+yarn install ghasedaksms
+2- راه‌اندازی و احراز هویت
+برای ارتباط با سرورهای قاصدک، نیاز به ساخت یک نمونه (Instance) از کلاس Ghasedak و وارد کردن کلید API خود دارید.
+
+دریافت API KEY: پس از ثبت‌نام در پنل کاربری قاصدک، می‌توانید کلید API خود را از بخش تنظیمات کپی کنید.
+اعتبار رایگان: برای کاربران جدید، مقداری اعتبار رایگان جهت تست سرویس در نظر گرفته شده است.
+
+پرسش از دستیار هوشمند
+
+کپی کد
+const Ghasedak = require('ghasedaksms');
+    const apikey='';
+    const receptor = '09359610015';
+    const line = '30005088';
+    let ghasedak = new Ghasedak(apiKey);
+3- دریافت اطلاعات حساب کاربری
+برای اطلاع از میزان اعتبار باقی‌مانده و سایر اطلاعات حساب، می‌توانید از متد زیر استفاده کنید:
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function getAccountInformation() {
+        try {
+          const accountInfoResponse = await ghasedak.getAccountInformation();
+          console.log('اطلاعات حساب:', accountInfoResponse);
+        } catch (error) {
+          console.error('خطا در دریافت اطلاعات:', error.message);
+        }
+      }
+      
+4- ارسال پیامک
+کتابخانه قاصدک روش‌های مختلفی برای ارسال پیامک بر اساس نیاز شما فراهم کرده است.
+
+4.1- ارسال پیامک تکی (Send Single)
+برای ارسال یک پیام به یک شماره مشخص.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function sendSimpleSms() {
+        const simpleSmsCommand = {
+          sendDate: "2024-07-09T18:45:09.902Z", // اختیاری: تاریخ ارسال (ISO String)
+          message: 'سلام، این یک پیام تست است.',
+          receptor: '0912xxxxxxx',
+          linenumber: '30005006007...',
+          clientReferenceId: "ref_123", // اختیاری: شناسه اختصاصی شما
+        };
+        const simpleSmsResponse = await ghasedak.sendSimpleSms(simpleSmsCommand);
+        console.log('نتیجه ارسال:', simpleSmsResponse);
+      }
+      
+4.2- ارسال پیامک گروهی (Send Bulk)
+مناسب برای ارسال یک پیامک به لیستی از شماره‌ها. این روش کارایی بالاتری نسبت به ارسال تکی در حلقه دارد.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function sendBulkSms() {
+        const bulkSmsCommand = {
+          message: 'پیام گروهی تستی',
+          receptors: ['0912xxxxxxx', '0935xxxxxxx'],
+          linenumber: '30005006007...'
+        };
+        const bulkSmsResponse = await ghasedak.sendBulkSms(bulkSmsCommand);
+        console.log('نتیجه ارسال گروهی:', bulkSmsResponse);
+      }
+      
+4.3- ارسال پیامک نظیر به نظیر (Pair to Pair)
+برای ارسال پیامک‌های متفاوت به شماره‌های مختلف در یک درخواست (مثلاً ارسال فاکتورهای متفاوت به مشتریان مختلف).
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function sendPairToPairSms() {
+        const pairToPairSmsCommand = {
+          items: [
+            {
+              lineNumber: '30005006007...',
+              receptor: '0912xxxxxxx',
+              message: 'متن پیام اختصاصی برای شماره اول',
+              clientReferenceId: 'ref_pair_1',
+              sendDate: '2024-07-09T19:29:59.279Z'
+            },
+            {
+              lineNumber: '30005006007...',
+              receptor: '0935xxxxxxx',
+              message: 'متن پیام اختصاصی برای شماره دوم',
+              clientReferenceId: 'ref_pair_2',
+              sendDate: '2024-07-09T19:29:59.279Z'
+            }
+          ],
+        };
+
+        const pairToPairSmsResponse = await ghasedak.sendPairToPairSms(pairToPairSmsCommand);
+        console.log('نتیجه ارسال نظیر به نظیر:', pairToPairSmsResponse);
+      }
+      
+5- ارسال پیامک اعتبارسنجی (OTP)
+برای ارسال کدهای تایید، احراز هویت و اعلان‌های کوتاه، از قالب‌های پیامکی (Template) استفاده می‌شود.
+
+5.1- روش جدید (پیشنهادی SendOtpSMS)
+در این روش پارامترها به صورت نام‌دار (Key/Value) ارسال می‌شوند که انعطاف‌پذیری بالایی دارد و با قالب‌های جدید پنل سازگار است.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function sendOtpSms() {
+        const otpSmsCommand = {
+          sendDate: '2024-07-09T20:03:25.658Z',
+          receptors: [
+            {
+              mobile: '0912xxxxxxx',
+              clientReferenceId: 'otp_1' // اختیاری
+            }
+          ],
+          templateName: 'verify', // نام قالب در پنل
+          inputs: [
+            {
+              param: 'code',
+              value: '12345'
+            },
+            {
+              param: 'name',
+              value: 'علی'
+            }
+          ],
+        };
+
+        const otpSmsResponse = await ghasedak.sendOtpSms(otpSmsCommand);
+        console.log('نتیجه ارسال OTP:', otpSmsResponse);
+      }
+      
+5.2- روش قدیمی
+این روش برای قالب‌هایی با پارامترهای ثابت و قدیمی مناسب است و برای پیاده‌سازی‌های جدید پیشنهاد نمی‌شود.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function sendOtpSmsOld() {
+        const otpSmsOldCommand = {
+          receptors: [
+            {
+              mobile: '0912xxxxxxx',
+              clientReferenceId: 'otp_old_1'
+            }
+          ],
+          templateName: 'oldOTP',
+          param1: '1234',
+          param2: 'قاصدک',
+          // param3 تا param10 در صورت نیاز
+          isVoice: false,
+        };
+
+        const otpSmsOldResponse = await ghasedak.sendOtpSmsOld(otpSmsOldCommand);
+        console.log('نتیجه ارسال OTP قدیمی:', otpSmsOldResponse);
+      }
+      
+5.3- دریافت پارامترهای قالب OTP
+برای اطلاع از پارامترهای مورد نیاز یک قالب خاص:
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function getOtpTemplateParameters() {
+        const templateName = 'verify';
+        const otpTemplateResponse = await ghasedak.getOtpTemplateParameters(templateName);
+        console.log('پارامترهای قالب:', otpTemplateResponse);
+      }
+      
+6- بررسی وضعیت پیام‌ها
+برای اطلاع از وضعیت نهایی پیام‌های ارسالی (مثلاً رسیده به گوشی یا خیر)، می‌توانید از شناسه پیامک (MessageId) یا شناسه اختصاصی (ClientReferenceId) استفاده کنید.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function checkSmsStatus() {
+        // type: 1 برای MessageId و 2 برای ClientReferenceId
+        const smsStatusQuery = {
+          type: 1,
+          ids: ['2366799', '2366805']
+        };
+        const smsStatusResponse = await ghasedak.checkSmsStatus(smsStatusQuery);
+        console.log('وضعیت پیام‌ها:', smsStatusResponse);
+      }
+      
+7- دریافت پیام‌های دریافتی (Inbox)
+7.1- دریافت آخرین پیام‌ها
+این متد حداکثر ۱۰۰ پیام آخر خوانده نشده را برمیگرداند و پس از دریافت، وضعیت آنها را به «خوانده شده» تغییر میدهد.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function getReceivedSmses() {
+        const receivedSmsQuery = {
+          line_number: '30005006007...',
+          is_read: true
+        };
+
+        const receivedSmsResponse = await ghasedak.getReceivedSmses(receivedSmsQuery);
+        console.log('پیام‌های دریافتی:', receivedSmsResponse);
+      }
+      
+7.2- دریافت پیام‌ها با صفحه‌بندی (Paging)
+برای مدیریت حجم بالای پیام‌ها یا دسترسی به پیام‌های قدیمی‌تر، از این متد استفاده کنید. هر فراخوانی حداکثر ۲۰۰ پیام را برمی‌گرداند.
+
+
+پرسش از دستیار هوشمند
+
+کپی کد
+async function getReceivedSmsesPaging() {
+        const receivedSmsPagingQuery = {
+          line_number: '30005006007...',
+          is_read: true,
+          page_size: 10,
+          page_number: 1
+        };
+
+        const receivedSmsPagingResponse = await ghasedak.getReceivedSmsesPaging(receivedSmsPagingQuery);
+        console.log('پیام‌های دریافتی صفحه‌بندی شده:', receivedSmsPagingResponse);
+      }
+      
+8- مدیریت خطاها (Error Handling)
+تمام متدهای کتابخانه ممکن است در صورت بروز مشکل، Exception پرتاب کنند. استفاده از بلوک try/catch در تمامی فراخوانی‌ها الزامی است.
+
+انواع خطاهای احتمالی:
+خطاهای احراز هویت (401): کلید API اشتباه است یا منقضی شده است.
+خطاهای اعتبارسنجی (400): پارامترهای ورودی (مثل شماره موبایل) نامعتبر هستند.
+خطاهای شبکه: مشکل در اتصال به سرور قاصدک.
+چنانچه درخواست‌های ارسالی شما با خطای خاصی مواجه شد؛ برای آگاهی از دلایل آن می‌توانید از جدول خطاها کمک بگیرید
+9- نکات تکمیلی
+مدیریت Async: تمامی متدها Async هستند. حتماً از async/await استفاده کنید و از فراخوانی بدون مدیریت Promise خودداری نمایید.
+استفاده از Webhook: برای دریافت وضعیت پیام‌ها و پیام‌های دریافتی به صورت لحظه‌ای (Real-time)، پیشنهاد می‌شود به جای Polling مداوم، از قابلیت وب‌هوک در پنل کاربری استفاده کنید.
+لاگ‌گیری: تمامی خطاها و پاسخ‌های دریافتی را در سیستم خود لاگ (Log) کنید تا در صورت بروز مشکل، بتوانید سریعاً عیب‌یابی نمایید.
+تأخیر در استعلام وضعیت: پس از ارسال پیامک، وضعیت آن بلافاصله نهایی نمی‌شود. لطفاً با یک تأخیر منطقی (مثلاً چند ثانیه تا چند دقیقه) اقدام به استعلام وضعیت کنید.
+دسترسی به سورس کد SDK: برای مشاهده سورس کد، نمونه‌های استفاده و دریافت آخرین نسخه هر SDK، می‌توانید به مخزن GitHub مربوطه مراجعه نمایید.
+https://github.com/ghasedakapi/ghasedak_sms_node
+
+
+رسال تکی پیامک (SendSingleSMS) ​Copy link
+این متد برای ارسال پیامک به یک شماره مقصد به‌صورت ساده و مستقیم استفاده می‌شود و مناسب پیام‌های فوری، اطلاع‌رسانی یا پیام‌های تک‌کاربره است.
+این متد امکان کنترل نحوه انتخاب خط را دارد. حالت‌های قابل استفاده:
+Priority: ارسال بر اساس اولویت خطوط تعریف‌شده در پنل کاربری.
+Fastest:ارسال از سریع‌ترین خط اختصاصی موجود با کم‌ترین زمان تحویل.
+Cheapest: ارسال از ارزان‌ترین خط اختصاصی بر اساس تعرفه کاربر.
+
+در صورت مشخص کردن شماره خط اختصاصی در درخواست وب‌سرویس، پیامک دقیقاً از همان خط ارسال می‌شود.
+
+پارامترهای ورودی​Copy link
+Body
+required
+application/json
+messageCopy link to message
+Type:string
+required
+متن پیامک
+
+receptorCopy link to receptor
+Type:string
+required
+شماره گیرنده
+
+clientReferenceIdCopy link to clientReferenceId
+Type:string
+شناسه کاربر برای تعیین شماره ای یکتا از طرف کاربر برای هر پیامک به کار میرود و پس از ارسال پیامک میتوان با متد status کلیه اطلاعات پیام ارسال شده را دریافت کرد.
+
+lineNumberCopy link to lineNumber
+Type:string
+شماره فرستنده پیام که میتواند شامل پارامترهای fastest-cheapest-priority یا شماره خط باشد.
+
+sendDateCopy link to sendDate
+Type:string
+Format:date-time
+زمان‌بندی ارسال؛ در صورت خالی بودن، ارسال آنی است
+
+Responses
+
+200
+ارسال موفق.
+application/json
+
+400
+ارسال ناموفق.
+application/json
+Request Example forpost/api/v1/webservice/sendsinglesms
+Node.js
+
+              var request = require('request');
+              var options = {
+                'method': 'POST',
+                'url': 'https://gateway.ghasedak.me/rest/api/v1/webservice/sendsinglesms',
+                'headers': {
+                  'Content-Type': 'application/json',
+                  'ApiKey: "your-apiKey'
+                },
+                body: JSON.stringify({
+                  "sendDate": "2024-07-03T07:22:15.842Z",
+                  "lineNumber": "21*******",
+                  "receptor": "string",
+                  "message": "string",
+                  "clientReferenceId": "string",
+                })
+
+              };
+              request(options, function (error, response) {
+                if (error) throw new Error(error);
+                console.log(response.body);
+              });
+            
+
+
+
+Test Request
+(post /api/v1/webservice/sendsinglesms)
+Status:200
+Status:400
+
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "",
+  "data": {
+    "receptors": "21*******",
+    "lineNumber": "21*******",
+    "cost": 3537,
+    "messageId": "4248",
+    "clientReferenceId": "",
+    "message": "test dotnet package bulk",
+    "sendDate": "2024-07-09T14:01:36.6632614+03:30"
+  }
+}
+
+ارسال موفق.
+
+
+
+
+ارسال گروهی پیامک ​Copy link
+از این متد برای ارسال پیامک به‌صورت گروهی به چندین گیرنده استفاده می‌شود. در این روش، شماره فرستنده و متن پیام تنها یک‌بار مشخص می‌شود و پیام به‌صورت هم‌زمان برای تمامی گیرندگان ارسال می‌گردد؛ بنابراین نیازی به تعریف جداگانه‌ی شماره فرستنده یا متن پیام برای هر گیرنده نیست.
+
+پارامترهای ورودی​Copy link
+Body
+required
+application/json
+messageCopy link to message
+Type:string
+required
+متنی که باید ارسال شود.
+
+receptorsCopy link to receptors
+Type:array string[]
+required
+شماره گیرنده‌های پیام می‌باشد.
+
+clientReferenceIdCopy link to clientReferenceId
+Type:string
+برای تعیین شماره‌ای یکتا از طرف کاربر برای هر پیامک به کار می‌رود و پس از ارسال پیامک می‌توان با متد status کلیه اطلاعات پیام ارسال شده را دریافت کرد.
+
+lineNumberCopy link to lineNumber
+Type:string
+شماره فرستنده پیام می باشد، که اگر قید نشود از بین خطوط اختصاصی شما خط با اولویت بالاتر انتخاب می شود.
+
+sendDateCopy link to sendDate
+Type:string
+Format:date-time
+تاریخ و زمان دقیق ارسال پیام که اگر قید نشود در همان لحظه پیام ارسال می شود.
+
+Responses
+
+200
+ارسال موفق
+application/json
+
+400
+ارسال ناموفق.
+application/json
+Request Example forpost/webservice/sendbulksms
+Node.js
+var request = require('request');
+  var options = {
+    method: 'POST',
+    url: 'https://gateway.ghasedak.me/rest/api/v1/webservice/sendbulksms',
+    headers: {
+      'Content-Type': 'application/json',
+      'ApiKey: "your-apiKey'
+    },
+    body: JSON.stringify({
+      "sendDate": "2024-07-03T11:56:28.720Z",
+      "lineNumber": "21*******",
+      "receptors": [
+        "0939*******",
+        "0996*******"
+      ],
+      "message": "ارسال پیام گروهی از وب سرویس قاصدک",
+      "clientReferenceId": "",
+      "isVoice": false
+    })
+  
+  };
+  request(options, function (error, response) {
+    if (error) throw new Error(error);
+    console.log(response.body);
+  });
+
+
+
+Test Request
+(post /webservice/sendbulksms)
+Status:200
+Status:400
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "",
+  "data": {
+    "cost": 3537,
+    "lineNumber": "21*******",
+    "clientReferenceId": "",
+    "receptors": [
+      {
+        "receptor": "0939*******",
+        "messageId": "4248"
+      },
+      {
+        "receptor": "0996*******",
+        "messageId": "4249"
+      }
+    ],
+    "message": "test dotnet package bulk",
+    "sendDate": "2024-07-09T14:01:36.6632614+03:30"
+  }
+}
+
+ارسال موفق
+
+دستیار هوشمند قاصدک
+
+ارسال گروهی
+
+
+
+
+دستیار هوشمند قاصدک
+
+سوال‌های خود درباره «ارسال گروهی»
+را اینجا بپرسید.
+
+سوال خود را بنویسید
+در حال بررسی وضعیت…
+
+پاسخ‌ها توسط هوش مصنوعی تولید می‌شوند و ممکن است خطا داشته باشند.
+
+Ghasedak
+سامانه پیام کوتاه قاصدک
+
+
+
+
+
+پرسش از دستیار هوشمند
+ارسال گروهی نظیر به نظیر ​Copy link
+از این متد برای ارسال پیامک به‌صورت گروهی استفاده می‌شود؛ به‌طوری‌که امکان ارسال پیام‌ها با متون مختلف و همچنین شماره‌های فرستنده و گیرنده‌ی متفاوت برای هر پیام وجود دارد.
+
+پارامترهای ورودی​Copy link
+Body
+required
+application/json
+messageCopy link to message
+Type:string
+required
+متن پیامک
+
+receptorCopy link to receptor
+Type:string
+required
+شماره گیرنده
+
+clientReferenceIdCopy link to clientReferenceId
+Type:string
+شناسه کاربر برای تعیین شماره ای یکتا از طرف کاربر برای هر پیامک به کار میرود و پس از ارسال پیامک میتوان با متد status کلیه اطلاعات پیام ارسال شده را دریافت کرد.
+
+lineNumberCopy link to lineNumber
+Type:string
+شماره فرستنده پیام که میتواند شامل پارامترهای fastest-cheapest-priority یا شماره خط باشد.
+
+sendDateCopy link to sendDate
+Type:string
+Format:date-time
+زمان‌بندی ارسال؛ در صورت خالی بودن، ارسال آنی است
+
+Responses
+
+200
+application/json
+ارسال موفق
+
+Type:object
+data
+Type:object
+Show Child Attributesfor data
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+
+400
+application/json
+ارسال ناموفق.
+
+Type:object
+data
+Type:null
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+Request Example forpost/webservice/sendpairtopairsms
+Node.js
+var request = require('request');
+  var options = {
+    method: 'POST',
+    url: 'https://gateway.ghasedak.me/rest/api/v1/webservice/sendpairtopairsms',
+    headers: {
+      'accept': 'text/plain',
+      'ApiKey: "your-apiKey',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      "items": [
+        {
+          "lineNumber": "21*******",
+          "receptor": "0937*****",
+          "message": "ارسال پیام نظیر به نظیر از وب سرویس قاصدک",
+          "clientReferenceId": "",
+          "sendDate": "2024-07-20T07:18:57.128Z"
+        },
+        {
+          "lineNumber": "21*******",
+          "receptor": "0912*****",
+          "message": "ارسال پیام دوم نظیر به نظیر از وب سرویس قاصدک",
+          "clientReferenceId": "",
+          "sendDate": "2024-07-20T07:18:57.128Z"
+        }
+      ]
+    })
+  
+  };
+  request(options, function (error, response) {
+    if (error) throw new Error(error);
+    console.log(response.body);
+  });
+
+
+
+Test Request
+(post /webservice/sendpairtopairsms)
+Status:200
+Status:400
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "",
+  "data": {
+    "items": [
+      {
+        "lineNumber": "21*******",
+        "receptor": "091********",
+        "messageId": "4249",
+        "cost": 1732,
+        "clientReferenceId": "",
+        "sendDate": "2024-07-03T13:09:03.465Z",
+        "message": "test ghasedak",
+        "statusDescription": ""
+      },
+      {
+        "lineNumber": "21*******",
+        "receptor": "093********",
+        "messageId": "4250",
+        "cost": 1732,
+        "clientReferenceId": "",
+        "sendDate": "2024-07-03T13:09:03.465Z",
+        "message": "test ghasedak",
+        "statusDescription": ""
+      }
+    ]
+  }
+}
+
+ارسال موفق
+
+
+↓
+ادامه: سرویس اعتبارسنجی (OTP)
+دستیار هوشمند قاصدک
+
+ارسال نظیر به نظیر
+
+
+
+
+دستیار هوشمند قاصدک
+
+سوال‌های خود درباره «ارسال نظیر به نظیر»
+را اینجا بپرسید.
+
+سوال خود را بنویسید
+در حال بررسی وضعیت…
+
+پاسخ‌ها توسط هوش مصنوعی تولید می‌شوند و ممکن است خطا داشته باشند.
+
+
+
+
+
+
+سرویس اعتبارسنجی (OTP) ​Copy link
+سرویس اعتبارسنجی قاصدک برای ارسال پیام‌های حساس و سیستمی مانند کد تأیید، فعال‌سازی حساب و اطلاع‌رسانی مراحل خرید طراحی شده است. این سرویس به‌ویژه برای کسب‌وکارهایی مناسب است که خط خدماتی اختصاصی ندارند یا امکان تهیه آن را ندارند و می‌توانند از خطوط خدماتی قاصدک برای ارسال پیام استفاده کنند. این متد با بهره‌گیری از مانیتورینگ هوشمند و مکانیزم Redundancy، پایداری و تحویل سریع پیام‌ها را تضمین می‌کند.
+
+در صورت داشتن خط خدماتی اختصاصی، پیام ابتدا از طریق خط شما ارسال می‌شود و در صورت بروز اختلال یا تأخیر، به‌صورت خودکار از سریع‌ترین و پایدارترین سرشماره جایگزین (متنی یا صوتی) استفاده خواهد شد. همچنین اگر برای یک شماره همراه، در بازه‌ای کمتر از ۲ دقیقه مجدداً درخواست ارسال ثبت شود، پیام از مسیر جایگزین ارسال می‌گردد تا احتمال عدم تحویل به حداقل برسد. مزایا:
+
+ارسال پیامک با سرعت و اولویت بالا
+
+پشتیبانی از ارسال پیام صوتی به تلفن همراه و تلفن ثابت رجیسترشده
+
+امکان ارسال پیامک بین‌المللی به بیش از ۲۰۰ کشور
+
+تضمین پایداری ارسال در شرایط اختلال یا قطعی
+
+پارامترهای ورودی​Copy link
+Body
+required
+application/json
+receptorsCopy link to receptors
+Type:array object[]
+required
+لیست گیرندگان پیام
+
+Show Child Attributesfor receptors
+templateNameCopy link to templateName
+Type:string
+required
+نام قالب
+
+isVoiceCopy link to isVoice
+Type:boolean
+صوتی بودن یا نبودن پیام را مشخص می کند.
+
+sendDateCopy link to sendDate
+Type:string
+Format:date-time
+تاریخ و زمان دقیق ارسال پیام که اگر قید نشود در همان لحظه OTP ارسال می شود.
+
+Responses
+
+200
+ارسال موفق
+application/json
+
+400
+ارسال ناموفق.
+application/json
+Request Example forpost/webservice/sendotpsms
+Node.js
+const axios = require('axios');
+  
+  const sendOTP = async () => {
+    try {
+      const response = await axios.post(
+        'https://gateway.ghasedak.me/rest/api/v1/webservice/sendotpsms',
+        {
+          sendDate: '2024-12-25T09:51:45Z',
+          receptors: [
+            {
+              mobile: '0919********',
+              clientReferenceId: ''
+            },
+            {
+              mobile: '0937********',
+              clientReferenceId: ''
+            }
+          ],
+          templateName: 'Ghasedak',
+          inputs: [
+            {
+              param: 'Code',
+              value: '1234'
+            }
+          ],
+          isVoice: false
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'ApiKey': 'your-api-key-here'
+          }
+        }
+      );
+      
+      console.log('موفق:', response.data);
+      console.log('هزینه کل:', response.data.data.totalCost);
+      return response.data;
+    } catch (error) {
+      console.error('خطا:', error.response?.data || error.message);
+      throw error;
+    }
+  };
+  
+  sendOTP();
+
+
+
+Test Request
+(post /webservice/sendotpsms)
+Status:200
+Status:400
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "",
+  "data": {
+    "items": [
+      {
+        "messageBody": "به سامانه پیام کوتاه قاصدک خوش آمدید کد تایید شما 1234 می باشد ",
+        "receptor": "0937********",
+        "cost": 840,
+        "messageId": "23304979",
+        "clientReferenceId": "",
+        "sendDate": "2024-12-25T09:59:45.599126+03:30"
+      },
+      {
+        "messageBody": "به سامانه پیام کوتاه قاصدک خوش آمدید کد تایید شما 1234 می باشد ",
+        "receptor": "0919********",
+        "cost": 850,
+        "messageId": "23304980",
+        "clientReferenceId": "1",
+        "sendDate": "2024-12-25T09:59:45.599126+03:30"
+      }
+    ],
+    "totalCost": 1690
+  }
+}
+
+ارسال موفق
+
+​Copy link
+2- ارسال پیامک OTP با پارامتر (SendOtpWithParams) — روش قدیمی :
+
+این متد روش قدیمی ارسال OTP بوده و صرفاً برای پشتیبانی از قالب‌های قدیمی در دسترس است.
+ویژگی‌ها و محدودیت‌ها:
+پارامترها به‌صورت ثابت و شماره‌ای (Param1، Param2، …) ارسال می‌شوند
+انعطاف‌پذیری پایین در مقایسه با روش جدید
+
+پارامترهای ورودی​Copy link
+Headers
+ApiKeyCopy link to ApiKey
+Type:string
+required
+کلید احراز هویت دریافت‌شده از داشبورد قاصدک.
+
+Content-TypeCopy link to Content-Type
+Type:string
+required
+برای ارسال بدنه‌ی JSON مقدار باید application/json باشد.
+
+Body
+required
+application/json
+param1Copy link to param1
+Type:string
+required
+مقادیر که از سمت شما وارد می‌شود.
+
+receptorsCopy link to receptors
+Type:array object[]
+required
+لیست گیرندگان پیامک
+
+Show Child Attributesfor receptors
+templateNameCopy link to templateName
+Type:string
+required
+نام قالب
+
+isVoiceCopy link to isVoice
+Type:boolean
+صوتی بودن یا نبودن پیام را مشخص می‌کند.
+
+param10Copy link to param10
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param2Copy link to param2
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param3Copy link to param3
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param4Copy link to param4
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param5Copy link to param5
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param6Copy link to param6
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param7Copy link to param7
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+param8Copy link to param8
+Type:string
+مقادیر که از سمت شما وارد می‌شود.
+
+Show additional propertiesfor Request Body
+Responses
+
+200
+application/json
+ارسال موفق
+
+Type:object
+data
+Type:object
+Show Child Attributesfor data
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+
+400
+application/json
+ارسال ناموفق.
+
+Type:object
+data
+Type:null
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+Request Example forpost/webservice/sendotpwithparams
+Node.js
+var request = require('request');
+  var options = {
+    method: 'POST',
+    url: 'https://gateway.ghasedak.me/rest/api/v1/webservice/sendotpwithparams',
+    headers: {
+      'Content-Type': 'application/json',
+      'ApiKey: "your-apiKey'
+    },
+    body: JSON.stringify({
+      "date": 0,
+      "receptors": [
+        {
+          "mobile": "string",
+          "clientReferenceId": ""
+        }
+      ],
+      "templateName": "Ghasedak",
+      "param1": "12345",
+      "param2": "",
+      "param3": "",
+      "param4": "",
+      "param5": "",
+      "param6": "",
+      "param7": "",
+      "param8": "",
+      "param9": "",
+      "param10": "",
+      "isVoice": false
+    })
+  
+  };
+  request(options, function (error, response) {
+    if (error) throw new Error(error);
+    console.log(response.body);
+  });
+
+
+
+Test Request
+(post /webservice/sendotpwithparams)
+Status:200
+Status:400
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "با موفقیت انجام شد",
+  "data": {
+    "items": [
+      {
+        "messageBody": "به سامانه پیام کوتاه قاصدک خوش آمدید کد تایید شما %Code% می باشد ",
+        "receptor": "0937*******",
+        "cost": 840,
+        "messageId": "23304988",
+        "clientReferenceId": "",
+        "sendDate": "2026-08-02T12:47:53.627Z"
+      },
+      {
+        "messageBody": "به سامانه پیام کوتاه قاصدک خوش آمدید کد تایید شما %Code% می باشد ",
+        "receptor": "0919*******",
+        "cost": 850,
+        "messageId": "23304989",
+        "clientReferenceId": "",
+        "sendDate": "2026-08-02T12:47:53.627Z"
+      }
+    ],
+    "totalCost": 1690
+  }
+}
+
+ارسال موفق
+
+
+
+
+
+
+
+
+
+
+
+
+
+پرسش از دستیار هوشمند
+اطلاعات کاربری ​Copy link
+این وب سرویس برای دریافت اطلاعات کاربری شامل مقدار ریالی اعتبار باقیمانده و تاریخ انقضا حساب کاربری شخص، می باشد.
+
+پارامتر های ورودی​Copy link
+Responses
+
+200
+application/json
+دریافت موفق
+
+Type:object
+data
+Type:object
+Show Child Attributesfor data
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+
+400
+application/json
+دریافت ناموفق.
+
+Type:object
+data
+Type:null
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+Request Example forget/webservice/getaccountinformation
+Node.js
+var request = require('request');
+
+            var options = {
+              'method': 'GET',
+              'url': 'https://gateway.ghasedak.me/rest/api/v1/webservice/getaccountinformation',
+              'headers': {
+                'accept': 'text/plain',
+                'ApiKey': 'your-ApiKey' // Replace 'your-ApiKey' with your actual API key
+              }
+            };
+
+            request(options, function (error, response) {
+              if (error) throw new Error(error);
+              console.log(response.body);
+            });
+
+
+
+Test Request
+(get /webservice/getaccountinformation)
+Status:200
+Status:400
+
+{
+  "data": {
+    "credit": 9135538,
+    "expireDate": "2024-07-16T10:48:21+03:30",
+    "plan": "نقره ای"
+  },
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "با موفقیت انجام شد"
+}
+
+دریافت موفق
+
+
+
+
+
+پرسش از دستیار هوشمند
+پارامترهای قالب OTP ​Copy link
+از این متد برای دریافت پارامترهای تعریف شده قالب های اعتبارسنجی (OTP) در وب سرویس قاصدک استفاده میشود.
+این متد به توسعه دهندگان کمک میکند تا هنگام ارسال پیامک OTP ،پارامترهای موردنیاز هر قالب رابه صورت صحیح و مطابق با ساختار تعریف شده در پنل کاربری ارسال کنند.
+
+پارامترهای ورودی​Copy link
+Query Parameters
+templateNameCopy link to templateName
+Type:string
+required
+نام قالب
+
+Responses
+
+200
+application/json
+ارسال موفق
+
+Type:object
+data
+Type:object
+Show Child Attributesfor data
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+
+400
+application/json
+ارسال ناموفق.
+
+Type:object
+data
+Type:null
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+Request Example forget/webservice/getotptemplateparameters
+Node.js
+const axios = require('axios');
+
+        const getTemplateParameters = async (templateName) => {
+          try {
+            const response = await axios.get(
+              'https://gateway.ghasedak.me/rest/api/v1/webservice/getotptemplateparameters',
+              {
+                params: { templateName: templateName },
+                headers: { 'ApiKey': 'your-api-key-here' }
+              }
+            );
+
+            if (response.data.IsSuccess) {
+              console.log('پارامترها:', response.data.Data.Params);
+              console.log('متن پیام:', response.data.Data.Message);
+              return response.data.Data;
+            }
+          } catch (error) {
+            console.error('خطا:', error.response?.data || error.message);
+          }
+        };
+
+        getTemplateParameters('Ghasedak');
+
+
+
+Test Request
+(get /webservice/getotptemplateparameters)
+Status:200
+Status:400
+{
+  "data": {
+    "params": [
+      "Code",
+      "Name"
+    ],
+    "message": "کد تایید شما %Code% می باشد\nبه سایت %Name% خوش آمدید"
+  },
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": ""
+}
+
+ارسال موفق
+
+
+پرسش از دستیار هوشمند
+پارامترهای قالب OTP ​Copy link
+از این متد برای دریافت پارامترهای تعریف شده قالب های اعتبارسنجی (OTP) در وب سرویس قاصدک استفاده میشود.
+این متد به توسعه دهندگان کمک میکند تا هنگام ارسال پیامک OTP ،پارامترهای موردنیاز هر قالب رابه صورت صحیح و مطابق با ساختار تعریف شده در پنل کاربری ارسال کنند.
+
+پارامترهای ورودی​Copy link
+Query Parameters
+templateNameCopy link to templateName
+Type:string
+required
+نام قالب
+
+Responses
+
+200
+application/json
+ارسال موفق
+
+Type:object
+data
+Type:object
+Show Child Attributesfor data
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+
+400
+application/json
+ارسال ناموفق.
+
+Type:object
+data
+Type:null
+isSuccess
+Type:boolean
+وضعیت پاسخ وب سرویس
+
+message
+Type:string
+پیام وضعیت وب سرویس
+
+statusCode
+Type:integer
+کد وضعیت
+
+Request Example forget/webservice/getotptemplateparameters
+Node.js
+const axios = require('axios');
+
+        const getTemplateParameters = async (templateName) => {
+          try {
+            const response = await axios.get(
+              'https://gateway.ghasedak.me/rest/api/v1/webservice/getotptemplateparameters',
+              {
+                params: { templateName: templateName },
+                headers: { 'ApiKey': 'your-api-key-here' }
+              }
+            );
+
+            if (response.data.IsSuccess) {
+              console.log('پارامترها:', response.data.Data.Params);
+              console.log('متن پیام:', response.data.Data.Message);
+              return response.data.Data;
+            }
+          } catch (error) {
+            console.error('خطا:', error.response?.data || error.message);
+          }
+        };
+
+        getTemplateParameters('Ghasedak');
+
+
+
+Test Request
+(get /webservice/getotptemplateparameters)
+Status:200
+Status:400
+{
+  "data": {
+    "params": [
+      "Code",
+      "Name"
+    ],
+    "message": "کد تایید شما %Code% می باشد\nبه سایت %Name% خوش آمدید"
+  },
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": ""
+}
+
+ارسال موفق
+
+
+
+
+وضعیت پیام های ارسالی ​Copy link
+از این متد برای دریافت وضعیت پیامک‌های ارسال‌شده به گیرندگان در وب‌سرویس قاصدک استفاده می‌شود. با هر بار فراخوانی این متد، امکان دریافت وضعیت حداکثر ۱۰۰ پیامک فراهم است. گزارش وضعیت می‌تواند بر اساس شناسه پیامک قاصدک یا شناسه اختصاصی کاربر (ClientReferenceId) دریافت شود.
+نکات مهم : توصیه می‌شود بلافاصله پس از ارسال پیامک این متد فراخوانی نشود. از آنجا که وضعیت پیامک ممکن است در لحظات ابتدایی نهایی نشده باشد، بهتر است پس از گذشت مدت زمان مناسب، درخواست استعلام وضعیت ارسال شود.
+برای بهینه‌سازی عملکرد، ارسال درخواست به‌صورت لیستی پیشنهاد می‌شود تا گزارش وضعیت چند پیامک به‌صورت یکجا دریافت شود.
+علاوه بر استعلام دستی، کاربر می‌تواند از طریق پنل کاربری قاصدک یک Callback URL (Webhook) تعریف کند. در این حالت، با هر تغییر در وضعیت پیامک، گزارش وضعیت به‌صورت خودکار و لحظه‌ای به آدرس URL مشخص‌ شده ارسال خواهد شد و نیازی به فراخوانی مکرر این متد نخواهد بود.
+
+پارامترهای ورودی​Copy link
+Query Parameters
+idsCopy link to ids
+Type:string
+required
+شناسه پیامک که با ( , ) ازهم جدا می شوند. (که می تواند clientReferenceId یا messageId باشد.) حداکثر تعداد ids برای هر درخواست 200 می‌باشد.
+
+typeCopy link to type
+Type:integer
+enum
+required
+نوع id پیام را مشخص می کند. ( 1 برای messageid و 2 برای clientReferenceId )
+
+1
+2
+Responses
+
+200
+ارسال موفق.
+application/json
+
+400
+ارسال ناموفق.
+application/json
+توضیحات کد وضعیت
+
+کد وضعیت	توضیحات
+۰	بدون وضعیت
+۱	لغو شده
+۲	بلک لیست
+۳	تحویل به اپراتور
+۴	به گوشی نرسیده
+۵	رسیده به گوشی
+۶	ارسال با خطا
+۷	حالت خطایابی
+۸	نامشخص
+۹	نرسیده به مخابرات
+Request Example forget/webservice/checksmsstatus
+Node.js
+const axios = require('axios');
+  
+  const checkSmsStatus = async (ids, type = 1) => {
+    try {
+      const response = await axios.get(
+        'https://gateway.ghasedak.me/rest/api/v1/webservice/checksmsstatus',
+        {
+          params: {
+            ids: ids.join(','), // آرایه از IDs
+            type: type // 1: messageId, 2: clientReferenceId
+          },
+          headers: {
+            'ApiKey': 'your-api-key-here'
+          }
+        }
+      );
+      
+      if (response.data.IsSuccess) {
+        response.data.Data.forEach(sms => {
+        });
+        return response.data.Data;
+      }
+    } catch (error) {
+      console.error('خطا:', error.response?.data || error.message);
+    }
+  };
+  
+  // استفاده
+  checkSmsStatus(['23879310', '23879311'], 1);
+
+
+
+Test Request
+(get /webservice/checksmsstatus)
+Status:200
+Status:400
+{
+  "data": [
+    {
+      "messageId": "2387931",
+      "clientReferenceId": "",
+      "message": "کد ورود شما 1234\nشرکت Ghasedak\nلغو11",
+      "lineNumber": "21*******",
+      "receptor": "09396387926",
+      "status": 6,
+      "price": 940,
+      "sendDate": "2024-07-09T14:01:02.193563"
+    },
+    {
+      "messageId": "4248",
+      "clientReferenceId": "",
+      "message": "test dotnet package bulk",
+      "lineNumber": "21*******",
+      "receptor": "09396387926",
+      "status": 0,
+      "price": 1805,
+      "sendDate": "2024-07-09T14:01:36.6632614"
+    }
+  ],
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": ""
+}
+
+ارسال موفق.
+
+
+
+
+
+
+پیام‌های دریافتی و انتقال ترافیک (Traffic Relay) ​Copy link
+از این متد برای دریافت پیامک‌های ورودی خط اختصاصی در وب‌سرویس قاصدک استفاده می‌شود. این متد امکان واکشی پیامک‌ها را فراهم می‌کند و پیام‌هایی که در پاسخ دریافت می‌شوند با وضعیت خوانده‌شده (isRead = 1) ثبت خواهند شد. کاربران می‌توانند از طریق پنل کاربری قاصدک یک URL برای انتقال ترافیک پیامک‌های دریافتی تعریف کنند تا پیام‌ها به‌صورت لحظه‌ای به سیستم آن‌ها ارسال شود. لاگ فراخوانی‌های انجام‌شده به این URL در پنل کاربری قابل مشاهده است. در صورتی که پیامک‌ها به هر دلیل از طریق URL دریافت نشوند، وضعیت آن‌ها خوانده‌نشده (isRead = 0) باقی می‌ماند و امکان دریافت آن‌ها از طریق این متد وجود دارد.
+
+1- لیست پیام های دریافتی :
+از این متد برای دریافت لیست پیامک‌های دریافتی خط اختصاصی استفاده می‌شود. با هر فراخوانی، آخرین ۱۰۰ پیام خوانده‌نشده بازگردانده می‌شود و وضعیت آن‌ها به خوانده‌شده (isRead = 1) تغییر می‌کند.
+
+پارامترهای ورودی​Copy link
+Query Parameters
+lineNumberCopy link to lineNumber
+Type:string
+required
+شماره خط
+
+isReadCopy link to isRead
+Type:boolean
+اگر (0) وارد شود پیام های خوانده نشده و اگر (1) وارد شود پیام های خوانده شده بر می گردد. در صورت وارد نکردن به صورت پیش فرض (0) می باشد.
+
+startDateCopy link to startDate
+Type:string
+Format:date-time
+تاریخ و زمان دقیق شروع ارسال پیام
+
+endDateCopy link to endDate
+Type:string
+Format:date-time
+تاریخ و زمان دقیق پایان ارسال پیام
+
+pageIndexCopy link to pageIndex
+Type:integer
+صفحه مورد نظر را وارد کنید، صفحه اول 1 می باشد.
+
+pageSizeCopy link to pageSize
+Type:integer
+تعداد پیام بازگشتی در هر صفحه، حداکثر تعداد 200 می باشد.
+
+Responses
+
+200
+ارسال موفق.
+application/json
+
+400
+ارسال ناموفق.
+application/json
+Request Example forget/webservice/getreceivedsmsespaging
+Node.js
+const axios = require('axios');
+  
+  const getReceivedMessagesPaging = async (options) => {
+    const {
+      lineNumber,
+      isRead = false,
+      startDate = null,
+      endDate = null,
+      pageIndex = 1,
+      pageSize = 10
+    } = options;
+  
+    try {
+      const response = await axios.get(
+        'https://gateway.ghasedak.me/rest/api/v1/webservice/getreceivedsmsespaging',
+        {
+          params: {
+            lineNumber,
+            isRead,
+            startDate,
+            endDate,
+            pageIndex,
+            pageSize
+          },
+          headers: {
+            'ApiKey': 'your-api-key-here'
+          }
+        }
+      );
+      
+      if (response.data.isSuccess) {
+       
+        
+        data.items.forEach(sms => {
+       
+        
+        return data;
+      }
+    } catch (error) {
+      console.error('خطا:', error.response?.data || error.message);
+    }
+  };
+  
+  // استفاده
+  getReceivedMessagesPaging({
+    lineNumber: '21*******',
+    isRead: true,
+    startDate: '2024-01-01',
+    endDate: '2024-02-02',
+    pageIndex: 1,
+    pageSize: 10
+  });
+
+
+
+Test Request
+(get /webservice/getreceivedsmsespaging)
+Status:200
+Status:400
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "با موفقیت انجام شد",
+  "data": {
+    "pageIndex": 1,
+    "pageSize": 10,
+    "totalCount": 45,
+    "totalPages": 5,
+    "hasPreviousPage": false,
+    "hasNextPage": true,
+    "items": [
+      {
+        "id": 12345,
+        "message": "سلام، این یک پیام تست است",
+        "sender": "0919*******",
+        "lineNumber": "21*******",
+        "receiveDate": "2024-07-02T14:00:34.975Z"
+      }
+    ]
+  }
+}
+
+ارسال موفق.
+
+​Copy link
+2- جستجو در پیام‌های دریافتی :
+از این متد برای دریافت و جستجو در پیامک‌های دریافتی به‌صورت صفحه‌بندی‌شده استفاده می‌شود. این وب‌سرویس امکان مدیریت حجم بالای پیام‌ها را فراهم کرده و با هر بار فراخوانی، حداکثر ۲۰۰ پیام را در قالب نتایج صفحه‌بندی‌شده بازمی‌گرداند.
+
+پارامترهای ورودی​Copy link
+Query Parameters
+lineNumberCopy link to lineNumber
+Type:string
+required
+شماره خط
+
+isReadCopy link to isRead
+Type:boolean
+اگر (0) وارد شود پیام های خوانده نشده و اگر (1) وارد شود پیام های خوانده شده بر می گردد. در صورت وارد نکردن به صورت پیش فرض (0) می باشد.
+
+Headers
+ApiKeyCopy link to ApiKey
+Type:string
+required
+کلید احراز هویت لازم برای دسترسی به فهرست پیام‌های دریافتی.
+
+Responses
+
+200
+ارسال موفق.
+application/json
+
+400
+ارسال ناموفق.
+application/json
+Request Example forget/webservice/getreceivedsmses
+Node.js
+const axios = require('axios');
+  
+  const getReceivedMessages = async (lineNumber, isRead = false) => {
+    try {
+      const response = await axios.get(
+        'https://gateway.ghasedak.me/rest/api/v1/webservice/getreceivedsmses',
+        {
+          params: {
+            lineNumber: lineNumber,
+            isRead: isRead
+          },
+          headers: {
+            'ApiKey': 'your-api-key-here'
+          }
+        }
+      );
+      
+      if (response.data.isSuccess) {
+        console.log(`تعداد پیام‌ها: ${response.data.data.items.length}`);
+        response.data.data.items.forEach(sms => {
+          console.log(`از ${sms.sender}: ${sms.message}`);
+          console.log(`تاریخ: ${sms.receiveDate}`);
+        });
+        return response.data.data.items;
+      }
+    } catch (error) {
+      console.error('خطا:', error.response?.data || error.message);
+    }
+  };
+  
+  // استفاده
+  getReceivedMessages('21*******', false);
+
+
+
+Test Request
+(get /webservice/getreceivedsmses)
+Status:200
+Status:400
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "با موفقیت انجام شد",
+  "data": {
+    "items": [
+      {
+        "id": 12345,
+        "message": "سلام، این یک پیام تست است",
+        "sender": "0919*******",
+        "lineNumber": "21*******",
+        "receiveDate": "2024-07-02T14:00:34.975Z"
+      },
+      {
+        "id": 12346,
+        "message": "پیام دوم",
+        "sender": "0937*******",
+        "lineNumber": "21*******",
+        "receiveDate": "2024-07-02T14:05:12.123Z"
+      }
+    ]
+  }
+}
+
+ارسال موفق.
+
+
+
+
+
+
+ارسال صوتی ​Copy link
+سرویس ارسال پیام صوتی این امکان را فراهم می‌کند که متن مورد نظر شما به صورت خودکار به صوت تبدیل شده و در قالب تماس تلفنی به شماره‌های مقصد ارسال گردد. این سرویس برای اطلاع‌رسانی سریع، ارسال اعلان‌ها و ارتباط مؤثر با کاربران در شرایطی که امکان ارسال پیامک میسر نباشد، بسیار کاربردی است.
+
+پارامترهای ورودی​Copy link
+Body
+required
+application/json
+messageCopy link to message
+Type:string
+required
+متن مورد نظر برای پیام صوتی
+
+receptionsCopy link to receptions
+Type:array object[]
+required
+فهرست گیرندگان پیام صوتی
+
+Show Child Attributesfor receptions
+sendDateCopy link to sendDate
+Type:string
+Format:date-time
+تاریخ و زمان دقیق برقراری تماس صوتی که اگر قید نشود در همان لحظه تماس گرفته می شود.
+
+speakerCopy link to speaker
+Type:integer
+enum
+انتخاب گوینده، 0 برای گوینده آقا و 1 برای گوینده خانم می باشد. (به صورت پیش فرض 0 است)
+
+0
+1
+Responses
+
+200
+ارسال موفق
+application/json
+
+400
+ارسال ناموفق.
+application/json
+Request Example forpost/webservice/sendvoice
+Node.js
+
+              var request = require('request');
+
+              var options = {
+                'method': 'POST',
+                'url': 'https://gateway.ghasedak.me/rest/api/v1/webservice/sendvoice',
+                'headers': {
+                  'Content-Type': 'application/json',
+                  'ApiKey': 'your-apiKey'  
+                },
+                body: JSON.stringify({
+                  "message": "test message", 
+                  "speaker": 0,  
+                  "sendDate": "2025-02-03T12:05:11Z",  
+                  "receptions": [
+                    {
+                      "mobile": "09*********",  
+                      "clientReferenceId": "1" 
+                    }
+                  ]
+                })
+              };
+
+              request(options, function (error, response) {
+                if (error) throw new Error(error);
+                console.log(response.body);  
+            
+
+
+
+Test Request
+(post /webservice/sendvoice)
+Status:200
+Status:400
+
+{
+  "isSuccess": true,
+  "statusCode": 200,
+  "message": "با موفقیت انجام شد",
+  "data": {
+    "message": "test message",
+    "items": [
+      {
+        "receptor": "09***********",
+        "cost": 2596,
+        "messageId": "6217",
+        "clientReferenceId": "1",
+        "sendDate": "2025-02-03T12:12:39.9310856+03:30"
+      }
+    ],
+    "totalCost": 2596
+  }
+}
+
+
+
+
+ساختار کلی متدها
+پرسش از دستیار هوشمند
+وب سرویس SOAP قاصدک
+وب سرویس SOAP قاصدک، امکان استفاده از خدمات پیامکی و صوتی را از طریق پروتکل SOAP برای توسعه‌دهندگانی که از این ساختار استفاده می‌کنند فراهم می‌سازد. این سرویس برای سیستم‌هایی که مبتنی بر SOAP هستند یا نیاز به یکپارچه‌سازی با سرویس‌های قدیمی‌تر دارند، گزینه‌ای مناسب محسوب می‌شود.
+
+در این وب سرویس، تمامی قابلیت‌های اصلی قاصدک از جمله ارسال پیامک، ارسال پیام صوتی، مدیریت پیام‌ها و سایر امکانات، در قالب متدهای SOAP در دسترس قرار گرفته‌اند.
+
+آدرس WSDL
+برای اتصال به وب سرویس SOAP، می‌توانید از آدرس زیر استفاده نمایید:
+
+WSDL URL
+
+پرسش از دستیار هوشمند
+
+کپی کد
+https://soapsms.ghasedak.me/ghasedak.svc?wsdl
+این آدرس شامل تمامی متدها، ساختار درخواست‌ها (Request) و پاسخ‌ها (Response) بوده و می‌توانید آن را مستقیما در ابزارهایی مانند Visual Studio، Postman یا سایر کلاینت‌های SOAP استفاده نمایید.
+
+
+
+
+
+متدهای وب سرویس soap
+پرسش از دستیار هوشمند
+متدهای وب سرویس
+متدهای ارائه‌شده در وب سرویس SOAP، معادل عملیات‌های موجود در وب سرویس REST قاصدک هستند و شامل مواردی مانند:
+
+ارسال پیامک
+سرویس اعتبارسنجی (OTP)
+ارسال پیام صوتی
+دریافت وضعیت پیام‌ها
+ساختار نامگذاری متدها و عملکرد آن‌ها به گونه‌ای طراحی شده که معادل مستقیم سرویس‌های REST باشند.
+
+
+
+
+ساختار پارامترها و نحوه استفاده
+پرسش از دستیار هوشمند
+ساختار پارامترها و نحوه استفاده
+پارامترها، ورودی‌ها و خروجی‌های متدهای SOAP، از نظر مفهومی کاملا مشابه وب سرویس REST قاصدک هستند. به همین دلیل:
+
+نام پارامترها یکسان است
+ساختار داده‌ها مشابه است
+منطق عملکرد متدها تفاوتی ندارد
+بنابراین برای آشنایی با جزئیات هر متد، پارامترها و نمونه درخواست/پاسخ، می‌توانید از مستندات وب سرویس REST استفاده نمایید.
+
+نکات مهم
+برای استفاده از سرویس، نیاز به ApiKey معتبر دارید.
+احراز هویت در SOAP نیز مشابه REST و از طریق ApiKey انجام می‌شود که از ورودی پارامترها دریافت می‌گردد.
+در صورت استفاده از زبان‌هایی مانند #C، Java یا PHP، می‌توانید با افزودن WSDL به پروژه، کلاس‌های مورد نیاز را به‌صورت خودکار تولید کنید.
+در صورت نیاز به جزئیات بیشتر هر سرویس، به مستندات REST مراجعه نمایید.
+
+
+
+
+
+

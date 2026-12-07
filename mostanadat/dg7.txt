@@ -1,0 +1,418 @@
+================================================================================
+راهنمای API‌های گروه‌های Drop Shipping، SBS، ShippingService، Bulk-Shipping Services،
+Invoices، Commitments، Search Ads و SBS nearby stores
+(سرویس OpenAPI دیجی‌کالا)
+================================================================================
+این سند به صورت مستقل و جدا از راهنمای قبلی تهیه شده است.
+پیش‌نیازهای مشترک: scope مربوطه (در هر گروه ذکر شده)، توکن Bearer، هدر Content-Type: application/json.
+
+================================================================================
+گروه Drop Shipping (3 اندپوینت) – عملیات مربوط به تحویل اکسپرس و ثبت‌نام فروشنده
+================================================================================
+همه نیازمند scope "sbs_shipment" هستند.
+
+-------------------------------------------------------------------------------
+1. POST /open-api/v1/shipping-services/send_otp – ارسال کد تأیید (OTP) به تلفن فروشنده
+-------------------------------------------------------------------------------
+بدنه (اجباری: phone_number):
+{
+  "phone_number": "09123456789"   // شماره موبایل به صورت رشتۀ ۱۱ رقمی
+}
+پاسخ: پیام موفقیت (MessageApiView – احتمالاً status: ok)
+
+-------------------------------------------------------------------------------
+2. GET /open-api/v1/shipping-services/parcels/total-weight – محاسبه وزن کل بسته بر اساس تنوع‌ها و تعداد
+-------------------------------------------------------------------------------
+پارامترهای query (هر دو اجباری):
+  variant_ids – شناسه‌های تنوع (روش‌های ارسال: رشته با کاما "50800585,70065200" یا آرایه variant_ids[]=1&variant_ids[]=2)
+  quantities – تعداد هر تنوع (به همان ترتیب با کاما "2,1" یا با کلید quantities[50800585]=2)
+پاسخ: (DropShippingCalculateWeightObjectView – شامل weight (گرم) احتمالاً)
+
+-------------------------------------------------------------------------------
+3. POST /open-api/v1/shipping-services/user/register – تأیید کد OTP و تکمیل ثبت‌نام فروشنده
+-------------------------------------------------------------------------------
+بدنه (اجباری: otp):
+{
+  "otp": 12345
+}
+پاسخ: پیام موفقیت.
+
+================================================================================
+گروه SBS (3 اندپوینت) – مدیریت بسته‌ها و کدهای رهگیری (عملیات دسته‌جمعی)
+================================================================================
+نیازمند scope "sbs_shipment".
+
+-------------------------------------------------------------------------------
+4. POST /open-api/v1/shipping-services/parcels/post-tracking-code/bulk – تولید دسته‌جمعی کد رهگیری پستی
+-------------------------------------------------------------------------------
+بدنه (اجباری: order_shipment_ids, warehouse_id):
+{
+  "order_shipment_ids": [223441715],   // آرایه شناسه محموله‌ها
+  "warehouse_id": 2                    // شناسه انبار فروشنده
+}
+پاسخ: پیام موفقیت.
+
+-------------------------------------------------------------------------------
+5. POST /open-api/v1/shipping-services/parcels/excel – دریافت لینک فایل اکسل درخواست‌های حمل
+-------------------------------------------------------------------------------
+بدنه (اجباری: order_shipment_ids):
+{
+  "order_shipment_ids": [223441715]
+}
+پاسخ: پیام موفقیت (لینک به ایمیل فروشنده ارسال می‌شود).
+
+-------------------------------------------------------------------------------
+6. POST /open-api/v1/shipping-services/parcels/cost – مشاهده هزینه دسته‌جمعی درخواست‌های حمل
+-------------------------------------------------------------------------------
+بدنه (اجباری: order_shipment_ids, warehouse_id, request_type):
+{
+  "order_shipment_ids": [223441715],
+  "warehouse_id": 2,
+  "request_type": "postex_pickup,digi_express_pickup,generate_tracking_code" // می‌توان یکی یا چندتا با کاما
+}
+پاسخ: (ArrayApiView – احتمالاً آرایه‌ای از هزینه‌ها)
+
+================================================================================
+گروه ShippingService (4 اندپوینت) – لغو سفارش و بسته‌بندی
+================================================================================
+نیازمند scope "sbs_shipment".
+
+-------------------------------------------------------------------------------
+7. PUT /open-api/v1/shipping-services/order/cancel/{shipment_id} – لغو سفارش حمل
+-------------------------------------------------------------------------------
+پارامتر مسیر: shipment_id (integer)
+بدنه (اختیاری):
+{
+  "registration_method": "digiexpress",   // digiexpress, postex
+  "order_id": "222825721"                 // شناسه سفارش در سرویس حمل (اختیاری)
+}
+پاسخ: پیام موفقیت.
+
+-------------------------------------------------------------------------------
+8. POST /open-api/v1/bulk-shipping-services/packaging – بسته‌بندی یک محموله (با قابلیت جعبه سفارشی)
+-------------------------------------------------------------------------------
+بدنه (اجباری: shipment_id, parcel):
+{
+  "shipment_id": "222825721",
+  "package_type": "digiexpress",                // digiexpress, postex
+  "parcel": [                                   // آرایه بسته‌ها
+    {
+      "box_size_id": 1,                         // شناسه جعبه (از GET /shipping-services/boxes)
+      "is_fragile": false,
+      "is_liquid": false,
+      "description": "",
+      "total_weight": "34344",                  // وزن کل بسته (گرم)
+      "variant_ids": [28310645, 28310641],
+      "quantities": { "28310645": 1, "28310641": 2 }
+    },
+    {
+      "box_size_id": 19,                        // 19 به معنای جعبه با اندازه سفارشی
+      "is_fragile": false,
+      "is_liquid": false,
+      "description": "",
+      "total_weight": "34344",
+      "is_split": false,
+      "width": 30,                              // سانتی‌متر (برای box_size_id=19)
+      "height": 20,
+      "length": 15,
+      "variant_ids": [28310645, 28310646, 28310647],
+      "quantities": { "28310645": 1, "28310646": 2, "28310647": 1 }
+    }
+  ]
+}
+پاسخ: پیام موفقیت.
+
+-------------------------------------------------------------------------------
+9. POST /open-api/v1/bulk-shipping-services/bulk-packaging – بسته‌بندی چند محموله (دسته‌جمعی)
+-------------------------------------------------------------------------------
+بدنه (اجباری: shipments_data – آرایه‌ای از اشیاء مشابه endpoint 8):
+{
+  "shipments_data": [
+    {
+      "shipment_id": "222825721",
+      "parcel": [ ... ]   // همانند بالا
+    },
+    {
+      "shipment_id": "222825722",
+      "parcel": [ ... ]
+    }
+  ]
+}
+پاسخ: پیام موفقیت.
+
+-------------------------------------------------------------------------------
+10. POST /open-api/v1/bulk-shipping-services/simple-packaging – بسته‌بندی ساده (استخراج خودکار تنوع‌ها)
+-------------------------------------------------------------------------------
+بدنه (اجباری: shipment_ids, box_size_id, total_weight):
+{
+  "shipment_ids": [320956939, 253382041],
+  "box_size_id": 1,
+  "total_weight": 200,          // گرم
+  "width": null,                // برای جعبه سفارشی (19) می‌توان مقدار داد
+  "height": null,
+  "length": null
+}
+پاسخ: پیام موفقیت.
+
+================================================================================
+گروه Bulk-ShippingService (1 اندپوینت) – درخواست جمع‌آوری (pickup)
+================================================================================
+نیازمند scope "sbs_shipment".
+
+-------------------------------------------------------------------------------
+11. POST /open-api/v1/bulk-shipping-services/pickup – درخواست جمع‌آوری بسته‌ها توسط سرویس حمل
+-------------------------------------------------------------------------------
+بدنه (اجباری: pickup_method, shipment_ids, ready_date_time, warehouse_id):
+{
+  "pickup_method": "digiexpress",       // digiexpress, postex
+  "shipment_ids": ["222825721"],
+  "warehouse_id": "232434",
+  "ready_date_time": "2023-12-10T09:19:22.765Z",
+  "amount": 20000                       // مبلغ (اختیاری)
+}
+پاسخ: پیام موفقیت.
+
+================================================================================
+گروه bulk-Shipping Services (2 اندپوینت) – مشاهده جزئیات و تاریخ تعهد
+================================================================================
+نیازمند scope "sbs_shipment".
+
+-------------------------------------------------------------------------------
+12. GET /open-api/v1/bulk-shipping-services/detail/{shipment_ids} – دریافت جزئیات سفارش‌های حمل (چند محموله)
+-------------------------------------------------------------------------------
+پارامتر مسیر: shipment_ids (رشته با کاما یا شناسه‌ها – می‌توان یک یا چند)
+پاسخ: مشابه ShippingServicesOrderDetailView (آرایه‌ای از اطلاعات) با اضافه شدن is_cancellable, service_infra_type.
+
+-------------------------------------------------------------------------------
+13. GET /open-api/v1/bulk-shipping-services/promise-date/{shipment_ids} – دریافت تاریخ تعهد برای محموله‌ها
+-------------------------------------------------------------------------------
+پارامتر مسیر: shipment_ids (مانند بالا)
+پاسخ: (ShippingServicesBulkPromiseDateView – شامل promise_date)
+
+================================================================================
+گروه Invoices (4 اندپوینت) – صورتحساب‌ها و تسویه حساب فروشنده
+================================================================================
+همه نیازمند scope "invoice" هستند.
+
+-------------------------------------------------------------------------------
+14. GET /open-api/v1/invoices – لیست صورتحساب‌های فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size, sort (id), order (پیش‌فرض desc)
+  search[payout_order_status] – integer (وضعیت پرداخت)
+  search[invoice_start_date] – ISO string
+  search[invoice_end_date] – ISO string
+پاسخ: هر آیتم شامل:
+  id, start_date, end_date, cash_sale_date, credit_sale_date, invoice_total_amount,
+  payout_order_status (key, title), settlement_status (key, title), show_early_settlement, can_print, is_new
+meta_data.last_updated_at
+
+-------------------------------------------------------------------------------
+15. GET /open-api/v1/invoices/{invoice_id}/details – جزئیات یک صورتحساب
+-------------------------------------------------------------------------------
+پارامتر مسیر: invoice_id
+پاسخ: شامل start_date, end_date, show_early_settlement, vat_amount, show_income_factor, can_print,
+  cash (maturity_date, total_amount, status), credit (مشابه), total_income, total_paid_amount,
+  payout_order_status, early_settlement (status, amount, created_at, settlement_date),
+  sales, sales_return, others (هرکدام شامل notations و total_amount),
+  payment_deficit (sales_amount, sales_return_amount, others_amount, total_amount)
+
+-------------------------------------------------------------------------------
+16. GET /open-api/v1/invoices/{invoice_id}/items/{financial_notation_id}/{calculation_type} – لیست آیتم‌های جزئی صورتحساب
+-------------------------------------------------------------------------------
+پارامترهای مسیر: invoice_id, financial_notation_id, calculation_type
+پارامترهای query: page, size, sort (id), order, search[invoice_id], search[financial_notation_id], search[calculation_type]
+پاسخ: (ساختار در نمونه خالی است – ولی شامل items با فیلدهای id, event_datetime, varinat_code, varinat_title, order_id, item_serial, credit, debit, general_discount_credit, general_discount_debit, final_credit, final_debit, description, calculation_model_type, pay_method)
+
+-------------------------------------------------------------------------------
+17. POST /open-api/v1/invoices/vat – محاسبه مالیات بر ارزش افزوده (VAT) یک محصول
+-------------------------------------------------------------------------------
+بدنه (اجباری: product_id, date, price, is_vat_included_in_price):
+{
+  "product_id": 123,
+  "date": "2025-10-05",          // تاریخ محاسبه مالیات (مطابق قوانین آن زمان)
+  "price": 100000,               // قیمت پایه (ریال)
+  "is_vat_included_in_price": true   // آیا قیمت شامل مالیات است؟
+}
+پاسخ: (نامشخص – احتمالاً شامل مبلغ مالیات)
+
+================================================================================
+گروه Commitments (5 اندپوینت) – تعهدات ارسال سفارش (Commitments)
+================================================================================
+همه نیازمند scope "order" هستند.
+
+-------------------------------------------------------------------------------
+18. GET /open-api/v1/commitments – لیست تعهدات فروشنده با جزئیات محصول
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 25)
+  sort – variant_id, commitment_count (پیش‌فرض variant_id)
+  order – asc/desc
+  search[multi_search] – جستجو در شناسه تنوع، عنوان محصول، شناسه محصول، supplier_code
+  search[category_ids] – comma-separated
+  search[shipping_nature_ids] – 1,2,3 (با کاما)
+  search[is_effective] – boolean (پیش‌فرض false) – تعهدات مؤثر (فعال و مرتبط با تاریخ عملکرد امروز)
+  search[to_commitment_date] – تاریخ Y-m-d (تعهدات تا این تاریخ)
+پاسخ: هر آیتم شامل variantId, sellerId, brandId, productId, categoryId, natureId, titleFa, supplierCode,
+  stock (warehouse, supply, onTheWay, stock), orders, commitment (nextDays, today, delayed, all, effective),
+  onTheWay, product_image, product_link, natureLabel, adverg_url.
+همراه metadata شامل supported_filters و supported_sorting.
+
+-------------------------------------------------------------------------------
+19. GET /open-api/v1/commitments/metadata – فراداده برای داشبورد تعهدات
+-------------------------------------------------------------------------------
+پارامتر query: commitment_date (Y-m-d، پیش‌فرض today)
+پاسخ: شامل:
+  summary_statistics (totalCommitments, effectiveCommitments, nonEffectiveCommitments, totalPenalty, effectiveLastUpdated, nonEffectiveLastUpdated)
+  categories (map category_id => title)
+  package_config (small, medium, heavy – تاریخ‌های Y-m-d)
+  calendar_dates (start_date, end_date, today)
+  commitment_dates (آرایه تاریخ‌های Y-m-d)
+  shipment_abilities (آرایه {key, title, is_active})
+  penaltyConfig (firstDay, secondDay, thirdDay, fourthDay, etc – نرخ جریمه روزانه)
+
+-------------------------------------------------------------------------------
+20. POST /open-api/v1/commitments/export – خروجی اکسل از لیست تعهدات (ارسال به ایمیل)
+-------------------------------------------------------------------------------
+بدنه (اختیاری، فیلترهای مشابه GET /commitments):
+{
+  "search": {
+    "multi_search": "شلوار سفید",
+    "category_ids": "123,456,789",
+    "shipping_nature_ids": "1,2,3",
+    "is_effective": true,
+    "to_commitment_date": "2024-12-31"
+  },
+  "sort": "variant_id",
+  "order": "asc"
+}
+پاسخ: { "message": "لینک گزارش درخواستی تا دقایقی دیگر به ایمیل ثبت شده‌ی شما ارسال می‌شود." }
+
+-------------------------------------------------------------------------------
+21. POST /open-api/v1/commitments/report/export – خروجی اکسل گزارش تعهدات (با جریمه) برای بازه زمانی
+-------------------------------------------------------------------------------
+بدنه (اختیاری: fromDate, toDate):
+{
+  "fromDate": "2025-09-24",
+  "toDate": "2025-01-15"
+}
+پاسخ: مشابه بالا.
+
+-------------------------------------------------------------------------------
+22. GET /open-api/v1/commitments/{variant_id} – جزئیات تعهدات یک تنوع خاص
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort – commitment_date, quantity (پیش‌فرض commitment_date)
+  order – asc/desc
+  search[commitment_date] – تاریخ Y-m-d (اختیاری)
+پاسخ: شامل variantId, productId, natureId, titleFa, supplierCode, stock, onTheWay, orders,
+  commitments (آرایه {commitmentDate, type (EFFECTIVE/NON_EFFECTIVE), committed, penaltyUntilToday, totalPenalty}),
+  product_image, product_link, nature_label, adverge_url.
+
+================================================================================
+گروه Search Ads (6 اندپوینت) – کمپین‌های تبلیغاتی جستجو
+================================================================================
+همه نیازمند scope "search_ads" هستند.
+
+-------------------------------------------------------------------------------
+23. GET /open-api/v1/search-ads/campaigns – لیست کمپین‌های تبلیغاتی فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 10)
+  sort – id, start_at (پیش‌فرض id)
+  order – asc/desc (پیش‌فرض desc)
+  search[q] – جستجو در عنوان یا شناسه محصول
+  search[status] – pending, running, paused, ended
+  search[start_date], search[end_date] – ISO date
+پاسخ: هر آیتم شامل id, title, start_date, end_date, daily_budget, total_budget, seller_id, bid_amount, status, reason, payment_method, used_budget (today, total), created_at, updated_at.
+
+-------------------------------------------------------------------------------
+24. POST /open-api/v1/search-ads/campaigns – ایجاد کمپین جدید
+-------------------------------------------------------------------------------
+بدنه (اجباری: campaign.title, campaign.start_date, campaign.bid_amount):
+{
+  "campaign": {
+    "title": "کمپین ۱۴ اردیبهشت - ۱۶:۵۱",
+    "product_ids": [12981701],      // اختیاری
+    "start_date": "2025-05-04T16:56:44+03:30",
+    "end_date": "2025-05-04T16:56:44+03:30",   // اختیاری (null برای نامحدود)
+    "bid_amount": 25000,
+    "daily_budget": null,            // اختیاری
+    "total_budget": null,            // اختیاری
+    "payment_method": "wallet"       // wallet, credit
+  }
+}
+پاسخ: { "campaign_id": 138, "message": "..." }
+
+-------------------------------------------------------------------------------
+25. GET /open-api/v1/search-ads/campaigns/{campaignId} – جزئیات یک کمپین
+-------------------------------------------------------------------------------
+پارامتر مسیر: campaignId
+پاسخ: مشابه آیتم لیست به اضافه products (آرایه‌ای از {id, product_id, seller_id, active, dkp, title, image})
+
+-------------------------------------------------------------------------------
+26. GET /open-api/v1/search-ads/campaigns/recommended-products – محصولات پیشنهادی برای تبلیغات
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (cr), order, search[q]
+پاسخ: هر آیتم شامل id, title_fa, title_en, image, seller_id, category (id, title)
+
+-------------------------------------------------------------------------------
+27. PUT /open-api/v1/search-ads/campaigns/{campaign_id} – ویرایش کمپین
+-------------------------------------------------------------------------------
+پارامتر مسیر: campaign_id
+بدنه (اجباری: campaign.title, campaign.start_date, campaign.bid_amount):
+{
+  "campaign": {
+    "title": "...",
+    "start_date": "...",
+    "end_date": "...",
+    "bid_amount": 35000,
+    "daily_budget": 1000000,
+    "total_budget": 10000000,
+    "payment_method": "wallet"
+  }
+}
+پاسخ: { "campaign_id": 138, "message": "..." }
+
+-------------------------------------------------------------------------------
+28. PATCH /open-api/v1/search-ads/campaigns/{campaignId}/status – تغییر وضعیت کمپین (شروع/توقف)
+-------------------------------------------------------------------------------
+پارامتر مسیر: campaignId
+بدنه (اجباری: status):
+{
+  "status": "pending"   // pending, running, paused, ended
+}
+پاسخ: { "campaign_id": 138, "message": "..." }
+
+================================================================================
+گروه SBS nearby stores (2 اندپوینت) – سفارشات فروشگاه‌های نزدیک (تحویل زیر سه ساعت)
+================================================================================
+نیازمند scope "sbs_orders".
+
+-------------------------------------------------------------------------------
+29. GET /open-api/v1/near-by-stores – لیست سفارشات فروشگاه‌های نزدیک
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort – id, order_date, promise_date, order_id, nearby_stores_sla_start_at
+  order – asc/desc
+  search[status] – pending, processing, processed
+  search[search_term] – جستجو در DKP, DKPC, Order ID, Shipment ID, عنوان
+  search[category_ids] – comma-separated
+پاسخ: هر آیتم مشابه SBSOrdersListView (شامل rowIndex, orderId, shipmentId, orderDate, promiseDate, address, shippingProvider, trackingCode, status, variants, ...)
+
+-------------------------------------------------------------------------------
+30. POST /open-api/v1/near-by-stores/customer-not-respond – علامت‌گذاری عدم پاسخگویی مشتری (پس از ۲۴ ساعت)
+-------------------------------------------------------------------------------
+بدنه (اجباری: order_shipment_ids, reason_id):
+{
+  "order_shipment_ids": [223441715],   // آرایه شناسه محموله‌ها
+  "reason_id": 1                       // شناسه دلیل (از failedShipmentOptions)
+}
+پاسخ: (NearByStoresBulkCustomerNotRespondForm – پیام موفقیت)
+
+================================================================================
+پایان سند
+================================================================================

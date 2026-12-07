@@ -1,0 +1,2609 @@
+{
+	"info": {
+		"_postman_id": "271c6c8b-91f1-4963-ac2d-5da21566ada6",
+		"name": "Merchant API",
+		"description": "It consist of following requests\n* Create a Payment Ticket\n* Reverse Payment Ticket\n* Cancel payment Ticket\n* Verify payment Ticket\n* Get Payment Ticket Status\n\n\nResponse Rs Codes\n* 0 (Success)\n* 1 (Internal Server Error)\n* 2 (Resource Not Found)\n* 4 (Malformed Data)\n* 5 (Data Not Found)\n* 15 (Access Denied)\n* 16 (Transaction Already Reversed)\n* 17 (Ticket Expired)\n* 18 (Signature Invalid)\n* 19 (Ticket Not in Payable State)\n* 20 (Ticket Customer Mismatch)\n* 21 (Insufficient Credit)\n* 28 (Ticket Already Verified)\n* 32 (Invalid Invoice Data)\n* 33 (Contract is not started)\n* 34 (Contract is expired)\n* 44 (Validation exception)\n* 51 (Request data is not valid)\n* 59 (Transaction not reversible)\n* 60 (Transaction must be in verified state)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Create Ticket",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const body = JSON.parse(responseBody)",
+							"",
+							"if (body.rsCode === 0) {",
+							"    pm.collectionVariables.set('ticket_id', body.result.ticket_id)",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Signature",
+						"value": "{{signature}}",
+						"type": "text"
+					},
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"amount\": 150000,\r\n    \"redirect_uri\": \"https://redirect-uri.ir\",\r\n    \"fallback_uri\": \"https://fallback-uri.ir\",\r\n    \"provider_id\": {{provider_id}},\r\n    \"mobile_number\": \"09198194987\",\r\n    \"merchant_id\": {{merchant_id}},\r\n    \"items\": [\r\n        {\r\n            \"name\": \"Item 1\",\r\n            \"count\": 1,\r\n            \"amount\": 50000,\r\n            \"url\": \"http://shop.com/items/1\"\r\n        },\r\n        {\r\n            \"name\": \"Item 2\",\r\n            \"count\": 5,\r\n            \"amount\": 20000,\r\n            \"url\": \"http://google.com/items/2\"\r\n        }\r\n    ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/purchase",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"purchase"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Create Ticket",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"amount\": 150000,\r\n    \"redirect_uri\": \"https://redirect-uri.ir\",\r\n    \"fallback_uri\": \"https://fallback-uri.ir\",\r\n    \"provider_id\": {{provider_id}},\r\n    \"mobile_number\": \"09198194987\",\r\n    \"merchant_id\": {{merchant_id}},\r\n    \"items\": [\r\n        {\r\n            \"name\": \"Item 1\",\r\n            \"count\": 1,\r\n            \"amount\": 50000,\r\n            \"url\": \"http://shop.com/items/1\"\r\n        },\r\n        {\r\n            \"name\": \"Item 2\",\r\n            \"count\": 5,\r\n            \"amount\": 20000,\r\n            \"url\": \"http://google.com/items/2\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/purchase",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"purchase"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"payment_uri\": \"https://dev.azkivam.com/payment?ticketId=PJQPHFwN1AM6EUAJ\",\n        \"ticket_id\": \"PJQPHFwN1AM6EUAJ\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Reverse Ticket",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Signature",
+						"value": "{{signature}}",
+						"type": "text"
+					},
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticket_id\": {{ticket_id}},\r\n    \"provider_id\": {{provider_id}}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/reverse",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"reverse"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Reverse Ticket - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\",\r\n    \"provider_id\": {{provider_id}}\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/reverse",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"reverse"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:34 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"ticket_id\": \"oGzLlvzFrHYyHtdt\"\n    }\n}"
+				},
+				{
+					"name": "Reverse Ticket - Already Reversed",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\",\r\n    \"provider_id\": {{provider_id}}\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/reverse",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"reverse"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:42 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"rsCode\": 16,\n        \"ticket_id\": \"oGzLlvzFrHYyHtdt\"\n    }\n}"
+				},
+				{
+					"name": "Reverse Ticket - Not found",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\",\r\n    \"provider_id\": {{provider_id}}\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/reverse",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"reverse"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:31:05 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "25"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 2,\n    \"message\": \"\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Cancel Ticket",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Signature",
+						"value": "{{signature}}",
+						"type": "text"
+					},
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticketId\": {{ticket_id}}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/cancel",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"cancel"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Cancel Ticket - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticketId\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"cancel"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:16 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"fallbackUri\": \"https://fallback-uri.ir\"\n    }\n}"
+				},
+				{
+					"name": "Cancel Ticket - Not found",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticketId\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"cancel"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:31:25 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "25"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 2,\n    \"message\": \"\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Ticket Status",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Signature",
+						"value": "{{signature}}",
+						"type": "text"
+					},
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticket_id\": {{ticket_id}}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/status",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"status"
+					]
+				},
+				"description": "Ticket status types are as follows:\n* 1 (Created)\n* 2 (Done)\n* 3 (Reversed)\n* 4 (Failed)\n* 5 (Canceled)\n* 6 (Settled)"
+			},
+			"response": [
+				{
+					"name": "Ticket Status - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"status"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:11 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"rsCode\": 0,\n        \"status\": 1,\n        \"ticket_id\": \"PJQPHFwN1AM6EUAJ\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Verify Ticket",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Signature",
+						"value": "{{signature}}",
+						"type": "text"
+					},
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticket_id\": {{ticket_id}}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/verify",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"verify"
+					]
+				},
+				"description": "Ticket status types are as follows:\n* 1 (Created)\n* 2 (Done)\n* 3 (Reversed)\n* 4 (Failed)\n* 5 (Canceled)\n* 6 (Settled)"
+			},
+			"response": [
+				{
+					"name": "Ticket Verify - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/verify",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"verify"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 22 Sep 2021 11:48:38 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"rsCode\": 0,\n        \"ticket_id\": \"ZdpurzdauzgVc8kp\",\n        \"status\": 2\n    }\n}"
+				},
+				{
+					"name": "Ticket Verify - Unverifiable",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/verify",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"verify"
+							]
+						}
+					},
+					"status": "Internal Server Error",
+					"code": 500,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 22 Sep 2021 11:48:59 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "67"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 28,\n    \"message\": \"Ticket status is not valid for verifying.\"\n}"
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const url = request.url.split('?')[0]",
+					"const subUrl = url.substring(url.indexOf('/'))",
+					"",
+					"const plainSignature = subUrl + '##' + request.method + '#' + pm.collectionVariables.get('api_key')",
+					"",
+					"const encrypted = CryptoJS.AES.encrypt(plainSignature, CryptoJS.enc.Hex.parse(pm.collectionVariables.get('api_key')), {",
+					"    iv: CryptoJS.enc.Hex.parse('00000000000000000000000000000000'),",
+					"    mode: CryptoJS.mode.CBC,",
+					"    padding: CryptoJS.pad.Pkcs7",
+					"})",
+					"",
+					"pm.collectionVariables.set('signature', CryptoJS.enc.Hex.stringify(CryptoJS.enc.Base64.parse(encrypted.toString())))"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "api_key",
+			"value": ""
+		},
+		{
+			"key": "merchant_id",
+			"value": ""
+		},
+		{
+			"key": "baseUrl",
+			"value": "https://api.azkiloan.com"
+		},
+		{
+			"key": "provider_id",
+			"value": ""
+		}
+	]
+}
+
+
+
+
+
+
+
+
+
+
+/payment/purchase
+
+Usage and SDK Samples
+Curl
+Java
+Android
+Obj-C
+JavaScript
+C#
+PHP
+Perl
+Python
+curl -X POST\
+ -H "Authorization: Basic [[basicHash]]"\
+-H "Accept: application/json"\
+-H "Content-Type: text/plain"\
+"https://api.azkiloan.com/payment/purchase"
+Parameters
+Header parameters
+Name	Description
+Signature*	
+String
+Required
+MerchantId*	
+String
+Required
+Body parameters
+Name	Description
+body *	
+string
+example: { "amount": 150000, "redirect_uri": "https://redirect-uri.ir", "fallback_uri": "https://fallback-uri.ir", "provider_id": {{provider_id}}, "mobile_number": "09198194987", "merchant_id": {{merchant_id}}, "items": [ { "name": "Item 1", "count": 1, "amount": 50000, "url": "http://shop.com/items/1" }, { "name": "Item 2", "count": 5, "amount": 20000, "url": "http://google.com/items/2" } ] }
+Responses
+Status: 200 - Create Ticket
+Schema
+Response Example
+ {
+rsCode:	
+<any>
+result:	
+ {
+payment_uri:	
+string
+Default: https://panel.azkiloan.com/payment?ticketId=PJQPHFwN1AM6EUAJ
+ticket_id:	
+string
+Default: PJQPHFwN1AM6EUAJ
+}
+}
+Cancel Ticket
+
+/payment/cancel
+
+Usage and SDK Samples
+Curl
+Java
+Android
+Obj-C
+JavaScript
+C#
+PHP
+Perl
+Python
+curl -X POST\
+ -H "Authorization: Basic [[basicHash]]"\
+-H "Accept: application/json"\
+-H "Content-Type: text/plain"\
+"https://api.azkiloan.com/payment/cancel"
+Parameters
+Header parameters
+Name	Description
+Signature*	
+String
+Required
+MerchantId*	
+String
+Required
+Body parameters
+Name	Description
+body *	
+string
+example: { "ticketId": {{ticket_id}} }
+Responses
+Status: 200 - Cancel Ticket - Success
+Schema
+Response Example
+ {
+rsCode:	
+<any>
+result:	
+ {
+payment_uri:	
+string
+Default: https://panel.azkiloan.com/payment?ticketId=PJQPHFwN1AM6EUAJ
+ticket_id:	
+string
+Default: PJQPHFwN1AM6EUAJ
+}
+}
+Status: 404 - Cancel Ticket - Not found
+Schema
+Response Example
+ {
+rsCode:	
+integer
+Default: 2
+message:	
+<any>
+}
+Reverse Ticket
+
+/payment/reverse
+
+Usage and SDK Samples
+Curl
+Java
+Android
+Obj-C
+JavaScript
+C#
+PHP
+Perl
+Python
+curl -X POST\
+ -H "Authorization: Basic [[basicHash]]"\
+-H "Accept: application/json"\
+-H "Content-Type: text/plain"\
+"https://api.azkiloan.com/payment/reverse"
+Parameters
+Header parameters
+Name	Description
+Signature*	
+String
+Required
+MerchantId*	
+String
+Required
+Body parameters
+Name	Description
+body *	
+string
+example: { "ticket_id": {{ticket_id}}, "provider_id": {{provider_id}} }
+Responses
+Status: 200 - Reverse Ticket - Already Reversed
+Schema
+Response Example
+ {
+rsCode:	
+<any>
+result:	
+ {
+payment_uri:	
+string
+Default: https://panel.azkiloan.com/payment?ticketId=PJQPHFwN1AM6EUAJ
+ticket_id:	
+string
+Default: PJQPHFwN1AM6EUAJ
+}
+}
+Status: 404 - Reverse Ticket - Not found
+Schema
+Response Example
+ {
+rsCode:	
+integer
+Default: 2
+message:	
+<any>
+}
+Ticket Status
+Ticket status types are as follows:
+
+1 (Created)
+2 (Verified)
+3 (Reversed)
+4 (Failed)
+5 (Canceled)
+6 (Settled)
+7 (Expired)
+8 (Done)
+9 (Settle Queue)
+
+/payment/status
+
+Usage and SDK Samples
+Curl
+Java
+Android
+Obj-C
+JavaScript
+C#
+PHP
+Perl
+Python
+curl -X POST\
+ -H "Authorization: Basic [[basicHash]]"\
+-H "Accept: application/json"\
+-H "Content-Type: text/plain"\
+"https://api.azkiloan.com/payment/status"
+Parameters
+Header parameters
+Name	Description
+Signature*	
+String
+Required
+MerchantId*	
+String
+Required
+Body parameters
+Name	Description
+body *	
+string
+example: { "ticket_id": {{ticket_id}} }
+Responses
+Status: 200 - Ticket Status - Success
+Schema
+Response Example
+ {
+rsCode:	
+<any>
+result:	
+ {
+payment_uri:	
+string
+Default: https://panel.azkiloan.com/payment?ticketId=PJQPHFwN1AM6EUAJ
+ticket_id:	
+string
+Default: PJQPHFwN1AM6EUAJ
+}
+}
+Verify Ticket
+Ticket status types are as follows:
+
+1 (Created)
+2 (Verified)
+3 (Reversed)
+4 (Failed)
+5 (Canceled)
+6 (Settled)
+7 (Expired)
+8 (Done)
+
+/payment/verify
+
+Usage and SDK Samples
+Curl
+Java
+Android
+Obj-C
+JavaScript
+C#
+PHP
+Perl
+Python
+curl -X POST\
+ -H "Authorization: Basic [[basicHash]]"\
+-H "Accept: application/json"\
+-H "Content-Type: text/plain"\
+"https://api.azkiloan.com/payment/verify"
+Parameters
+Header parameters
+Name	Description
+Signature*	
+String
+Required
+MerchantId*	
+String
+Required
+Body parameters
+Name	Description
+body *	
+string
+example: { "ticket_id": {{ticket_id}} }
+Responses
+Status: 200 - Ticket Verify - Success
+Schema
+Response Example
+ {
+rsCode:	
+<any>
+result:	
+ {
+payment_uri:	
+string
+Default: https://panel.azkiloan.com/payment?ticketId=PJQPHFwN1AM6EUAJ
+ticket_id:	
+string
+Default: PJQPHFwN1AM6EUAJ
+}
+}
+Status: 500 - Ticket Verify - Unverifiable
+Schema
+Response Example
+ {
+rsCode:	
+integer
+Default: 28
+message:	
+string
+Default: Ticket status is not valid for verifying.
+}
+Suggestions, contact, support and error reporting;
+
+Information URL: https://azkivam.com
+Contact Info: office@azkivam.com
+All rights reserved
+http://apache.org/licenses/LICENSE-2.0.html
+
+
+
+
+
+
+
+
+
+اطلاعات کلی
+API Endpoint
+
+    https://api.azkivam.com/
+  
+در این مستند به معرفی مکانیزم ارتباطی با درگاه ازکی‌وام پرداخته می‌شود. در حال حاضر نسخه‌ی API ۱.۰.۰ است. برای بارگیری فایل Postman مربوط به API روی اینجا کلیک کنید.
+
+برای دانلود پلاگین پرداخت ووکامرس می‌توانید از این لینک استفاده کنید.
+
+برای دانلود پلاگین پرداخت پرستاشاپ ۱.۷ می‌توانید از این لینک استفاده کنید.
+
+احراز هویت با نام کاربری و رمز عبور
+فروشگاه برای استفاده از درگاه پرداخت ازکی‌وام باید در ابتدا password و username را از شرکت ازکی‌وام دریافت کند.
+
+در تمام درخواست‌هایی که فروشگاه به درگاه پرداخت ازکی‌وام ارسال می‌کنند، باید فیلد Authorization را در Header درخواست قرار دهد.
+
+username شناسه‌ی فروشگاه نزد ازکی‌وام است که از سمت ازکی‌وام باید در اختیار فروشگاه قرار داده شود.
+
+password رمز عبور کاربر است که از سمت ازکی وام در اختیار کاربر قرار می گیرد.
+
+    
+
+curl --location 'https://api.azkivam.com/auth/authenticate' \
+--header 'Content-Type: application/json' \
+--data '{
+    "username": "merchant",
+    "password": "123456"
+}'
+  
+مثال واقعی با cURL
+
+
+
+
+
+
+
+
+
+
+
+# Authenticate Response:
+    
+
+{
+        "accessToken": "OiJIUzUxMiJ9.eyJzdWIiOiJBY2Nlc3NUb2tlbiIsImlzcyI6ImlyLmF6a2kubG9hbiIsImV4cCI6MTc2Mjk2MzU1NywidXNlcklkIjoyNjc3LCJpYXQiOjE3NjI5NTYzNTd9.fWG8qz5vBl7fhIPsM2Pm9y1DLxIF6EmUKBTcQOX0wF-ysulfZHVUi8dsqdYeAFI880xGPNpjuKD6NJSw2PSKZg",
+        "refreshToken": "eyJzdWIiOiJSZWZyZXNoVG9rZW4iLCJpc3MiOiJpci5hemtpLmxvYW4iLCJleHAiOjE3NjMwNDI3NTcsInVzZXJJZCI6MjY3NywiaWF0IjoxNzYyOTU2MzU3fQ.EloFHrjplfepxAsHNzXrxl7b8eUHPeNHxgrE1LdEKmXw9AH6R8Hs7o8hM7aGBDwAZ9sDv5aiKrSEclqfz1dd8Q",
+        "source": null
+}
+    
+
+  
+  
+پاسخ این سرویس شامل accessToken میشود
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Reverse Ticket API :
+    
+
+curl --location 'https://api.azkivam.com/payment/reverse' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJBY2Nlc3NUb2tlbiIsImlzcyI6ImlyLmF6a2kubG9hbiIsImV4cCI6MTc2Mjk2Mjc2OSwidXNlcklkIjoyNjc3LCJpYXQiOjE3NjI5NTU1Njl9.11dePD3WsOx8tmHi0khqdgeZzUQs8OtB57I3VTrppY6s9GezWPUSxEmEHGNrDuJyDkvYC9xdYdFOxy-nomMzgw' \
+--data '{
+    "ticket_id": "ticket_id",
+    "provider_id": 123456,
+    "reason": "regret"
+}'
+    
+
+  
+  
+accessToken را در Header برای درخواست های درگاه ارسال کنید
+
+برای مثال در درخواست برگشت :
+
+accessToken را در Header به درخواست های درگاه اضافه کنید .
+
+احراز هویت با امضای دیجیتال
+فروشگاه برای استفاده از درگاه پرداخت ازکی‌وام باید در ابتدا ApiKey و MerchantId را از شرکت ازکی‌وام دریافت کند.
+
+در تمام درخواست‌هایی که فروشگاه به درگاه پرداخت ازکی‌وام ارسال می‌کنند، باید دو فیلد MerchantId و Signature را در Header درخواست قرار دهد.
+
+MerchantId شناسه‌ی فروشگاه نزد ازکی‌وام است که از سمت ازکی‌وام باید در اختیار فروشگاه قرار داده شود.
+
+Signature یا امضا، یک رشته Hex است که نحوه ساختن آن در ادامه شرح داده می شود.
+
+برای ساخت امضا، فروشگاه ابتدا رشته‌ای مشابه plainSignature ایجاد می‌کند:
+
+subUrl: مسیر نسبی فراخوانی سرویس مورد نظر است. برای مثال، برای ساخت تیکت پرداخت، بایستی این مقدار برابر با payment/purchase/ باشد.
+
+timestamp: این مقدار بیان کننده‌ی زمان ارسال درخواست و به فرمت UNIX Epoch است و بایستی بر اساس زمان ارسال‌کننده‌ی درخواست پر شود.
+
+requestMethod: نوع متد سرویسی است که بایستی فراخوانی شود. برای نمونه، برای ساخت تیکت پرداخت، این مقدار POST است.
+
+ApiKey: همان مقداری است که ازکی‌وام در اختیار فروشگاه قرار داده است.
+
+plainSignature = /payment/purchase#1631096355#POST#cdba66e9df71233fc1b88a077d75f3c94b626961a412bf7a1e4a87a0495b601d
+نمونه‌ای از این رشته را در تصویر مقابل می‌بینید. در نهایت رشته‌ی ایجاد شده با استفاده از الگوریتم رمزنگاری AES رمز می‌شود و خروجی نهایی در قالب HEX به عنوان امضا Signature در Header درخواست قرار داده می‌شود.
+
+مشخصات رمزنگاری:
+
+الگوریتم: AES/CBC/PKCS7
+
+بردار اولیه (IV): تمام صفر به طول ۱۶
+
+کلید رمزنگاری: ApiKey
+
+
+public String encrypt(byte[] plainSignature, String apiKey) throws Exception {
+  byte[] keyBytes = Hex.decodeHex(apiKey);
+  SecretKey secret =new SecretKeySpec(keyBytes, "AES");
+  byte[] iv = new byte[16];
+
+  Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+  cipher.init(Cipher.ENCRYPT_MODE, secret, new IvParameterSpec(iv));
+  return Hex.encodeHexString(cipher.doFinal(plainSignature));
+}
+  
+در بخش روبه‌رو، یک نمونه پیاده‌سازی به زبان جاوا دیده می‌شود.
+
+چرخه‌ی حیات پرداخت
+برای انجام یک پرداخت، فروشگاه با فراخوانی سرویس‌های متناظر، یک تیکت پرداخت را می‌سازد. این تیکت دارای چرخه‌ی عمر زیر است.
+
+Azkivam
+
+همان‌طوری که در نمودار دیده می‌شود، یک تیکت ممکن است در وضعیت‌های مختلفی قرار گیرد، از این رو به شرح این وضعیت‌ها می‌پردازیم
+
+Created: این حالت، اولین حالتی است که تیکت بعد از ساخته شدن در آن قرار می‌گیرد و تنها حالتی است که تیکت در آن قابلیت پرداخت دارد.
+
+Canceled: تیکت ایجاد شده هم می‌تواند توسط کاربر (با انتخاب گزینه برگشت) و هم توسط فروشگاه لغو شود.
+
+Failed: اگر کاربر در زمان پرداخت با هر خطایی (خطاهایی مانند عدم تطبیق تیکت و کاربر) روبه‌رو شود، تیکت در این وضعیت قرار می‌گیرد.
+
+Expired: اگر پس از سپری شدن مدت زمان تعیین شده (در حال حاضر ۱۰ دقیقه)، هیچ عملیاتی (پرداخت، لغو یا خطا) بر روی تیکت انجام نشود، تیکت به وضعیت منقضی شده وارد می‌شود.
+
+Done: تیکت بعد از پرداخت موفق وارد این مرحله می‌شود. تیکت در این وضعیت قابلیت برگشت دارد و هنوز ثبت نهایی نشده است.
+
+Verified: فروشگاه بعد از انجام موفق تراکنش، بایستی تراکنش را تأیید کند. تراکنش در این وضعیت (مشابه حالت Done) قابلیت برگشت دارد.
+
+Reversed: فروشگاه می‌تواند به هر دلیلی تیکت پرداخت شده (با وضعیت Done یا Verified) را برگشت بزند. در این صورت اعتبار کسر شده از کاربر به حساب وی بازگشت داده می‌شود.
+
+Settled: اگر تیکت پرداخت شده پس از مدتی معین برگشت زده نشود، وارد این وضعیت می‌شود. در این وضعیت تیکت ثبت نهایی شده است و دیگر قابل برگشت نیست. زمان وارد شدن به این مرحله ممکن است با توجه به فروشگاه‌ها، آیتم‌های فروشی و تامین‌کننده‌های مالی مختلف متغیر باشد.
+
+درخواست‌ها
+در این بخش به معرفی سرویس‌های مختلف پرداخته می‌شود. با کلیک روی نام هر درخواست می‌توانید جزئیات هر درخواست را مشاهده کنید.
+
+ساخت تیکت
+# Create Ticket Request: 
+
+{
+    "amount": 150000,
+    "redirect_uri": "https://redirect-uri",
+    "fallback_uri": "https://fallback-uri",
+    "provider_id": 127519873045,
+    "mobile_number": "09123456789",
+    "merchant_id": "2",
+    "items": [
+        {
+            "name": "کالای شماره ۱",
+            "count": 3,
+            "amount": 50000,
+            "url": "https://merchant-website/items/1"
+        }
+    ]
+}
+  
+نخستین مرحله برای استفاده از درگاه پرداخت، ساخت تیکت است. در هنگام ساخت تیکت، در بدنه‌ی درخواست باید موارد زیر ارسال شود:
+
+amount: مبلغ خرید به ریال
+
+redirect_uri: آدرسی که کاربر پس از پرداخت موفق باید به آنجا بازگردانده ‌شود.
+
+fallback_uri: آدرسی که کاربر پس از پرداخت ناموفق باید به آنجا بازگردانده ‌شود.
+
+provider_id: یک رشته عددی تصادفی
+
+mobile_number: شماره موبایل کاربری که قصد پرداخت دارد
+
+merchant_id: شناسه‌ی فروشگاه
+
+items: لیستی از آیتم‌های خرید که برای هر آیتم نام، مبلغ، تعداد و لینک باید مشخص شود. (جمع مبلغ آیتم‌ها می‌بایست با مبلغ فاکتور برابر شود)
+
+# Create Ticket Response:
+
+{
+    "rsCode": 0,
+    "result": {
+        "payment_uri": "https://dev.azkivam.com/payment?ticketId=XXXXyyyyZZZZdddd",
+        "ticket_id": "XXXXyyyyZZZZdddd"
+    }
+}
+    
+در ادامه‌، پاسخی شامل دو مورد زیر به فروشگاه برگردانده می‌شود.
+
+payment_uri: آدرس یکتای پرداخت
+
+ticket_id: شناسه پرداخت
+
+پس از دریافت پاسخ موفق، فروشگاه باید کاربر را به آدرس payment_uri هدایت کند. همچنین فروشگاه باید شناسه پرداخت را برای درخواست‌های بعدی نگه دارد. در شکل زیر روند یک تراکنش پرداخت موفق آورده شده است.
+
+Azkivam
+
+در صورتی‌که پرداخت کاربر به صورت موفق انجام شود، کاربر به آدرس payment_uri که توسط فروشگاه تعیین شده است، بازگردانده می‌شود. در غیر این‌صورت (ناموفق بودن یا لغو پرداخت)، کاربر به آدرس fallback_uri بازگردانده می‌شود.
+
+تأیید تیکت
+بعد از انجام موفق تراکنش، لازم است تا تراکنش توسط فروشگاه تأیید شود. در غیر این‌صورت و پس از گذشت زمانی مشخص ، تراکنش برگشت خورده و اعتبار کسر شده به حساب کاربر برگشت داده می‌شود.
+
+استعلام تیکت
+پس از بازگشت از درگاه پرداخت، فروشگاه باید درخواست وضعیت تیکت (Ticket Status) را فراخوانی کند و بر اساس وضعیت پرداخت دریافتی از سمت ازکی‌وام اقدامات مقتضی را انجام دهد.
+
+برگشت تیکت
+فروشگاه می‌تواند پرداخت‌های موفق را با استفاده از درخواست برگشت (Reverse Ticket)، برگشت بزند. در این حالت اعتبار کسر شده از کاربر به حساب وی برگشت داده خواهد شد.
+
+لغو تیکت
+تا زمانی که تیکت در وضعیت در حال پرداخت قرار دارد، فروشگاه می‌تواند با استفاده از درخواست لغو تیکت (Cancel Ticket) آن را لغو کند.
+
+
+
+{
+	"info": {
+		"_postman_id": "649fb6b5-669a-48dd-96c5-924d61ef7f4c",
+		"name": "Merchant API with user/pass",
+		"description": "It consist of following requests\n* Create a Payment Ticket\n* Reverse Payment Ticket\n* Cancel payment Ticket\n* Verify payment Ticket\n* Get Payment Ticket Status\n\n\nResponse Rs Codes\n* 0 (Success)\n* 1 (Internal Server Error)\n* 2 (Resource Not Found)\n* 4 (Malformed Data)\n* 5 (Data Not Found)\n* 15 (Access Denied)\n* 16 (Ticket Already Reversed)\n* 17 (Ticket Expired)\n* 18 (Signature Invalid)\n* 19 (Ticket Not in Payable State)\n* 20 (Ticket Customer Mismatch)\n* 28 (Ticket Already Verified)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "5482232",
+		"_collection_link": "https://solar-crescent-407649.postman.co/workspace/Azki-Workspace~46f9fa7d-f532-4cb2-8952-c7f3a7bf90ea/collection/5482232-649fb6b5-669a-48dd-96c5-924d61ef7f4c?action=share&source=collection_link&creator=5482232"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = JSON.parse(responseBody)",
+							"",
+							"pm.collectionVariables.set('access_token', jsonData.result.accessToken)",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Origin",
+						"value": "localhost:8080",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\": \"{{username}}\",\n    \"password\": \"{{password}}\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/auth/authenticate",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"auth",
+						"authenticate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Create Ticket",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const body = JSON.parse(responseBody)",
+							"",
+							"if (body.rsCode === 0) {",
+							"    pm.collectionVariables.set('ticket_id', body.result.ticket_id)",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"amount\": 50000,\r\n    \"redirect_uri\": \"https://www.redirecturi.com\",\r\n    \"fallback_uri\": \"https://www.fallbackuri.com\",\r\n    \"provider_id\": {{provider_id}},\r\n    \"mobile_number\": \"09120000000\",\r\n    \"merchant_id\": {{merchant_id}},\r\n    \"items\": [\r\n        {\r\n            \"name\": \"product1name\",\r\n            \"count\": 1,\r\n            \"amount\": 10000,\r\n            \"url\": \"https://www.producturi.com\"\r\n        },\r\n        {\r\n            \"name\": \"product2name\",\r\n            \"count\": 2,\r\n            \"amount\": 20000,\r\n            \"url\": \"https://www.product2uri.com\"\r\n        },\r\n        {\r\n            \"name\": \"additions\",\r\n            \"count\": 1,\r\n            \"amount\": 1000\r\n        },\r\n        {\r\n            \"name\": \"deductions\",\r\n            \"count\": 1,\r\n            \"amount\": -1000\r\n        }\r\n    ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/purchase",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"purchase"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Create Ticket",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"amount\": 150000,\r\n    \"redirect_uri\": \"https://redirect-uri.ir\",\r\n    \"fallback_uri\": \"https://fallback-uri.ir\",\r\n    \"provider_id\": {{provider_id}},\r\n    \"mobile_number\": \"09198194987\",\r\n    \"merchant_id\": {{merchant_id}},\r\n    \"items\": [\r\n        {\r\n            \"name\": \"Item 1\",\r\n            \"count\": 1,\r\n            \"amount\": 50000,\r\n            \"url\": \"http://shop.com/items/1\"\r\n        },\r\n        {\r\n            \"name\": \"Item 2\",\r\n            \"count\": 5,\r\n            \"amount\": 20000,\r\n            \"url\": \"http://google.com/items/2\"\r\n        }\r\n    ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/purchase",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"purchase"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"payment_uri\": \"https://dev.azkivam.com/payment?ticketId=PJQPHFwN1AM6EUAJ\",\n        \"ticket_id\": \"PJQPHFwN1AM6EUAJ\"\n    }\n}"
+				}
+			]
+		},
+		{
+			"name": "Verify Ticket",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticket_id\": \"FrRlmE79OwkybdMg\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/verify",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"verify"
+					]
+				},
+				"description": "Ticket status types are as follows:\n* 1 (Created)\n* 2 (Done)\n* 3 (Reversed)\n* 4 (Failed)\n* 5 (Canceled)\n* 6 (Settled)"
+			},
+			"response": [
+				{
+					"name": "Ticket Verify - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/verify",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"verify"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 22 Sep 2021 11:48:38 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"rsCode\": 0,\n        \"ticket_id\": \"ZdpurzdauzgVc8kp\",\n        \"status\": 2\n    }\n}"
+				},
+				{
+					"name": "Ticket Verify - Unverifiable",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/verify",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"verify"
+							]
+						}
+					},
+					"status": "Internal Server Error",
+					"code": 500,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Wed, 22 Sep 2021 11:48:59 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "67"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 28,\n    \"message\": \"Ticket status is not valid for verifying.\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Cancel Ticket",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticketId\": {{ticket_id}}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/cancel",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"cancel"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "Cancel Ticket - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticketId\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"cancel"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:16 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"fallbackUri\": \"https://fallback-uri.ir\"\n    }\n}"
+				},
+				{
+					"name": "Cancel Ticket - Not found",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticketId\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"cancel"
+							]
+						}
+					},
+					"status": "Not Found",
+					"code": 404,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:31:25 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Content-Length",
+							"value": "25"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 2,\n    \"message\": \"\"\n}"
+				}
+			]
+		},
+		{
+			"name": "Ticket Status",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "MerchantId",
+						"value": "{{merchant_id}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"ticket_id\": \"dlzC2SXt53rp1dYb\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/payment/status",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"payment",
+						"status"
+					]
+				},
+				"description": "Ticket status types are as follows:\n* 1 (Created)\n* 2 (Done)\n* 3 (Reversed)\n* 4 (Failed)\n* 5 (Canceled)\n* 6 (Settled)"
+			},
+			"response": [
+				{
+					"name": "Ticket Status - Success",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Signature",
+								"value": "{{signature}}",
+								"type": "text"
+							},
+							{
+								"key": "MerchantId",
+								"value": "{{merchant_id}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"ticket_id\": \"{{ticket_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payment/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payment",
+								"status"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Server",
+							"value": "nginx/1.14.2"
+						},
+						{
+							"key": "Date",
+							"value": "Mon, 06 Sep 2021 07:30:11 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET, POST, PUT, DELETE, OPTIONS"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "authorization, content-type, xsrf-token"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "xsrf-token"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"rsCode\": 0,\n    \"result\": {\n        \"rsCode\": 0,\n        \"status\": 1,\n        \"ticket_id\": \"PJQPHFwN1AM6EUAJ\"\n    }\n}"
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "merchant_id",
+			"value": ""
+		},
+		{
+			"key": "username",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "baseUrl",
+			"value": "https://api.azkiloan.com"
+		},
+		{
+			"key": "provider_id",
+			"value": "123456"
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "ticket_id",
+			"value": ""
+		}
+	]
+}

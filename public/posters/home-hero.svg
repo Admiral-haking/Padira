@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" role="img" aria-label="کیف، کفش و پوشاک برند">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF8F3"/>
+      <stop offset="1" stop-color="#F3EBDD"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="600" fill="url(#bg)"/>
+
+  <!-- دکور: حلقه‌ها و لکه‌های محو در حاشیه (خارج از ناحیه امن برش) -->
+  <circle cx="140" cy="500" r="300" fill="#C2410C" opacity="0.06"/>
+  <circle cx="110" cy="90" r="170" fill="#D97706" opacity="0.08"/>
+  <circle cx="1520" cy="120" r="200" fill="#3F6212" opacity="0.05"/>
+  <circle cx="1480" cy="540" r="150" fill="#C2410C" opacity="0.05"/>
+  <circle cx="1330" cy="300" r="80" fill="none" stroke="#D97706" stroke-opacity="0.2" stroke-width="2"/>
+
+  <!-- آیکون خطی کفش -->
+  <g transform="translate(400 280)" stroke="#1F1B16" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <path d="M0 70 q0 -46 40 -54 q46 -9 72 -35 q12 -12 26 -2 l116 72 q70 18 70 54 v11 h-324 z"/>
+    <path d="M140 -12 l16 21 M175 9 l16 19" stroke="#C2410C"/>
+  </g>
+  <circle cx="565" cy="200" r="46" fill="none" stroke="#C2410C" stroke-opacity="0.25" stroke-width="2"/>
+
+  <!-- متن اصلی (داخل ناحیه امن ۳۰۰ تا ۱۳۰۰) -->
+  <g font-family="Vazirmatn, 'IRANSans', 'Segoe UI', Tahoma, sans-serif" direction="rtl">
+    <text x="1280" y="235" text-anchor="start" font-size="64" font-weight="800" fill="#1F1B16">کیف، کفش و پوشاک برند</text>
+    <text x="1280" y="308" text-anchor="start" font-size="29" fill="#57534E">ضمانت اصالت کالا، ارسال سریع به سراسر کشور</text>
+    <g>
+      <rect x="1010" y="358" width="270" height="62" rx="31" fill="#C2410C"/>
+      <text x="1145" y="399" text-anchor="middle" font-size="27" font-weight="700" fill="#FFFFFF">مشاهده فروشگاه</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,73 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/voice-gateway/node_modules
+/voice-gateway/dist
+/voice-gateway/.env
+/voice-gateway/.env.*
+!/voice-gateway/.env.example
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.next.incomplete.*/
+# quarantined build dirs kept while debugging a broken compile
+/.next.broken-*/
+/out/
+
+# production
+/build
+
+# Secrets are supplied by the runtime, never by Git.
+.env
+.env.*
+!.env.example
+scripts/gsc-key.json
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.bak
+*.bak.*
+*.backup
+##*
+
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+app.zip
+
+# one-off script bundle
+.snapp-repair.cjs
+
+# Stray build artifacts inside src (esbuild scratch output)
+src/**/dist/
+
+# Local preview harness state (see .claude/dev-local.sh)
+.claude/worktrees/
+
+# Windows binaries are never served from the repo — they bloat clones and
+# GitHub rejects anything over 100MB. Ship installers as release assets or place
+# them on the server out of band.
+*.exe
+*.msi

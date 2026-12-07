@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#050505" />
+    <title>تعداد درخواست ها زیاد است | پادیرا</title>
+    <style>
+      @font-face {
+        font-family: Peyda;
+        src: url("/fonts/Peyda-Regular.woff2") format("woff2");
+        font-display: swap;
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: Peyda;
+        src: url("/fonts/Peyda-Bold.woff2") format("woff2");
+        font-display: swap;
+        font-weight: 800;
+      }
+
+      :root {
+        --bg: #050505;
+        --accent: #ff1744;
+        --accent-2: #ff8a00;
+        --paper: #fff1f2;
+        --text: #f8fafc;
+        --muted: rgba(255, 228, 232, 0.75);
+        --line: rgba(255, 23, 68, 0.35);
+        --line-hot: rgba(255, 106, 0, 0.42);
+        --glass: rgba(24, 6, 10, 0.72);
+        --shadow: rgba(0, 0, 0, 0.82);
+        --glow: rgba(255, 23, 68, 0.5);
+        --glow-2: rgba(255, 106, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: var(--bg);
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        font-family: Peyda, Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+        background:
+          radial-gradient(circle at 13% 17%, rgba(255, 23, 68, 0.3), transparent 28rem),
+          radial-gradient(circle at 88% 10%, rgba(255, 106, 0, 0.2), transparent 26rem),
+          radial-gradient(circle at 44% 96%, rgba(255, 0, 61, 0.2), transparent 28rem),
+          linear-gradient(145deg, #050505 0%, #140307 48%, #050505 100%);
+        overflow-x: hidden;
+      }
+
+      body::before,
+      body::after {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        content: "";
+      }
+
+      body::before {
+        opacity: 0.24;
+        background-image:
+          linear-gradient(rgba(255, 23, 68, 0.14) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 23, 68, 0.14) 1px, transparent 1px);
+        background-size: 42px 42px;
+        mask-image: radial-gradient(circle at center, #000 0%, transparent 72%);
+        animation: grid-drift 18s linear infinite;
+      }
+
+      body::after {
+        opacity: 0.22;
+        background:
+          linear-gradient(115deg, transparent 0 44%, rgba(255, 23, 68, 0.46) 50%, transparent 56% 100%);
+        transform: translateX(-80%);
+        animation: light-sweep 7s ease-in-out infinite;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .page::before {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.045) 0,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 5px
+          );
+        content: "";
+        mix-blend-mode: screen;
+        opacity: 0.32;
+      }
+
+      .shell {
+        position: relative;
+        display: grid;
+        width: min(1120px, 100%);
+        min-height: min(760px, calc(100vh - 56px));
+        grid-template-columns: minmax(0, 1.04fr) minmax(310px, 0.96fr);
+        gap: 26px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 42px;
+        background:
+          linear-gradient(135deg, rgba(255, 23, 68, 0.16), rgba(255, 106, 0, 0.07) 34%, rgba(7, 7, 7, 0.9) 72%),
+          rgba(8, 8, 8, 0.92);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+          0 0 36px rgba(255, 23, 68, 0.18),
+          0 32px 110px var(--shadow);
+        isolation: isolate;
+      }
+
+      .shell::before {
+        position: absolute;
+        inset: -22% auto auto -16%;
+        width: 470px;
+        height: 470px;
+        border-radius: 999px;
+        background: rgba(255, 23, 68, 0.24);
+        filter: blur(10px);
+        content: "";
+      }
+
+      .shell::after {
+        position: absolute;
+        right: -90px;
+        bottom: -120px;
+        width: 340px;
+        height: 340px;
+        border: 1px solid rgba(255, 106, 0, 0.24);
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(255, 23, 68, 0.22), transparent 65%);
+        content: "";
+      }
+
+      .copy,
+      .visual {
+        position: relative;
+        z-index: 1;
+      }
+
+      .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(28px, 6vw, 72px);
+      }
+
+      .brand {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 34px;
+        padding: 9px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 23, 68, 0.08);
+        color: var(--muted);
+        font-size: 0.94rem;
+        letter-spacing: -0.01em;
+        box-shadow: 0 0 24px rgba(255, 23, 68, 0.12);
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        box-shadow: 0 0 22px var(--glow);
+        color: #fff;
+        font-weight: 900;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        width: fit-content;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        color: var(--paper);
+        font-size: 0.98rem;
+        font-weight: 800;
+        text-shadow: 0 0 18px var(--glow);
+      }
+
+      .eyebrow::before {
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent-2), var(--accent));
+        box-shadow: 0 0 28px var(--glow-2);
+        content: "";
+      }
+
+      h1 {
+        max-width: 700px;
+        margin: 0;
+        font-size: clamp(2.45rem, 7vw, 5.65rem);
+        font-weight: 950;
+        letter-spacing: -0.075em;
+        line-height: 0.96;
+        color: #fff;
+        text-shadow:
+          0 0 1px #fff,
+          0 0 18px rgba(255, 23, 68, 0.42),
+          0 0 46px rgba(255, 0, 61, 0.28);
+        text-wrap: balance;
+      }
+
+      .lead {
+        max-width: 620px;
+        margin: 24px 0 0;
+        color: var(--muted);
+        font-size: clamp(1.05rem, 2vw, 1.34rem);
+        line-height: 2.05;
+      }
+
+      .note {
+        max-width: 620px;
+        margin: 20px 0 0;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: rgba(255, 23, 68, 0.075);
+        color: rgba(255, 241, 242, 0.9);
+        line-height: 1.9;
+        box-shadow: 0 0 28px rgba(255, 23, 68, 0.09) inset;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 20px;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 900;
+        text-decoration: none;
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+      }
+
+      .button-primary {
+        background: linear-gradient(135deg, var(--accent-2), var(--accent));
+        color: #fff;
+        box-shadow:
+          0 0 22px rgba(255, 23, 68, 0.38),
+          0 16px 40px rgba(255, 0, 61, 0.24);
+      }
+
+      .button-ghost {
+        border: 1px solid var(--line);
+        background: rgba(255, 23, 68, 0.08);
+        box-shadow: 0 0 22px rgba(255, 23, 68, 0.08) inset;
+      }
+
+      .button-ghost:hover {
+        border-color: rgba(255, 106, 0, 0.62);
+        box-shadow: 0 0 30px rgba(255, 23, 68, 0.16);
+      }
+
+      .retry-form {
+        margin: 0;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .chip {
+        border: 1px solid rgba(255, 23, 68, 0.28);
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: rgba(255, 23, 68, 0.075);
+        color: var(--muted);
+        font-size: 0.88rem;
+        box-shadow: 0 0 18px rgba(255, 23, 68, 0.08);
+      }
+
+      .visual {
+        display: grid;
+        min-height: 620px;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .orb {
+        position: relative;
+        display: grid;
+        width: min(420px, 78vw);
+        aspect-ratio: 1;
+        place-items: center;
+      }
+
+      .orb::before,
+      .orb::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgba(255, 23, 68, 0.32);
+        border-radius: 38% 62% 64% 36% / 48% 40% 60% 52%;
+        background:
+          radial-gradient(circle at 35% 25%, rgba(255, 106, 0, 0.18), transparent 26%),
+          radial-gradient(circle at center, rgba(255, 23, 68, 0.06), transparent 68%);
+        box-shadow: 0 0 46px rgba(255, 23, 68, 0.14);
+        content: "";
+        animation: morph 8s ease-in-out infinite;
+      }
+
+      .orb::after {
+        inset: 28px;
+        border-color: rgba(255, 106, 0, 0.34);
+        animation-duration: 10s;
+        animation-direction: reverse;
+      }
+
+      .status-card {
+        position: relative;
+        display: grid;
+        width: min(310px, 70vw);
+        aspect-ratio: 1;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 42px;
+        background:
+          radial-gradient(circle at 25% 18%, rgba(255, 106, 0, 0.22), transparent 36%),
+          linear-gradient(150deg, rgba(255, 23, 68, 0.18), rgba(8, 8, 8, 0.82));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          inset 0 0 54px rgba(255, 0, 61, 0.1),
+          0 0 48px rgba(255, 23, 68, 0.22),
+          0 24px 70px rgba(0, 0, 0, 0.42);
+        animation: float-main 5.5s ease-in-out infinite;
+      }
+
+      .code {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: inline-block;
+        overflow: hidden;
+        border-radius: 999px;
+        padding: 8px 13px;
+        border: 1px solid rgba(255, 23, 68, 0.32);
+        background: rgba(8, 8, 8, 0.72);
+        color: #fff;
+        font-size: 0.86rem;
+        font-weight: 950;
+        direction: ltr;
+        letter-spacing: 0.08em;
+        text-shadow: 0 0 12px rgba(255, 23, 68, 0.8);
+        box-shadow: 0 0 24px rgba(255, 23, 68, 0.18);
+      }
+
+      .code::before,
+      .code::after {
+        position: absolute;
+        inset: 8px 13px;
+        pointer-events: none;
+        content: attr(data-code);
+        opacity: 0.55;
+      }
+
+      .code::before {
+        color: #ff6a00;
+        transform: translateX(1px);
+        animation: glitch-a 2.7s infinite steps(2, end);
+      }
+
+      .code::after {
+        color: #ff1744;
+        transform: translateX(-1px);
+        animation: glitch-b 3.1s infinite steps(2, end);
+      }
+
+      .hero-icon {
+        width: 72%;
+        color: var(--paper);
+        filter:
+          drop-shadow(0 0 12px rgba(255, 255, 255, 0.16))
+          drop-shadow(0 0 28px rgba(255, 23, 68, 0.45))
+          drop-shadow(0 24px 24px rgba(0, 0, 0, 0.32));
+      }
+
+      .svg-soft {
+        fill: rgba(255, 23, 68, 0.18);
+      }
+
+      .svg-fill {
+        fill: var(--accent-2);
+        filter: drop-shadow(0 0 12px rgba(255, 106, 0, 0.55));
+      }
+
+      .svg-line {
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 10;
+      }
+
+      .sticker {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 132px;
+        border: 1px solid rgba(255, 23, 68, 0.36);
+        border-radius: 18px;
+        padding: 11px 13px;
+        background: rgba(11, 11, 11, 0.76);
+        box-shadow:
+          0 0 24px rgba(255, 23, 68, 0.16),
+          0 18px 36px rgba(0, 0, 0, 0.32);
+        color: var(--paper);
+        font-size: 0.9rem;
+        font-weight: 850;
+        backdrop-filter: blur(18px);
+        animation: sticker-float 4.8s ease-in-out infinite;
+      }
+
+      .sticker svg {
+        width: 26px;
+        height: 26px;
+        flex: 0 0 auto;
+        fill: rgba(255, 106, 0, 0.24);
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.4;
+        filter: drop-shadow(0 0 10px rgba(255, 23, 68, 0.5));
+      }
+
+      .sticker-1 {
+        top: 10%;
+        right: 3%;
+      }
+
+      .sticker-2 {
+        bottom: 16%;
+        right: 0;
+        animation-delay: -1.6s;
+      }
+
+      .sticker-3 {
+        bottom: 6%;
+        left: 4%;
+        animation-delay: -3s;
+      }
+
+      .challenge-card,
+      .js-check {
+        position: relative;
+        z-index: 2;
+        width: min(420px, 100%);
+        margin: 22px auto 0;
+        border: 1px solid rgba(255, 106, 0, 0.44);
+        border-radius: 26px;
+        padding: 18px;
+        background:
+          linear-gradient(135deg, rgba(255, 23, 68, 0.14), rgba(255, 106, 0, 0.07)),
+          rgba(9, 9, 9, 0.82);
+        box-shadow:
+          0 0 36px rgba(255, 23, 68, 0.16),
+          0 22px 50px rgba(0, 0, 0, 0.34);
+      }
+
+      .challenge-label {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--paper);
+        font-weight: 950;
+      }
+
+      .challenge-slot {
+        display: grid;
+        min-height: 80px;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .challenge-slot-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        min-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .loader {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .loader span {
+        width: 13px;
+        height: 13px;
+        border-radius: 999px;
+        background: var(--accent-2);
+        box-shadow: 0 0 24px rgba(255, 106, 0, 0.72);
+        animation: pulse 900ms ease-in-out infinite;
+      }
+
+      .loader span:nth-child(2) {
+        animation-delay: 150ms;
+      }
+
+      .loader span:nth-child(3) {
+        animation-delay: 300ms;
+      }
+
+      .js-check p {
+        margin: 0;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .meta {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        width: min(1120px, 100%);
+        margin-top: 16px;
+      }
+
+      .meta-item {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px 14px;
+        background: rgba(12, 12, 12, 0.72);
+        color: var(--muted);
+        box-shadow: 0 0 22px rgba(255, 23, 68, 0.08) inset;
+      }
+
+      .meta-item span {
+        display: block;
+        margin-bottom: 4px;
+        color: rgba(255, 241, 242, 0.82);
+        font-size: 0.78rem;
+      }
+
+      .meta-item b {
+        display: block;
+        overflow: hidden;
+        font-size: 0.88rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      @keyframes grid-drift {
+        to {
+          background-position: 44px 44px;
+        }
+      }
+
+      @keyframes light-sweep {
+        0%,
+        38% {
+          transform: translateX(-80%);
+        }
+        68%,
+        100% {
+          transform: translateX(80%);
+        }
+      }
+
+      @keyframes morph {
+        0%,
+        100% {
+          border-radius: 38% 62% 64% 36% / 48% 40% 60% 52%;
+          transform: rotate(0deg) scale(1);
+        }
+        50% {
+          border-radius: 62% 38% 42% 58% / 38% 62% 38% 62%;
+          transform: rotate(8deg) scale(1.035);
+        }
+      }
+
+      @keyframes float-main {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-14px) rotate(1deg);
+        }
+      }
+
+      @keyframes sticker-float {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) rotate(-1deg);
+        }
+        50% {
+          transform: translate3d(0, -12px, 0) rotate(2deg);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: translateY(0) scale(0.78);
+          opacity: 0.5;
+        }
+        50% {
+          transform: translateY(-7px) scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes glitch-a {
+        0%,
+        86%,
+        100% {
+          clip-path: inset(0 0 0 0);
+          opacity: 0;
+        }
+        88% {
+          clip-path: inset(0 0 64% 0);
+          opacity: 0.75;
+        }
+        92% {
+          clip-path: inset(55% 0 0 0);
+          opacity: 0.55;
+        }
+      }
+
+      @keyframes glitch-b {
+        0%,
+        80%,
+        100% {
+          clip-path: inset(0 0 0 0);
+          opacity: 0;
+        }
+        82% {
+          clip-path: inset(28% 0 44% 0);
+          opacity: 0.7;
+        }
+        85% {
+          clip-path: inset(70% 0 0 0);
+          opacity: 0.5;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .page {
+          padding: 18px;
+        }
+
+        .shell {
+          grid-template-columns: 1fr;
+          min-height: auto;
+          border-radius: 30px;
+        }
+
+        .copy {
+          padding: 28px 24px 6px;
+        }
+
+        .brand {
+          margin-bottom: 22px;
+        }
+
+        .visual {
+          min-height: 430px;
+          padding: 8px 18px 30px;
+        }
+
+        .sticker {
+          min-width: 118px;
+          font-size: 0.82rem;
+        }
+
+        .meta {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        h1 {
+          font-size: clamp(2.2rem, 16vw, 4rem);
+        }
+
+        .lead {
+          line-height: 1.9;
+        }
+
+        .actions {
+          flex-direction: column;
+        }
+
+        .button {
+          width: 100%;
+        }
+
+        .sticker-1 {
+          top: 4%;
+          right: -8px;
+        }
+
+        .sticker-2 {
+          right: -8px;
+          bottom: 10%;
+        }
+
+        .sticker-3 {
+          left: -8px;
+          bottom: -2%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 1ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="shell" aria-labelledby="page-title">
+        <div class="copy">
+          <div class="brand" aria-label="پادیرا">
+            <span class="brand-mark">ق</span>
+            <span>فروشگاه پادیرا</span>
+          </div>
+          <span class="eyebrow">خطاهای RateLimit</span>
+          <h1 id="page-title">کمی آهسته تر حرکت کنیم</h1>
+          <p class="lead">در مدت کوتاه درخواست های زیادی ارسال شده است. برای حفظ کیفیت سرویس، چند لحظه صبر کنید و دوباره تلاش کنید.</p>
+          <p class="note">رفرش پشت سر هم، ربات ها یا افزونه های مرورگر می توانند باعث این محدودیت شوند.</p>
+          
+          <div class="actions" aria-label="اقدام های پیشنهادی">
+            <a class="button button-primary" href="/">بازگشت به فروشگاه</a>
+            <form class="retry-form" method="get">
+              <button class="button button-ghost" type="submit">تلاش دوباره</button>
+            </form>
+          </div>
+          <div class="chips" aria-label="وضعیت"><span class="chip">Rate Limit</span><span class="chip">کد 429</span><span class="chip">صبر کوتاه</span></div>
+        </div>
+
+        <div class="visual" aria-hidden="true">
+          <div class="orb">
+            <div class="status-card">
+              <span class="code" data-code="429">429</span>
+              <div class="hero-icon">
+    <svg viewBox="0 0 240 240" aria-hidden="true">
+      <path class="svg-soft" d="M36 164a84 84 0 1 1 168 0c0 14-5 26-14 35H50c-9-9-14-21-14-35Z" />
+      <path class="svg-line" d="M36 164a84 84 0 1 1 168 0c0 14-5 26-14 35H50c-9-9-14-21-14-35Z" />
+      <path class="svg-line" d="M120 164 168 96M69 164h18M153 164h18M77 111l14 14M120 84v22" />
+      <circle class="svg-fill" cx="120" cy="164" r="12" />
+    </svg></div>
+            </div>
+            
+        <div class="sticker sticker-1">
+          
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M9 4h14l6 6v12l-6 6H9l-6-6V10l6-6Z" />
+    <path d="m18 7-9 11h7l-2 7 9-11h-7l2-7Z" />
+  </svg>
+          <span>ترافیک زیاد</span>
+        </div>
+        <div class="sticker sticker-2">
+          
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M9 4h14l6 6v12l-6 6H9l-6-6V10l6-6Z" />
+    <path d="m18 7-9 11h7l-2 7 9-11h-7l2-7Z" />
+  </svg>
+          <span>صف آرام</span>
+        </div>
+        <div class="sticker sticker-3">
+          
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M9 4h14l6 6v12l-6 6H9l-6-6V10l6-6Z" />
+    <path d="m18 7-9 11h7l-2 7 9-11h-7l2-7Z" />
+  </svg>
+          <span>تلاش بعدی</span>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="meta" aria-label="جزئیات فنی خطا">
+        <div class="meta-item"><span>IP</span><b dir="ltr">#IP#</b></div>
+        <div class="meta-item"><span>Request ID</span><b dir="ltr">#REQUEST_ID#</b></div>
+        <div class="meta-item"><span>Domain</span><b dir="ltr">#DOMAIN#</b></div>
+        <div class="meta-item"><span>Server ID</span><b dir="ltr">#SID#</b></div>
+        <div class="meta-item"><span>Error Code</span><b dir="ltr">#ERRCODE#</b></div>
+        <div class="meta-item"><span>Time</span><b dir="ltr">#TIME#</b></div>
+      </aside>
+    </main>
+  </body>
+</html>

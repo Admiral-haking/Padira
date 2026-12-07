@@ -1,0 +1,11 @@
+# Modern baseline so the build stops transpiling/polyfilling Baseline features
+# (Array.prototype.at/flat, Object.hasOwn/fromEntries, String trimStart/End, ...).
+# These versions still cover >97% of users incl. Iranian mobile traffic.
+chrome >= 109
+edge >= 109
+firefox >= 102
+safari >= 15.4
+ios_saf >= 15.4
+and_chr >= 109
+samsung >= 20
+not dead

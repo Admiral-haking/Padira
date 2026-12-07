@@ -1,0 +1,510 @@
+================================================================================
+راهنمای API‌های گروه Product Variant، Product Variant - Creation،
+ContentThemes Theme Values و Order (سرویس OpenAPI دیجی‌کالا)
+================================================================================
+این سند به صورت مستقل و جدا از راهنمای قبلی تهیه شده است.
+پیش‌نیازهای مشترک: scope مربوطه، توکن Bearer، هدر Content-Type: application/json.
+
+================================================================================
+گروه Product Variant (15 اندپوینت) – مدیریت تنوع‌های کالا (SKU)
+================================================================================
+همه نیازمند scope "variant" هستند.
+
+-------------------------------------------------------------------------------
+1. GET /open-api/v1/variants – لیست تنوع‌های فروشنده با فیلترهای پیشرفته
+-------------------------------------------------------------------------------
+پارامترهای query (همه اختیاری):
+  page, size (پیش‌فرض 1 و 50)
+  sort – یکی از: id, product_variant_id, selling_stock, selling_price, marketplace_seller_stock, warehouse_stock, created_at
+  order – asc یا desc
+  search[id] – شناسه تنوع
+  search[ids] – چند شناسه با زیرخط جدا کنید (مثال: "17758_65832")
+  search[shipping_type] – seller, digikala, both
+  search[active] – true/false
+  search[moderation_status] – وضعیت تعدیل محصول مرتبط
+  search[category_ids] – شناسه دسته‌ها با کاما
+  search[buy_box_winner] – product, no_winner, sku, suppressed
+  search[in_competition] – true/false
+  search[search_term] – جستجو در شناسه یا عنوان تنوع/محصول
+  search[price_terms] – شرایط قیمتی (مقدار دقیق نامشخص)
+  search[out_of_stock] – true/false
+  search[archived] – true/false
+  search[selling_channel] – digikala, digistyle, digikala_digistyle, b2b, digikala_b2b, digistyle_b2b, all
+  search[creation_time_from] – datetime میلادی (مثال: 2021-01-21 00:01:00)
+  search[creation_time_to] – datetime میلادی
+  search[seller_product_tags] – برچسب‌های محصول
+  search[nearby_seller_shipment] – true/false (تحویل سه‌ساعته)
+
+پاسخ (۲۰۰): شامل sort_data، pager، و items که هر item دارای:
+  id, image_src, seller_id, main_category_title, category_id, product_id, product_url,
+  product_variant_id, supplier_code, product_moderation_status, title, product_title,
+  active, lead_time, price_list, market_price_last_update, price_type (recommended/regulated/printed),
+  selling_channel_site, price_sale, cash_selling_price, credit_selling_price,
+  price_limit, initial_limit, credit_increase_percentage, maximum_credit_increase_percentage,
+  marketplace_seller_stock, warehouse_stock, on_the_way_stock, reservation, left_consumer,
+  maximum_per_order, allowed_count, ovl_selling_active, created_at, pol_active,
+  b2b_params (seller_b2b_active, is_only_b2b, is_b2b_active), max_lead_time, buy_box_price,
+  buy_box_badge_label, is_buy_box_winner, is_sku_winner, sku_config (color, size),
+  is_seller_buy_box_winner, is_in_buy_box_challenge, suppressed_until, suppression_reason,
+  product_selling_chanel (active_digikala, active_digistyle),
+  variant_selling_chanel (active_digikala, active_digistyle),
+  is_in_incredible_promotion, is_in_periodic_promotion, is_in_promotion, promotion_price,
+  shipping_nature_id, default_selling_chanel_code, rating, is_promotion_management_visible_for_seller,
+  is_archived, fulfilment_and_delivery_cost, seller_reservation, digikala_reservation,
+  seller_shipping_lead_time, theme_values (آرایه شامل themeId, themeLabel, active, themeType, themeValue),
+  shipping_options (is_fbs_ability_enable, is_fbd_active, is_fbs_active, ...)
+
+نحوه پر کردن پارامترها: مقادیر فیلترها را از UI فروشنده یا از پاسخ سایر APIها (مانند categories) دریافت کنید.
+
+-------------------------------------------------------------------------------
+2. GET /open-api/v1/variants/{variant_id} – دریافت جزئیات یک تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id (integer, اجباری)
+پاسخ: همان ساختار یک آیتم از لیست بالا.
+
+-------------------------------------------------------------------------------
+3. PUT /open-api/v1/variants/{variant_id} – ویرایش تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+بدنه (همه فیلدها اختیاری):
+{
+  "seller_stock": 123,               // موجودی جدید فروشنده (مطلق)
+  "maximum_per_order": 123,          // حداکثر تعداد در هر سفارش
+  "selling_price": 123,              // قیمت فروش (ریال)
+  "price_limit": 2,                  // محدودیت موجودی برای قیمت عادی (باید کمتر از seller_stock باشد)
+  "credit_increase_percentage": 25,  // درصد افزایش برای فروش اعتباری
+  "shipping_type": "digikala",       // seller, digikala, both
+  "lead_time": 1,                    // زمان تحویل به انبار (روز)
+  "seller_lead_time": 24,            // زمان تحویل توسط فروشنده به مشتری (ساعت)
+  "activation": true,                // فعال/غیرفعال
+  "three_hour_delivery": false       // فعال‌سازی تحویل زیر سه ساعت
+}
+پاسخ: اطلاعات به‌روز شده تنوع (مشابه GET).
+
+-------------------------------------------------------------------------------
+4. PUT /open-api/v1/variants/b2b-activation – فعال‌سازی B2B روی چند تنوع (دسته‌جمعی)
+-------------------------------------------------------------------------------
+بدنه:
+{
+  "variant_ids": [123, 456, 789]    // آرایه شناسه تنوع‌ها
+}
+پاسخ: { "status": "ok", "data": { "message": "success" } }
+
+-------------------------------------------------------------------------------
+5. POST /open-api/v1/variants/export – دریافت خروجی اکسل از لیست تنوع‌ها (ارسال به ایمیل)
+-------------------------------------------------------------------------------
+بدنه (اختیاری، فیلترها مشابه GET):
+{
+  "id": 123,
+  "shipping_type": "digikala",
+  "active": true,
+  "moderation_status": "in_review",
+  "category_ids": "123,456,789",
+  "buy_box_winner": true,
+  "in_competition": true,
+  "search_term": "سلام",
+  "price_terms": "???",
+  "out_of_stock": true,
+  "archived": true,
+  "selling_channel": "digikala"
+}
+پاسخ: { "status": "ok", "data": { "message": "لینک گزارش درخواستی تا دقایقی دیگر به ایمیل ثبت شده‌ی شما ارسال می‌شود." } }
+
+-------------------------------------------------------------------------------
+6. GET /open-api/v1/variants/{variant_id}/gold – دریافت اطلاعات طلای تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "gold_wage": 12.34,            // اجرت طلا
+    "gold_profit": 12.34,          // سود طلا
+    "none_gold_wage": 12.34,       // اجرت قطعات غیر طلا
+    "none_gold_cost": 12.34,       // بهای تمام شده قطعات غیر طلا
+    "is_pure": false,              // آیا خالص است؟
+    "size": 1.2,                   // وزن (گرم)
+    "tax": 9,                      // درصد مالیات
+    "live_gold_price": 10000000    // قیمت زنده طلا (ریال)
+  }
+}
+
+-------------------------------------------------------------------------------
+7. PUT /open-api/v1/variants/{variant_id}/gold – ویرایش داده‌های طلای تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+بدنه (اجباری: gold_wage, gold_profit, order_limit):
+{
+  "gold_wage": 12.34,
+  "gold_profit": 12.34,
+  "none_gold_wage": 12.34,
+  "none_gold_cost": 12.34,
+  "order_limit": 12
+}
+پاسخ: { "status": "ok", "data": { "status": "success", "did_b2b_deactivate": true } }
+
+-------------------------------------------------------------------------------
+8. GET /open-api/v1/variants/{variant_id}/price-calculator – محاسبه قیمت با قیمت زنده طلا
+-------------------------------------------------------------------------------
+پارامترهای query (همه اجباری):
+  gold_wage (double), gold_profit (double), none_gold_wage (double), none_gold_cost (double)
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "price": {
+      "variantId": 123455,
+      "sellingPrice": 158218500,
+      "isActive": true,
+      "hasStock": true,
+      "isWinnerBuyBox": true,
+      "isGold": true
+    }
+  }
+}
+
+-------------------------------------------------------------------------------
+9. PUT /open-api/v1/variants/{variant_id}/activation – تغییر وضعیت فعال بودن تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+بدنه:
+{ "activation": true }   // true=فعال, false=غیرفعال
+پاسخ: اطلاعات به‌روز شده تنوع (مشابه GET).
+
+-------------------------------------------------------------------------------
+10. GET /open-api/v1/variants/{variant_id}/b2b-prices – دریافت قیمت‌های B2B تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "active": false,               // آیا B2B فعال است؟
+    "buckets": [                   // بازه‌های قیمتی بر اساس تعداد سفارش
+      { "min": 1, "max": 10, "sellingPrice": 10000 }
+    ]
+  }
+}
+
+-------------------------------------------------------------------------------
+11. PUT /open-api/v1/variants/{variant_id}/b2b-prices – ویرایش قیمت‌های B2B
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+بدنه (اجباری: active, b2b_prices):
+{
+  "active": true,
+  "b2b_prices": [
+    { "min": 1, "max": 10, "selling_price": 10000 }
+  ]
+}
+پاسخ: { "status": "ok", "data": { "message": "success" } }
+
+-------------------------------------------------------------------------------
+12. PUT /open-api/v1/variants/{variant_id}/archive – بایگانی/بازگشایی تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+بدنه:
+{ "archive": true }   // true=بایگانی, false=خارج از بایگانی
+پاسخ: { "status": "ok", "data": { "message": "success" } }
+
+-------------------------------------------------------------------------------
+13. GET /open-api/v1/variants/{variant_id}/seller-stock – دریافت جزئیات موجودی تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "marketplace_seller_stock": 12,   // موجودی نزد فروشنده
+    "warehouse_stock": 1,             // موجودی در انبار دیجی‌کالا
+    "on_the_way_stock": 1,            // در راه
+    "reservation": 1,                 // رزرو شده
+    "left_consumer": 12,              // قابل فروش
+    "seller_reservation": 1,          // رزرو توسط فروشنده
+    "digikala_reservation": 1         // رزرو توسط دیجی‌کالا
+  }
+}
+
+-------------------------------------------------------------------------------
+14. PATCH /open-api/v1/variants/{variant_id}/seller-stock – به‌روزرسانی موجودی فروشنده (مطلق)
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+بدنه:
+{ "seller_stock": 10 }   // مقدار مطلق جایگزین موجودی قبلی می‌شود
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "selling_stock": 10,
+    "marketplace_seller_stock": 10,
+    "dk_warehouse_stock": 20,
+    "digikala_reservation": 1,
+    "seller_reservation": 5
+  }
+}
+
+-------------------------------------------------------------------------------
+15. PATCH /open-api/v1/variants/selling-price – تغییر قیمت فروش و درصد افزایش اعتباری
+-------------------------------------------------------------------------------
+بدنه (اجباری: variant_id, selling_price, credit_increase_percentage):
+{
+  "variant_id": 123,
+  "selling_price": 123,
+  "credit_increase_percentage": 25
+}
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "variant_id": 12345,
+    "selling_price": 2345600,
+    "credit_increase_percentage": 25
+  }
+}
+
+================================================================================
+گروه Product Variant - Creation (6 اندپوینت) – ایجاد تنوع جدید
+================================================================================
+همه نیازمند scope "variant" هستند.
+
+-------------------------------------------------------------------------------
+16. GET /open-api/v1/variants/creation/{product_id} – دریافت پیکربندی برای ایجاد تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: product_id (شناسه محصول)
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "warranty_options": [            // گزینه‌های گارانتی
+      { "id": 272, "title": "..." }
+    ],
+    "lead_time_max": 2,              // حداکثر lead_time (روز)
+    "variant_theme": "sized",        // no_color_no_size, colored, sized
+    "global_error_message": "...",   // در صورت غیرمجاز بودن ایجاد تنوع
+    "is_ship_by_seller_module_active": true,
+    "is_only_sbs": false,
+    "themes": [                      // تم‌های موجود (برای colored/sized)
+      { "id": 1, "label": "...", "themeType": "sized" }
+    ],
+    "dimension_config": {            // محدودیت‌های ابعاد بسته
+      "length": { "min": 1, "max": 10 },
+      "width": { "min": 1, "max": 10 },
+      "height": { "min": 1, "max": 10 },
+      "weight": { "min": 1, "max": 10 }
+    },
+    "gold_price_data": { ... },      // اگر محصول طلاست
+    "price": 5800000,                // قیمت مرجع (در صورت وجود)
+    "size_guide": {                  // برای sized theme
+      "config": [ { "id": 6, "title": "عرض سینه", "unit": "سانتی‌متر", "min": null, "max": null } ],
+      "is_required_on_create": true,
+      "is_required_on_edit": true
+    },
+    "variant_photo_upload": {
+      "can_upload": "no_image",      // no_image, optional, mandatory
+      "main_image_mandatory": false
+    }
+  }
+}
+نحوه پر کردن: از warranty_options برای انتخاب warranty_id، از themes و size_guide برای مقادیر سایز/رنگ استفاده کنید.
+
+-------------------------------------------------------------------------------
+17. POST /open-api/v1/variants/creation/{product_id} – ایجاد تنوع جدید
+-------------------------------------------------------------------------------
+پارامتر مسیر: product_id
+بدنه (فیلدهای اجباری با * مشخص شده):
+{
+  "is_active": true,                // *
+  "order_limit": 10,                // * حداکثر تعداد در هر سفارش
+  "marketplace_seller_stock": 10,   // * موجودی اولیه
+  "supplier_code": "sll_123",       // کد تأمین‌کننده (اختیاری)
+  "price": 10000,                   // قیمت فروش (اختیاری)
+  "warranty_id": 10000,             // * از warranty_options
+  "site": "digikala",               // * digikala, digistyle, both
+  "shipping_type": "digikala",      // * digikala, seller, both
+  "lead_time": 10,                  // زمان تحویل به انبار (روز)
+  "fbs_lead_time": 10,              // زمان تحویل توسط فروشنده (ساعت)
+  "three_hour_delivery": false,
+  "color_id": 10,                   // اگر theme colored است
+  "size_id": 10,                    // اگر theme sized است
+  "package_width": 10,              // ابعاد بسته (اختیاری)
+  "package_height": 10,
+  "package_length": 10,
+  "package_weight": 10,
+  "gold_price_parameters": {        // اگر محصول طلاست
+    "gold_wage": 10,
+    "gold_profit": 10,
+    "non_gold_parts_wage": 10,
+    "non_gold_parts_profit": 10
+  },
+  "sizes": [                        // برای sized theme – از size_guide.config
+    { "id": "38", "value": 14 }
+  ],
+  "photos_detail": [                // تصاویر تنوع (اختیاری)
+    { "id": "7bb851...", "is_main": true }
+  ],
+  "theme_values": [                 // برای چند تم (اختیاری)
+    { "theme_id": 1, "theme_value_id": 5 }
+  ]
+}
+پاسخ: شامل اطلاعات تنوع ایجاد شده (id, is_active, order_limit, site, stock, price, ...).
+
+-------------------------------------------------------------------------------
+18. GET /open-api/v1/variants/creation/size/types – دریافت انواع سایزهای موجود
+-------------------------------------------------------------------------------
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "items": [ { "sizeType": "age" } ]   // age, letter, numeric, ...
+  }
+}
+
+-------------------------------------------------------------------------------
+19. POST /open-api/v1/variants/creation/size/request – درخواست سایز جدید
+-------------------------------------------------------------------------------
+بدنه (product_id و title اجباری):
+{
+  "product_id": 8468859,
+  "title": "XXXXXXXL",
+  "theme_id": 1
+}
+پاسخ: { "status": "ok", "data": { "id": 8468859 } }  // شناسه درخواست
+
+-------------------------------------------------------------------------------
+20. POST /open-api/v1/variants/creation/color/request – درخواست رنگ جدید
+-------------------------------------------------------------------------------
+بدنه (product_id, title, product_image_id اجباری):
+{
+  "product_id": 8468859,
+  "title": "آبی نفتی",
+  "product_image_id": "XDE3D",     // شناسه تصویر نمونه رنگ (آپلود شده)
+  "hex_code": "#FFFFFF",            // اختیاری
+  "theme_id": 1
+}
+پاسخ: { "status": "ok", "data": { "id": 8468859 } }
+
+-------------------------------------------------------------------------------
+21. POST /open-api/v1/variants/creation/warranty/request – درخواست گارانتی جدید
+-------------------------------------------------------------------------------
+بدنه (اجباری: warranty_title, warranty_period, warranty_image_id_1, has_insurance):
+{
+  "product_id": 8468859,
+  "warranty_title": "گارانتی اصالت و سلامت ۱۸ ماهه",
+  "warranty_period": 18,
+  "warranty_image_id_1": "XBS7J",
+  "warranty_image_id_2": "XBS7J",
+  "has_insurance": true,
+  "insurance_title": "بیمه ما",
+  "insurance_period": 18,
+  "insurance_image_id_1": "XBS7J",
+  "insurance_image_id_2": "XBS7J"
+}
+پاسخ: { "status": "ok", "data": { "id": 8468859 } }
+
+================================================================================
+گروه ContentThemes Theme Values (1 اندپوینت) – مقادیر تم (رنگ/سایز)
+================================================================================
+نیازمند scope "variant".
+
+-------------------------------------------------------------------------------
+22. GET /open-api/v1/variants/creation/themes/{theme_id}/theme-values
+-------------------------------------------------------------------------------
+پارامتر مسیر: theme_id
+پارامترهای query:
+  page, size, sort (id), order
+  product_id (اجباری)
+  category_id (اختیاری)
+  brand_id (اختیاری)
+پاسخ: لیست مقادیر تم – هر item شامل:
+  id, titleFa, titleEn, value (شامل hex, rgb, value), nature, active, standardUnitID, colorPallateIDs, extraData
+
+================================================================================
+گروه Order (4 اندپوینت) – مدیریت سفارشات
+================================================================================
+همه نیازمند scope "order" هستند.
+
+-------------------------------------------------------------------------------
+23. GET /open-api/v1/orders – دریافت سفارشات فعال (آیتم‌های سفارش)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort (فقط order_created_at), order (پیش‌فرض desc)
+  search[search_term] – جستجو در عنوان محصول، شناسه تنوع یا شناسه سفارش
+  search[created_today] – true/false (فقط سفارشات امروز)
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "product_variant_id": 1234,
+        "product_image_url": "...",
+        "product_variant_title": "...",
+        "supplier_code": "sc01",
+        "order_id": 12345,
+        "order_created_at": "...",
+        "warehouse_status_at": "...",
+        "commitment_date": "...",
+        "quantity": 1,
+        "selling_price": 645800,
+        "amazing_discount": 1200,
+        "discount_manager": 123,
+        "total_price": 645800
+      }
+    ],
+    "meta_data": {
+      "cancellation_reasons": { "id": { "key": "...", "title": "..." } }
+    }
+  }
+}
+
+-------------------------------------------------------------------------------
+24. GET /open-api/v1/orders/statistics – آمار تعداد سفارشات (ارسال توسط دیجی‌کالا/فروشنده)
+-------------------------------------------------------------------------------
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "all_shipped_by_dk": 123,
+    "shipped_by_seller_count": 123,
+    "seller_nearby_stores_order_count": 123
+  }
+}
+
+-------------------------------------------------------------------------------
+25. GET /open-api/v1/orders/history – تاریخچه سفارشات (پردازش شده، برگشتی، لغو شده) با فیلترهای گسترده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size, sort (id), order
+  order_type – processed, returned, canceled
+  category_id
+  order_created_at_from, order_created_at_to – فرمت ISO (مثال: 2017-07-21T17:32:28Z)
+  exit_from_warehouse_date_from, exit_from_warehouse_date_to
+  returned_to_warehouse_date_from, returned_to_warehouse_date_to
+  shipping_type – seller, digikala, nearby
+  search_text_all – جستجو در serial, shipment_id, product_id, supplier_code, variant_id
+  b2b_active – true/false
+پاسخ: شامل جزئیات کامل هر آیتم سفارش (اطلاعات محصول، وضعیت، سریال‌ها، مبلغ کل، تخفیف‌ها، اطلاعات لغو، و ...)
+
+-------------------------------------------------------------------------------
+26. DELETE /open-api/v1/orders/{order_item_id} – لغو یک آیتم سفارش
+-------------------------------------------------------------------------------
+پارامتر مسیر: order_item_id
+بدنه:
+{
+  "cancellation_reason_id": 123,    // از meta_data پاسخ API 23
+  "count": 123                      // تعداد آیتم‌های لغو (اختیاری)
+}
+پاسخ:
+{
+  "status": "ok",
+  "data": {
+    "message": "order was cancelled successfully",
+    "status": "ok",
+    "code": 200
+  }
+}
+
+================================================================================
+پایان سند جداگانه
+================================================================================

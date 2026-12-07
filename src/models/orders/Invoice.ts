@@ -1,0 +1,261 @@
+import mongoose, { InferSchemaType, Schema } from 'mongoose';
+import { INVOICE_PROGRESS_STATES } from '@/orders/constants/progress';
+
+const COLLECTION = 'invoices';
+export const DEFAULT_INVOICE_PAYMENT_METHOD = 'zarinpal';
+
+const lineSchema = new Schema(
+  {
+    productId: { type: Schema.Types.ObjectId, required: true },
+    productSlug: { type: String, required: true, trim: true },
+    variantId: { type: Schema.Types.ObjectId, required: true },
+    sku: { type: String, required: true, trim: true },
+    title: { type: String, required: true, trim: true },
+    variantSummary: { type: String, trim: true },
+    priceModel: { type: String, enum: ['fixed', 'per_unit'], required: true },
+    unitOfMeasure: {
+      type: String,
+      enum: ['unit', 'pair', 'kg', 'g', 'lb', 'oz', 'l', 'ml'],
+    },
+    qty: { type: Number, min: 0 },
+    requestedQty: { type: Number, min: 0 },
+    requestedUnit: { type: String, trim: true },
+    unitPriceBase: { type: Number, required: true, min: 0 },
+    variantOfferAmount: { type: Number, min: 0 },
+    unitPriceEffective: { type: Number, required: true, min: 0 },
+    unitCostSnapshot: { type: Number, min: 0 },
+    costSnapshotEstimated: { type: Boolean, default: false },
+    lineTotal: { type: Number, required: true, min: 0 },
+    weightGrams: { type: Number, min: 0 },
+    attributesSnapshot: { type: Schema.Types.Mixed },
+    mediaId: { type: Schema.Types.ObjectId },
+  },
+  { _id: false },
+);
+
+const shippingBreakdownSchema = new Schema(
+  {
+    basePrice: { type: Number, required: true },
+    steps: { type: Number, required: true },
+    stepPrice: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
+const progressHistorySchema = new Schema(
+  {
+    state: { type: String, enum: INVOICE_PROGRESS_STATES, required: true },
+    changedAt: { type: Date, required: true },
+    trackingNumber: { type: String, trim: true },
+  },
+  { _id: false },
+);
+
+const progressSchema = new Schema(
+  {
+    current: { type: String, enum: INVOICE_PROGRESS_STATES },
+    inProgressAt: { type: Date },
+    packagedPostedAt: { type: Date },
+    orderFinishedAt: { type: Date },
+    history: { type: [progressHistorySchema], default: undefined },
+    packagedPostedTrackingNumber: { type: String, trim: true },
+  },
+  { _id: false },
+);
+
+const tapinShipmentSchema = new Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    orderId: { type: Number, required: true },
+    barcode: { type: String, trim: true },
+    status: { type: Number, required: true },
+    totalPrice: { type: Number, min: 0 },
+    sendPrice: { type: Number, min: 0 },
+    registeredAt: { type: Date, required: true },
+    syncedAt: { type: Date },
+    provinceCode: { type: Number },
+    cityCode: { type: Number },
+    boxId: { type: Number },
+    packetType: { type: Number },
+    packageWeight: { type: Number },
+    orderType: { type: Number },
+    contentType: { type: Number },
+    hasInsurance: { type: Boolean },
+    shopId: { type: String, trim: true },
+    payType: { type: Number },
+    employeeCode: { type: Number },
+    prePaidPrice: { type: Number },
+    packagingPrice: { type: Number },
+    presenterCode: { type: Number },
+    kioskId: { type: Number },
+    duration: { type: Number },
+    parcelTurning: { type: Boolean },
+    itemWeights: {
+      type: [
+        new Schema(
+          {
+            variantId: { type: Schema.Types.ObjectId, required: true },
+            weightGrams: { type: Number, required: true, min: 0 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: undefined,
+    },
+    statusHistory: {
+      type: [
+        new Schema(
+          {
+            status: { type: Number, required: true },
+            barcode: { type: String, trim: true },
+            changedAt: { type: Date, required: true },
+            source: { type: String, enum: ['register', 'sync', 'manual'], required: true },
+          },
+          { _id: false },
+        ),
+      ],
+      default: undefined,
+    },
+    syncFailureCount: { type: Number, min: 0, default: 0 },
+    syncLastError: { type: String, trim: true },
+    syncLastErrorAt: { type: Date },
+  },
+  { _id: false },
+);
+
+/**
+ * One warehouse hold taken for a line: its units stay in their bin and stop
+ * being sellable until the order ships (`shippedAt`) or is cancelled
+ * (`releasedAt`). A line with no record here was deducted from the catalog
+ * outright at order time, which is what happens whenever the warehouse cannot
+ * account for it. Cancelling and reviving an order appends a second record, so
+ * the array is the line's hold history rather than its current state alone.
+ */
+const fulfilmentSchema = new Schema(
+  {
+    variantId: { type: Schema.Types.ObjectId, required: true },
+    quantity: { type: Number, required: true, min: 0 },
+    reservationId: { type: Schema.Types.ObjectId, required: true },
+    warehouseCode: { type: String, trim: true },
+    shippedAt: { type: Date },
+    releasedAt: { type: Date },
+  },
+  { _id: false },
+);
+
+const invoiceSchema = new Schema(
+  {
+    number: { type: String, required: true, trim: true },
+    checkoutAttemptKey: { type: String, trim: true, maxlength: 128 },
+    status: {
+      type: String,
+      enum: ['draft', 'pending', 'paid', 'canceled', 'refunded'],
+      default: 'pending',
+    },
+    statusTransitionLock: {
+      token: { type: String, trim: true },
+      from: { type: String, trim: true },
+      to: { type: String, trim: true },
+      claimedAt: { type: Date },
+    },
+    // Which storefront took the order. پادیرا and پادیرا share this database
+    // and price the same catalog differently, so without this an order's line
+    // prices cannot be reconciled against the catalog after the fact. Absent on
+    // marketplace-submitted and pre-multisite invoices.
+    site: { type: String, trim: true },
+    // Optional: marketplace-submitted invoices (e.g. Shopino) have no site user.
+    // Site checkout still requires it (enforced in executeInvoiceCreation).
+    userId: { type: Schema.Types.ObjectId },
+    lines: { type: [lineSchema], required: true },
+    appliedOfferCode: { type: String, uppercase: true, trim: true },
+    appliedOfferType: { type: String, enum: ['percentage', 'absolute', 'transport'] },
+    appliedOfferDiscount: { type: Number, min: 0 },
+    // Optional for the same reason as userId: marketplace orders carry only a
+    // free-text transport name.
+    transportId: { type: Schema.Types.ObjectId },
+    transportName: { type: String, required: true, trim: true },
+    shippingPrice: { type: Number, required: true, min: 0 },
+    shippingBreakdown: shippingBreakdownSchema,
+    shippingPaymentMethod: {
+      type: String,
+      enum: ['online', 'on_delivery'],
+      default: 'online',
+    },
+    shippingDeferred: { type: Number, min: 0, default: 0 },
+    addressSnapshot: {
+      fname: { type: String, required: true, trim: true },
+      lname: { type: String, required: true, trim: true },
+      phone: { type: String, required: true, trim: true },
+      state: { type: String, trim: true },
+      city: { type: String, trim: true },
+      address: { type: String, trim: true },
+      postalCode: { type: String, trim: true },
+    },
+    subtotal: { type: Number, required: true, min: 0 },
+    discountTotal: { type: Number, required: true, min: 0 },
+    shippingTotal: { type: Number, required: true, min: 0 },
+    grandTotal: { type: Number, required: true, min: 0 },
+    paymentMethod: {
+      type: String,
+      trim: true,
+      default: DEFAULT_INVOICE_PAYMENT_METHOD,
+    },
+    paymentMethodData: { type: Schema.Types.Mixed },
+    paidAt: { type: Date, index: true },
+    refundedAt: { type: Date, index: true },
+    pricingContext: {
+      productTypeVersions: Schema.Types.Mixed,
+      transportRowLabel: { type: String, trim: true },
+      offerSnapshot: Schema.Types.Mixed,
+    },
+    torobClid: { type: String, trim: true },
+    attribution: {
+      campaign: { type: String, trim: true, maxlength: 160 },
+      source: { type: String, trim: true, maxlength: 120 },
+      medium: { type: String, trim: true, maxlength: 120 },
+    },
+    /** Inventory was successfully reserved/deducted for this invoice. */
+    inventoryApplicationRequired: { type: Boolean, default: undefined },
+    inventoryAppliedAt: { type: Date },
+    fulfilment: { type: [fulfilmentSchema], default: undefined },
+    progress: progressSchema,
+    tapinShipment: tapinShipmentSchema,
+    tapinRegistrationLock: {
+      token: { type: String, trim: true },
+      claimedAt: { type: Date },
+    },
+  },
+  { timestamps: true },
+);
+
+invoiceSchema.index({ number: 1 }, { unique: true });
+invoiceSchema.index(
+  { userId: 1, checkoutAttemptKey: 1 },
+  {
+    unique: true,
+    name: 'userId_1_checkoutAttemptKey_1',
+    partialFilterExpression: {
+      userId: { $type: 'objectId' },
+      checkoutAttemptKey: { $type: 'string' },
+    },
+  },
+);
+invoiceSchema.index({ userId: 1, createdAt: -1 });
+invoiceSchema.index({ status: 1, createdAt: -1 });
+invoiceSchema.index({ torobClid: 1, createdAt: 1 });
+invoiceSchema.index(
+  { 'tapinShipment.orderId': 1 },
+  {
+    unique: true,
+    name: 'tapinShipment_orderId_unique',
+    partialFilterExpression: { 'tapinShipment.orderId': { $type: 'number' } },
+  },
+);
+
+export type InvoiceDocument = InferSchemaType<typeof invoiceSchema> & {
+  _id: mongoose.Types.ObjectId;
+};
+
+export const InvoiceModel =
+  (mongoose.models.Invoice as mongoose.Model<InvoiceDocument>) ||
+  mongoose.model<InvoiceDocument>('Invoice', invoiceSchema, COLLECTION);

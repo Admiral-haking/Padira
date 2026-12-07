@@ -1,0 +1,512 @@
+{
+  "info": {
+    "_postman_id": "749083fe-0be5-4fa3-9a1d-d509367d59a8",
+    "name": "snapp-Payment",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50797997",
+    "_collection_link": "https://go.postman.co/collection/50797997-749083fe-0be5-4fa3-9a1d-d509367d59a8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "merchant-Eligibility",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDI5NTE2MywiaWF0IjoxNjUwMjkxNTYyLCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoidGVlMFo0UHBHZXl6WV9rZ1didXNkSW1NbkZRIiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.KZtkZUT0as4jnfyAf8JF8jLpQjC-fQpaUmQugww0pIWW3fOupLiq5JsHFDoQenGtkruPTFFoDKoCgLB3pn5LSKscKR3nNaRDfKUjWzpZ5iAekCgjIPRJyGtAS6T2DoKgAIk462ANKgqCdIvVJyabJy4x_Q8yXqesPB-_oGZj0lXO9luDrZ7fi14tutkmOF61a32n3WVSjYsqT3LTUvnLNYSq_8QtDfuruNZyqoE_n_1FvltPVG3T_xpygzKfZd8U4iBA9LzeCRfG-H_WamrZIqr3807eMxMfGM0RAre2K4JhVlCImJlKyXBgZ3koYROLONAyGvEpXdZFWltIU-yCnA"
+          },
+          {
+            "key": "Cookie",
+            "value": "ffebcfa09c3ba2a82f8f6eca94a194aa=a29ec40d9e0256fcdbea59fd9db3b4c8"
+          }
+        ],
+        "url": {
+          "raw": "{{url}}/api/online/offer/v1/eligible?amount={{amount}}&paymentMethodTypes={{PaymentMethodType}},{{PaymentMethodType}}",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "offer", "v1", "eligible"],
+          "query": [
+            {
+              "key": "amount",
+              "value": "{{amount}}"
+            },
+            {
+              "key": "paymentMethodTypes",
+              "value": "{{PaymentMethodType}},{{PaymentMethodType}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get-Payment-token",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": ["pm.environment.set(\"transaction-id\", `tx_${Date.now()}`);"],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let respBody = pm.response.json();\r",
+              "pm.collectionVariables.set(\"token\", respBody.response.paymentToken);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDc4NzY0MCwiaWF0IjoxNjUwNzg0MDM5LCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoiRGgyTERkcHhTNW43ZE5STTVqWWFrekhpQW1JIiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.ASK5Q_IlE2wzEdFaEQ-s1-NWSZaoPYT96zZMCH5IpNZQTeQtxeyM8sSvOcqJe6xqT85Q1SNqmt_Xj0ci-er8FMOfE9yCuYp7zGxqeeFt-FChEfpEB1Z1w87S2-SWCYX77oYIvJgmRHh2AaYBeQKBRaJpGAwA8vXaUab4Fl-klSfhQLghOgEZx8IJvrW0suilk31_2rvQayMMZX89spzMpUWlg-g2SMuc3X0dCm_SvbLyS5jNtOAKaAxi6X689Pcyrar6hFzOvlJhmr1v6T-nsCVjOMGK5xZGc7uPP-EJYFqSUFHx_eNp8T1RjCWzJYIZJjJDvKKAZfbkLhndaSZNlQ"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "ffebcfa09c3ba2a82f8f6eca94a194aa=cfbabaa1bfec30ae3a85ec8c63991f83"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": {{amount}},\n  \"cartList\": [\n    {\n      \"cartId\": {{cart-id}},\n      \"cartItems\": [\n        {\n          \"amount\": {{amount}},\n          \"category\": \"{{cart-item-category}}\",\n          \"count\": {{cart-item-count}},\n          \"id\": {{cart-item-id}},\n          \"name\": \"{{cart-item-name}}\",\n          \"commissionType\" : \"{{cart-item-commission-type}}\"\n        }\n      ],\n      \"isShipmentIncluded\": true,\n      \"isTaxIncluded\": true,\n      \"shippingAmount\": {{cart-shippment-amount}},\n      \"taxAmount\": {{cart-tax-amount}},\n      \"totalAmount\": {{amount}}\n    }\n  ],\n  \"discountAmount\": 0,\n  \"externalSourceAmount\" : 0,\n  \"mobile\": \"{{mobile}}\",\n  \"forcedPaymentMethodTypes\": [\"{PaymentMethodType}\" , \"{PaymentMethodType}\"],\n  \"returnURL\": \"{{return-url}}\",\n  \"transactionId\": \"{{transaction-id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/token",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "token"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": ["pm.environment.set(\"transaction-id\", `tx_${Date.now()}`);"],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [""],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDc4NzY0MCwiaWF0IjoxNjUwNzg0MDM5LCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoiRGgyTERkcHhTNW43ZE5STTVqWWFrekhpQW1JIiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.ASK5Q_IlE2wzEdFaEQ-s1-NWSZaoPYT96zZMCH5IpNZQTeQtxeyM8sSvOcqJe6xqT85Q1SNqmt_Xj0ci-er8FMOfE9yCuYp7zGxqeeFt-FChEfpEB1Z1w87S2-SWCYX77oYIvJgmRHh2AaYBeQKBRaJpGAwA8vXaUab4Fl-klSfhQLghOgEZx8IJvrW0suilk31_2rvQayMMZX89spzMpUWlg-g2SMuc3X0dCm_SvbLyS5jNtOAKaAxi6X689Pcyrar6hFzOvlJhmr1v6T-nsCVjOMGK5xZGc7uPP-EJYFqSUFHx_eNp8T1RjCWzJYIZJjJDvKKAZfbkLhndaSZNlQ"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "ffebcfa09c3ba2a82f8f6eca94a194aa=cfbabaa1bfec30ae3a85ec8c63991f83"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": {{amount}},\n  \"cartList\": [\n    {\n      \"cartId\": {{cart-id}},\n      \"cartItems\": [\n        {\n          \"amount\": {{amount}},\n          \"category\": \"{{cart-item-category}}\",\n          \"count\": {{cart-item-count}},\n          \"id\": {{cart-item-id}},\n          \"name\": \"{{cart-item-name}}\",\n          \"commissionType\" : \"{{cart-item-commission-type}}\"\n        }\n      ],\n      \"isShipmentIncluded\": true,\n      \"isTaxIncluded\": true,\n      \"shippingAmount\": {{cart-shippment-amount}},\n      \"taxAmount\": {{cart-tax-amount}},\n      \"totalAmount\": {{amount}}\n    }\n  ],\n  \"discountAmount\": 0,\n  \"externalSourceAmount\" : 0,\n  \"mobile\": \"{{mobile}}\",\n  \"paymentToken\": \"{{token}}\"\n}"
+        },
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/update",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "update"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Settle",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "venture",
+            "value": "Banimode"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDI5MDM2OCwiaWF0IjoxNjUwMjg2NzY3LCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoiSHhxU0xqaktUZHdjVGU1WWFKWUNQanAyZ1o0IiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.PEiJ7lUX8W07mwY5yRm0UcBEgR2lFzoWK5EW5D4iSFUApXSmjtP4_i-IVzkNyIPQaq-gGtJKnb_jP9NPi0sPF_1AspKdYVceTw4YCsyCA58u_N3rXROo9KvnILyOMO4-XvNtYrl9s4VBiGAz5K5jYLhg2x6MJJtaQHfrRGR_Jbb2mPThmqCP_3iJ9CWSFwR16tPWRsfbesnGSUCcdH4JGng_1G2vz0M-HwA9XR3NWxKIephPyzCQGB2bw1jV9HvkaMv0rnlJRbEqQd9wRtpXIaz3awvyB97hGze4IkBOj3tv7rKtMumU3HqYu3xMcRHpQUtltyIZsywhMYEt430Emg"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=2ec6a6fa99cd7fac7c0031379e17d760; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paymentToken\": \"{{token}}\"\n}"
+        },
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/settle",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "settle"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "venture",
+            "value": "Banimode"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzUxMiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJNb0s3TlJXMFJSSk8xWVYiLCJpc3MiOjEsImV4cCI6MTY4MTcxODQzOCwianRpIjoic25hcHAtcGFzc2VuZ2VyLTEyMzQ1NjciLCJpYXQiOjE2NTAwOTYwMzh9.L6IWcBfCJm46EbC0scbd0pIaPTzho0BouY8mWRSxMgG0aNcnF82LrkKrcCa26F7iafCNdw4MurCu4uxJ6wuo1OsTcrdzkmE-D5QkVIRIzyQ2AJDTgOlwpsqBlfrqRhTeGnUhotbcKex-KjnvyYZV6IiWAY1a7lHLyo46jwFH1IIwKLf3WK6ngHOhxdGLe5fb1hxMQaNVUK7pi4YaooKP6wGq-vKsKBqPW76VfZLNvlzw4Rjcrv8FJWCpNCMmdtn162FMGnFbvk3e9kAN6Co8fvCq0WSsxUjb2vAaKMJ_6mk7xqHUHYH68mdRqYtc935S84H1l3_2SNKZEGwmTz_Szg"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paymentToken\": \"{{token}}\"\n}"
+        },
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/verify",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "verify"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Revert",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "venture",
+            "value": "Banimode"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDI5MDM2OCwiaWF0IjoxNjUwMjg2NzY3LCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoiSHhxU0xqaktUZHdjVGU1WWFKWUNQanAyZ1o0IiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.PEiJ7lUX8W07mwY5yRm0UcBEgR2lFzoWK5EW5D4iSFUApXSmjtP4_i-IVzkNyIPQaq-gGtJKnb_jP9NPi0sPF_1AspKdYVceTw4YCsyCA58u_N3rXROo9KvnILyOMO4-XvNtYrl9s4VBiGAz5K5jYLhg2x6MJJtaQHfrRGR_Jbb2mPThmqCP_3iJ9CWSFwR16tPWRsfbesnGSUCcdH4JGng_1G2vz0M-HwA9XR3NWxKIephPyzCQGB2bw1jV9HvkaMv0rnlJRbEqQd9wRtpXIaz3awvyB97hGze4IkBOj3tv7rKtMumU3HqYu3xMcRHpQUtltyIZsywhMYEt430Emg"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=2ec6a6fa99cd7fac7c0031379e17d760; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paymentToken\": \"{{token}}\"\n}"
+        },
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/revert",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "revert"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Payment Status",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "venture",
+            "value": "Banimode"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDI5MDM2OCwiaWF0IjoxNjUwMjg2NzY3LCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoiSHhxU0xqaktUZHdjVGU1WWFKWUNQanAyZ1o0IiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.PEiJ7lUX8W07mwY5yRm0UcBEgR2lFzoWK5EW5D4iSFUApXSmjtP4_i-IVzkNyIPQaq-gGtJKnb_jP9NPi0sPF_1AspKdYVceTw4YCsyCA58u_N3rXROo9KvnILyOMO4-XvNtYrl9s4VBiGAz5K5jYLhg2x6MJJtaQHfrRGR_Jbb2mPThmqCP_3iJ9CWSFwR16tPWRsfbesnGSUCcdH4JGng_1G2vz0M-HwA9XR3NWxKIephPyzCQGB2bw1jV9HvkaMv0rnlJRbEqQd9wRtpXIaz3awvyB97hGze4IkBOj3tv7rKtMumU3HqYu3xMcRHpQUtltyIZsywhMYEt430Emg"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=2ec6a6fa99cd7fac7c0031379e17d760; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91"
+          }
+        ],
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/status?paymentToken={{token}}",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "status"],
+          "query": [
+            {
+              "key": "paymentToken",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cancel",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jwt}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "venture",
+            "value": "Banimode"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiJiYW5pbW9kZS11c2VyIiwic2NvcGUiOlsib25saW5lLW1lcmNoYW50Il0sImV4cCI6MTY1MDI5MDM2OCwiaWF0IjoxNjUwMjg2NzY3LCJhdXRob3JpdGllcyI6WyJST0xFX1VTRVIiXSwianRpIjoiSHhxU0xqaktUZHdjVGU1WWFKWUNQanAyZ1o0IiwiY2xpZW50X2lkIjoiYmFuaW1vZGUifQ.PEiJ7lUX8W07mwY5yRm0UcBEgR2lFzoWK5EW5D4iSFUApXSmjtP4_i-IVzkNyIPQaq-gGtJKnb_jP9NPi0sPF_1AspKdYVceTw4YCsyCA58u_N3rXROo9KvnILyOMO4-XvNtYrl9s4VBiGAz5K5jYLhg2x6MJJtaQHfrRGR_Jbb2mPThmqCP_3iJ9CWSFwR16tPWRsfbesnGSUCcdH4JGng_1G2vz0M-HwA9XR3NWxKIephPyzCQGB2bw1jV9HvkaMv0rnlJRbEqQd9wRtpXIaz3awvyB97hGze4IkBOj3tv7rKtMumU3HqYu3xMcRHpQUtltyIZsywhMYEt430Emg"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=2ec6a6fa99cd7fac7c0031379e17d760; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"paymentToken\": \"{{token}}\"\n}"
+        },
+        "url": {
+          "raw": "{{url}}/api/online/payment/v1/cancel",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "payment", "v1", "cancel"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "merchant-Authentication",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "let keys = pm.environment.get(\"client-id\") + \":\" + pm.environment.get(\"client-secret\");\r",
+              "let encoded = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(keys));\r",
+              "\r",
+              "pm.environment.set(\"base64-authorization\", encoded);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let response = pm.response.json();\r",
+              "let jwt = response.access_token;\r",
+              "\r",
+              "pm.collectionVariables.set(\"jwt\", jwt);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Basic {{base64-authorization}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          },
+          {
+            "key": "Cookie",
+            "value": "782cc0df5bbe0cb9f23ffc58d5fc0f4a=fb5e0efdae59a7f73addbd8ecb36f2e2"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "scope",
+              "value": "online-merchant",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{url}}/api/online/v1/oauth/token",
+          "host": ["{{url}}"],
+          "path": ["api", "online", "v1", "oauth", "token"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "url",
+      "value": "https://fms-gateway-staging.apps.public.teh-1.snappcloud.io",
+      "type": "default"
+    },
+    {
+      "key": "jwt",
+      "value": "",
+      "type": "default"
+    },
+    {
+      "key": "base64-authorization",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "default"
+    }
+  ]
+}

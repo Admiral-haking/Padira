@@ -1,0 +1,265 @@
+/*
+ * In-store kiosk styling.
+ *
+ * Plain CSS rather than `sx`: the app runs emotion through stylis-plugin-rtl,
+ * which rewrites direction-dependent declarations. This screen has to stay
+ * left-to-right for the keypad and the phone number regardless of the RTL page,
+ * so its layout lives outside that pipeline.
+ *
+ * Colours come from the MUI CSS variables the theme already publishes, so the
+ * kiosk follows light/dark without a second palette to maintain.
+ */
+
+.kiosk-root {
+  position: fixed;
+  inset: 0;
+  /* Above every other layer. The storefront header is sticky at 1100 and MUI
+     modals sit around 1300; the kiosk must cover them all, since a customer must
+     never reach anything behind it. */
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      rgba(var(--mui-palette-secondary-mainChannel) / 0.16) 0%,
+      transparent 60%
+    ),
+    var(--mui-palette-background-default);
+  /* A customer holds this: no rubber-band scroll, no text selection, no tap delay. */
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kiosk-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 20px 28px;
+  border-radius: 24px;
+  background: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  box-shadow: 0 30px 70px -50px rgba(var(--mui-palette-common-onBackgroundChannel) / 0.9);
+  scrollbar-width: none;
+}
+.kiosk-card::-webkit-scrollbar {
+  display: none;
+}
+
+.kiosk-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.kiosk-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.kiosk-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--mui-palette-text-primary);
+  text-align: center;
+}
+
+/* The call to action pulses so it reads as an invitation from across a counter.
+   Opacity and scale only — both composited, so it cannot cause layout jitter. */
+.kiosk-message {
+  margin: 0;
+  text-align: center;
+  line-height: 1.9;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mui-palette-secondary-main);
+  animation: kiosk-pulse 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes kiosk-pulse {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.035);
+  }
+}
+
+/* ---- phone display ---- */
+.kiosk-slot {
+  width: 26px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--mui-palette-text-primary);
+  border-bottom: 3px solid var(--mui-palette-divider);
+  border-radius: 6px 6px 0 0;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.kiosk-slot--gap {
+  margin-right: 12px;
+}
+.kiosk-slot--filled {
+  background: rgba(var(--mui-palette-secondary-mainChannel) / 0.1);
+  border-bottom-color: var(--mui-palette-secondary-main);
+}
+.kiosk-slot--complete {
+  background: rgba(var(--mui-palette-success-mainChannel) / 0.16);
+  border-bottom-color: var(--mui-palette-success-main);
+}
+
+.kiosk-error {
+  min-height: 22px;
+  font-size: 0.875rem;
+  color: var(--mui-palette-error-main);
+  text-align: center;
+}
+
+/* ---- keypad ---- */
+.kiosk-key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-background-default);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 18px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 90ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.kiosk-key:active:not(:disabled) {
+  transform: scale(0.95);
+  background: rgba(var(--mui-palette-secondary-mainChannel) / 0.14);
+  border-color: var(--mui-palette-secondary-main);
+}
+
+.kiosk-key:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Once the number is valid the whole pad turns green — the feedback that
+   replaces a confirm button, since submission is automatic. */
+.kiosk-key--complete {
+  border-color: var(--mui-palette-success-main);
+  background: rgba(var(--mui-palette-success-mainChannel) / 0.12);
+}
+
+.kiosk-key--muted {
+  color: var(--mui-palette-text-secondary);
+}
+
+.kiosk-key--ghost {
+  flex: 1 1 0;
+  border: none;
+  background: none;
+  pointer-events: none;
+}
+
+/* ---- success ---- */
+.kiosk-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  /* Matches the keypad block so the card does not resize on submit. */
+  min-height: 396px;
+}
+
+.kiosk-check__circle,
+.kiosk-check__mark {
+  stroke: var(--mui-palette-success-main);
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: kiosk-draw 520ms ease forwards;
+}
+.kiosk-check__mark {
+  animation-delay: 200ms;
+}
+
+@keyframes kiosk-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.kiosk-done__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--mui-palette-text-primary);
+}
+
+.kiosk-done__text {
+  margin: 0;
+  text-align: center;
+  line-height: 1.9;
+  color: var(--mui-palette-text-secondary);
+}
+
+/* Short screens: shrink the keys rather than let the card scroll under a thumb. */
+@media (max-height: 700px) {
+  .kiosk-key {
+    height: 58px;
+    font-size: 1.6rem;
+  }
+  .kiosk-done {
+    min-height: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-message,
+  .kiosk-check__circle,
+  .kiosk-check__mark {
+    animation: none;
+  }
+  .kiosk-check__circle,
+  .kiosk-check__mark {
+    stroke-dashoffset: 0;
+  }
+  .kiosk-key {
+    transition: none;
+  }
+  .kiosk-key:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: Padira AI Integration API
+  version: 1.0.0
+  description: Read-only, authenticated integration surface for the unified commerce ecosystem. Optionally send x-integration-protocol-version; unsupported explicit versions return 406.
+servers:
+  - url: /api/integrations/ai/v1
+security:
+  - IntegrationApiKey: []
+  - IntegrationBearer: []
+paths:
+  /manifest:
+    get:
+      operationId: getManifest
+      responses:
+        '200':
+          {
+            description: Capability manifest,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Manifest' } } },
+          }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '406': { $ref: '#/components/responses/UnsupportedVersion' }
+  /health:
+    get:
+      operationId: getHealth
+      responses:
+        '200': { description: Protected liveness summary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /schema:
+    get:
+      operationId: getSchemaMetadata
+      responses:
+        '200': { description: Sanitized model metadata }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /resources:
+    get:
+      operationId: listResources
+      responses:
+        '200': { description: Bounded resource catalog }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /changes:
+    get:
+      operationId: listChanges
+      parameters:
+        - { name: cursor, in: query, schema: { type: string, format: date-time } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 100, default: 50 },
+          }
+      responses:
+        '200': { description: Bounded incremental changes and tombstones }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    IntegrationApiKey: { type: apiKey, in: header, name: x-integration-api-key }
+    IntegrationBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Manifest:
+      type: object
+      required: [protocolVersion, ecosystemId, componentId, capabilities]
+      properties:
+        protocolVersion: { type: string }
+        ecosystemId: { type: string, const: unified-commerce-ecosystem }
+        componentId: { type: string, const: padira-site }
+        capabilities: { type: array, items: { type: string } }
+  responses:
+    UnsupportedVersion:
+      description: Explicit protocol version is not supported
+      content:
+        {
+          application/json:
+            {
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      error: { type: string },
+                      supportedProtocolVersions: { type: array, items: { type: string } },
+                      requestId: { type: string },
+                    },
+                },
+            },
+        }
+    Unauthorized:
+      description: Authentication or scope failure
+      content:
+        application/json:
+          schema:
+            { type: object, properties: { error: { type: string }, requestId: { type: string } } }

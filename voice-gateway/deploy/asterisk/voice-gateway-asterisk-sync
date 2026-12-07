@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ASTERISK_BIN="/usr/sbin/asterisk"
+
+if [ "${1:-}" = "--diagnose" ]; then
+  CONFIG_FILE="/etc/asterisk/pjsip.d/voice-gateway-nexfon.conf"
+  echo "PJSIP_CONFIG_FILE=$CONFIG_FILE"
+  if [ -f "$CONFIG_FILE" ]; then
+    stat -c 'PJSIP_CONFIG_MODE=%a OWNER=%U GROUP=%G' "$CONFIG_FILE" 2>/dev/null || true
+    awk '
+      /^\[[^]]+\]$/ || /^type=/ || /^protocol=/ || /^bind=/ || /^server_uri=/ || /^client_uri=/ || /^contact=/ || /^transport=/ || /^outbound_auth=/ || /^aors=/ { print }
+      /^password=/ { print "password=[REDACTED]" }
+    ' "$CONFIG_FILE"
+  else
+    echo "PJSIP_CONFIG_FILE=missing"
+  fi
+  echo "=== pjsip reload ==="
+  "$ASTERISK_BIN" -rx 'pjsip reload' 2>&1 || true
+  "$ASTERISK_BIN" -rx 'module show like pjsip'
+  "$ASTERISK_BIN" -rx 'pjsip show transports'
+  "$ASTERISK_BIN" -rx 'pjsip show registrations'
+  "$ASTERISK_BIN" -rx 'pjsip show endpoints'
+  "$ASTERISK_BIN" -rx 'pjsip show endpoint nexfon-outbound'
+  exit 0
+fi
+
+INPUT_FILE="$(mktemp /run/voice-gateway-pjsip.XXXXXX.json)"
+trap 'rm -f "$INPUT_FILE"' EXIT
+cat >"$INPUT_FILE"
+test "$(wc -c <"$INPUT_FILE")" -le 100000
+
+ASTERISK_CONFIG_DIR="/etc/asterisk"
+PJSIP_DIR="$ASTERISK_CONFIG_DIR/pjsip.d"
+OUTPUT="$PJSIP_DIR/voice-gateway-nexfon.conf"
+install -d -o asterisk -g asterisk -m 0750 "$PJSIP_DIR"
+
+if ! grep -Fq '#include pjsip.d/*.conf' "$ASTERISK_CONFIG_DIR/pjsip.conf"; then
+  printf '\n#include pjsip.d/*.conf\n' >>"$ASTERISK_CONFIG_DIR/pjsip.conf"
+fi
+
+"__NODE_BIN__" \
+  "__GATEWAY_ROOT__/voice-gateway/dist/src/pjsip-sync-cli.js" \
+  --input "$INPUT_FILE" \
+  --output "$OUTPUT"
+chown asterisk:asterisk "$OUTPUT"
+chmod 0640 "$OUTPUT"
+
+# Some installations have chan_sip enabled and leave PJSIP modules unloaded
+# until an explicit module load is requested.  A successful CLI invocation is
+# not enough evidence: verify the managed endpoint is visible before returning
+# success to the gateway.
+"$ASTERISK_BIN" -rx 'module load res_pjsip.so' >/dev/null 2>&1 || true
+"$ASTERISK_BIN" -rx 'module load chan_pjsip.so' >/dev/null 2>&1 || true
+"$ASTERISK_BIN" -rx 'pjsip reload' >/dev/null
+ENDPOINT_NAME="$(sed -n 's/^; endpoint=//p' "$OUTPUT" | head -n 1)"
+ENDPOINT_DETAILS="$("$ASTERISK_BIN" -rx "pjsip show endpoint $ENDPOINT_NAME" 2>&1 || true)"
+if [ -z "$ENDPOINT_NAME" ] || ! printf '%s\n' "$ENDPOINT_DETAILS" \
+  | grep -Eq "Endpoint:[[:space:]]*<?$ENDPOINT_NAME>?([[:space:]]|$)"; then
+  echo "Managed PJSIP endpoint is not available after reload." >&2
+  printf '%s\n' "$ENDPOINT_DETAILS" >&2
+  "$ASTERISK_BIN" -rx 'pjsip show registrations' >&2 || true
+  exit 1
+fi

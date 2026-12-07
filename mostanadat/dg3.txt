@@ -1,0 +1,394 @@
+================================================================================
+راهنمای API‌های گروه Inventories، Package و Shipments (سرویس OpenAPI دیجی‌کالا)
+================================================================================
+این سند به صورت مستقل و جدا از راهنمای قبلی تهیه شده است.
+پیش‌نیازهای مشترک: scope مربوطه، توکن Bearer، هدر Content-Type: application/json (به جز برای آپلود که multipart/form-data است).
+
+================================================================================
+گروه Inventories (4 اندپوینت) – مدیریت موجودی انبار
+================================================================================
+همه نیازمند scope "inventory" هستند.
+
+-------------------------------------------------------------------------------
+1. GET /open-api/v1/inventories – دریافت لیست موجودی‌ها (با فیلتر)
+-------------------------------------------------------------------------------
+پارامترهای query (همه اختیاری):
+  page, size (پیش‌فرض 1 و 50)
+  sort (فقط id), order (asc/desc)
+  search[stock_status] – وضعیت موجودی: has_warehouse_stock (موجودی در انبار دیجی‌کالا دارد), has_not_warehouse_stock (ندارد), has_marketplace_seller_stock (موجودی نزد فروشنده دارد), has_not_marketplace_seller_stock (ندارد), soon_out_of_stock (به زودی تمام می‌شود)
+  search[selling_stock] – 0 یا 1 (آیا موجودی قابل فروش دارد؟)
+  search[active] – 0 یا 1 (آیا تنوع فعال است؟)
+  search[category_ids] – شناسه دسته (عدد)
+  search[search_field] – جستجو در product_id, product_variant_id یا serial
+  search[product_filter] – has_dead_stock (موجودی مرده دارد), active (فعال), inactive (غیرفعال)
+  search[warehouse_filter] – 1, 50, 28, 48, others (شناسه انبار یا "others" برای سایر انبارها)
+  search[calculate_available_stock] – true/false (محاسبه موجودی قابل فروش واقعی)
+  search[over_30_days] – عدد (فیلتر موجودی‌های با سن بیشتر از ۳۰ روز)
+
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "category_title": "هودی زنانه",
+        "supplier_code": "s1",
+        "product_id": 1234,
+        "product_variant_id": 132455,
+        "title": "عنوان تنوع",
+        "marketplace_seller_stock": 10,    // موجودی نزد فروشنده
+        "warehouse_stock": 1,              // موجودی در انبار دیجی‌کالا
+        "available": 10,                   // موجودی قابل فروش کل
+        "reserve": 1,                      // رزرو شده
+        "warehouse": [123],                // شناسه انبارها
+        "img_src": "http://...",
+        "shipping_nature": "کوچک",         // کوچک، متوسط، بزرگ
+        "shipping_nature_id": 1,
+        "product_url": "http://...",
+        "supply_stock": 1,
+        "has_rts_package": false,          // آیا بسته RTS دارد؟
+        "has_dead_stock": false,           // آیا موجودی مرده دارد؟
+        "hasRtsStock": false,
+        "has_checkbox_for_rts": false
+      }
+    ],
+    "meta_data": {
+      "categories": { "114": "کتاب آموزش عکاسی", ... },  // نقشه شناسه دسته به عنوان
+      "items_has_rts": true,
+      "warehouses": { "1": "انبار دانش", "28": "انبار مرجوعی مرکزی", ... }
+    }
+  }
+}
+نحوه پر کردن فیلترها: مقادیر را از UI یا از پاسخ سایر APIها (مثل categories) دریافت کنید.
+
+-------------------------------------------------------------------------------
+2. GET /open-api/v1/inventories/{product_variant_id} – دریافت موجودی مرده (dead stock) یک تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: product_variant_id (اجباری)
+پارامتر query: search serial (string, اختیاری) – جستجو سریال خاص
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "item_serial": "6FEA3192",         // سریال کالا
+        "age": 1,                          // سن (روز)
+        "is_passed_discount_period": "خیر", // آیا دوره تخفیف گذشته؟
+        "discount_period": 30,             // دوره تخفیف (روز)
+        "current_warehouse_title": "انبار دانش"
+      }
+    ]
+  }
+}
+
+-------------------------------------------------------------------------------
+3. GET /open-api/v1/inventories/{product_variant_id}/export – خروجی اکسل جزئیات موجودی تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: product_variant_id (اجباری)
+پارامترهای query (اختیاری): search[product_variant_id], search[serial]
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "fileName": "excel2323.xlsx",
+    "excelFile": "(binary)"   // فایل اکسل به صورت باینری برگردانده می‌شود
+  }
+}
+
+-------------------------------------------------------------------------------
+4. POST /open-api/v1/inventories/export – ارسال فایل اکسل موجودی به ایمیل فروشنده
+-------------------------------------------------------------------------------
+بدنه درخواست (اختیاری، فیلترها مشابه GET /inventories):
+{
+  "stock_status": "has_warehouse_stock",
+  "selling_stock": "0",
+  "active": "0",
+  "category_id": 123,
+  "search_field": 123,
+  "product_filter": "has_dead_stock",
+  "warehouse_filter": 1
+}
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "message": "لینک گزارش درخواستی تا دقایقی دیگر به ایمیل ثبت شده‌ی شما ارسال می‌شود."
+  }
+}
+
+================================================================================
+گروه Package (11 اندپوینت) – مدیریت بسته‌ها (مرسولات)
+================================================================================
+همه نیازمند scope "package" هستند.
+
+-------------------------------------------------------------------------------
+5. GET /open-api/v1/packages – لیست بسته‌های فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 10)
+  sort – id, created_at (پیش‌فرض created_at)
+  order – asc/desc (پیش‌فرض desc)
+  search[multi_search] – جستجو در شماره بسته، سریال، supplier_code یا وضعیت بسته
+  search[type] – order_fulfilment (بسته سفارش), consignment (بسته باربری)
+  search[status] – new, received, partially_received, rejected, error, deleted
+  search[delivery_type] – seller (توسط فروشنده), digikala, mobile_hub (انبار سیار), post, compensation
+  search[package_created_at_from] – تاریخ ایجاد از (فرمت ISO)
+  search[package_created_at_to] – تاریخ ایجاد تا (فرمت ISO)
+  search[package_received_at_from] – تاریخ دریافت از
+  search[package_received_at_to] – تاریخ دریافت تا
+
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "package_id": 0,
+        "package_number": "910551301223010",
+        "type": { "key": "order_fulfilment", "title": "سفارش" },
+        "shipping_nature": { "key": "small", "title": "کوچک" },
+        "status": { "key": "new", "title": "آماده ارسال/تحویل" },
+        "delivery_type": { "key": "mobile_hub", "title": "نحویل به انبار سیار" },
+        "created_at": "2023-12-30T19:21:33.000000+03:30",
+        "received_at_forecast": "...",      // پیش‌بینی زمان دریافت
+        "received_at": "...",               // زمان واقعی دریافت
+        "warehouse": { "id": 0, "title": "..." },
+        "is_shippable_by_dk": true,         // آیا قابل ارسال توسط دیجی‌کالاست؟
+        "time_cope": { "start": 12, "end": 13 }, // بازه زمانی
+        "can_delete": true,
+        "show_print_label_package": true,    // نمایش چاپ برچسب بسته
+        "show_print_label_serials": true,    // نمایش چاپ برچسب سریال‌ها
+        "show_print_receive_receipt": true,  // نمایش رسید دریافت
+        "package_label_html_uri": "...",     // لینک صفحه HTML برچسب
+        "package_label_pdf_uri": "..."       // لینک دانلود PDF برچسب
+      }
+    ],
+    "meta_data": { "filters": { ... }, "is_shipment_allowed": true }
+  }
+}
+
+-------------------------------------------------------------------------------
+6. POST /open-api/v1/packages – ایجاد بسته جدید (سفارش یا باربری)
+-------------------------------------------------------------------------------
+بدنه درخواست (اجباری: packages, package_type):
+{
+  "packages": {
+    "1": {                               // کلید دلخواه (شناسه موقت)
+      "items": [
+        { "variant_id": "46461903", "count": "1" }
+      ],
+      "shipping_date": "2023-09-26T20:29:59.999Z",
+      "delivery_type": "digikala"
+    }
+  },
+  "package_type": "consignment"          // یا "order_fulfilment"
+}
+پاسخ (۲۰۰): (ساختار دقیق مشخص نیست – احتمالاً شامل شناسه بسته)
+
+-------------------------------------------------------------------------------
+7. GET /open-api/v1/packages/warehouses – دریافت انبارهای موجود بر اساس نوع تحویل
+-------------------------------------------------------------------------------
+پارامترهای query:
+  delivery_type (اختیاری) – seller, digikala, mobile_hub, post, compensation
+  shipping_nature_id (اختیاری) – 1 (کوچک), 2 (بزرگ) (توجه: مقدار 3 نیز در برخی قسمت‌ها دیده شد)
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "id": 1234,
+        "title": "انبار سیار شماره ۱",
+        "address": "تهران، بزرگراه ارتش",
+        "postal_code": "1378123123",
+        "latitude": "35.79412",
+        "longitude": "51.52123"
+      }
+    ]
+  }
+}
+
+-------------------------------------------------------------------------------
+8. GET /open-api/v1/packages/warehouses/{warehouse_id}/capacities – دریافت ظرفیت‌های انبار برای تحویل
+-------------------------------------------------------------------------------
+پارامتر مسیر: warehouse_id (اجباری)
+پارامترهای query (همه اجباری):
+  delivery_type – digikala, mobile_hub, seller
+  date – تاریخ تحویل (فرمت Y-m-d\TH:i:s.uP)
+  package_type – order_fulfilment یا consignment
+  shipping_nature_id (اختیاری) – عدد
+  variants – شناسه‌های تنوع با کاما جدا شده
+  counts – تعداد هر تنوع (به همان ترتیب variants)
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "capacities": [
+      {
+        "capacity_id": 1234,
+        "starts_at": 10,           // ساعت شروع (ساعت محلی)
+        "ends_at": 12,             // ساعت پایان
+        "date": "2023-12-26T15:35:25.000000+03:30",
+        "remained_size_chunk": 123, // ظرفیت باقیمانده
+        "disabled": false
+      }
+    ],
+    "price": "1230.00"             // هزینه تحویل
+  }
+}
+
+-------------------------------------------------------------------------------
+9. GET /open-api/v1/packages/{package_id} – دریافت جزییات یک بسته
+-------------------------------------------------------------------------------
+پارامتر مسیر: package_id
+پارامترهای query (اختیاری):
+  search[multi_search] – جستجو در product_variant_id, supplier_code, product_id
+  search[status] – وضعیت بسته (new, received, partially_received, rejected, deleted – می‌توان با کاما جدا کرد)
+پاسخ (۲۰۰): شامل اطلاعات کامل بسته و محصولات داخل آن (package_products، سریال‌ها، وضعیت‌ها، meta_data و ...)
+
+-------------------------------------------------------------------------------
+10. DELETE /open-api/v1/packages/{package_id} – حذف بسته
+-------------------------------------------------------------------------------
+پارامتر مسیر: package_id (integer)
+پاسخ (۲۰۰): DeletePackageForm (ساختار ساده)
+
+-------------------------------------------------------------------------------
+11. GET /open-api/v1/packages/{package_id}/excel/export – خروجی اکسل از جزئیات بسته
+-------------------------------------------------------------------------------
+پارامتر مسیر: package_id
+پارامترهای query (اختیاری): search[multi_search], search[status] (مشابه GET package detail)
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": { "file_link": "https://..." }   // لینک فایل اکسل
+}
+
+-------------------------------------------------------------------------------
+12. GET /open-api/v1/packages/consignment/variants – لیست تنوع‌ها برای ایجاد بسته باربری (consignment)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50), sort (id), order
+  variant_ids (اختیاری) – شناسه‌های تنوع با کاما جدا شده
+پاسخ: لیست گروه‌بندی شده بر اساس shipping_nature_id با جزئیات تنوع‌ها (موجودی در راه، موجودی انبار دیجی‌کالا، حداکثر تعداد مجاز برای بسته باربری)
+
+-------------------------------------------------------------------------------
+13. GET /open-api/v1/packages/order-fulfilment/variants – (GET) لیست تنوع‌ها برای ایجاد بسته سفارش
+    POST /open-api/v1/packages/order-fulfilment/variants – (POST) همان با بدنه شامل order_item_ids
+-------------------------------------------------------------------------------
+GET: پارامترهای query مشابه، شامل page, size, sort, order, [order_item_ids] (کاما جدا), [order_commitment_type] (1=امروز, 2=فردا, 3=همه), search[commitment_to] (تاریخ)
+POST: بدنه { "order_item_ids": [1234] } برای دریافت لیست تنوع‌های مربوط به سفارش‌های مشخص.
+پاسخ: لیست تنوع‌ها با اطلاعات موجودی، زمان تعهد، قابلیت IMEI، تاریخ انقضا و ...
+
+-------------------------------------------------------------------------------
+14. GET /open-api/v1/variants/packages/consignment – لیست تنوع‌های مناسب برای بسته باربری (نسخه جایگزین)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size, sort (_id یا sale_quantity), order
+  search[multi_search] – جستجو در product_id, product_variant_id, supplier_code
+  search[shipping_nature_id] – 1,2,3
+  search[selected_variant_ids] – شناسه‌های انتخاب شده با کاما
+پاسخ: مشابه endpoint 12.
+
+================================================================================
+گروه Shipments (5 اندپوینت) – مدیریت حمل‌ونقل (بارنامه‌ها)
+================================================================================
+همه نیازمند scope "shipment" هستند.
+
+-------------------------------------------------------------------------------
+15. GET /open-api/v1/shipments/dk – لیست بارنامه‌های جمع‌آوری توسط دیجی‌کالا (DK pickup)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  search[created_at_end] – زمان پایان ایجاد (فرمت Y-m-d\TH:i:s.uP)
+  search[shipment_receive_at_start] – شروع زمان دریافت بارنامه
+  search[shipment_receive_at_end] – پایان زمان دریافت
+  search[shipment_status] – new, received, partially_received, rejected, error
+  search[multi_search] – جستجو در شماره بارنامه، سریال، variant_id، supplier_code
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "id": 123,
+        "shipment_number": "91055220824001",
+        "created_at": "...",
+        "pickup_warehouse_title": "انبار شماره ۲",
+        "pickup_date": "...",
+        "cost": 200000,
+        "status": "new",
+        "total_volume": 12,       // سانتیمتر مکعب
+        "total_weight": 12,       // گرم
+        "min_distance": 12,       // کیلومتر
+        "can_delete": true
+      }
+    ]
+  }
+}
+
+-------------------------------------------------------------------------------
+16. POST /open-api/v1/shipments/dk – ایجاد بارنامه جدید (ارسال بسته‌ها)
+-------------------------------------------------------------------------------
+بدنه درخواست (اختیاری اما توصیه می‌شود همه فیلدها پر شود):
+{
+  "package_ids": [1234],           // شناسه بسته‌هایی که باید در این بارنامه قرار گیرند
+  "warehouse_id": 1234,            // شناسه انبار مبدأ
+  "pickup_date": "2024-08-23T20:29:59.999Z", // تاریخ و زمان جمع‌آوری (ISO)
+  "time_scope": "10-12"            // بازه ساعتی (مثلاً 10-12)
+}
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "message": "Shipment created successfully",
+    "shipment_entity": {
+      "number": "123552201241234",   // شماره بارنامه
+      "warehouse": "کاپا",            // نام انبار
+      "received_at_forecast_date": "2024-08-23T23:59:59.999000+03:30",
+      "time_scope": "10-12"
+    }
+  }
+}
+
+-------------------------------------------------------------------------------
+17. GET /open-api/v1/shipments/dk/packages – دریافت لیست بسته‌های قابل ارسال برای ایجاد بارنامه
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  package_ids – شناسه بسته‌ها با کاما جدا (اختیاری)
+  search[warehouse_id] – فیلتر انبار
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "items": [
+      {
+        "id": 1234,
+        "package_number": "123405512612123456",
+        "shipment_type": { "key": "order_fulfilment", "title": "سفارش" },
+        "shipping_nature": { "key": "small", "title": "کوچک" },
+        "created_at": "...",
+        "shipment_cost": 123000
+      }
+    ],
+    "meta_data": {
+      "warehouse": { "time_scopes": ["8-10", "10-12", ...] } // بازه‌های زمانی موجود برای آن انبار
+    }
+  }
+}
+
+-------------------------------------------------------------------------------
+18. GET /open-api/v1/shipments/dk/{shipment_id} – دریافت جزئیات یک بارنامه
+-------------------------------------------------------------------------------
+پارامتر مسیر: shipment_id
+پاسخ (۲۰۰): مشابه لیست + اضافه شدن اطلاعات بسته‌های داخل بارنامه (packages) و تعداد بسته‌ها (packages_count) و time_scope.
+
+-------------------------------------------------------------------------------
+19. DELETE /open-api/v1/shipments/dk/{shipment_id} – حذف بارنامه
+-------------------------------------------------------------------------------
+پارامتر مسیر: shipment_id (integer)
+پاسخ (۲۰۰): DeleteDKPickupShipmentForm (ساختار ساده)
+
+================================================================================
+پایان سند
+================================================================================

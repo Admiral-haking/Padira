@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" role="img" aria-label="کالکشن جدید فروشگاه">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1F1B16"/>
+      <stop offset="1" stop-color="#3A3129"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="500" fill="url(#bg)"/>
+
+  <!-- دکور حاشیه -->
+  <circle cx="120" cy="420" r="240" fill="#C2410C" opacity="0.16"/>
+  <circle cx="1520" cy="80" r="200" fill="#D97706" opacity="0.12"/>
+  <circle cx="1450" cy="430" r="110" fill="none" stroke="#FB923C" stroke-opacity="0.25" stroke-width="2"/>
+  <circle cx="330" cy="110" r="70" fill="none" stroke="#FB923C" stroke-opacity="0.2" stroke-width="2"/>
+
+  <!-- استیکر «جدید» -->
+  <g transform="translate(1210 130) rotate(12)">
+    <circle r="72" fill="#C2410C"/>
+    <circle r="62" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 7"/>
+    <text x="0" y="14" text-anchor="middle" font-family="Vazirmatn, 'IRANSans', 'Segoe UI', Tahoma, sans-serif" font-size="38" font-weight="800" fill="#FFFFFF">جدید</text>
+  </g>
+
+  <!-- متن اصلی (ناحیه امن مرکز) -->
+  <g font-family="Vazirmatn, 'IRANSans', 'Segoe UI', Tahoma, sans-serif" direction="rtl">
+    <text x="1080" y="240" text-anchor="start" font-size="60" font-weight="800" fill="#F5F1EA">کالکشن جدید رسید</text>
+    <text x="1080" y="305" text-anchor="start" font-size="27" fill="#C9C3B8">جدیدترین مدل‌های کیف و کفش برند</text>
+    <g>
+      <rect x="833" y="345" width="247" height="58" rx="29" fill="#FB923C"/>
+      <text x="956" y="384" text-anchor="middle" font-size="25" font-weight="700" fill="#1F1B16">مشاهده فروشگاه</text>
+    </g>
+  </g>
+
+  <!-- آیکون خطی کفش سمت چپ -->
+  <g transform="translate(300 280)" stroke="#F5F1EA" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.6">
+    <path d="M0 60 q0 -40 34 -46 q40 -8 62 -30 q10 -10 22 -2 l100 62 q60 16 60 46 v10 h-278 z"/>
+    <path d="M120 -10 l14 18 M150 8 l14 16" stroke="#FB923C"/>
+  </g>
+</svg>

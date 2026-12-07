@@ -1,0 +1,718 @@
+باشه، به صورت یک فایل متنی ساده (Plain Text) بدون هیچ قالب‌بندی خاصی در خدمت شماست. تمام مستنداتی که تا الان دریافت کردم رو به صورت خام و ساده در ادامه می‌نویسم:
+
+---
+
+مستندات کامل SDK باسلام - پایتون
+================================
+
+نسخه: 1.0.0
+آخرین بروزرسانی: 15 می 2026
+
+
+فهرست مطالب
+-------------
+1. مقدمه
+2. پیش‌نیازها و نصب
+3. احراز هویت
+4. شروع سریع
+5. سرویس مرکزی (کاربر، غرفه، محصول)
+6. سرویس سفارش
+7. سرویس رهگیری سفارش
+8. سرویس جستجو
+9. سرویس آپلود فایل
+10. سرویس گفت‌وگو (چت)
+11. سرویس کیف پول
+12. سرویس وب‌هوک
+13. خطاهای رایج و رفع مشکل
+14. گام‌های بعدی
+
+
+بخش 1: مقدمه
+=============
+
+SDK پایتون باسلام یک کتابخانه جامع برای تعامل با APIهای سرویس‌های باسلام است.
+این SDK رابطی ساده، تمیز و توسعه‌دهنده‌پسند برای تمام سرویس‌های باسلام با پشتیبانی کامل Sync/Async فراهم می‌کند.
+
+ویژگی‌های کلیدی:
+- پوشش جامع سرویس‌ها: دسترسی به تمام سرویس‌های باسلام
+- روش‌های مختلف احراز هویت: Client Credentials, Authorization Code, Personal Access Token
+- تضمین نوع داده‌ها: استفاده از Pydantic
+- پشتیبانی کامل Async/Sync
+- مدیریت خطا با کلاس‌های خطای دقیق
+
+نسخه‌های پایتون پشتیبانی شده:
+- Python 3.8+
+- Python 3.9+
+- Python 3.10+
+- Python 3.11+
+
+
+بخش 2: پیش‌نیازها و نصب
+========================
+
+پیش‌نیازها:
+1. حساب کاربری در باسلام
+2. دریافت مشخصات کلاینت (Client ID و Client Secret) یا توکن دسترسی شخصی (PAT) از پنل توسعه‌دهندگان
+
+نصب با pip:
+pip install basalam-sdk
+
+
+بخش 3: احراز هویت
+==================
+
+سه روش اصلی احراز هویت:
+
+3.1. توکن دسترسی شخصی (Personal Access Token) - برای برنامه‌های شخصی و اختصاصی
+
+مثال:
+from basalam_sdk import BasalamClient, PersonalToken
+
+auth = PersonalToken(
+    token="your_access_token",
+    refresh_token="your_refresh_token"
+)
+client = BasalamClient(auth=auth)
+
+
+3.2. جریان کد مجوز (Authorization Code Flow) - برای برنامه‌های Third-Party
+
+مراحل:
+- ایجاد شیء احراز هویت
+- دریافت URL مجوز
+- تبادل کد با توکن‌ها
+- ایجاد کلاینت احراز هویت شده
+
+مثال:
+from basalam_sdk import BasalamClient, AuthorizationCode, Scope
+
+auth = AuthorizationCode(
+    client_id="your-client-id",
+    client_secret="your-client-secret",
+    redirect_uri="https://your-app.com/callback",
+    scopes=[Scope.CUSTOMER_WALLET_READ, Scope.CUSTOMER_ORDER_READ]
+)
+
+auth_url = auth.get_authorization_url(state="optional_state")
+token_info = auth.get_token(code="authorization_code_from_callback")
+client = BasalamClient(auth=auth)
+
+
+3.3. اعتبارنامه کلاینت (Client Credentials) - برای سرویس‌های مالی/حقوقی
+
+مثال:
+from basalam_sdk import BasalamClient, ClientCredentials, Scope
+
+auth = ClientCredentials(
+    client_id="your-client-id",
+    client_secret="your-client-secret",
+    scopes=[Scope.CUSTOMER_WALLET_READ, Scope.VENDOR_PRODUCT_WRITE]
+)
+client = BasalamClient(auth=auth)
+
+
+محدوده‌های دسترسی (Scope):
+- Scope.CUSTOMER_WALLET_READ : خواندن کیف پول مشتری
+- Scope.CUSTOMER_WALLET_WRITE : نوشتن در کیف پول مشتری
+- Scope.VENDOR_PRODUCT_READ : خواندن محصولات غرفه‌دار
+- Scope.VENDOR_PRODUCT_WRITE : نوشتن محصولات غرفه‌دار
+- Scope.CUSTOMER_ORDER_READ : خواندن سفارشات مشتری
+- Scope.CUSTOMER_ORDER_WRITE : نوشتن سفارشات مشتری
+
+
+بخش 4: شروع سریع
+================
+
+4.1. تنظیم احراز هویت:
+from basalam_sdk import BasalamClient, PersonalToken
+
+auth = PersonalToken(token="your-access-token", refresh_token="your-refresh-token")
+client = BasalamClient(auth=auth)
+
+4.2. دریافت محصولات:
+products = client.get_products()
+print(f"Found {len(products)} products")
+
+4.3. ارسال پیام:
+from basalam_sdk.chat.models import MessageRequest
+
+message = client.create_message(
+    request=MessageRequest(
+        chat_id=123,
+        content="سلام، چطور می‌توانم کمکتان کنم؟",
+        message_type=MessageTypeEnum.TEXT
+    )
+)
+
+4.4. دریافت پیام‌ها:
+messages = client.get_messages(chat_id=123, limit=20, order="DESC")
+
+
+بخش 5: سرویس مرکزی (کاربر، غرفه و محصول)
+=========================================
+
+متدهای غرفه و محصول:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+create_vendor() | ایجاد غرفه‌دار جدید | user_id, request: CreateVendorSchema
+update_vendor() | بروزرسانی غرفه‌دار | vendor_id, request: UpdateVendorSchema
+get_vendor() | دریافت جزئیات غرفه‌دار | vendor_id, prefer
+get_default_shipping_methods() | دریافت روش‌های ارسال پیش‌فرض | None
+get_shipping_methods() | دریافت روش‌های ارسال | ids, vendor_ids, include_deleted, page, per_page
+get_working_shipping_methods() | دریافت روش‌های ارسال فعال | vendor_id
+update_shipping_methods() | بروزرسانی روش‌های ارسال | vendor_id, request: UpdateShippingMethodSchema
+get_vendor_products() | دریافت محصولات غرفه‌دار | vendor_id, query_params: GetVendorProductsSchema
+update_vendor_status() | بروزرسانی وضعیت غرفه‌دار | vendor_id, request: UpdateVendorStatusSchema
+create_vendor_mobile_change_request() | ایجاد درخواست تغییر موبایل غرفه‌دار | vendor_id, request: ChangeVendorMobileRequestSchema
+create_vendor_mobile_change_confirmation() | تأیید تغییر موبایل غرفه‌دار | vendor_id, request: ChangeVendorMobileConfirmSchema
+create_product() | ایجاد محصول جدید | vendor_id, request: ProductRequestSchema, photo_files, video_file
+update_bulk_products() | بروزرسانی چندین محصول | vendor_id, request: BatchUpdateProductsRequest
+update_product() | بروزرسانی محصول | product_id, request: ProductRequestSchema, photo_files, video_file
+get_product() | دریافت جزئیات محصول | product_id, prefer
+get_products() | دریافت لیست محصولات | query_params: GetProductsQuerySchema, prefer
+create_products_bulk_action_request() | ایجاد بروزرسانی‌های انبوه محصولات | vendor_id, request: BulkProductsUpdateRequestSchema
+update_product_variation() | بروزرسانی تنوع محصول | product_id, variation_id, request: UpdateProductVariationSchema
+get_products_bulk_action_requests() | دریافت وضعیت بروزرسانی انبوه | vendor_id, page, per_page
+get_products_bulk_action_requests_count() | دریافت تعداد بروزرسانی‌های انبوه | vendor_id
+get_products_unsuccessful_bulk_action_requests() | دریافت بروزرسانی‌های ناموفق | request_id, page, per_page
+get_product_shelves() | دریافت قفسه‌های محصول | product_id
+create_discount() | ایجاد تخفیف برای محصولات | vendor_id, request: CreateDiscountRequestSchema
+delete_discount() | حذف تخفیف برای محصولات | vendor_id, request: DeleteDiscountRequestSchema
+get_current_user() | دریافت اطلاعات کاربر فعلی | None
+create_user_mobile_confirmation_request() | ایجاد درخواست تأیید موبایل | user_id
+verify_user_mobile_confirmation_request() | تأیید موبایل کاربر | user_id, request: ConfirmCurrentUserMobileConfirmSchema
+create_user_mobile_change_request() | ایجاد درخواست تغییر موبایل | user_id, request: ChangeUserMobileRequestSchema
+verify_user_mobile_change_request() | تأیید تغییر موبایل | user_id, request: ChangeUserMobileConfirmSchema
+get_user_bank_accounts() | دریافت حساب‌های بانکی کاربر | user_id, prefer
+create_user_bank_account() | ایجاد حساب بانکی کاربر | user_id, request: UserCardsSchema, prefer
+verify_user_bank_account_otp() | تأیید رمز یکبار مصرف حساب بانکی | user_id, request: UserCardsOtpSchema
+verify_user_bank_account() | تأیید حساب‌های بانکی | user_id, request: UserVerifyBankInformationSchema
+delete_user_bank_account() | حذف حساب بانکی | user_id, bank_account_id
+update_user_bank_account() | بروزرسانی حساب بانکی | user_id, bank_account_id, request: UpdateUserBankInformationSchema
+update_user_verification() | بروزرسانی تأیید کاربر | user_id, request: UserVerificationSchema
+get_category_attributes() | دریافت ویژگی‌های دسته‌بندی | category_id, product_id, vendor_id, exclude_multi_selects
+get_categories() | دریافت همه دسته‌بندی‌ها | None
+get_category() | دریافت دسته‌بندی خاص | category_id
+create_shelve() | ایجاد قفسه جدید | request: ShelveSchema
+update_shelve() | به‌روزرسانی قفسه | shelve_id, request: ShelveSchema
+delete_shelve() | حذف قفسه | shelve_id
+get_shelve_products() | دریافت محصولات در یک قفسه | shelve_id, title
+update_shelve_products() | به‌روزرسانی محصولات در یک قفسه | shelve_id, request: UpdateShelveProductsSchema
+delete_shelve_product() | حذف محصول از قفسه | shelve_id, product_id
+
+
+مثال‌های سرویس مرکزی:
+
+مثال ایجاد محصول:
+from basalam_sdk.core.models import ProductRequestSchema, ProductStatusInputEnum, UnitTypeInputEnum
+
+async def create_product_example():
+    with open("test1.png", "rb") as photo1, open("test2.png", "rb") as photo2:
+        request = ProductRequestSchema(
+            name="Product 01",
+            description="The material of this product is very high quality and made of silk.",
+            category_id=238,
+            primary_price=100000,
+            weight=300,
+            package_weight=500,
+            stock=10,
+            status=ProductStatusInputEnum.PUBLISHED,
+            unit_quantity=10,
+            unit_type=UnitTypeInputEnum.NUMERIC
+        )
+        product = await client.core.create_product(456, request, photo_files=[photo1, photo2])
+    return product
+
+مثال دریافت محصولات غرفه‌دار:
+from basalam_sdk.core.models import GetVendorProductsSchema, ProductStatusInputEnum
+
+async def get_vendor_products_example():
+    products = await client.get_vendor_products(
+        vendor_id=456,
+        query_params=GetVendorProductsSchema(
+            statuses=[ProductStatusInputEnum.PUBLISHED],
+            page=1,
+            per_page=10
+        )
+    )
+    return products
+
+مثال دریافت اطلاعات کاربر جاری:
+async def get_current_user_example():
+    user = await client.get_current_user()
+    return user
+
+مثال دریافت دسته‌بندی‌ها:
+async def get_categories_example():
+    categories = await client.get_categories()
+    return categories
+
+
+بخش 6: سرویس سفارش
+===================
+
+متدهای سرویس سفارش:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+get_baskets() | دریافت سبدهای خرید فعال | refresh
+get_product_variation_status() | دریافت وضعیت تنوع محصول | product_id
+get_payable_invoices() | دریافت فاکتورهای قابل پرداخت | page, per_page
+get_unpaid_invoices() | دریافت فاکتورهای پرداخت‌نشده | invoice_id, status, page, per_page, sort
+
+مثال‌ها:
+
+مثال دریافت سبدهای خرید:
+async def get_baskets_example():
+    baskets = await client.get_baskets()
+    return baskets
+
+مثال دریافت فاکتورهای قابل پرداخت:
+async def get_payable_invoices_example():
+    invoices = await client.get_payable_invoices(page=1, per_page=20)
+    return invoices
+
+مثال دریافت فاکتورهای پرداخت‌نشده:
+from basalam_sdk.order.models import UnpaidInvoiceStatusEnum
+
+async def get_unpaid_invoices_example():
+    invoices = await client.get_unpaid_invoices(
+        invoice_id=123456,
+        status=UnpaidInvoiceStatusEnum.UNPAID,
+        page=1,
+        per_page=20,
+        sort=OrderEnum.DESC
+    )
+    return invoices
+
+
+بخش 7: سرویس رهگیری سفارش
+==========================
+
+متدهای رهگیری سفارش:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+get_customer_orders() | دریافت سفارش‌ها | filters (OrderFilter)
+get_customer_order() | دریافت سفارش خاص | order_id
+get_customer_order_parcel_hints() | دریافت نکات بسته سفارش | order_id
+get_customer_order_items() | دریافت اقلام سفارش | filters (ItemFilter)
+get_customer_order_item() | دریافت یک قلم خاص از سفارش | item_id
+get_vendor_orders_parcels() | دریافت بسته‌های سفارش‌ها | filters (OrderParcelFilter)
+get_order_parcel() | دریافت اطلاعات یک بسته خاص | parcel_id
+get_orders_stats() | دریافت آمار سفارش‌ها | resource_count, vendor_id, product_id, customer_id, coupon_code, cache_control
+
+مثال‌ها:
+
+مثال دریافت سفارش‌ها:
+from basalam_sdk.order_processing.models import OrderFilter
+
+async def get_customer_orders_example():
+    orders = await client.get_customer_orders(
+        filters=OrderFilter(
+            coupon_code="SAVE10",
+            customer_ids="123,456,789",
+            ids="1,2,3",
+            per_page=20,
+            sort="paid_at:desc"
+        )
+    )
+    return orders
+
+مثال دریافت بسته‌های سفارش‌ها:
+from basalam_sdk.order_processing.models import OrderParcelFilter
+
+async def get_vendor_orders_parcels_example():
+    parcels = await client.get_vendor_orders_parcels(
+        filters=OrderParcelFilter(
+            created_at="2024-01-01",
+            per_page=20,
+            statuses=[3739, 3237, 3238]
+        )
+    )
+    return parcels
+
+مثال دریافت آمار سفارش:
+from basalam_sdk.order_processing.models import ResourceStats
+
+async def get_orders_stats_example():
+    stats = await client.get_orders_stats(
+        resource_count=ResourceStats.NUMBER_OF_ORDERS_PER_VENDOR,
+        vendor_id=456
+    )
+    return stats
+
+وضعیت‌های رایج سفارش:
+- pending: سفارش در انتظار است
+- confirmed: سفارش تأیید شده
+- processing: سفارش در حال رهگیری است
+- shipped: سفارش ارسال شده است
+- delivered: سفارش تحویل داده شده
+- cancelled: سفارش لغو شده
+- refunded: سفارش بازپرداخت شده
+
+وضعیت‌های رایج بسته:
+- pending: بسته در انتظار است
+- preparing: بسته در حال آماده‌سازی است
+- shipped: بسته ارسال شده است
+- in_transit: بسته در مسیر حمل است
+- delivered: بسته تحویل داده شده است
+- returned: بسته بازگشت داده شده است
+
+
+بخش 8: سرویس جستجو
+===================
+
+متدهای جستجو:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+search_products() | جستجو برای محصولات | request: ProductSearchModel
+
+فیلترهای موجود در ProductSearchModel:
+- freeShipping: ارسال رایگان
+- slug: شناسه دسته‌بندی
+- vendorIdentifier: شناسه غرفه‌دار
+- maxPrice: حداکثر قیمت
+- minPrice: حداقل قیمت
+- sameCity: فیلتر هم‌شهری
+- minRating: حداقل امتیاز
+- vendorScore: فیلتر غرفه برتر
+
+مثال جستجوی محصولات:
+from basalam_sdk.search.models import ProductSearchModel, FiltersModel
+
+async def search_products_example():
+    results = await client.search_products(
+        request=ProductSearchModel(
+            filters=FiltersModel(
+                freeShipping=1,
+                maxPrice=10000000,
+                minPrice=1000000,
+                minRating=4,
+                vendorScore=1
+            ),
+            q="عسل"
+        )
+    )
+    return results
+
+نمونه پاسخ جستجو:
+[
+    {
+        'IsAvailable': True,
+        'IsSaleable': True,
+        'canAddToCart': True,
+        'categoryId': 0,
+        'categoryTitle': 'عسل',
+        'id': 10771511,
+        'isFreeShipping': True,
+        'name': 'عسل طبیعی آویشن کوهی',
+        'price': 4820900.0,
+        'rating': {'average': 4.5, 'count': 59},
+        'stock': 865,
+        'vendor': {
+            'id': 855658,
+            'identifier': 'koohyar_sabalan',
+            'name': 'عسل کوهیار سبلان'
+        }
+    }
+]
+
+
+بخش 9: سرویس آپلود فایل
+========================
+
+متدهای آپلود:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+upload_file() | آپلود یک فایل | file, file_type, custom_unique_name, expire_minutes
+
+پارامترها:
+- file: آبجکت فایل (file handle, BytesIO, و غیره)
+- file_type: نوع فایل (از UserUploadFileTypeEnum)
+- custom_unique_name: نام سفارشی برای فایل (اختیاری)
+- expire_minutes: زمان انقضا به دقیقه (اختیاری)
+
+انواع تایپ فایل قابل بارگذاری:
+- product.photo : تصویر محصول
+- product.video : ویدیوی محصول
+- user.avatar : آواتار کاربر
+- user.cover : کاور کاربر
+- vendor.logo : لوگوی غرفه
+- vendor.cover : کاور غرفه
+- chat.photo : تصویر چت
+- chat.video : ویدیوی چت
+- chat.voice : پیام صوتی چت
+- chat.file : فایل چت
+
+مثال آپلود فایل:
+from basalam_sdk.upload.models import UserUploadFileTypeEnum
+
+with open("image.png", "rb") as file:
+    response = client.upload_file(
+        file=file,
+        file_type=UserUploadFileTypeEnum.PRODUCT_PHOTO
+    )
+    return response
+
+نمونه پاسخ آپلود:
+FileResponse(
+    id=238300331,
+    file_name='image.png',
+    path='users/b28/07-13',
+    format='png',
+    type='image',
+    file_type=5901,
+    width=228,
+    height=154,
+    size=58007,
+    created_at='2025-07-13 14:07:47',
+    creator_user_id=430
+)
+
+
+بخش 10: سرویس گفت‌وگو (چت)
+==========================
+
+متدهای گفت‌وگو:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+create_message() | ایجاد پیام | request: MessageRequest
+create_chat() | ایجاد گفت‌وگو | request: CreateChatRequest
+get_messages() | دریافت پیام‌های یک گفت‌وگو | request: GetMessagesRequest
+get_chats() | دریافت لیست گفت‌وگوها | request: GetChatsRequest
+edit_message() | ویرایش یک پیام موجود | request: EditMessageRequest
+delete_message() | حذف پیام‌ها | request: DeleteMessageRequest
+delete_chats() | حذف چند گفت‌وگو | request: DeleteChatsRequest
+forward_message() | فوروارد پیام‌ها | request: ForwardMessageRequest
+get_unseen_chat_count() | دریافت تعداد گفت‌وگوهای خوانده نشده | None
+
+متدهای بات (نیازمند توکن بات به فرمت {bot_id}:{token_string}):
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+get_webhook_info() | دریافت اطلاعات وب‌هوک | token
+log_out() | خروج بات | token
+delete_webhook() | حذف وب‌هوک | token
+get_me() | دریافت اطلاعات بات | token
+
+انواع پیام (MessageTypeEnum):
+- file: فایل‌های ضمیمه
+- product: کارت محصول
+- vendor: غرفه‌دار
+- text: پیام‌های متنی ساده
+- picture: پیام‌های تصویری
+- voice: پیام‌های صوتی
+- video: پیام‌های ویدیویی
+- location: اشتراک‌گذاری موقعیت مکانی
+
+مثال‌ها:
+
+مثال ایجاد پیام:
+from basalam_sdk.chat.models import MessageRequest, MessageTypeEnum, MessageInput
+
+async def create_message_example():
+    request = MessageRequest(
+        chat_id=123,
+        message_type=MessageTypeEnum.TEXT,
+        content=MessageInput(text="سلام، چطور می‌تونم کمکتون کنم؟")
+    )
+    message = await client.create_message(request=request)
+    return message
+
+مثال دریافت لیست گفت‌وگوها:
+from basalam_sdk.chat.models import GetChatsRequest, MessageOrderByEnum, MessageFiltersEnum
+
+async def get_chats_example():
+    request = GetChatsRequest(
+        limit=30,
+        order_by=MessageOrderByEnum.UPDATED_AT,
+        filters=MessageFiltersEnum.UNSEEN
+    )
+    chats = await client.get_chats(request=request)
+    return chats
+
+مثال دریافت اطلاعات بات:
+async def get_me_example():
+    result = await client.chat.get_me(token="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11")
+    return result
+
+
+بخش 11: سرویس کیف پول
+=====================
+
+توجه: برای ریکوئست به APIهای سرویس کیف پول باید از احراز هویت اعتبارنامه کلاینت (Client Credentials) استفاده کنید.
+
+متدهای کیف پول:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+get_balance() | دریافت موجودی کاربر | user_id, filters
+get_transactions() | دریافت تاریخچه تراکنش‌ها | user_id, page, per_page
+create_expense() | ایجاد یک هزینه | user_id, request
+get_expense() | دریافت جزئیات هزینه | user_id, expense_id
+delete_expense() | حذف/بازگشت هزینه | user_id, expense_id, rollback_reason_id
+get_expense_by_ref() | دریافت هزینه براساس مرجع | user_id, reason_id, reference_id
+delete_expense_by_ref() | حذف هزینه براساس مرجع | user_id, reason_id, reference_id, rollback_reason_id
+
+مثال‌ها:
+
+مثال دریافت موجودی:
+def get_balance_example():
+    balance = client.get_balance(
+        user_id=123,
+        filters=[
+            BalanceFilter(
+                cash=True,
+                settleable=True,
+                vendor=False,
+                customer=True
+            )
+        ]
+    )
+    return balance
+
+مثال دریافت تراکنش‌ها:
+def get_transactions_example():
+    transactions = client.get_transactions(user_id=123, page=1, per_page=20)
+    for transaction in transactions.data:
+        print(f"Transaction: {transaction.time} - Amount: {transaction.amount}")
+    return transactions
+
+مثال ایجاد هزینه:
+from basalam_sdk.wallet.models import SpendCreditRequest
+
+def create_expense_example():
+    expense = client.create_expense(
+        user_id=123,
+        request=SpendCreditRequest(
+            reason_id=1,
+            reference_id=456,
+            amount=10000,
+            description="Payment for order #456",
+            types=[1, 2],
+            settleable=True,
+            references={"order_id": 456, "payment_method": 1}
+        )
+    )
+    return expense
+
+مثال حذف هزینه:
+def delete_expense_example():
+    result = client.delete_expense(
+        user_id=123,
+        expense_id=456,
+        rollback_reason_id=2
+    )
+    return result
+
+مثال دریافت هزینه براساس مرجع:
+def get_expense_by_ref_example():
+    expense = client.get_expense_by_ref(
+        user_id=123,
+        reason_id=1,
+        reference_id=456
+    )
+    if expense:
+        print(f"Found expense: {expense.id}")
+    return expense
+
+
+بخش 12: سرویس وب‌هوک
+====================
+
+متدهای وب‌هوک:
+
+متد | توضیحات | پارامترها
+-----|---------|-----------
+get_webhook_services() | دریافت سرویس‌های وب‌هوک | None
+create_webhook_service() | ایجاد یک سرویس وب‌هوک جدید | request
+get_webhooks() | دریافت لیست وب‌هوک‌ها | service_id, event_ids
+create_webhook() | ایجاد یک وب‌هوک جدید | request
+update_webhook() | به‌روزرسانی یک وب‌هوک | webhook_id, request
+delete_webhook() | حذف یک وب‌هوک | webhook_id
+get_webhook_events() | دریافت رویدادهای قابل استفاده | None
+get_webhook_customers() | دریافت مشتریان متصل به وب‌هوک | page, per_page, webhook_id
+get_webhook_logs() | دریافت لاگ‌های یک وب‌هوک | webhook_id
+register_webhook() | ثبت مشتری در یک وب‌هوک | request
+unregister_webhook() | لغو ثبت مشتری از یک وب‌هوک | request
+get_registered_webhooks() | دریافت وب‌هوک‌هایی که مشتری در آن ثبت شده | page, per_page, service_id
+
+رویدادهای وب‌هوک (Webhook Events):
+- CHAT_RECEIVED_MESSAGE: پیام دریافتی گفتگوی باسلام
+
+مثال‌ها:
+
+مثال ایجاد سرویس وب‌هوک:
+from basalam_sdk.webhook.models import CreateServiceRequest
+
+async def create_webhook_service_example():
+    service = await client.create_webhook_service(
+        request=CreateServiceRequest(
+            title="My Webhook Service",
+            description="Service for handling order notifications"
+        )
+    )
+    return service
+
+مثال ایجاد وب‌هوک:
+from basalam_sdk.webhook.models import CreateWebhookRequest
+
+async def create_webhook_example():
+    webhook = await client.create_webhook(
+        request=CreateWebhookRequest(
+            service_id=1,
+            event_ids=[1, 2],
+            request_headers="Content-Type: application/json",
+            request_method=RequestMethodType.POST,
+            url="https://your-app.com/webhook",
+            is_active=True
+        )
+    )
+    return webhook
+
+مثال عضویت کاربر در وب‌هوک:
+from basalam_sdk.webhook.models import RegisterClientRequest
+
+async def register_webhook_example():
+    result = await client.register_webhook(
+        request=RegisterClientRequest(webhook_id=123)
+    )
+    return result
+
+مثال دریافت لاگ‌های وب‌هوک:
+async def get_webhook_logs_example():
+    logs = await client.get_webhook_logs(webhook_id=123)
+    return logs
+
+
+بخش 13: خطاهای رایج و رفع مشکل
+===============================
+
+خطا | توضیح | راه حل
+-----|-------|--------
+invalid_client | مشخصات کلاینت نادرست است | شناسه و رمز کلاینت را بررسی کنید
+redirect_uri_mismatch | آدرس بازگشت اشتباه است | باید دقیقاً با آدرس ثبت‌شده مطابقت داشته باشد
+invalid_grant | کد تأیید اشتباه یا منقضی است | فرآیند ورود کاربر را تکرار کنید
+invalid_scope | دسترسی درخواستی نامعتبر است | مستندات را برای دسترسی‌های معتبر بررسی کنید
+401 Unauthorized | توکن نامعتبر یا منقضی شده است | یک توکن جدید دریافت کنید
+
+
+بخش 14: گام‌های بعدی
+=====================
+
+1. استفاده از SDK (توصیه اکید): به جای فراخوانی مستقیم API، استفاده از SDK باسلام را قویاً توصیه می‌کنیم.
+
+2. سرویس‌های دیگر را مرور کنید: مجموعه‌ای از سرویس‌های متنوع. برای آشنایی با عملکرد هرکدام، به مستندات کامل API مراجعه کنید.
+
+3. وب‌هوک‌ها را راه‌اندازی کنید: اگر می‌خواهید هنگام وقوع رویدادها، مثل ثبت سفارش یا تغییر موجودی، به‌صورت خودکار نوتیفیکیشن دریافت کنید، بخش مربوط به وب‌هوک‌ها را مطالعه کنید.
+
+4. مستندات توسعه‌دهندگان همیشه در دسترس شماست تا هر زمان که نیاز داشتید، به جزئیات دقیق‌تری دست پیدا کنید.
+
+---
+
+پایان مستندات کامل SDK باسلام - پایتون

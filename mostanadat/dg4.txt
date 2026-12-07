@@ -1,0 +1,450 @@
+================================================================================
+راهنمای API‌های گروه Profile، Questions & Answers، Insight، Lightening، BuyBox، Smart Discount
+(سرویس OpenAPI دیجی‌کالا)
+================================================================================
+این سند به صورت مستقل تهیه شده است. پیش‌نیازهای مشترک: scope مربوطه، توکن Bearer، هدر Content-Type: application/json.
+
+================================================================================
+گروه Profile (9 اندپوینت) – اطلاعات پروفایل فروشنده
+================================================================================
+همه نیازمند scope "profile" هستند.
+
+-------------------------------------------------------------------------------
+1. GET /open-api/v1/profile – دریافت اطلاعات اصلی پروفایل
+-------------------------------------------------------------------------------
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "seller_id": 12345,                     // شناسه فروشنده
+    "wallet_credit": 19990,                 // اعتبار کیف پول (ریال)
+    "seller_name": "فروشگاه علی",            // نام فروشگاه
+    "secondary_business_name": "فروشگاه علی",
+    "seller_rating": 2.5,                   // امتیاز فروشنده (۱ تا ۵)
+    "is_private": true,                     // true: شخص حقیقی، false: حقوقی
+    "new_notifications": 172,               // تعداد اعلانات خوانده نشده
+    "new_questions": 640,                   // تعداد سوالات بی‌پاسخ
+    "verification": {                       // وضعیت احراز هویت
+      "hoda_modal": "hoda_none",            // hoda_none, hoda_passed, hoda_not_passed
+      "is_under_18": false,
+      "emta_modal": "emta_none"
+    },
+    "registration_status": "approved",      // وضعیت ثبت‌نام
+    "rejection_reasons": ["دلیل ۱"],         // دلایل رد (در صورت رد شدن)
+    "rejection_reasons_extra_message": "...",
+    "logo_rejection_reason": "...",
+    "description_rejection_reason": "...",
+    "register_phone": {                     // وضعیت تلفن ثبت‌نام
+      "submitted": true,
+      "seen_warning_at": "...",
+      "restricted": false
+    },
+    "contract_status": {                    // وضعیت قرارداد
+      "signed": true,
+      "expired": false,
+      "restricted": false
+    },
+    "has_password_expired": false,
+    "is_shipment_list_visible": true,
+    "first_name": "علی",
+    "last_name": "موسوی",
+    "gender": "male",
+    "email": "...",
+    "phone": 989123456789,
+    "state": "تهران",
+    "city": "تهران",
+    "birthday": "1991-08-29T00:00:00.000000+03:30",
+    "company": "ایده پردازان دیجیکالا",
+    "isNewSeller": false,
+    "national_id": "0012345678"
+  }
+}
+
+-------------------------------------------------------------------------------
+2. GET /open-api/v1/profile/business – دریافت اطلاعات کسب‌وکار (حقوقی/حقیقی)
+-------------------------------------------------------------------------------
+پاسخ (۲۰۰):
+{
+  "status": "ok",
+  "data": {
+    "business_type": "private",            // private یا business
+    "first_name": "مريم",
+    "last_name": "موسوي",
+    "national_id": "0012345678",
+    "register_phone": "989123456789",
+    "mobile_phone": "989123456789",
+    "email": "test@gmail.com",
+    "verification_status": { ... },        // وضعیت تأیید هر فیلد
+    "company_name": "شرکت میهن",            // در صورت business
+    "company_type": { "key": "public", "title": "سهامی عام" },
+    "company_registration_number": "123456",
+    "company_national_id_number": "140012345567",
+    "company_economic_number": "140012345567",
+    "company_authorized_representative": "علی موسوی"
+  }
+}
+
+-------------------------------------------------------------------------------
+3. PATCH /open-api/v1/profile/business – ویرایش اطلاعات کسب‌وکار
+-------------------------------------------------------------------------------
+بدنه (فیلد type اجباری):
+{
+  "type": "real",                          // real (حقیقی) یا legal (حقوقی)
+  "first_name": "علی",
+  "last_name": "موسوی",
+  "national_id": "0012345678",
+  "company_name": "علی کمپانی",
+  "company_type": "ltd",                   // public, join_stock, ltd, coop, solidarity, institution, other
+  "company_registration_number": "123214552",
+  "company_national_id_number": "1232144123",
+  "company_economic_number": "12312412412",
+  "company_authorized_representative": "علی موسوی"
+}
+نکته: فیلدهایی که قبلاً تأیید شده‌اند قابل ویرایش نیستند.
+پاسخ: { "status": "ok", "data": { "message": "success" } }
+
+-------------------------------------------------------------------------------
+4. GET /open-api/v1/profile/store – دریافت اطلاعات فروشگاه
+-------------------------------------------------------------------------------
+پاسخ (۲۰۰): شامل business_name, description (متن و وضعیت), holidays (تعطیلی‌ها), workdays (روزهای کاری), phone, website, logo (فایل، وضعیت، دلیل رد), registration_status, business_name_validation_status.
+
+-------------------------------------------------------------------------------
+5. GET /open-api/v1/profile/address – دریافت آدرس‌های فروشنده
+-------------------------------------------------------------------------------
+پاسخ: لیست آدرس‌ها با city, state, address, house_number, latitude, longitude, postal_code. meta_data.can_delete_address مشخص می‌کند آیا می‌توان حذف کرد (حداقل یک آدرس باید باقی بماند).
+
+-------------------------------------------------------------------------------
+6. GET /open-api/v1/profile/warehouse – دریافت آدرس انبارهای فروشنده
+-------------------------------------------------------------------------------
+پاسخ: مشابه آدرس‌ها با اضافه شدن phone, is_return_address (آیا انبار مرجوعی است؟).
+
+-------------------------------------------------------------------------------
+7. GET /open-api/v1/profile/document – دریافت مدارک فروشنده
+-------------------------------------------------------------------------------
+پاسخ:
+{
+  "business_type": "private",
+  "types": [                             // انواع مدارک قابل ارائه
+    { "id": 123, "text": "آگهی آخرین تغییرات روزنامه رسمی", "has_expired_date": false }
+  ],
+  "files": [                             // مدارک آپلود شده
+    {
+      "id": 12345,
+      "document_title": "کارت ملی",
+      "image_src": "https://...",
+      "status": { "key": "new", "title": "در حال بررسی" },
+      "rejection_reason": "...",
+      "expires_at_persian": "1402/09/15",
+      "document_id": 123,
+      "unlimited": false
+    }
+  ]
+}
+
+-------------------------------------------------------------------------------
+8. GET /open-api/v1/profile/training – دریافت اطلاعات دوره آموزشی
+-------------------------------------------------------------------------------
+پاسخ: وضعیت دوره (new, subscribed, finished, not_participated)، تاریخ، نوع (webinar/seminar)، لینک کلاس، ویدئوهای آموزشی.
+
+-------------------------------------------------------------------------------
+9. GET /open-api/v1/profile/performance – دریافت عملکرد فروشنده
+-------------------------------------------------------------------------------
+پاسخ:
+{
+  "five_start_rate": 2.5,
+  "customer_statisfaction": { "rate": 89, "rate_count": 165447 },
+  "summary": {
+    "delivered_on_time_percentage": 94.72,   // درصد تحویل به موقع
+    "not_canceled_percentage": 90.64,        // درصد عدم لغو سفارش
+    "not_returned_percentage": 99.87         // درصد عدم برگشت
+  }
+}
+
+================================================================================
+گروه Questions & Answers (3 اندپوینت) – سوالات و پاسخ‌های مشتریان
+================================================================================
+همه نیازمند scope "question" هستند.
+
+-------------------------------------------------------------------------------
+10. GET /open-api/v1/questions – لیست سوالات مشتریان (با فیلتر)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort – id, most_viewed, best_selling, newest_product, most-answers, least-answers (پیش‌فرض id)
+  order – asc/desc (پیش‌فرض desc)
+  search[answer-status] – وضعیت پاسخ: unanswered, pending, rejected, verified (می‌توان با کاما جدا کرد)
+  search[question-date-from] – از تاریخ (MySQL datetime یا Unix timestamp)
+  search[question-date-to] – تا تاریخ
+پاسخ: شامل items با id, body, date, answer (در صورت وجود)، answer_count، product (id, title, link, photo)، user.
+
+-------------------------------------------------------------------------------
+11. GET /open-api/v1/questions/{question_id} – جزئیات یک سوال
+-------------------------------------------------------------------------------
+پارامتر مسیر: question_id (integer)
+پاسخ: مشابه آیتم لیست بالا.
+
+-------------------------------------------------------------------------------
+12. POST /open-api/v1/questions/answer – پاسخ به سوال
+-------------------------------------------------------------------------------
+بدنه (اجباری: question_id, answer):
+{
+  "question_id": 12345,
+  "answer": "بله رنگ قرمز موجود هست",
+  "file_ids": [123444]            // شناسه فایل‌های موقت آپلود شده (اختیاری)
+}
+پاسخ: همان ساختار GET question (با answer پر شده).
+
+================================================================================
+گروه Insight (5 اندپوینت) – بینش و گزارشات فروش
+================================================================================
+همه نیازمند scope "insight" هستند.
+
+-------------------------------------------------------------------------------
+13. GET /open-api/v1/insight/overview – نمای کلی روزانه (نمودار)
+-------------------------------------------------------------------------------
+پارامتر query اجباری: range – last_7_days, last_14_days, last_30_days, before_last_14_days
+پاسخ: شامل:
+  - charts: آرایه داده‌های روزانه (date, gross_sales_amount, gross_item_sold, conversion_rate, visit_count, ...)
+  - sum, old_sum, avg, old_avg, progress, avg_progress: آمار جمعی و مقایسه‌ای
+
+-------------------------------------------------------------------------------
+14. GET /open-api/v1/insight/top-deactivated – محصولات غیرفعال با بیشترین پتانسیل فروش
+-------------------------------------------------------------------------------
+پاسخ: لیست محصولات غیرفعال (product_id, category_id, gross_amount (درآمد از دست رفته), product_title, view_count, impression_count, notification_count, product_image, category_title)
+
+-------------------------------------------------------------------------------
+15. GET /open-api/v1/insight/trend-sales-reports – گزارش روند فروش (با جزئیات روزانه)
+-------------------------------------------------------------------------------
+پارامترها: range (اجباری), category_id (اختیاری)
+پاسخ: شامل net_sales, net_item_sold, visit_count, satisfaction, order_count, net_sales_credit_method و chart (آرایه داده‌های روزانه) و chart_avg.
+
+-------------------------------------------------------------------------------
+16. GET /open-api/v1/insight/sales-reports – گزارش فروش محصولات
+-------------------------------------------------------------------------------
+پارامترها: range (اجباری), category_id, net_item_sold_from/to, net_sales_amount_from/to, search_field
+پاسخ: لیست محصولات با net_sales_amount, net_item_sold, gross_sales_amount, visit_count, order_count, conversion_rate, title, category_title, image.
+
+-------------------------------------------------------------------------------
+17. POST /open-api/v1/insight/overview/export – خروجی اکسل از نمای کلی (ارسال به ایمیل)
+-------------------------------------------------------------------------------
+بدنه: ندارد
+پاسخ: { "status": "ok", "data": { "message": "لینک گزارش درخواستی تا دقایقی دیگر به ایمیل ثبت شده‌ی شما ارسال می‌شود." } }
+
+================================================================================
+گروه Lightening (9 اندپوینت) – مزایده شگفت‌انگیز
+================================================================================
+همه نیازمند scope "lightening_deal" هستند.
+
+-------------------------------------------------------------------------------
+18. GET /open-api/v1/lightening-deal/products – لیست محصولات قابل انتخاب برای مزایده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 10)
+  sort – bestSeller, mostViewed, mostStock, userDemanded, latest, ai
+  order – asc/desc (پیش‌فرض desc)
+  search[q] – جستجو در عنوان یا شناسه محصول
+پاسخ: هر آیتم شامل id, title_fa, title_en, image, price, views, orders, disabled, validationMessages (دلایل عدم امکان شرکت), stock.
+
+-------------------------------------------------------------------------------
+19. GET /open-api/v1/lightening-deal/products/{product_id} – دریافت تنوع‌های یک محصول برای مزایده
+-------------------------------------------------------------------------------
+پارامتر مسیر: product_id
+پارامترهای query: page, size (پیش‌فرض 1 و 2000)
+پاسخ: لیست تنوع‌ها با id, title, image, stock, has_stock, max_send_to_warehouse, min_discount, max_allowable_price, price, views, orders.
+
+-------------------------------------------------------------------------------
+20. GET /open-api/v1/lightening-deal/promotions – دریافت تاریخ‌های مزایده (مستندات ناقص)
+-------------------------------------------------------------------------------
+پاسخ: احتمالاً لیست تاریخ‌ها – ساختار در نمونه خالی است.
+
+-------------------------------------------------------------------------------
+21. GET /open-api/v1/lightening-deal/promotions/{productId} – دریافت زمان‌های مزایده برای یک محصول
+-------------------------------------------------------------------------------
+پارامتر مسیر: productId
+پاسخ: لیست روزها با جزئیات startDate (شمسی)، day, month, year, weekdayName, timeslots (نقشه promotionId به جزئیات: startAt, endAt, startAtTime, endAtTime, bidCount, maxBid, minBidToWin, minAllowableBid, maxAllowableBid)
+
+-------------------------------------------------------------------------------
+22. POST /open-api/v1/lightening-deal/bids – ایجاد پیشنهاد (بید) جدید
+-------------------------------------------------------------------------------
+بدنه (اجباری: bidsData):
+{
+  "bidsData": {
+    "productVariantId": 1,
+    "productId": 1,
+    "source": "markito_manual",
+    "promotions": {
+      "promotionId": 1,
+      "promotionPrice": 4500000,        // قیمت پیشنهادی در مزایده (ریال، باید به ۰۰ ختم شود)
+      "numberOfVariantsInPromotion": 50,
+      "minBid": 7000000,
+      "autoRaise": 15,                  // درصد افزایش خودکار در صورت رقابت
+      "upperBound": 7000000,
+      "paymentMethod": "wallet"         // wallet یا credit
+    }
+  }
+}
+پاسخ: شامل chargeWallet, totalBIdsPrice, productVariantsCount, promotionsCount, totalPrice, totalPriceWallet, totalPriceCredit.
+
+-------------------------------------------------------------------------------
+23. GET /open-api/v1/lightening-deal/bids – لیست پیشنهادهای فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (id), order (desc), search[status] (all, pending, payment, productSupply, approvedWinner, live, ended, lost), search[startDate] (timestamp ms), search[endDate], search[q] (شناسه محصول یا تنوع)
+پاسخ: شامل promotionId, bidId, productId, date (شامل start, end, startHour, endHour)، remainingTime, bidCount, minBid, maxBid, autoRaise, finalBidAmount, status, paymentMethod, isPaymentMethodEditable, availablePaymentMethods, productVariants (آرایه‌ای از جزئیات تنوع).
+
+-------------------------------------------------------------------------------
+24. GET /open-api/v1/lightening-deal/bidsSummary – آمار تعداد پیشنهادها بر اساس وضعیت
+-------------------------------------------------------------------------------
+پاسخ: { "pending": 1, "payment": 0, "productSupply": 0, "approvedWinner": 0, "live": 0, "ended": 0, "lost": 0 }
+
+-------------------------------------------------------------------------------
+25. GET /open-api/v1/lightening-deal/check-duplicate-dkp-in-promotion/{promotionId}/{productId} – بررسی تکراری نبودن محصول
+-------------------------------------------------------------------------------
+پارامترهای مسیر: promotionId, productId
+بدنه درخواست خالی (متد GET با بدنه؟ مستندات عجیب است – بهتر است از query استفاده شود ولی مستندات body را نشان می‌دهد. احتمالاً باید به صورت GET با پارامترهای مسیر فراخوانی شود.)
+پاسخ: در صورت تکراری بودن، پیام هشدار در data.message.
+
+-------------------------------------------------------------------------------
+26. POST /open-api/v1/lightening-deal/bids/{bidId}/payment-method – تغییر روش پرداخت پیشنهاد
+-------------------------------------------------------------------------------
+پارامتر مسیر: bidId
+بدنه: { "paymentMethod": "wallet" } // یا "credit"
+پاسخ: (ساختار مشخص نیست – احتمالاً status ok)
+
+================================================================================
+گروه BuyBox (2 اندپوینت) – پیشنهاد قیمت برای خرید باکس
+================================================================================
+نیازمند scope "variant".
+
+-------------------------------------------------------------------------------
+27. GET /open-api/v1/pricing/buybox/price-suggestion/winning-price – پیشنهاد قیمت برای برنده شدن buybox
+-------------------------------------------------------------------------------
+پارامتر query اجباری: product_variant_id (integer)
+پاسخ: { "status": "ok", "data": { "suggested_price": 2561000 } } (ریال)
+
+-------------------------------------------------------------------------------
+28. GET /open-api/v1/pricing/buybox/price-suggestion/nth-rank-winning-price – پیشنهاد قیمت برای رسیدن به رتبه nام
+-------------------------------------------------------------------------------
+پارامترهای query اجباری: product_variant_id, target_rank
+پاسخ: مشابه بالا.
+
+================================================================================
+گروه Smart Discount (15 اندپوینت) – تخفیف هوشمند (قیمت دوره‌ای)
+================================================================================
+همه نیازمند scope "promotion" هستند.
+
+نکتهٔ واحد: همهٔ فیلدهای قیمت در پاسخ و بدنهٔ Smart Discount ریال هستند؛ پنل سایت
+قیمت را به تومان می‌گیرد و قبل از ارسال باید در ۱۰ ضرب کند. در ایجاد تکی،
+`startedAt` و `endAt` برای تخفیف زمان‌دار الزامی‌اند و موفقیت فقط بعد از read-back
+از `promotion_price` قابل تأیید است؛ `price_sale` به‌تنهایی تخفیف فعال نیست.
+
+-------------------------------------------------------------------------------
+29. GET /open-api/v1/pricing/smart-discount/variants/eligible – لیست تنوع‌های واجد شرایط برای تخفیف دوره‌ای
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (latest, price_low, price_high, earliest), order, search[query], search[onlyBuyBoxWinner] (bool)
+پاسخ: هر آیتم شامل promotion_variant_id, status, product_variant_id, product_variant_title, buy_box_winner_price, min_price_in_promotion, selling_price, promotion_price, discount_percent, min_category_discount, last_week_sales_count, is_highly_demanded_product, is_buy_box_winner, و ...
+
+-------------------------------------------------------------------------------
+30. GET /open-api/v1/pricing/smart-discount/variants/{active_status} – لیست تنوع‌های دارای قیمت دوره‌ای (فعال/غیرفعال)
+-------------------------------------------------------------------------------
+پارامتر مسیر: active_status – active یا inactive
+پارامترهای query: page, size, sort (id), order, search[query], search[status] (برای active: approved,active – برای inactive: rejected,ended), search[startedAt], search[endAt]
+پاسخ: هر آیتم شامل promotion_variant_id, variant_id, product_id, selling_price, rrp_price, promotion_price, discount, min_discount, limit, order_limit, promotion_status, started_at, end_at, auto_joined (normal/mega_promotion), can_join_to_mega_promotion, incentive.
+
+-------------------------------------------------------------------------------
+31. POST /open-api/v1/pricing/smart-discount/variants/batch – ایجاد دسته‌جمعی قیمت دوره‌ای
+-------------------------------------------------------------------------------
+بدنه (اجباری: variants):
+{
+  "variants": [
+    { "variant_id": 123456, "promotionPrice": 100000, "limit": 1, "orderLimit": 1, "startAt": "2024-06-01T00:00:00Z", "endAt": "2024-06-30T23:59:59Z" }
+  ]
+}
+پاسخ برای هر آیتم: { "id": 123456, "success": true, "message": null یا پیام خطا }
+
+-------------------------------------------------------------------------------
+32. PUT /open-api/v1/pricing/smart-discount/variants/batch – ویرایش دسته‌جمعی قیمت دوره‌ای
+-------------------------------------------------------------------------------
+بدنه (اجباری: variants):
+{
+  "variants": [
+    { "promotionVariantIds": [123,456], "discount": 10, "limit": 3, "orderLimit": 2, "startedAt": "...", "endAt": "..." }
+  ]
+}
+پاسخ مشابه ایجاد.
+
+-------------------------------------------------------------------------------
+33. POST /open-api/v1/pricing/smart-discount/variants – ایجاد تکی (اتمی) قیمت دوره‌ای
+-------------------------------------------------------------------------------
+بدنه (اجباری: data):
+{
+  "data": [ { "variantId": 123456, "promotionPrice": 100000, "limit": 3, "orderLimit": 2, "startedAt": "...", "endAt": "..." } ]
+}
+پاسخ مشابه.
+
+-------------------------------------------------------------------------------
+34. PUT /open-api/v1/pricing/smart-discount/variants – ویرایش تکی
+-------------------------------------------------------------------------------
+بدنه (اجباری: variant_id, price, start_at, end_at):
+{
+  "variant_id": 123456,
+  "price": 100000,
+  "start_at": "2024-06-01T00:00:00Z",
+  "end_at": "2024-06-30T23:59:59Z"
+}
+پاسخ: { "id": 123456, "success": true, "message": null }
+
+-------------------------------------------------------------------------------
+35. DELETE /open-api/v1/pricing/smart-discount/variants – حذف دسته‌جمعی (با بدنه)
+-------------------------------------------------------------------------------
+بدنه (اجباری: variant_ids): { "variant_ids": [123456,123457] }
+پاسخ: { "id": 123456, "success": true, "message": null }
+
+-------------------------------------------------------------------------------
+36. DELETE /open-api/v1/pricing/smart-discount/variants/all – حذف دسته‌جمعی (نسخه جایگزین)
+-------------------------------------------------------------------------------
+بدنه: { "variant_ids": [123456,123457] }
+پاسخ: { "status": "ok", "data": { "message": "Periodic price variant deleted successfully." } }
+
+-------------------------------------------------------------------------------
+37. GET /open-api/v1/pricing/smart-discount/variants/eligible/excel – خروجی اکسل از تنوع‌های واجد شرایط
+-------------------------------------------------------------------------------
+بدون پارامتر – پاسخ فایل اکسل (احتمالاً دانلود مستقیم).
+
+-------------------------------------------------------------------------------
+38. GET /open-api/v1/pricing/smart-discount/variants/excel/sample – دریافت فایل نمونه اکسل
+-------------------------------------------------------------------------------
+پاسخ: فایل اکسل نمونه.
+
+-------------------------------------------------------------------------------
+39. GET /open-api/v1/pricing/smart-discount/variants/excel/async-export – درخواست ارسال اکسل تنوع‌های دارای قیمت دوره‌ای به ایمیل
+-------------------------------------------------------------------------------
+پاسخ: { "success": true }
+
+-------------------------------------------------------------------------------
+40. POST /open-api/v1/pricing/smart-discount/variants/excel – آپلود فایل اکسل برای ایجاد دسته‌جمعی
+-------------------------------------------------------------------------------
+بدنه: { "file_id": 12345 } (شناسه فایل آپلود شده)
+پاسخ: { "message": "...", "import_request_id": 12345 }
+
+-------------------------------------------------------------------------------
+41. POST /open-api/v1/pricing/smart-discount/variants/excel/delete-all-async – آپلود فایل اکسل برای حذف دسته‌جمعی
+-------------------------------------------------------------------------------
+بدنه: { "file_id": 12345 }
+پاسخ: مشابه بالا.
+
+-------------------------------------------------------------------------------
+42. GET /open-api/v1/pricing/smart-discount/auto-joined/{campaign_name} – دریافت کمپین‌هایی که تنوع به صورت خودکار به آنها پیوسته
+-------------------------------------------------------------------------------
+پارامتر مسیر: campaign_name (احتمالاً "normal" یا "mega_promotion")
+پارامتر query اجباری: promotionVariantId (int)
+پاسخ: شامل promotion_variant_id, selling_price, promotion_price, و آرایه promotions با جزئیات هر کمپین.
+
+-------------------------------------------------------------------------------
+43. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/eligible/excel – خروجی اکسل تنوع‌های واجد شرایط برای یک پروموشن خاص
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+پاسخ: فایل اکسل.
+
+================================================================================
+پایان سند
+================================================================================

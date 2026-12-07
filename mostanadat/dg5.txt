@@ -1,0 +1,438 @@
+================================================================================
+راهنمای API‌های گروه Promotions، PLP، Voucher، Price Stats و Multi-Pricing
+(سرویس OpenAPI دیجی‌کالا)
+================================================================================
+این سند به صورت مستقل و جدا از راهنمای قبلی تهیه شده است.
+پیش‌نیازهای مشترک: scope مربوطه (در هر گروه ذکر شده)، توکن Bearer، هدر Content-Type: application/json.
+
+================================================================================
+گروه Promotions (24 اندپوینت) – مدیریت پروموشن‌ها و کمپین‌ها
+================================================================================
+همه نیازمند scope "promotion" هستند.
+
+-------------------------------------------------------------------------------
+1. GET /open-api/v1/pricing/promotions – لیست پروموشن‌های ثبت‌شده فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort (فقط promotion_id، پیش‌فرض promotion_id)
+  order (پیش‌فرض desc)
+  search[nature] – نوع پروموشن (مقادیر: incredible_offer, mega_promotion, deal_of_the_day – می‌توان با کاما جدا کرد)
+  search[status] – وضعیت (مقادیر: draft, pending, approved, rejected, active, ended – با کاما)
+  search[searchKeyword] – جستجو در عنوان پروموشن یا شناسه تنوع عضو
+  search[startAt] – تاریخ شروع (ISO)
+  search[endAt] – تاریخ پایان (ISO)
+پاسخ (۲۰۰): شامل items با:
+  id, title, has_commission_discount (تخفیف کمیسیون), nature, categories (آرایه {id, name}), start_at, end_at, status,
+  total_views, total_sales, auto_joined_variants_count, variants_stats (approved, draft, rejected),
+  badge (icon, title, color), incentive, is_promotion_report_active, is_extra
+
+-------------------------------------------------------------------------------
+2. GET /open-api/v1/pricing/promotions/configs – دریافت تنظیمات مگا پروموشن (فروش بزرگ)
+-------------------------------------------------------------------------------
+بدون پارامتر
+پاسخ: اطلاعات مگا پروموشن فعال (start_at, end_at, title, banner sections, landing_svg_image_url, variants_count, sellers_count, extra_data)
+
+-------------------------------------------------------------------------------
+3. GET /open-api/v1/pricing/promotions/recommended – پروموشن‌های پیشنهادی به فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (id), order (asc)
+پاسخ: هر آیتم شامل eligible_promotions_count, eligible_product_variants_count, recommended_promotions (آرایه‌ای از {id, title, start_at, end_at, badge_icon, badge_title, badge_color, cmp_link})
+
+-------------------------------------------------------------------------------
+4. GET /open-api/v1/pricing/promotions/eligible – پروموشن‌های قابل پیوستن (واجد شرایط)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 10)
+  sort – id, start_at, end_at, join_deadline (پیش‌فرض join_deadline)
+  order – asc/desc (پیش‌فرض asc)
+  search[nature] – comma-separated
+  search[label_ids] – comma-separated
+  search[excludeJoined] – bool (true/false, پیش‌فرض 0)
+  search[title] – عنوان
+  search[startAt], search[endAt] – ISO dates
+  search[lastSeconds] – bool
+پاسخ: آیتم‌ها شامل id, title, nature, start_at, end_at, join_deadline, categories, platforms, conditions, number_of_potential_variants, participants, promotion_min_discount, has_commission_discount, incentive, has_already_joined, cmp_link, badge_* و ...
+
+-------------------------------------------------------------------------------
+5. POST /open-api/v1/pricing/promotions/eligible/min-discounts – دریافت حداقل تخفیف هر دسته برای تنوع‌های مشخص
+-------------------------------------------------------------------------------
+بدنه (اجباری: variant_ids, promotion_nature):
+{
+  "variant_ids": [240559525, 240559526],
+  "promotion_nature": "mega_promotion"   // یا incredible_offer
+}
+پاسخ: برای هر دسته { category_id, min_discount } (حداقل درصد تخفیف مورد نیاز)
+
+-------------------------------------------------------------------------------
+6. GET /open-api/v1/pricing/promotions/unjoined – پروموشن‌های واجد شرایطی که فروشنده هنوز به آنها نپیوسته
+-------------------------------------------------------------------------------
+پارامترها: page, size, sort (id), order (asc), search[nature] (پیش‌فرض mega_promotion)
+پاسخ: مشابه endpoint 4 اما بدون فیلتر excludeJoined (چون ذاتاً unjoined هستند)
+
+-------------------------------------------------------------------------------
+7. GET /open-api/v1/pricing/promotions/variant-current-promotions/{product_variant_id} – پروموشن‌های جاری یک تنوع
+-------------------------------------------------------------------------------
+پارامتر مسیر: product_variant_id
+پارامترهای query: page, size (پیش‌فرض 200), sort (promotion_id), order (asc)
+پاسخ: لیست پروموشن‌هایی که این تنوع در آنها شرکت دارد (با promotion_id, variant_status, promotion_title, promotion_type, start_at, end_at, promotion_rrp_price, promotion_selling_price)
+
+-------------------------------------------------------------------------------
+8. GET /open-api/v1/pricing/promotions/variants – لیست تنوع‌های فروشنده که به پروموشن‌ها پیوسته‌اند
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (id), order, search[promotionStatus], search[promotionVariantStatus], search[query]
+پاسخ: هر آیتم شامل id, title, image, product_id, product_link, selling_price, promotion_price, buy_box_winner_price, min_category_discount, max_allowable_price, promotion_variants (آرایه‌ای از جزئیات هر پیوستگی), promotion_variants_count, incentive.
+
+-------------------------------------------------------------------------------
+9. GET /open-api/v1/pricing/promotions/variants/{variant_id} – جزئیات یک تنوع پیوسته
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+پارامترهای query: page, size
+پاسخ: مشابه آیتم‌های endpoint 8 (با جزئیات بیشتر).
+
+-------------------------------------------------------------------------------
+10. GET /open-api/v1/pricing/promotions/variants/rejection-reason/{promotion_variant_id} – دلایل رد شدن یک تنوع در پروموشن
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_variant_id
+پارامترهای query: page, size, sort (id), order, search[promotion_variant_id]
+پاسخ: شامل promotion_variant_id و result (آرایه‌ای از {title, priority})
+
+-------------------------------------------------------------------------------
+11. GET /open-api/v1/pricing/promotions/{promotion_id} – جزئیات یک پروموشن
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+پاسخ: اطلاعات کامل پروموشن (id, title, cmp_link, status, platform, start_at, end_at, join_deadline, is_join_active, is_ended, type, tag, nature, tag_label, conditions, condition_schema, filters, categories, supply_categories, commission_discount, is_extra, remaining_quota, stats (approved, draft, rejected, auto_joined_variants_count))
+
+-------------------------------------------------------------------------------
+12. GET /open-api/v1/pricing/promotions/{promotion_id}/variants – لیست تنوع‌های یک پروموشن (با فیلتر)
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 50)
+  sort (id), order
+  search[selectedIds] – comma-separated promotion_variant_id
+  search[searchKeyword] – جستجو در product_id, product_variant_id, title
+  search[status] – وضعیت تنوع در پروموشن
+  search[onlyAutoJoined] – فقط تنوع‌های auto-joined
+پاسخ: هر آیتم شامل id, parent_id, image, product_id, product_link, product_variant_id, title, buy_box_winner_price, min_price_in_promotion, min_sku_selling_price, selling_price, discount, min_category_discount, promotion_price, max_allowable_price, commission, selling_stock, promotion_limit, order_limit, status, last_week_product_view_count, last_week_sales_count, is_highly_demanded_product, already_exists_in_incredible_promotion, already_exist_in_same_promotion, is_buy_box_winner, has_commission_discount, rrp_price, is_auto_joined, incentive, rejection_reason, cash_* و credit_* و category_price_configs.
+
+-------------------------------------------------------------------------------
+13. POST /open-api/v1/pricing/promotions/{promotion_id}/variants – پیوستن اتمی چند تنوع به پروموشن
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id (integer)
+بدنه (اجباری: data):
+{
+  "data": [
+    { "variant_id": 1123, "promotion_price": 350000, "order_limit": 5, "price_limit": 10 },
+    { "variant_id": 1124, "promotion_price": 7430000, "order_limit": 3, "price_limit": 7 }
+  ]
+}
+پاسخ برای هر آیتم: { "id": variant_id, "success": true/false, "message": null/پیام خطا }
+
+-------------------------------------------------------------------------------
+14. PATCH /open-api/v1/pricing/promotions/{promotion_id}/variants – ویرایش دسته‌جمعی تنوع‌های پروموشن
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+بدنه (اجباری: data):
+{
+  "data": [
+    { "variant_id": 39707414, "promotion_price": 120000, "order_limit": 1, "price_limit": 1 }
+  ]
+}
+پاسخ مشابه ایجاد.
+
+-------------------------------------------------------------------------------
+15. DELETE /open-api/v1/pricing/promotions/{promotion_id}/variants – حذف دسته‌جمعی تنوع‌ها از پروموشن
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+بدنه (اجباری: ids):
+{ "ids": [240559525, 240559526] }
+پاسخ: برای هر id { "id": ..., "success": true/false, "message": ... }
+
+-------------------------------------------------------------------------------
+16. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/rejected – تنوع‌های رد شده یا پیش‌نویس در پروموشن
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+پارامترهای query: page, size, sort (id), order
+پاسخ: گروه‌بندی شده بر اساس product_id (image_link, product_id, product_title, last_week_product_view_count, last_week_sales_count, variants (آرایه‌ای از promotion_variant_id, product_variant_id, variant_title, promotion_price))
+
+-------------------------------------------------------------------------------
+17. POST /open-api/v1/pricing/promotions/{promotion_id}/variants/batch – پیوستن دسته‌جمعی (نسخه batch)
+-------------------------------------------------------------------------------
+مشابه endpoint 13 (با داده یکسان). پاسخ مشابه.
+
+-------------------------------------------------------------------------------
+18. PATCH /open-api/v1/pricing/promotions/{promotion_id}/variants/batch – ویرایش دسته‌جمعی با مقادیر یکسان برای همه
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+بدنه (اجباری: ids, discount, order_limit, price_limit):
+{
+  "ids": [240559525, 240559526],
+  "discount": 12,
+  "order_limit": 1,
+  "price_limit": 1
+}
+پاسخ: برای هر id { "id": ..., "success": true/false, "message": ... }
+
+-------------------------------------------------------------------------------
+19. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/eligible – تنوع‌های واجد شرایط برای پیوستن به پروموشن
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size, sort (latest, price_low, price_high, earliest)
+  search[query], search[onlyBuyBoxWinner], search[categories] (string با کاما), search[highlyDemanded]
+پاسخ: هر آیتم شامل id, image, product_id, product_link, product_variant_id, title, buy_box_winner_price, min_price_in_promotion, min_sku_selling_price, selling_price, discount, min_category_discount, promotion_price, max_allowable_price, commission, selling_stock, promotion_limit, order_limit, status, last_week_* , is_highly_demanded_product, already_exist_in_* , is_buy_box_winner, has_commission_discount, product_type.
+
+-------------------------------------------------------------------------------
+20. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/eligible_v2 – نسخه دوم با فیلتر isHero
+-------------------------------------------------------------------------------
+مشابه endpoint 19 با اضافه شدن پارامتر search[isHero] (bool)
+پاسخ: مشابه با فیلدهای extra (incentive, is_hero, category_name, extra_offer_eligible)
+
+-------------------------------------------------------------------------------
+21. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/to-join – داده‌های تنوع‌های انتخاب‌شده برای پیوستن
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size, sort (id), order
+  search[variant_ids] – آرایه شناسه تنوع
+  search[promotion_id] – int
+پاسخ: آیتم‌ها شامل id, product_variant_id, product_variant_title, selling_stock, image_link, buy_box_winner_price, min_price_in_promotion, selling_price, commission, max_allowable_price, min_category_discount, has_commission_discount, is_hero, extra_offer_min_item, extra_offer_min_nmv.
+
+-------------------------------------------------------------------------------
+22. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/{variant_id}/commission-discount – تخفیف کمیسیون یک تنوع در پروموشن
+-------------------------------------------------------------------------------
+پارامترهای مسیر: promotion_id, variant_id
+پاسخ: شامل has_commission_discount, commission_discount_percent, commission_discount_amount, original_commission, final_commission, promotion (id, title, nature, status), variant (id, title, selling_price, promotion_price)
+
+-------------------------------------------------------------------------------
+23. GET /open-api/v1/pricing/promotions/{promotion_id}/variants/excel/sample – دریافت فایل نمونه اکسل برای پیوستن تنوع‌ها
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+پاسخ: فایل اکسل (دانلود مستقیم)
+
+-------------------------------------------------------------------------------
+24. POST /open-api/v1/pricing/promotions/{promotion_id}/variants/excel – آپلود فایل اکسل برای پیوستن دسته‌جمعی
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+بدنه: { "file_id": 12 } (شناسه فایل آپلود شده)
+پاسخ: { "message": "...", "import_request_id": 12345 }
+
+================================================================================
+گروه PLP (10 اندپوینت) – صفحه‌های لیست محصول (Product Listing Page)
+================================================================================
+همه نیازمند scope "promotion" هستند.
+
+-------------------------------------------------------------------------------
+25. GET /open-api/v1/pricing/plp – لیست PLPهای فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort (id), order
+  search[idOrTitle] – جستجو در شناسه یا عنوان PLP
+  search[statuses] – approved, active, ended (آرایه)
+  search[startAt], search[endAt] – فیلتر تاریخ
+  search[isAdPLP] – bool (پیش‌فرض false)
+پاسخ: هر آیتم شامل title, platform, link, status, start_at, end_at, isadplp, variants_count, total_discount
+
+-------------------------------------------------------------------------------
+26. DELETE /open-api/v1/pricing/plp – حذف یک PLP با شناسه
+-------------------------------------------------------------------------------
+بدنه (اجباری: promotion_id):
+{ "promotion_id": 67890 }
+پاسخ: { "message": "success." }
+
+-------------------------------------------------------------------------------
+27. POST /open-api/v1/pricing/plp – ایجاد PLP جدید
+-------------------------------------------------------------------------------
+بدنه (اجباری: title, platform, startAt, endAt, isAdPLP):
+{
+  "title": "My PLP Promotion",
+  "platform": "site_all",   // یا digikala, digistyle, ...
+  "startAt": "2024-08-11T09:06:34.000Z",
+  "endAt": "2024-08-21T09:06:34.000Z",
+  "isAdPLP": false
+}
+پاسخ: { "message": "PLP promotion created successfully." }
+
+-------------------------------------------------------------------------------
+28. PUT /open-api/v1/pricing/plp – ویرایش PLP موجود
+-------------------------------------------------------------------------------
+بدنه (اجباری: promotion_id, title, platform, startAt, endAt, isAdPLP):
+{
+  "promotion_id": 67890,
+  "title": "My PLP Promotion",
+  "platform": "site_all",
+  "startAt": "2024-06-11T09:06:34.000Z",
+  "endAt": "2024-08-11T09:06:34.000Z",
+  "isAdPLP": false
+}
+پاسخ: { "message": "success." }
+
+-------------------------------------------------------------------------------
+29. GET /open-api/v1/pricing/plp/{promotion_id} – جزئیات یک PLP (محصولات داخل آن)
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+پارامترهای query: page, size, sort (id), order, productOrVariantId (فیلتر)
+پاسخ: آیتم‌ها شامل imagelink, productid, productlink, productvariantid, productvarianttitle, producttitle, categorytitle, supplycategorytitle, sellingprice, rrpprice, lastweekproductviewcount, lastweeksalescount, size, color (title, hexCode)
+
+-------------------------------------------------------------------------------
+30. DELETE /open-api/v1/pricing/plp/variants – حذف تنوع‌ها از یک PLP
+-------------------------------------------------------------------------------
+بدنه (اجباری: promotion_id, variant_ids):
+{
+  "promotion_id": 67890,
+  "variant_ids": [123456, 123457]
+}
+پاسخ: { "message": "success." }
+
+-------------------------------------------------------------------------------
+31. GET /open-api/v1/pricing/plp/variants/eligible – تنوع‌های واجد شرایط برای اضافه شدن به PLP
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (latest, price_low, price_high, earliest), order, search[onlyBuyBoxWinner], search[idOrTitle]
+پاسخ: هر آیتم شامل categorytitle, color (title, hexCode), imagelink, lastweekproductviewcount, lastweeksalescount, productid, productlink, producttitle, productvariantid, productvarianttitle, rrpprice, sellingprice, size, supplycategorytitle
+
+-------------------------------------------------------------------------------
+32. GET /open-api/v1/pricing/plp/excel/import/sample – دریافت فایل نمونه اکسل برای PLP
+-------------------------------------------------------------------------------
+پاسخ: اکسل با base64 در { excelFile: { name, content, mimeType } }
+
+-------------------------------------------------------------------------------
+33. GET /open-api/v1/pricing/plp/excel/{promotion_id} – خروجی اکسل از PLP
+-------------------------------------------------------------------------------
+پارامتر مسیر: promotion_id
+پاسخ: فایل اکسل (مشابه بالا)
+
+-------------------------------------------------------------------------------
+34. POST /open-api/v1/pricing/plp/excel – ایجاد/ویرایش PLP با آپلود اکسل
+-------------------------------------------------------------------------------
+بدنه (اجباری: title, platform, startAt, endAt, isAdPLP, fileId):
+{
+  "title": "...",
+  "platform": "site_all",
+  "startAt": "...",
+  "endAt": "...",
+  "isAdPLP": false,
+  "promotionId": 67890,   // در صورت ویرایش
+  "fileId": 123
+}
+پاسخ: { "message": "...", "import_request_id": 12345, "promotionId": 67890 }
+
+================================================================================
+گروه Voucher (6 اندپوینت) – مدیریت کوپن‌های تخفیف فروشنده
+================================================================================
+همه نیازمند scope "voucher" هستند.
+
+-------------------------------------------------------------------------------
+35. GET /open-api/v1/pricing/vouchers – لیست کوپن‌های فروشنده
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size (پیش‌فرض 1 و 50)
+  sort (id), order
+  search[title], search[status], search[startAt], search[endAt], search[isPrivate] (boolean)
+پاسخ: هر آیتم شامل id, title, product_id, product_link, image_link, category_title, stock, last_week_product_view_count, last_week_product_sales_count, is_buy_box_winner
+
+-------------------------------------------------------------------------------
+36. POST /open-api/v1/pricing/vouchers – ایجاد کوپن جدید
+-------------------------------------------------------------------------------
+بدنه (اجباری: productIds, title, limit, startAt, endAt, isPrivate – همچنین یا voucherTypeId یا (type + فیلدهای خاص)):
+{
+  "productIds": [1,2,3],
+  "title": "Summer Sale Voucher",
+  "limit": 10,                     // تعداد دفعات قابل استفاده
+  "voucherTypeId": 1,              // یا استفاده از فیلدهای پایین
+  "type": "percentage",            // percentage, amount, free_shipping
+  "percentage": 10,                // در صورت type=percentage
+  "max_discount": 50000,           // حداکثر مبلغ تخفیف (در صورت درصدی)
+  "discount": 20000,               // در صورت type=amount
+  "min_price_discount_activation": 100000, // حداقل مبلغ سفارش برای اعمال تخفیف مبلغی
+  "startAt": "2024-08-27T11:21:17.017Z",
+  "endAt": "2024-08-28T11:21:17.017Z",
+  "isPrivate": true                // کوپن خصوصی (فقط برای مشتریان خاص)
+}
+پاسخ: { "code": "ABC123XYZ" } (کد کوپن تولید شده)
+
+-------------------------------------------------------------------------------
+37. PUT /open-api/v1/pricing/vouchers – ویرایش کوپن موجود
+-------------------------------------------------------------------------------
+بدنه (اجباری: newProductIds, deletedProductIds, title, limit, voucherTypeId, voucherId, startAt, endAt, isVisible, isPrivate):
+{
+  "newProductIds": [4,5,6],
+  "deletedProductIds": [1,2,3],
+  "title": "Updated Voucher Title",
+  "limit": 20,
+  "voucherTypeId": 2,
+  "voucherId": 123,
+  "startAt": "2024-09-01T00:00:00.000Z",
+  "endAt": "2024-09-30T23:59:59.999Z",
+  "isVisible": true,
+  "isPrivate": true
+}
+پاسخ: { "message": "Voucher edited successfully." }
+
+-------------------------------------------------------------------------------
+38. GET /open-api/v1/pricing/vouchers/types – دریافت انواع کوپن فعال
+-------------------------------------------------------------------------------
+پارامترهای query: page, size, sort (id), order, search[type] (percentage, amount, free_shipping)
+پاسخ: هر آیتم شامل id, type, percentage (در صورت درصدی), max_discount, min_price_to_active_discount (برای نوع مبلغی), discount (مبلغ تخفیف)
+
+-------------------------------------------------------------------------------
+39. GET /open-api/v1/pricing/vouchers/{voucher_id} – جزئیات یک کوپن
+-------------------------------------------------------------------------------
+پارامتر مسیر: voucher_id
+پاسخ: شامل products (آرایه‌ای از محصولات شامل شده با جزئیات), voucher (اطلاعات کامل کوپن شامل id, title, code, startAt, endAt, limit, used, voucherType, status, isAdvertiseActive, isEditActive, isVisible, plpLink), totalStock (موجودی کل محصولات)
+
+-------------------------------------------------------------------------------
+40. GET /open-api/v1/pricing/vouchers/variants/eligible – تنوع‌های واجد شرایط برای اختصاص کوپن
+-------------------------------------------------------------------------------
+پارامترهای query:
+  page, size
+  sort – latest, price_low, price_high, earliest
+  order
+  search[query] – جستجو در dkpc_title/dkp_id/dkpc_id
+  search[categories] – comma-separated
+  search[onlyBuyBoxWinner] – bool (پیش‌فرض false)
+  search[type] – percentage, amount (پیش‌فرض percentage)
+پاسخ: هر آیتم شامل id, product_id, title, product_link, image_link, category_title, stock, last_week_product_view_count, last_week_product_sales_count, avg_selling_price, is_buy_box_winner
+
+================================================================================
+گروه Price Stats (1 اندپوینت) – محدودیت‌های قیمت مجاز
+================================================================================
+نیازمند scope "promotion, variant" (هر دو یا یکی؟ مستندات می‌گوید promotion, variant)
+
+-------------------------------------------------------------------------------
+41. GET /open-api/v1/pricing/price-stats/{variant_id}/boundary – دریافت حداقل و حداکثر قیمت مجاز
+-------------------------------------------------------------------------------
+پارامتر مسیر: variant_id
+پارامتر query: promotion_id (integer, اختیاری) – اگر داده شود، محدودیت قیمتی در آن پروموشن خاص را نشان می‌دهد.
+پاسخ:
+{
+  "default_price_boundary": { "min_allowed_price": 10000, "max_allowed_price": 20000 },
+  "promotion_price_boundary": { ... } // در صورت ارسال promotion_id
+}
+نحوه پر کردن: از این مقادیر برای اعتبارسنجی قیمت فروش عادی یا قیمت در پروموشن استفاده کنید.
+
+================================================================================
+گروه Multi-Pricing (1 اندپوینت) – تخمین قیمت نقدی و اعتباری
+================================================================================
+نیازمند scope "variant".
+
+-------------------------------------------------------------------------------
+42. GET /open-api/v1/pricing/multi-pricing/estimate – تخمین قیمت نقدی و اعتباری بر اساس درصد افزایش اعتباری تنوع
+-------------------------------------------------------------------------------
+پارامترهای query (همه اجباری):
+  variant_id (integer)
+  selling_price (integer, ریال) – قیمت نقدی که فروشنده قصد دارد تعیین کند
+  rrp_price (integer, ریال) – قیمت مرجع (قیمت روی جعبه یا قیمت پیشنهادی سازنده)
+پاسخ:
+{
+  "cash_selling_price": 10000,
+  "cash_rrp_price": 10000,
+  "cash_discount": 10000,          // درصد تخفیف نقدی (محاسبه شده)
+  "credit_selling_price": 10000,
+  "credit_rrp_price": 10000,
+  "credit_discount": 10000,
+  "credit_increase_percentage": 10000 // درصد افزایش قیمت اعتباری (از تنظیمات تنوع)
+}
+نحوه پر کردن: از این API برای پیش‌نمایش قیمت‌های اعتباری قبل از اعمال تغییرات استفاده کنید. credit_increase_percentage از تنظیمات تنوع گرفته می‌شود و در پاسخ برگردانده می‌شود.
+
+================================================================================
+پایان سند
+================================================================================

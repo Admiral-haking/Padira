@@ -1,0 +1,864 @@
+openapi: 3.1.0
+info:
+  title: Integrated WMS API
+  version: 0.1.0
+  description: Initial API contract for receiving stock and reading live inventory.
+servers:
+  - url: /api/admin/wms
+security:
+  - cookieAuth: []
+paths:
+  /receipts:
+    post:
+      summary: Receive stock by scanned barcode or QR code.
+      tags: [Receipts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiveStockRequest'
+      responses:
+        '200':
+          description: Stock was received and the inventory snapshot changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiveStockResponse'
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:write permission.
+        '422':
+          description: Invalid receipt payload.
+  /movements:
+    post:
+      summary: Apply an idempotent shipment, adjustment, transfer or deterministic rollback.
+      tags: [Inventory Movements]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WmsMovementOperationRequest'
+      responses:
+        '200':
+          description: Movement operation completed or a prior idempotent result was replayed.
+        '400':
+          description: Movement could not be safely applied.
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:write permission.
+        '422':
+          description: Invalid movement payload or a missing idempotency key.
+  /inventory:
+    get:
+      summary: Read live inventory from the ecommerce catalog projection.
+      tags: [Inventory]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          description: Search product title, slug, SKU or barcode.
+        - name: lowStockOnly
+          in: query
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Current inventory rows.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveInventoryResponse'
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:read permission.
+  /map:
+    get:
+      summary: Read parameterized 3D warehouse map data.
+      tags: [Warehouse Map]
+      parameters:
+        - name: warehouseCode
+          in: query
+          schema:
+            type: string
+            default: MAIN
+      responses:
+        '200':
+          description: Warehouse dimensions and interactive bin geometry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WarehouseMapResponse'
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:read permission.
+  /locations:
+    get:
+      summary: List physical warehouse halls, zones, aisles, racks, bays, tiers and bins.
+      tags: [Warehouse Locations]
+      parameters:
+        - name: warehouseCode
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: zoneCode
+          in: query
+          schema:
+            type: string
+        - name: aisleCode
+          in: query
+          schema:
+            type: string
+        - name: active
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: Paginated warehouse locations.
+    post:
+      summary: Create one bin location or generate a full aisle/rack/tier structure.
+      tags: [Warehouse Locations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/UpsertLocationRequest'
+                - $ref: '#/components/schemas/GenerateLocationsRequest'
+      responses:
+        '200':
+          description: Location structure was saved.
+  /locations/{id}:
+    patch:
+      summary: Update one physical warehouse location.
+      tags: [Warehouse Locations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Location updated.
+    delete:
+      summary: Delete one physical warehouse location.
+      tags: [Warehouse Locations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Location deleted.
+  /variants:
+    get:
+      summary: List all product variants with WMS-focused operational fields.
+      tags: [Variants]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, active, inactive, draft, archived]
+        - name: stock
+          in: query
+          schema:
+            type: string
+            enum: [all, in_stock, low_stock, out_of_stock]
+        - name: image
+          in: query
+          schema:
+            type: string
+            enum: [all, with_image, missing_image]
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [updated_desc, stock_asc, stock_desc, price_asc, price_desc]
+      responses:
+        '200':
+          description: Paginated variant catalog.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantCatalogResponse'
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:read permission.
+  /dashboard:
+    get:
+      summary: Read WMS capability matrix and operational KPIs.
+      tags: [Dashboard]
+      responses:
+        '200':
+          description: Capability and inventory status dashboard.
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:read permission.
+  /assistant:
+    post:
+      summary: Ask the DeepSeek-powered WMS assistant to inspect or operate warehouse data.
+      tags: [AI Assistant]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WmsAssistantRequest'
+      responses:
+        '200':
+          description: Assistant reply plus any executed WMS action result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WmsAssistantResponse'
+        '401':
+          description: User is not authenticated.
+        '403':
+          description: User does not have wms:write permission.
+        '502':
+          description: AI provider failed or returned an invalid operational response.
+  /workflows:
+    get:
+      summary: List operational workflows across all WMS capabilities.
+      tags: [Workflows]
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Paginated workflow list.
+    post:
+      summary: Create an operational workflow for any WMS capability.
+      tags: [Workflows]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkflowRequest'
+      responses:
+        '200':
+          description: Workflow created.
+        '422':
+          description: Invalid workflow payload.
+  /workflows/{id}:
+    patch:
+      summary: Transition an operational workflow.
+      tags: [Workflows]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [draft, open, planned, in-progress, blocked, completed, cancelled]
+      responses:
+        '200':
+          description: Workflow transitioned.
+  /balances:
+    get:
+      summary: List bin-level inventory balances.
+      tags: [Inventory Balances]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, available, reserved, blocked, damaged, qc-hold, in-transit]
+        - name: binCode
+          in: query
+          schema:
+            type: string
+        - name: ownerCode
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated balance rows.
+    post:
+      summary: Upsert a bin-level inventory balance.
+      tags: [Inventory Balances]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertBalanceRequest'
+      responses:
+        '200':
+          description: Balance upserted.
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: auth_token
+  schemas:
+    ReceiveStockRequest:
+      type: object
+      required: [barcode, quantity, binCode, idempotencyKey]
+      properties:
+        barcode:
+          type: string
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.001
+        warehouseCode:
+          type: string
+          default: MAIN
+        binCode:
+          type: string
+          minLength: 1
+        batchNo:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        idempotencyKey:
+          type: string
+          minLength: 1
+          description: Reuse this value when retrying an ambiguous receipt request.
+        source:
+          type: string
+          enum: [admin-panel, mobile-scan, sync-gateway, iot, api]
+    ReceiveStockResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        receipt:
+          type: object
+          properties:
+            movementId:
+              type: string
+            productId:
+              type: string
+            variantId:
+              type: string
+            title:
+              type: string
+            sku:
+              type: string
+            barcode:
+              type: string
+            quantityBefore:
+              type: number
+            quantityAfter:
+              type: number
+            quantityDelta:
+              type: number
+            warehouseCode:
+              type: string
+    WmsMovementOperationRequest:
+      oneOf:
+        - $ref: '#/components/schemas/WmsShipmentRequest'
+        - $ref: '#/components/schemas/WmsAdjustmentRequest'
+        - $ref: '#/components/schemas/WmsTransferRequest'
+        - $ref: '#/components/schemas/WmsRollbackRequest'
+      discriminator:
+        propertyName: op
+    WmsShipmentRequest:
+      type: object
+      required: [op, barcode, quantity, binCode, idempotencyKey]
+      properties:
+        op:
+          type: string
+          const: ship
+        barcode:
+          type: string
+          minLength: 1
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.001
+        warehouseCode:
+          type: string
+        binCode:
+          type: string
+          minLength: 1
+        lotNo:
+          type: string
+        note:
+          type: string
+        idempotencyKey:
+          type: string
+          minLength: 1
+    WmsAdjustmentRequest:
+      type: object
+      required: [op, barcode, quantityDelta, binCode, idempotencyKey]
+      properties:
+        op:
+          type: string
+          const: adjust
+        barcode:
+          type: string
+          minLength: 1
+        quantityDelta:
+          type: number
+          multipleOf: 0.001
+          not:
+            const: 0
+        warehouseCode:
+          type: string
+        binCode:
+          type: string
+          minLength: 1
+        lotNo:
+          type: string
+        note:
+          type: string
+        idempotencyKey:
+          type: string
+          minLength: 1
+    WmsTransferRequest:
+      type: object
+      required: [op, barcode, quantity, fromBinCode, toBinCode, idempotencyKey]
+      properties:
+        op:
+          type: string
+          const: transfer
+        barcode:
+          type: string
+          minLength: 1
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+          multipleOf: 0.001
+        fromBinCode:
+          type: string
+          minLength: 1
+        toBinCode:
+          type: string
+          minLength: 1
+        warehouseCode:
+          type: string
+        lotNo:
+          type: string
+        note:
+          type: string
+        idempotencyKey:
+          type: string
+          minLength: 1
+    WmsRollbackRequest:
+      type: object
+      required: [op, movementId]
+      properties:
+        op:
+          type: string
+          const: rollback
+        movementId:
+          type: string
+          minLength: 1
+    LiveInventoryResponse:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        totals:
+          type: object
+          properties:
+            totalSkus:
+              type: integer
+            totalUnits:
+              type: integer
+            lowStock:
+              type: integer
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: string
+              variantId:
+                type: string
+              title:
+                type: string
+              sku:
+                type: string
+              barcode:
+                type: string
+              quantity:
+                type: integer
+              trackingUnit:
+                type: string
+              lowStock:
+                type: boolean
+    WarehouseMapResponse:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        warehouse:
+          type: object
+          properties:
+            code:
+              type: string
+            name:
+              type: string
+            dimensions:
+              type: object
+              properties:
+                width:
+                  type: number
+                depth:
+                  type: number
+                height:
+                  type: number
+        bins:
+          type: array
+          items:
+            type: object
+            properties:
+              binCode:
+                type: string
+              zoneCode:
+                type: string
+              aisleCode:
+                type: string
+              rackCode:
+                type: string
+              bayCode:
+                type: string
+              tierCode:
+                type: string
+              type:
+                type: string
+              position:
+                type: object
+                properties:
+                  x:
+                    type: number
+                  y:
+                    type: number
+                  z:
+                    type: number
+              dimensions:
+                type: object
+                properties:
+                  width:
+                    type: number
+                  height:
+                    type: number
+                  depth:
+                    type: number
+              quantity:
+                type: number
+              capacity:
+                type: number
+              fillRate:
+                type: number
+    VariantCatalogResponse:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        stats:
+          type: object
+          properties:
+            totalVariants:
+              type: integer
+            totalStock:
+              type: number
+            outOfStock:
+              type: integer
+            lowStock:
+              type: integer
+            missingImages:
+              type: integer
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: string
+              variantId:
+                type: string
+              title:
+                type: string
+              sku:
+                type: string
+              barcode:
+                type: string
+              editUrl:
+                type: string
+              productUrl:
+                type: string
+              image:
+                type: object
+                properties:
+                  originalId:
+                    type: string
+                  thumbId:
+                    type: string
+    WmsAssistantRequest:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: Persian or English operator instruction, such as creating a receipt task or listing blocked bins.
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+    WmsAssistantResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        action:
+          type: string
+          enum:
+            - create_workflow
+            - update_workflow_status
+            - delete_workflow
+            - upsert_balance
+            - delete_balance
+            - search_variants
+            - list_workflows
+            - list_balances
+            - generate_locations
+            - upsert_location
+            - update_location
+            - delete_location
+            - list_locations
+            - get_dashboard
+            - answer_only
+        reply:
+          type: string
+        result:
+          type: object
+    UpsertLocationRequest:
+      type: object
+      required: [mode, location]
+      properties:
+        mode:
+          type: string
+          const: single
+        location:
+          type: object
+          required:
+            [zoneCode, aisleCode, rackCode, bayCode, tierCode, binCode, position, dimensions]
+          properties:
+            warehouseCode:
+              type: string
+            zoneCode:
+              type: string
+            aisleCode:
+              type: string
+            rackCode:
+              type: string
+            bayCode:
+              type: string
+            tierCode:
+              type: string
+            binCode:
+              type: string
+            type:
+              type: string
+              enum: [rack, pallet, bulk, dock, buffer, cold-room, qc-hold]
+            position:
+              type: object
+            dimensions:
+              type: object
+            capacity:
+              type: object
+    GenerateLocationsRequest:
+      type: object
+      required: [mode, config]
+      properties:
+        mode:
+          type: string
+          const: generate
+        config:
+          type: object
+          properties:
+            warehouseCode:
+              type: string
+            zoneCode:
+              type: string
+            aisleCode:
+              type: string
+            rackPrefix:
+              type: string
+            racks:
+              type: integer
+            bays:
+              type: integer
+            tiers:
+              type: integer
+            startX:
+              type: number
+            startZ:
+              type: number
+            rackSpacing:
+              type: number
+            tierSpacing:
+              type: number
+            dimensions:
+              type: object
+            capacity:
+              type: object
+            replaceAisle:
+              type: boolean
+    CreateWorkflowRequest:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum:
+            - receiving
+            - quality-control
+            - put-away
+            - cross-dock
+            - transfer
+            - allocation
+            - wave
+            - picking
+            - packing
+            - shipping
+            - cycle-count
+            - blocked-stock
+            - master-data
+            - serial-lot-tracking
+            - labor
+            - slotting
+            - automation
+            - yard-dock
+            - value-added-service
+            - replenishment
+            - predictive-analytics
+            - multi-warehouse
+            - iot
+            - reporting
+            - voice-picking
+        priority:
+          type: integer
+        warehouseCode:
+          type: string
+        ownerCode:
+          type: string
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            type: object
+    UpsertBalanceRequest:
+      type: object
+      required: [binCode, productId, variantId, quantity]
+      properties:
+        warehouseCode:
+          type: string
+        binCode:
+          type: string
+        productId:
+          type: string
+        variantId:
+          type: string
+        sku:
+          type: string
+        barcode:
+          type: string
+        lotNo:
+          type: string
+        serialNo:
+          type: string
+        ownerCode:
+          type: string
+        status:
+          type: string
+          enum: [available, reserved, blocked, damaged, qc-hold, in-transit]
+        quantity:
+          type: number
+        reservedQuantity:
+          type: number

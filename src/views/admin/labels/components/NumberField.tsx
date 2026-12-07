@@ -1,0 +1,75 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { TextField, Typography } from '@mui/material';
+
+type Props = {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Unit shown inside the field, e.g. «میلی‌متر» or «٪». */
+  adornment?: string;
+};
+
+/**
+ * Millimetre/percentage input for the label editors.
+ *
+ * A plain controlled number field that clamps on every keystroke rewrites the
+ * text under the operator's cursor — typing «120» into a field with a 50mm
+ * minimum lands on «502». So the draft text is kept locally, committed only
+ * once it is a number the setting accepts, and clamped on blur or Enter.
+ */
+export default function NumberField({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 400,
+  step = 1,
+  adornment = 'میلی‌متر',
+}: Props) {
+  const [draft, setDraft] = useState(String(value));
+
+  // Adopt values that changed elsewhere (preset, slider, reset, another field).
+  useEffect(() => {
+    setDraft((current) => (Number(current) === value ? current : String(value)));
+  }, [value]);
+
+  const commit = (raw: string) => {
+    const parsed = Number(raw);
+    if (raw.trim() === '' || !Number.isFinite(parsed)) {
+      setDraft(String(value));
+      return;
+    }
+    const next = Math.min(max, Math.max(min, parsed));
+    setDraft(String(next));
+    if (next !== value) onChange(next);
+  };
+
+  return (
+    <TextField
+      size="small"
+      type="number"
+      label={label}
+      value={draft}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setDraft(raw);
+        const parsed = Number(raw);
+        if (raw !== '' && Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+          onChange(parsed);
+        }
+      }}
+      onBlur={(event) => commit(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') commit((event.target as HTMLInputElement).value);
+      }}
+      inputProps={{ min, max, step }}
+      InputProps={{ endAdornment: <Typography variant="caption">{adornment}</Typography> }}
+      fullWidth
+    />
+  );
+}
