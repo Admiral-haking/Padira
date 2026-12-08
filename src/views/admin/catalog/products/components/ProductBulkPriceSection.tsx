@@ -1,7 +1,8 @@
 'use client';
 
-import { Box, Button, Stack, TextField, Tooltip } from '@mui/material';
 import Orderly from '@/components/orderly';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 type Props = {
   price: number;
@@ -11,29 +12,24 @@ type Props = {
 
 export default function ProductBulkPriceSection({ price, onPriceChange, onApply }: Props) {
   return (
-    <Tooltip title="اعمال قیمت روی همه تنوع ها">
-      <Orderly
-        buttonProps={{ children: 'همگام‌سازی قیمت', variant: 'contained' }}
-        dialogProps={{ maxWidth: 'sm' }}
-      >
-        <Stack direction="row" alignItems="center" gap={1}>
-          <Box flex="1 1 auto">
-            <TextField
-              variant="standard"
-              value={price.toLocaleString('IR-fa')}
-              label="قیمت"
-              fullWidth
-              onChange={(event) =>
-                onPriceChange(parseInt(event.target.value.replace(/\D/g, ''), 10))
-              }
-              helperText="قیمت به تومان"
-            />
-          </Box>
-          <Button variant="contained" onClick={onApply}>
-            اعمال
-          </Button>
-        </Stack>
-      </Orderly>
-    </Tooltip>
+    <Orderly
+      buttonProps={{ children: 'همگام‌سازی قیمت', variant: 'contained' }}
+      dialogProps={{ maxWidth: 'sm' }}
+    >
+      <div className="flex items-end gap-2">
+        <label className="min-w-0 flex-1 space-y-1 text-sm font-medium">
+          قیمت
+          <Input
+            value={price.toLocaleString('IR-fa')}
+            inputMode="numeric"
+            onChange={(event) => onPriceChange(parseInt(event.target.value.replace(/\D/g, ''), 10))}
+          />
+          <span className="text-xs font-normal text-muted-foreground">قیمت به تومان</span>
+        </label>
+        <Button type="button" onClick={onApply}>
+          اعمال
+        </Button>
+      </div>
+    </Orderly>
   );
 }

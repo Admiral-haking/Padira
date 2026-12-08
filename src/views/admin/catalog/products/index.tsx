@@ -3,10 +3,10 @@
 import { useMemo, useCallback } from 'react';
 import useRequestCache from '@/hooks/use-request-cache';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
 import Link from 'next/link';
+import { Package, Plus } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 
 import { DataTablePagination } from '@/components/admin/data-table-pagination';
 import { AdminPage, AdminPageHeader } from '@/components/admin/page-shell';
@@ -53,7 +53,7 @@ export default function ProductsAdminView() {
   return (
     <AdminPage>
       <AdminPageHeader
-        icon={<Inventory2RoundedIcon />}
+        icon={<Package aria-hidden className="size-5" />}
         title="مدیریت محصولات"
         subtitle={
           total > 0
@@ -61,14 +61,11 @@ export default function ProductsAdminView() {
             : 'محصولات فروشگاه و وضعیت انتشار آن‌ها'
         }
         actions={
-          <Button
-            LinkComponent={Link}
-            href="/admin/catalog/products/save"
-            variant="contained"
-            color="secondary"
-            startIcon={<AddRoundedIcon />}
-          >
-            محصول جدید
+          <Button asChild>
+            <Link href="/admin/catalog/products/save">
+              <Plus aria-hidden className="size-4" />
+              محصول جدید
+            </Link>
           </Button>
         }
       />

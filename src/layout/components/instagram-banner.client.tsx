@@ -2,6 +2,7 @@
 import axios from 'axios';
 import { useInstagramBannerCarouselController } from './instagram-banner.client.instagram-banner-carousel-controller';
 import { renderInstagramBannerCarousel } from './instagram-banner.client.instagram-banner-carousel-view';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
 export type SlideItem = {
   id: string;
@@ -17,7 +18,7 @@ export type SlideResponse = {
   data?: SlideItem[];
 };
 
-export const FALLBACK_SRC = '/generated-store-assets/store-hero.png';
+export const FALLBACK_SRC = PADIRA_FALLBACK_ASSETS.hero;
 export const DESKTOP_BREAKPOINT = '(min-width: 900px)';
 
 export const fetcher = async (url: string): Promise<SlideResponse> => {

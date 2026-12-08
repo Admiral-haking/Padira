@@ -1,6 +1,5 @@
 'use client';
-import { Stack } from '@mui/material';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
+import { Package } from 'lucide-react';
 
 import AdminDataList from '@/components/admin/data-list';
 import { AdminEmptyState } from '@/components/admin/page-shell';
@@ -16,7 +15,7 @@ export function renderProductsTable(model: Model, loading = false, error?: Error
   const { products, selected, allIds, selectedCount, bulkBusy } = model;
 
   return (
-    <Stack sx={{ gap: 1.5, minWidth: 0 }}>
+    <div className="min-w-0 space-y-3">
       <AdminBulkBar count={selectedCount} noun="محصول" onClear={() => model.setSelected(new Set())}>
         <ProductBulkStatusActions busy={bulkBusy} onApply={model.applyBulkStatus} />
       </AdminBulkBar>
@@ -48,12 +47,12 @@ export function renderProductsTable(model: Model, loading = false, error?: Error
         }}
         emptyState={
           <AdminEmptyState
-            icon={<Inventory2RoundedIcon fontSize="inherit" />}
+            icon={<Package aria-hidden className="size-10" />}
             title="هیچ محصولی یافت نشد"
             description="فیلترها را کمتر کنید یا با دکمه «محصول جدید» اولین محصول را بسازید."
           />
         }
       />
-    </Stack>
+    </div>
   );
 }

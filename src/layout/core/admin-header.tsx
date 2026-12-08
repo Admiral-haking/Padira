@@ -1,11 +1,12 @@
 'use client';
 
-import { Box, Button, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Stack, Tooltip, Typography } from '@mui/material';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { forwardRef, type ComponentProps } from 'react';
+import { Button as ShadcnButton } from '@/components/ui/button';
 import { visibleAdminMenu } from '../components/admin-menu';
 import BarcodeFinder from '../components/barcode';
 import AdminBackButton from '../components/admin-back-button';
@@ -52,19 +53,29 @@ export default function AdminHeaderDesktop() {
         borderColor: 'divider',
       }}
     >
-      <IconButton
+      <ShadcnButton
+        variant="ghost"
+        size="icon"
         id="menu-admin-button"
         aria-label="toggle admin menu"
         aria-controls="admin-navigation-drawer"
         aria-haspopup="dialog"
       >
         <MenuRoundedIcon />
-      </IconButton>
+      </ShadcnButton>
       <AdminBackButton />
       <Tooltip title="رفتن به سایت">
-        <IconButton component={Link} href="/" aria-label="رفتن به سایت" color="primary">
-          <HomeRoundedIcon />
-        </IconButton>
+        <ShadcnButton
+          asChild
+          variant="ghost"
+          size="icon"
+          aria-label="رفتن به سایت"
+          className="text-primary"
+        >
+          <Link href="/">
+            <HomeRoundedIcon />
+          </Link>
+        </ShadcnButton>
       </Tooltip>
       <BarcodeFinder />
       <Box
@@ -84,17 +95,21 @@ export default function AdminHeaderDesktop() {
         sx={{ minWidth: 0, overflowX: 'auto', overflowY: 'hidden' }}
       >
         {headerMenu.map((x) => (
-          <Button
+          <ShadcnButton
+            asChild
+            variant={isAdminNavigationRouteActive(pathname, x.href) ? 'secondary' : 'ghost'}
+            size="sm"
             key={x.title}
-            size="small"
-            LinkComponent={AdminNavLink}
-            href={x.href}
-            aria-current={isAdminNavigationRouteActive(pathname, x.href) ? 'page' : undefined}
-            sx={{ flexShrink: 0 }}
-            startIcon={x.icon}
+            className="h-9 shrink-0"
           >
-            {x.title}
-          </Button>
+            <AdminNavLink
+              href={x.href}
+              aria-current={isAdminNavigationRouteActive(pathname, x.href) ? 'page' : undefined}
+            >
+              <span className="flex shrink-0 items-center">{x.icon}</span>
+              <span>{x.title}</span>
+            </AdminNavLink>
+          </ShadcnButton>
         ))}
       </Stack>
     </Stack>

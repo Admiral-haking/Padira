@@ -1,4 +1,5 @@
-import { Box, Grid, Skeleton, Stack } from '@mui/material';
+import { Box, Grid, Stack } from '@mui/material';
+import { Skeleton as ShadcnSkeleton } from '@/components/ui/skeleton';
 
 const PAGE_SIZE = 24;
 
@@ -17,13 +18,13 @@ function ProductCardSkeleton() {
       }}
     >
       {/* Image */}
-      <Skeleton variant="rectangular" sx={{ width: '100%', aspectRatio: '1 / 1' }} />
+      <ShadcnSkeleton className="aspect-square w-full rounded-none" />
       {/* Body: title, meta, price, button — mirrors the real card layout */}
       <Stack spacing={1} sx={{ p: 1.25, flexGrow: 1 }}>
-        <Skeleton variant="text" sx={{ fontSize: 14, width: '90%' }} />
-        <Skeleton variant="text" sx={{ fontSize: 14, width: '60%' }} />
-        <Skeleton variant="text" sx={{ fontSize: 18, width: '45%', mt: 0.5 }} />
-        <Skeleton variant="rounded" sx={{ width: '100%', height: 44, mt: 'auto' }} />
+        <ShadcnSkeleton className="h-4 w-[90%]" />
+        <ShadcnSkeleton className="h-4 w-[60%]" />
+        <ShadcnSkeleton className="mt-1 h-5 w-[45%]" />
+        <ShadcnSkeleton className="mt-auto h-11 w-full rounded-md" />
       </Stack>
     </Box>
   );

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 
 import { changeInvoiceStatusAction } from '@/app/admin/orders/[id]/actions';
 import { INVOICE_STATUSES, STATUS_LABELS, type InvoiceStatus } from '../constants';
@@ -77,29 +79,29 @@ export default function StatusUpdateForm({
   };
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="subtitle2" color="text.secondary">
-        تغییر وضعیت سفارش
-      </Typography>
-      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+    <div className="space-y-4">
+      <h3 className="text-sm font-semibold text-muted-foreground">تغییر وضعیت سفارش</h3>
+      <div className="flex flex-wrap gap-2">
         {INVOICE_STATUSES.map((item) => {
           const active = currentStatus === item;
           return (
             <Button
               key={item}
-              size="small"
-              variant={active ? 'contained' : 'outlined'}
-              color={active ? 'primary' : 'inherit'}
+              type="button"
+              size="sm"
+              variant={active ? 'default' : 'outline'}
               onClick={() => handleSubmit(item)}
-              startIcon={isPending && active ? <CircularProgress size={14} /> : null}
               disabled={isPending || disabled}
             >
+              {isPending && active ? <Loader2 className="animate-spin" /> : null}
               {STATUS_LABELS[item]}
             </Button>
           );
         })}
-      </Stack>
-      {error ? <Alert severity="error">{error}</Alert> : null}
-    </Stack>
+      </div>
+      {error ? (
+        <Alert className="border-destructive/30 bg-destructive/5 text-destructive">{error}</Alert>
+      ) : null}
+    </div>
   );
 }

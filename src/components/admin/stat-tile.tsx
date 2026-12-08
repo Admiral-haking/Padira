@@ -1,21 +1,19 @@
 'use client';
 
-import { Box, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
-import { adminCardSx, adminReadoutSx, faPercent } from './admin-tokens';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { adminReadoutSx, faPercent } from './admin-tokens';
 import type { StatusTone } from './status-badge';
 
-/**
- * A figure tile for the metric strips at the top of the list pages.
- *
- * The orders page previously coloured the whole tile — background, border,
- * heading, figure, caption and progress bar all derived from a per-status hex
- * triple, with the caption at `${color}99` (60% alpha over a tinted background).
- * Five of those side by side is a swatch board, and the 60%-alpha caption failed
- * contrast outright. Here the card is always the flat neutral card and the tone
- * shows up in exactly two places: a 3px inline-start rule and the share bar.
- */
+const TONE_COLOR: Record<StatusTone, string> = {
+  success: 'var(--success)',
+  warning: 'var(--warning)',
+  critical: 'var(--destructive)',
+  info: 'var(--accent)',
+  neutral: 'var(--muted-foreground)',
+};
 
 export interface StatTileProps {
   label: string;
@@ -29,22 +27,7 @@ export interface StatTileProps {
   icon?: ReactNode;
 }
 
-const TONE_COLOR: Record<StatusTone, string> = {
-  success: 'success.main',
-  warning: 'warning.main',
-  critical: 'error.main',
-  info: 'info.main',
-  neutral: 'text.secondary',
-};
-
-const TONE_CHANNEL: Record<StatusTone, string> = {
-  success: 'success-mainChannel',
-  warning: 'warning-mainChannel',
-  critical: 'error-mainChannel',
-  info: 'info-mainChannel',
-  neutral: 'text-secondaryChannel',
-};
-
+/** Shared admin KPI tile built on the same flat card language as the storefront. */
 export default function StatTile({
   label,
   value,
@@ -55,69 +38,57 @@ export default function StatTile({
   icon,
 }: StatTileProps) {
   const accent = TONE_COLOR[tone];
-  const channel = TONE_CHANNEL[tone];
   const hasShare = typeof share === 'number' && Number.isFinite(share);
   const clamped = hasShare ? Math.min(100, Math.max(0, share)) : 0;
 
   return (
-    <Stack
-      sx={{
-        ...adminCardSx,
-        height: '100%',
-        minWidth: 0,
-        gap: 0.75,
-        p: { xs: 1.5, md: 1.75 },
-        borderInlineStartWidth: 3,
-        borderInlineStartColor: accent,
-      }}
+    <Card
+      data-ui="admin-stat-tile"
+      className="h-full min-w-0 gap-2 rounded-xl border-border bg-card p-4 text-card-foreground shadow-none md:p-5"
+      style={{ borderInlineStartWidth: 3, borderInlineStartColor: accent }}
     >
-      <Stack direction="row" alignItems="center" sx={{ gap: 0.75, minWidth: 0 }}>
+      <div className="flex min-w-0 items-center gap-2">
         {icon ? (
-          <Box aria-hidden sx={{ display: 'flex', color: accent, fontSize: 18, flexShrink: 0 }}>
+          <span
+            aria-hidden
+            className="flex size-[18px] shrink-0 items-center"
+            style={{ color: accent }}
+          >
             {icon}
-          </Box>
+          </span>
         ) : null}
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontWeight: 700, lineHeight: 1.6, minWidth: 0 }}
-        >
-          {label}
-        </Typography>
-      </Stack>
+        <span className="min-w-0 text-xs font-bold leading-6 text-muted-foreground">{label}</span>
+      </div>
 
-      <Typography sx={{ ...adminReadoutSx, fontSize: { xs: '1.15rem', md: '1.3rem' } }}>
+      <p
+        className="text-[1.15rem] font-extrabold tabular-nums md:text-[1.3rem]"
+        style={adminReadoutSx}
+      >
         {value}
-      </Typography>
+      </p>
 
-      {hint ? (
-        <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-          {hint}
-        </Typography>
-      ) : null}
+      {hint ? <p className="text-xs leading-7 text-muted-foreground">{hint}</p> : null}
 
       {hasShare ? (
-        <Stack sx={{ gap: 0.5, mt: 'auto', pt: 0.5 }}>
-          <Box
+        <div className="mt-auto space-y-1 pt-1">
+          <div
             role="progressbar"
             aria-valuenow={Math.round(clamped)}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={shareLabel ?? label}
-            sx={{
-              height: 6,
-              borderRadius: 999,
-              overflow: 'hidden',
-              bgcolor: `rgba(var(--mui-palette-${channel}) / 0.16)`,
-            }}
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
           >
-            <Box sx={{ width: `${clamped}%`, height: '100%', bgcolor: accent }} />
-          </Box>
-          <Typography variant="caption" color="text.secondary">
+            <div
+              className="h-full rounded-full transition-[width] duration-300"
+              style={{ width: `${clamped}%`, backgroundColor: accent }}
+            />
+          </div>
+          <p className={cn('text-xs text-muted-foreground')}>
             {shareLabel ?? `سهم ${faPercent(clamped)} از کل`}
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ) : null}
-    </Stack>
+    </Card>
   );
 }

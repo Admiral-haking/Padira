@@ -6,30 +6,30 @@ back office, payments, media, SEO, and internal operations.
 
 ## Snapshot
 
-| Area | Details |
-| --- | --- |
-| Product shape | Storefront + admin + WMS + payment adapters |
-| Framework | Next.js `15.5.25`, React `19.1.0`, App Router |
-| Runtime | Node.js with PM2-managed `app`/`app-2`; background worker disabled |
-| Database | MongoDB + Mongoose `8.18.3` |
-| UI | MUI `7`, Emotion, RTL styling, Motion, Embla |
-| Rich content | Tiptap, React Markdown, Lowlight |
-| Validation | Zod `4`, React Hook Form |
-| Media | GridFS + Sharp |
-| Testing | Vitest |
-| Deployment | Nginx + PM2 + SSH-driven remote deploy script |
+| Area          | Details                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Product shape | Storefront + admin + WMS + payment adapters                                                                         |
+| Framework     | Next.js `15.5.25`, React `19.1.0`, App Router                                                                       |
+| Runtime       | Node.js with PM2-managed `app`/`app-2`; background worker disabled                                                  |
+| Database      | MongoDB + Mongoose `8.18.3`                                                                                         |
+| UI            | shadcn/ui + Tailwind CSS v4 for new surfaces, MUI `7` for legacy admin widgets, Emotion, RTL styling, Motion, Embla |
+| Rich content  | Tiptap, React Markdown, Lowlight                                                                                    |
+| Validation    | Zod `4`, React Hook Form                                                                                            |
+| Media         | GridFS + Sharp                                                                                                      |
+| Testing       | Vitest                                                                                                              |
+| Deployment    | Nginx + PM2 + SSH-driven remote deploy script                                                                       |
 
 > Monetary rule: all prices, offers, invoices, and payment calculations are
 > stored as integer Iranian Toman values.
 
 ## Project Health
 
-| Signal | Status |
-| --- | --- |
-| Test suite | `npm run test` passes |
-| Build path | `next build` is used in production deploy flow |
-| Process split | Public traffic and background jobs run in separate PM2 apps |
-| Docs status | Updated to match the current repository layout and deploy flow |
+| Signal        | Status                                                         |
+| ------------- | -------------------------------------------------------------- |
+| Test suite    | `npm run test` passes                                          |
+| Build path    | `next build` is used in production deploy flow                 |
+| Process split | Public traffic and background jobs run in separate PM2 apps    |
+| Docs status   | Updated to match the current repository layout and deploy flow |
 
 ## Technology Stack
 
@@ -146,6 +146,21 @@ If you want to bypass that helper and run Next directly:
 npm run dev:next
 ```
 
+### Temporary login while SMS is disconnected
+
+For the Padira rollout, the normal OTP flow remains the default. If the SMS
+provider is not connected yet, an operator may enable the temporary server-only
+fallback for `09354395264` by setting `PADIRA_DEV_LOGIN_FALLBACK=true`, keeping
+`PADIRA_DEV_LOGIN_PHONE=09354395264`, and supplying a four-digit
+`PADIRA_DEV_LOGIN_CODE` in the runtime secret store. The code is never returned
+by the API or stored in plaintext. Remove the flag and code as soon as SMS is
+available; all other phone numbers continue through the normal SMS flow.
+
+When using `npm run dev`, the development helper enables this fallback only for
+the same phone and generates a temporary four-digit code in the terminal if
+`PADIRA_DEV_LOGIN_CODE` was not supplied. This development convenience is not
+enabled by `npm run start` or a production deployment.
+
 ### Useful Commands
 
 ```bash
@@ -252,6 +267,17 @@ HOLOO_BASE_URL=
 
 Keep `.env.production` and `.env.development` out of Git. Production secrets
 should exist only on the server.
+
+When using the repository's local `npm run dev` helper, a missing `JWT_SECRET`
+is replaced with an ephemeral secret for that development process, so a fresh
+checkout can start without an authentication crash. For stable sessions—or
+when running `npm run dev:next` directly—create it once in the untracked local
+env file:
+
+```bash
+umask 077
+printf 'JWT_SECRET=%s\n' "$(openssl rand -hex 32)" > .env.local
+```
 
 ## Existing Domain Docs
 

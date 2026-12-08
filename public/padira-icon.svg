@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">پادیرا شاپ</title>
+  <rect width="512" height="512" rx="112" fill="#2C1A16"/>
+  <circle cx="256" cy="250" r="142" fill="#FFF8EC"/>
+  <path d="M155 255c31-47 62-70 101-70s70 23 101 70c-31 45-62 68-101 68s-70-23-101-68z" fill="#A93643"/>
+  <path d="M207 197c25-41 47-61 49-61s24 20 49 61M207 310c25 41 47 61 49 61s24-20 49-61" fill="none" stroke="#E5B94F" stroke-width="18" stroke-linecap="round"/>
+</svg>

@@ -1,7 +1,5 @@
 'use client';
 
-import { Box } from '@mui/material';
-
 import StatTile from '@/components/admin/stat-tile';
 import { faNumber, faPercent, faToman } from '@/components/admin/admin-tokens';
 
@@ -28,14 +26,7 @@ interface OrderMetricsProps {
  */
 export default function OrderMetrics({ totalCount, metrics }: OrderMetricsProps) {
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(190px, 1fr))' },
-        gap: { xs: 1.25, md: 1.5 },
-        minWidth: 0,
-      }}
-    >
+    <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))] md:gap-4">
       {metrics.map((metric) => {
         const share = totalCount > 0 ? (metric.count / totalCount) * 100 : 0;
         return (
@@ -50,6 +41,6 @@ export default function OrderMetrics({ totalCount, metrics }: OrderMetricsProps)
           />
         );
       })}
-    </Box>
+    </div>
   );
 }

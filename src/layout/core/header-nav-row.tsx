@@ -1,4 +1,4 @@
-import { Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import Link from 'next/link';
 
 import {
@@ -8,14 +8,20 @@ import {
   SHELL_NAV_LINK_GAP,
 } from '@/theme/shell-tokens';
 import MegaMenu from '../components/mega-menu';
+import { Button } from '@/components/ui/button';
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuList,
+} from '@/components/ui/navigation-menu';
 
 const NAV_LINKS = [
   { label: 'ویترین', href: '/' },
   { label: 'فروشگاه', href: '/store' },
   { label: 'تازه‌رسیده‌ها', href: '/store?sort=newest' },
   { label: 'شگفت‌انگیزها', href: '/store?sort=discount' },
-  // Campaign landing for everything currently discounted.
-  { label: 'اوتلت', href: '/outlet' },
+  // Campaign landing for baking supplies that are currently discounted.
+  { label: 'فروش ویژه', href: '/outlet' },
   { label: 'بلاگ', href: '/blog' },
 ];
 
@@ -63,11 +69,22 @@ export default function HeaderNavRow({
     >
       <MegaMenu categories={categories as never} brands={brands} />
 
-      {NAV_LINKS.map((link) => (
-        <Button key={link.href} LinkComponent={Link} href={link.href} disableRipple>
-          {link.label}
-        </Button>
-      ))}
+      <NavigationMenu className="max-w-none flex-1 justify-start">
+        <NavigationMenuList className="justify-start gap-1">
+          {NAV_LINKS.map((link) => (
+            <NavigationMenuItem key={link.href}>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="h-10 rounded-lg px-3 text-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
+            </NavigationMenuItem>
+          ))}
+        </NavigationMenuList>
+      </NavigationMenu>
     </Stack>
   );
 }

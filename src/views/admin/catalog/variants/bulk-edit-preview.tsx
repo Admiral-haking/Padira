@@ -20,7 +20,7 @@ export function BulkEditPreview({ rows }: { rows: BulkEditPreviewRow[] }) {
       <Box sx={{ px: 1.5, py: 1, bgcolor: 'action.hover' }}>
         <Typography variant="subtitle2">پیش‌نمایش واقعی اعمال</Typography>
         <Typography variant="caption" color="text.secondary">
-          عددهای زیر قبل از ارسال به سایت یا مارکت‌پلیس محاسبه و کنترل شده‌اند.
+          عددهای زیر قبل از ثبت در سایت پادیرا محاسبه و کنترل شده‌اند.
         </Typography>
       </Box>
       <Stack divider={<Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }} />}>

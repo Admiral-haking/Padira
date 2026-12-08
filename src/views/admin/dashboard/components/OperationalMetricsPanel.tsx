@@ -1,9 +1,11 @@
 'use client';
 
-import { Alert, Box, Button, Chip, Stack, Tooltip, Typography } from '@mui/material';
-import { SpeedRounded, TrendingDownRounded, WarningAmberRounded } from '@mui/icons-material';
 import Link from 'next/link';
+import { Gauge, TrendingDown, TriangleAlert } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import useRequestCache from '@/hooks/use-request-cache';
 import { axiosRequest } from '@/utils/axios-request';
 import type { OperationalMetrics } from '@/services/observability/operational-metrics';
@@ -23,6 +25,9 @@ const SYNC_TYPE_LABELS: Record<string, string> = {
   'basalaam-bulk-republish': 'انتشار گروهی باسلام',
   'basalaam-bulk-archive': 'بایگانی گروهی باسلام',
 };
+
+const DISABLED_CHANNELS = new Set(['digikala', 'snapp', 'basalaam']);
+const DISABLED_SYNC_TYPES = new Set(Object.keys(SYNC_TYPE_LABELS));
 
 const ALERT_STATUS_LABELS: Record<string, string> = {
   sent: 'ارسال‌شده',
@@ -49,33 +54,30 @@ function Metric({
   hint?: string;
   tone?: 'default' | 'error' | 'success';
 }) {
-  const body = (
-    <Box sx={{ minWidth: 96 }}>
-      <Typography variant="caption" color="text.secondary" display="block">
-        {label}
-      </Typography>
-      <Typography
-        sx={{ ...readoutSx, fontSize: 18 }}
-        color={tone === 'error' ? 'error.main' : tone === 'success' ? 'success.main' : undefined}
+  return (
+    <div
+      className="min-w-24 cursor-help"
+      title={hint}
+      aria-label={hint ? `${label}: ${hint}` : label}
+    >
+      <span className="block text-xs text-muted-foreground">{label}</span>
+      <span
+        className={`text-lg font-extrabold tabular-nums ${
+          tone === 'error'
+            ? 'text-destructive'
+            : tone === 'success'
+              ? 'text-success'
+              : 'text-foreground'
+        }`}
+        style={readoutSx}
       >
         {value}
-      </Typography>
-    </Box>
-  );
-  return hint ? (
-    <Tooltip title={hint} arrow>
-      <Box sx={{ cursor: 'help' }}>{body}</Box>
-    </Tooltip>
-  ) : (
-    body
+      </span>
+    </div>
   );
 }
 
-/**
- * The operational numbers an operator otherwise reconstructs from logs: how
- * often we oversold, which channel it came from, whether a sync service is
- * getting slower, and whether the alerts we rely on are actually delivered.
- */
+/** Operational metrics that remain relevant after marketplace integrations are disabled. */
 export default function OperationalMetricsPanel() {
   const { data, error, isLoading } = useRequestCache<OperationalMetrics>(
     '/api/admin/operational-metrics?hours=24',
@@ -98,33 +100,39 @@ export default function OperationalMetricsPanel() {
 
   const oversell = data?.oversellEvents ?? 0;
   const failedAlerts = data?.alertDelivery.find((row) => row.status === 'failed')?.count ?? 0;
+  const shortfallByChannel = (data?.shortfallByChannel ?? []).filter(
+    (row) => !DISABLED_CHANNELS.has(row.channel),
+  );
+  const syncDurations = (data?.syncDurations ?? []).filter(
+    (row) => !DISABLED_SYNC_TYPES.has(row.type),
+  );
 
   return (
     <DashboardPanel title="عملیات ۲۴ ساعت اخیر">
-      <Stack spacing={1.5}>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <SpeedRounded fontSize="small" color="action" />
-          <Typography sx={{ fontSize: 14.5, fontWeight: 800 }}>عملیات ۲۴ ساعت اخیر</Typography>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Gauge aria-hidden className="size-4 text-muted-foreground" />
+          <h2 className="text-[0.906rem] font-extrabold">عملیات ۲۴ ساعت اخیر</h2>
           {oversell > 0 ? (
-            <Chip
-              size="small"
-              color="error"
-              icon={<WarningAmberRounded />}
-              label={`${fa(oversell)} oversell`}
-            />
+            <Badge variant="destructive">
+              <TriangleAlert aria-hidden />
+              {fa(oversell)} oversell
+            </Badge>
           ) : (
-            <Chip size="small" color="success" variant="outlined" label="بدون oversell" />
+            <Badge variant="outline" className="border-success/50 text-success">
+              بدون oversell
+            </Badge>
           )}
-        </Stack>
+        </div>
 
-        <Stack direction="row" gap={2.5} flexWrap="wrap" useFlexGap>
+        <div className="flex flex-wrap gap-x-7 gap-y-4">
           <Metric
             label="فروش بدون موجودی"
             value={fa(data?.oversellUnits ?? 0)}
             tone={oversell > 0 ? 'error' : 'success'}
             hint="مجموع واحدهایی که در ledger مارکت‌پلیس بدون موجودی پشتوانه فروخته شدند."
           />
-          {(data?.shortfallByChannel ?? []).map((row) => (
+          {shortfallByChannel.map((row) => (
             <Metric
               key={row.channel}
               label={`کسری ${CHANNEL_LABELS[row.channel] ?? row.channel}`}
@@ -133,7 +141,7 @@ export default function OperationalMetricsPanel() {
               hint={`${fa(row.events)} رویداد کسری در این کانال.`}
             />
           ))}
-          {(data?.syncDurations ?? []).map((row) => (
+          {syncDurations.map((row) => (
             <Metric
               key={row.type}
               label={`زمان ${SYNC_TYPE_LABELS[row.type] ?? row.type}`}
@@ -149,24 +157,23 @@ export default function OperationalMetricsPanel() {
               tone={row.status === 'failed' && row.count > 0 ? 'error' : 'default'}
             />
           ))}
-        </Stack>
+        </div>
 
         {failedAlerts > 0 ? (
-          <Alert
-            severity="warning"
-            sx={{ py: 0.25, alignItems: 'center' }}
-            icon={<TrendingDownRounded />}
-            action={
-              <Button component={Link} href="/admin/bale" size="small" color="inherit">
-                مشاهده گزارش بله
-              </Button>
-            }
-          >
-            {fa(failedAlerts)} هشدار ادمین ارسال نشده است؛ ممکن است هشدارهای موجودی به دست شما
-            نرسیده باشد. جزئیات تلاش‌ها و خطای آخر را در گزارش بله ببینید.
+          <Alert className="flex flex-wrap items-center justify-between gap-2 border-warning/40 bg-warning/10 text-foreground">
+            <div className="flex items-center gap-2">
+              <TrendingDown aria-hidden className="size-4 text-warning-foreground" />
+              <span>
+                {fa(failedAlerts)} هشدار ادمین ارسال نشده است؛ ممکن است هشدارهای موجودی به دست شما
+                نرسیده باشد.
+              </span>
+            </div>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/admin/bale">مشاهده گزارش بله</Link>
+            </Button>
           </Alert>
         ) : null}
-      </Stack>
+      </div>
     </DashboardPanel>
   );
 }

@@ -2,30 +2,10 @@
 import { useCategorySaveController } from './save.category-save-controller';
 import { renderCategorySave } from './save.category-save-view';
 
-import { useEffect, useMemo, useState } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Grid,
-  Stack,
-  Typography,
-  MenuItem,
-  Container,
-} from '@mui/material';
-import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { toast } from 'sonner';
-import { useRouter, useSearchParams } from 'next/navigation';
 
 import type { CategorySchema } from '@/business/model-access/catalog/Category';
 import { slugSchema } from '@/catalog/validation/sharedSchemas';
-import { Form, Field } from '@/components/hook-form';
 
 export const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 

@@ -13,6 +13,7 @@ import { loadNewest } from '@/views/home/components/loaders';
 import StoreCategoryCircles from '@/views/store/components/StoreCategoryCircles';
 import StoreGsapAnimations from '@/views/store/components/store-gsap-animations';
 import { storeCardPadding, storeCardSx } from '@/views/store/store-tokens';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 // Rendered per-request: this page reads category data from MongoDB at render
 // time, which fails during static prerender at build (the recent ISR change to
@@ -98,10 +99,10 @@ function StoreIntro() {
     <Stack spacing={{ xs: 1.5, md: 2 }} sx={{ ...storeCardSx, p: storeCardPadding }}>
       <Box>
         <Typography component="h1" sx={{ fontSize: { xs: 19, md: 23 }, fontWeight: 800 }}>
-          فروشگاه
+          {PADIRA_DEMO_COPY.store.title}
         </Typography>
         <Typography sx={{ fontSize: { xs: 13, md: 13.5 }, color: 'text.secondary', mt: 0.5 }}>
-          دسته‌بندی را انتخاب کنید یا مستقیم نام کالا را جست‌وجو کنید.
+          {PADIRA_DEMO_COPY.store.description}
         </Typography>
       </Box>
       <Box sx={{ maxWidth: { md: 620 } }}>
@@ -109,7 +110,7 @@ function StoreIntro() {
           onSearchUrl="/search"
           alwaysShowSearch
           suggest
-          placeholder="جست‌وجوی نام کالا، برند یا مدل..."
+          placeholder={PADIRA_DEMO_COPY.store.searchPlaceholder}
           boxSx={{ maxWidth: 'none', width: '100%' }}
         />
       </Box>
@@ -127,8 +128,8 @@ function NewestProducts({
   if (products.length === 0) return null;
   return (
     <StoreSection
-      title="جدیدترین محصولات"
-      titleImageSrc="/section-titles/newest.svg"
+      title={PADIRA_DEMO_COPY.sections.newest}
+      titleImageSrc="/section-titles/padira-newest.svg"
       action={
         categories[0] ? (
           <Button
@@ -170,7 +171,7 @@ export default async function Page() {
         <StoreIntro />
 
         {categories.length > 0 ? (
-          <StoreSection title="دسته‌بندی‌های فروشگاه">
+          <StoreSection title={PADIRA_DEMO_COPY.sections.categories}>
             <StoreCategoryCircles items={categories} ariaLabel="دسته‌بندی‌های فروشگاه" home />
           </StoreSection>
         ) : null}

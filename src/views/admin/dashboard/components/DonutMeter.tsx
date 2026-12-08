@@ -1,6 +1,4 @@
-import { Box, Stack, Typography } from '@mui/material';
-
-import { faPercent, readoutSx } from '../dashboard-tokens';
+import { dashboardColor, faPercent, readoutSx } from '../dashboard-tokens';
 
 type DonutMeterProps = {
   label: string;
@@ -16,17 +14,7 @@ type DonutMeterProps = {
 /** Ring thickness. Thin enough to read as a gauge, not as a pie with a hole. */
 const STROKE = 8;
 
-/**
- * A single-value ring gauge.
- *
- * Drawn as an SVG arc with `stroke-dasharray` rather than a `conic-gradient`,
- * which is what the old console used: a conic fill has a hard seam at 0° and
- * cannot carry a rounded cap, so a small percentage rendered as a ragged wedge.
- *
- * Deliberately one value only. A ring split into several categories is a pie
- * chart, which loses to a bar list at every size — if more than one share needs
- * comparing, use `BarMeter`.
- */
+/** A single-value SVG ring gauge with an explicit text label. */
 export default function DonutMeter({
   label,
   percent,
@@ -38,53 +26,50 @@ export default function DonutMeter({
   const radius = (size - STROKE) / 2;
   const circumference = 2 * Math.PI * radius;
   const dash = (clamped / 100) * circumference;
+  const strokeColor = dashboardColor(color);
 
   return (
-    <Stack alignItems="center" spacing={1}>
-      <Box sx={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
-        <Box
-          component="svg"
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative shrink-0" style={{ width: size, height: size }}>
+        <svg
           viewBox={`0 0 ${size} ${size}`}
           role="img"
           aria-label={`${label}: ${faPercent(clamped)}`}
-          sx={{ width: '100%', height: '100%', display: 'block', transform: 'rotate(-90deg)' }}
+          className="block size-full"
+          style={{ transform: 'rotate(-90deg)' }}
         >
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--mui-palette-divider)"
+            stroke="var(--border)"
             strokeWidth={STROKE}
           />
-          <Box
-            component="circle"
+          <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
+            stroke={strokeColor}
             strokeWidth={STROKE}
-            // Rounded cap so a small value still reads as a deliberate arc.
             strokeLinecap="round"
             strokeDasharray={`${dash} ${circumference - dash}`}
-            sx={{ stroke: color, transition: 'stroke-dasharray 300ms ease' }}
+            style={{ transition: 'stroke-dasharray 300ms ease' }}
           />
-        </Box>
+        </svg>
 
-        <Stack
-          alignItems="center"
-          justifyContent="center"
-          sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
-        >
-          <Typography sx={{ ...readoutSx, fontSize: size >= 88 ? 19 : 16 }}>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span
+            className="text-base font-extrabold tabular-nums"
+            style={{ ...readoutSx, fontSize: size >= 88 ? 19 : 16 }}
+          >
             {centerLabel ?? faPercent(clamped)}
-          </Typography>
-        </Stack>
-      </Box>
+          </span>
+        </div>
+      </div>
 
-      <Typography sx={{ fontSize: 12, color: 'text.secondary', textAlign: 'center' }}>
-        {label}
-      </Typography>
-    </Stack>
+      <span className="text-center text-xs text-muted-foreground">{label}</span>
+    </div>
   );
 }

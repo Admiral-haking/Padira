@@ -1,8 +1,10 @@
 'use client';
 
-import { Box, Divider, InputAdornment, List, TextField } from '@mui/material';
 import { SearchRounded } from '@mui/icons-material';
 import { memo } from 'react';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 import { adminNavigationSections } from './admin-navigation';
 import { AdminMenuSection } from './admin-menu-section';
 import { useAdminMenuModel, type AdminMenuItem } from './use-admin-menu-model';
@@ -32,39 +34,24 @@ export const AdminMenuView = memo(function AdminMenuView({
   } = useAdminMenuModel({ user, pathname, menu });
 
   return (
-    <Box component="nav" aria-label="منوی مدیریت">
+    <nav aria-label="منوی مدیریت" data-ui="admin-navigation" className="space-y-2">
       {!collapsed ? (
-        <TextField
-          fullWidth
-          size="small"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="جست‌وجوی بخش‌ها"
-          aria-label="جست‌وجوی بخش‌های مدیریت"
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRounded fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-          sx={{ mb: 1.5, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
-        />
+        <div className="relative mb-3">
+          <SearchRounded
+            fontSize="small"
+            aria-hidden
+            className="pointer-events-none absolute end-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="جست‌وجوی بخش‌ها"
+            aria-label="جست‌وجوی بخش‌های مدیریت"
+            className="h-10 pe-10"
+          />
+        </div>
       ) : null}
-      <List
-        sx={{
-          '& .MuiListItemIcon-root': { minWidth: 0 },
-          '& .MuiListItemButton-root': { minHeight: 46, mb: 0.5, px: 1.25, borderRadius: 1.5 },
-          '& .MuiListItemButton-root:hover': { bgcolor: 'action.hover' },
-          '& .MuiListItemButton-root.Mui-selected': {
-            bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.12)',
-            color: 'primary.main',
-            fontWeight: 800,
-          },
-        }}
-      >
+      <div className="space-y-1">
         {adminNavigationSections.map((section) => (
           <AdminMenuSection
             key={section.title}
@@ -82,12 +69,12 @@ export const AdminMenuView = memo(function AdminMenuView({
           />
         ))}
         {!filteredMenu.length ? (
-          <Box sx={{ px: 1.25, py: 3, color: 'text.secondary', textAlign: 'center', fontSize: 13 }}>
+          <div className="px-3 py-6 text-center text-sm text-muted-foreground">
             بخشی با این نام پیدا نشد.
-          </Box>
+          </div>
         ) : null}
-      </List>
-      <Divider sx={{ mt: 1 }} />
-    </Box>
+      </div>
+      <Separator className={cn('mt-3', collapsed && 'opacity-0')} />
+    </nav>
   );
 });

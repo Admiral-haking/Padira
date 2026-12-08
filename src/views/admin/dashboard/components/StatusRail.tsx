@@ -1,56 +1,27 @@
 'use client';
 
-import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
-import { Box, Chip, Stack, Typography } from '@mui/material';
+import { RefreshCw } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { dateFormatter } from '../dashboard-helpers';
-import {
-  dashboardCardPadding,
-  dashboardCardSx,
-  faNumber,
-  faPercent,
-  readoutSx,
-} from '../dashboard-tokens';
+import { faNumber, faPercent, readoutSx } from '../dashboard-tokens';
 import BarMeter from './BarMeter';
 
-/**
- * The dashboard header: who/when on one side, three live figures on the other.
- *
- * Rewritten from the neon console rail. What went, and why:
- *
- * - The lit top edge, the two-layer glow and the per-segment border tinted with
- *   the accent channel. A rail whose dividers glow competes with the figures it
- *   separates; `divider` does the same job silently.
- * - The pulsing "live" dot. It animated forever regardless of whether anything
- *   was actually streaming, so it carried no information — just motion next to
- *   numbers an operator is trying to read.
- * - The `.MuiPaper-elevation0` specificity workaround, which existed only to
- *   keep the theme's shadow from overwriting the glow. With no glow there is
- *   nothing to defend.
- */
 function Readout({ label, value, suffix }: { label: string; value: string; suffix?: string }) {
   return (
-    <Box sx={{ flex: '1 1 0', minWidth: { xs: 110, sm: 130 } }}>
-      <Typography
-        sx={{
-          fontSize: 11.5,
-          color: 'text.secondary',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {label}
-      </Typography>
-      <Stack direction="row" alignItems="baseline" gap={0.5} sx={{ mt: 0.5 }}>
-        <Typography sx={{ ...readoutSx, fontSize: { xs: 20, md: 23 }, lineHeight: 1.2 }}>
+    <div className="min-w-[110px] flex-1 sm:min-w-[130px]">
+      <p className="truncate text-[0.71875rem] text-muted-foreground">{label}</p>
+      <div className="mt-1 flex items-baseline gap-1">
+        <span
+          className="text-xl font-extrabold leading-tight tabular-nums md:text-[1.4375rem]"
+          style={readoutSx}
+        >
           {value}
-        </Typography>
-        {suffix ? (
-          <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>{suffix}</Typography>
-        ) : null}
-      </Stack>
-    </Box>
+        </span>
+        {suffix ? <span className="text-[0.71875rem] text-muted-foreground">{suffix}</span> : null}
+      </div>
+    </div>
   );
 }
 
@@ -72,54 +43,45 @@ export default function StatusRail({
   total: number;
 }) {
   return (
-    <Box sx={{ ...dashboardCardSx, p: dashboardCardPadding }}>
-      <Stack
-        direction={{ xs: 'column', lg: 'row' }}
-        gap={{ xs: 2, lg: 3 }}
-        alignItems={{ lg: 'center' }}
-      >
-        <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
-          <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" useFlexGap>
-            <Typography component="h1" sx={{ ...readoutSx, fontSize: { xs: 18, md: 21 } }}>
-              نمای عملیاتی {siteName}
-            </Typography>
-            {lastUpdatedLabel ? (
-              <Chip
-                size="small"
-                icon={<RefreshOutlinedIcon sx={{ fontSize: 15 }} />}
-                label={`به‌روزرسانی ${lastUpdatedLabel}`}
-                variant="outlined"
-                sx={{ borderRadius: 1, fontSize: 11.5, borderColor: 'divider' }}
-              />
-            ) : null}
-          </Stack>
-          <Typography sx={{ mt: 0.75, fontSize: 12.5, color: 'text.secondary', lineHeight: 1.9 }}>
-            امروز {dateFormatter.format(now)} — فروش، سفارش‌های باز و وضعیت پرداخت.
-          </Typography>
-        </Box>
+    <Card
+      data-ui="dashboard-status-rail"
+      className="min-w-0 gap-0 border-border bg-card p-0 text-card-foreground shadow-none"
+    >
+      <CardContent className="p-4 md:p-5">
+        <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-center lg:gap-7">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-extrabold leading-7 md:text-[1.3125rem]">
+                نمای عملیاتی {siteName}
+              </h1>
+              {lastUpdatedLabel ? (
+                <Badge variant="outline" className="rounded-md text-[0.71875rem]">
+                  <RefreshCw aria-hidden className="size-[15px]" />
+                  به‌روزرسانی {lastUpdatedLabel}
+                </Badge>
+              ) : null}
+            </div>
+            <p className="mt-2 text-xs leading-7 text-muted-foreground">
+              امروز {dateFormatter.format(now)} — فروش، سفارش‌های باز و وضعیت پرداخت.
+            </p>
+          </div>
 
-        <Stack
-          direction="row"
-          gap={2}
-          divider={<Box sx={{ width: '1px', bgcolor: 'divider', alignSelf: 'stretch' }} />}
-          sx={{ flex: { lg: '0 0 auto' }, width: { xs: '100%', lg: 'auto' } }}
-        >
-          <Readout label="سفارش امروز" value={faNumber(ordersToday)} suffix="سفارش" />
-          <Readout label="پرداخت‌شده" value={faNumber(paid)} suffix={`از ${faNumber(total)}`} />
-          <Readout label="نرخ تبدیل ۳۰ روز" value={faPercent(conversionRate)} />
-        </Stack>
-      </Stack>
+          <div className="flex w-full flex-wrap gap-4 lg:w-auto lg:flex-nowrap lg:gap-0 [&>div+div]:border-border [&>div+div]:lg:border-s [&>div+div]:lg:ps-4 [&>div+div]:lg:ms-4">
+            <Readout label="سفارش امروز" value={faNumber(ordersToday)} suffix="سفارش" />
+            <Readout label="پرداخت‌شده" value={faNumber(paid)} suffix={`از ${faNumber(total)}`} />
+            <Readout label="نرخ تبدیل ۳۰ روز" value={faPercent(conversionRate)} />
+          </div>
+        </div>
 
-      {/* The conversion figure above is the headline; the meter gives it a scale
-          to be read against, which a bare percentage does not have. */}
-      <Box sx={{ mt: 2 }}>
-        <BarMeter
-          label="نرخ تبدیل بازدید به سفارش (۳۰ روز)"
-          value={conversionRate}
-          valueLabel={faPercent(conversionRate)}
-          hint={`از هر ۱۰۰ بازدید، حدود ${faNumber(Math.round(conversionRate))} سفارش ثبت شده است.`}
-        />
-      </Box>
-    </Box>
+        <div className="mt-5">
+          <BarMeter
+            label="نرخ تبدیل بازدید به سفارش (۳۰ روز)"
+            value={conversionRate}
+            valueLabel={faPercent(conversionRate)}
+            hint={`از هر ۱۰۰ بازدید، حدود ${faNumber(Math.round(conversionRate))} سفارش ثبت شده است.`}
+          />
+        </div>
+      </CardContent>
+    </Card>
   );
 }

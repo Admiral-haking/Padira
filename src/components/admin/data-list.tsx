@@ -1,11 +1,11 @@
 'use client';
 
-import { Box, Checkbox, Skeleton, Stack, Typography } from '@mui/material';
 import { useRef } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { Checkbox as ShadcnCheckbox } from '@/components/ui/checkbox';
+import { Skeleton } from '@/components/ui/skeleton';
 
-import { adminCardSx } from './admin-tokens';
-import { dataListSx } from './data-list-styles';
+import { dataListStyleVars } from './data-list-styles';
 import { dataColumnWidth, getSelectionRangeIds } from './data-list-helpers';
 import { DataListToolbar } from './data-list-toolbar';
 import { DataListHeader } from './data-list-header';
@@ -89,6 +89,21 @@ export interface AdminDataListProps<T> {
   showToolbar?: boolean;
 }
 
+function getVisibleTableMinWidth<T>(
+  columns: DataColumn<T>[],
+  minWidth: number,
+  selection?: DataListSelection,
+) {
+  return Math.max(
+    minWidth,
+    columns.reduce(
+      (sum, column) =>
+        sum + (typeof dataColumnWidth(column) === 'number' ? Number(dataColumnWidth(column)) : 160),
+      selection ? 44 : 0,
+    ),
+  );
+}
+
 export default function AdminDataList<T>({
   columns,
   rows,
@@ -119,17 +134,13 @@ export default function AdminDataList<T>({
     (column) => column.role === 'actions' || columnVisibility?.[column.key] !== false,
   );
   const effectiveColumnCount = visibleColumns.length + (selection ? 1 : 0);
-  const visibleTableMinWidth = Math.max(
-    minWidth,
-    visibleColumns.reduce(
-      (sum, column) =>
-        sum + (typeof dataColumnWidth(column) === 'number' ? Number(dataColumnWidth(column)) : 160),
-      selection ? 44 : 0,
-    ),
-  );
+  const visibleTableMinWidth = getVisibleTableMinWidth(visibleColumns, minWidth, selection);
 
   return (
-    <Box sx={{ ...adminCardSx, minWidth: 0, overflow: 'hidden' }}>
+    <div
+      data-ui="admin-data-list"
+      className="min-w-0 overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
+    >
       {showToolbar ? (
         <DataListToolbar
           caption={caption}
@@ -144,33 +155,23 @@ export default function AdminDataList<T>({
           errorState={errorState}
         />
       ) : null}
-      <Box
+      <div
         role="region"
         aria-label="فهرست اطلاعات؛ در عرض‌های کم ردیف‌ها کارت می‌شوند و در دسکتاپ ستون‌ها کامل می‌مانند"
         tabIndex={0}
-        sx={{
-          overflowX: { xs: 'visible', md: 'auto' },
-          WebkitOverflowScrolling: 'touch',
-          minWidth: 0,
-          '&:focus-visible': {
-            outline: '2px solid',
-            outlineColor: 'primary.main',
-            outlineOffset: -2,
-          },
-        }}
+        className="min-w-0 overflow-x-visible focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px] md:overflow-x-auto"
       >
-        <Box
-          component="table"
-          sx={dataListSx({ minWidth: visibleTableMinWidth, mobileFieldColumns, stickyHeader })}
+        <table
+          className="padira-data-list-table"
+          style={
+            dataListStyleVars({
+              minWidth: visibleTableMinWidth,
+              mobileFieldColumns,
+              stickyHeader,
+            }) as CSSProperties
+          }
         >
-          {caption ? (
-            <Box
-              component="caption"
-              sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
-            >
-              {caption}
-            </Box>
-          ) : null}
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
           <DataListHeader
             columns={visibleColumns}
             selection={selection}
@@ -179,36 +180,30 @@ export default function AdminDataList<T>({
             columnWidth={dataColumnWidth}
           />
 
-          <Box component="tbody" className="admin-body">
+          <tbody className="admin-body">
             {showSkeleton
               ? Array.from({ length: 5 }).map((_, index) => (
-                  <Box component="tr" className="admin-row" key={`skeleton-${index}`}>
-                    <Box
-                      component="td"
-                      className="admin-cell"
-                      data-role="title"
-                      colSpan={effectiveColumnCount}
-                    >
-                      <Skeleton variant="rounded" height={44} />
-                    </Box>
-                  </Box>
+                  <tr className="admin-row" key={`skeleton-${index}`}>
+                    <td className="admin-cell" data-role="title" colSpan={effectiveColumnCount}>
+                      <Skeleton className="h-11 rounded-md" />
+                    </td>
+                  </tr>
                 ))
               : rows.flatMap((row, index) => {
                   const id = getRowKey(row, index);
                   const detail = renderRowDetail?.(row);
                   const main = (
-                    <Box
-                      component="tr"
+                    <tr
                       className="admin-row"
                       key={id}
                       data-tone={getRowTone?.(row)}
                       data-selectable={Boolean(selection)}
                     >
                       {selection ? (
-                        <Box component="td" className="admin-cell" data-role="select">
-                          <Checkbox
-                            size="small"
+                        <td className="admin-cell" data-role="select">
+                          <ShadcnCheckbox
                             checked={selection.selectedIds.has(id)}
+                            indeterminate={false}
                             onChange={(event) => {
                               const checked = event.target.checked;
                               const previous = lastSelectedIndex.current;
@@ -229,9 +224,9 @@ export default function AdminDataList<T>({
                               }
                               lastSelectedIndex.current = index;
                             }}
-                            inputProps={{ 'aria-label': selection.getLabel?.(id) ?? 'انتخاب ردیف' }}
+                            aria-label={selection.getLabel?.(id) ?? 'انتخاب ردیف'}
                           />
-                        </Box>
+                        </td>
                       ) : null}
                       {visibleColumns.map((column) => {
                         const role = column.role ?? 'default';
@@ -239,53 +234,42 @@ export default function AdminDataList<T>({
                         const labelled =
                           !column.hideLabel && role !== 'title' && role !== 'actions';
                         return (
-                          <Box
-                            component="td"
+                          <td
                             key={column.key}
                             className="admin-cell"
                             data-role={role}
                             data-align={column.align}
                           >
                             {labelled && label ? (
-                              <Typography component="span" className="admin-cell-label">
-                                {label}
-                              </Typography>
+                              <span className="admin-cell-label">{label}</span>
                             ) : null}
                             {column.render(row, index)}
-                          </Box>
+                          </td>
                         );
                       })}
-                    </Box>
+                    </tr>
                   );
                   if (!detail) return [main];
                   return [
                     main,
-                    <Box component="tr" className="admin-detail-row" key={`${id}-detail`}>
-                      <Box
-                        component="td"
-                        className="admin-detail-cell"
-                        colSpan={effectiveColumnCount}
-                      >
+                    <tr className="admin-detail-row" key={`${id}-detail`}>
+                      <td className="admin-detail-cell" colSpan={effectiveColumnCount}>
                         {detail}
-                      </Box>
-                    </Box>,
+                      </td>
+                    </tr>,
                   ];
                 })}
-          </Box>
-        </Box>
-      </Box>
+          </tbody>
+        </table>
+      </div>
 
-      {!showSkeleton && rows.length === 0 && emptyState ? <Box>{emptyState}</Box> : null}
+      {!showSkeleton && rows.length === 0 && emptyState ? <div>{emptyState}</div> : null}
       {!showSkeleton && rows.length === 0 && errorState ? (
-        <Box role="alert" aria-live="polite" sx={{ p: 2 }}>
+        <div role="alert" aria-live="polite" className="p-4">
           {errorState.title}
-        </Box>
+        </div>
       ) : null}
-      {footer ? (
-        <Box sx={{ borderTop: '1px solid', borderColor: 'divider', px: 1.5, py: 1.25 }}>
-          {footer}
-        </Box>
-      ) : null}
-    </Box>
+      {footer ? <div className="border-t px-3 py-2.5">{footer}</div> : null}
+    </div>
   );
 }

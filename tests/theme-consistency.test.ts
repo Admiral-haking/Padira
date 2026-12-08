@@ -28,13 +28,14 @@ describe('theme consistency guards', () => {
     expect(appTheme).not.toContain('defaultMode="dark"');
   });
 
-  it('keeps the page and card surfaces both pure white', async () => {
+  it('keeps the page and card surfaces on the Padira warm-neutral palette', async () => {
     const light = await source('src/theme/schema/light.ts');
+    const { padiraBrandTokens } = await import('@/theme/padira-tokens');
 
-    // Separation is the border's job, not a tonal step between page and card —
-    // a tinted page background is what made the old palette read as two-tone.
-    expect(light).toContain("default: '#FFFFFF'");
-    expect(light).toContain("paper: '#FFFFFF'");
+    expect(light).toContain('default: padiraBrandTokens.semantic.background');
+    expect(light).toContain('paper: padiraBrandTokens.semantic.card');
+    expect(padiraBrandTokens.semantic.background).toBe('#FFF8EC');
+    expect(padiraBrandTokens.semantic.card).toBe('#FFFDF8');
   });
 
   it('avoids fixed light placeholders in public product/search surfaces', async () => {
@@ -93,7 +94,8 @@ describe('theme consistency guards', () => {
     const dashboard = await source('src/views/admin/dashboard/index.page-view.tsx');
     const labels = await source('src/views/admin/labels/index.labels-view.tsx');
 
-    expect(dashboard).toContain('adminCardSx');
+    expect(dashboard).toContain('@/components/ui/card');
+    expect(dashboard).toContain('border-border');
     expect(dashboard).not.toContain('0 18px 55px');
     expect(labels).toContain('adminCardSx');
     expect(labels).not.toContain('linear-gradient');
@@ -106,8 +108,9 @@ describe('theme consistency guards', () => {
     const lines = await source('src/views/admin/orders/components/InvoiceLinesTable.tsx');
 
     expect(dialog).not.toContain('linear-gradient');
-    expect(dialog).toContain('borderRadius: 1');
-    expect(lines).toContain('borderRadius: 1');
+    expect(dialog).toContain('<DialogContent');
+    expect(dialog).toContain('rounded-lg');
+    expect(lines).toContain('rounded-lg');
   });
 
   it('keeps marketplace health and messaging headers on the shared admin surface', async () => {
@@ -189,11 +192,12 @@ describe('theme consistency guards', () => {
     expect(searchView).not.toContain("scope === 'product' && index === 0");
     expect(searchView).not.toContain('translateY(12px)');
     expect(storeGrid).toContain('spacing={{ xs: 0.75, sm: 1, md: 1.25 }}');
-    // PLP controls use a comfortable 44px target and semantic theme borders.
-    expect(storeFilters).toContain('minHeight: 44');
-    expect(storeFilters).toContain("borderColor: 'divider'");
-    expect(storeSort).toContain("bgcolor: 'background.paper'");
-    expect(storeSort).toContain("border: '1px solid'");
-    expect(storeSort).toContain("borderColor: 'divider'");
+    // PLP controls use a comfortable 44px target and semantic shadcn tokens.
+    expect(storeFilters).toContain("from '@/components/ui/button'");
+    expect(storeFilters).toContain('min-h-11');
+    expect(storeFilters).toContain('border-input');
+    expect(storeSort).toContain("from '@/components/ui/select'");
+    expect(storeSort).toContain('h-11');
+    expect(storeSort).toContain('border-input');
   });
 });

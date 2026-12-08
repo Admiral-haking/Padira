@@ -2,6 +2,7 @@
 
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 import { Get, PATCH, POST } from '@/services/http/client';
 import { fetchFilteredVariantIds } from './variants-bulk-api';
 import {
@@ -101,6 +102,10 @@ export function useVariantBulkActions({
 
   const resyncSelectedVariants = useCallback(
     async (requestedIds?: string[]): Promise<boolean> => {
+      if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+        toast.warning(padiraCatalogSyncMessage());
+        return false;
+      }
       const ids = requestedIds ?? [...selectedIds];
       if (!ids.length) return false;
       setBulkBusy(true);

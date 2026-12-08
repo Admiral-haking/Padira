@@ -1,9 +1,9 @@
 'use client';
 
 import { forwardRef } from 'react';
-import { Box, Table, TableHead, TableRow, TableBody, TableCell } from '@mui/material';
-import { defaultFont } from '@/theme';
+
 import { useSiteInfo } from '@/hooks/admin/site-settings/hooks';
+import { defaultFont } from '@/theme';
 import { formatToman } from '../constants';
 import { receiptDateFormatter, type InvoiceView } from '../detail-helpers';
 
@@ -11,9 +11,7 @@ interface ReceiptToPrintProps {
   invoice: InvoiceView;
 }
 
-// NOTE: 80mm thermal-printer receipt rendered for printing. Colors are
-// intentionally fixed (black ink on white paper) and must NOT use theme
-// palette vars — those would adapt to dark mode and print unreadable.
+// Thermal-printer receipt: fixed black-on-white styles keep it readable in print.
 const ReceiptToPrint = forwardRef<HTMLDivElement, ReceiptToPrintProps>(({ invoice }, ref) => {
   const { data } = useSiteInfo();
   const shippingAmount =
@@ -26,99 +24,105 @@ const ReceiptToPrint = forwardRef<HTMLDivElement, ReceiptToPrintProps>(({ invoic
     .filter(Boolean)
     .join(' ');
   const printableDate = receiptDateFormatter.format(new Date(invoice.createdAt));
+  const cellStyle = { border: '1px solid #111', padding: '3px 2px', verticalAlign: 'top' };
 
   return (
-    <Box
+    <div
       ref={ref}
-      sx={{
+      dir="rtl"
+      style={{
         width: '80mm',
-        px: 2,
-        py: 3,
+        padding: '12px 8px',
         fontFamily: defaultFont.style.fontFamily,
         fontSize: '12px',
+        lineHeight: 1.45,
         color: '#000',
         backgroundColor: '#fff',
-        '& *': {
-          fontFamily: defaultFont.style.fontFamily,
-          fontSize: '12px',
-          color: '#000',
-        },
       }}
     >
-      <Box sx={{ textAlign: 'center', fontSize: '14px', mb: 1 }}>{data?.appName}</Box>
-      <Box sx={{ textAlign: 'center', fontSize: '11px', mb: 1 }}>{printableDate}</Box>
-      <Box sx={{ textAlign: 'center', fontSize: '11px', mb: 2 }}>سفارش #{invoice.number}</Box>
+      <div style={{ textAlign: 'center', fontSize: '14px', marginBottom: 4 }}>{data?.appName}</div>
+      <div style={{ textAlign: 'center', fontSize: '11px', marginBottom: 4 }}>{printableDate}</div>
+      <div style={{ textAlign: 'center', fontSize: '11px', marginBottom: 8 }}>
+        سفارش #{invoice.number}
+      </div>
 
-      <Box sx={{ mb: 1 }}>
-        <Table size="small" sx={{ minWidth: 0 }}>
-          <TableHead>
-            <TableRow sx={{ backgroundColor: '#111', '& *': { color: '#FFF' } }}>
-              <TableCell>محصول</TableCell>
-              <TableCell width={10}>ت</TableCell>
-              <TableCell>ق.واحد</TableCell>
-              <TableCell>جمع</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {invoice.lines.map((line) => {
-              const qty = line.quantity ?? line.requestedQty ?? 1;
-              const unitPrice = line.unitPriceEffective ?? line.unitPriceBase ?? 0;
-              const lineTotal = line.lineTotal ?? unitPrice * (qty || 1);
-              return (
-                <TableRow key={line.id}>
-                  <TableCell>{line.title}</TableCell>
-                  <TableCell>{qty}</TableCell>
-                  <TableCell sx={{ fontSize: 10, color: '#000' }}>
-                    {formatToman(unitPrice).replace('تومان', '').trim()}
-                  </TableCell>
-                  <TableCell sx={{ fontSize: 10, color: '#000' }}>
-                    {formatToman(lineTotal).replace('تومان', '').trim()}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </Box>
+      <table
+        style={{
+          width: '100%',
+          marginBottom: 8,
+          borderCollapse: 'collapse',
+          tableLayout: 'fixed',
+          fontSize: '12px',
+          color: '#000',
+        }}
+      >
+        <thead>
+          <tr style={{ backgroundColor: '#111', color: '#fff' }}>
+            <th style={{ ...cellStyle, color: '#fff', fontWeight: 700 }}>محصول</th>
+            <th style={{ ...cellStyle, width: 18, color: '#fff', fontWeight: 700 }}>ت</th>
+            <th style={{ ...cellStyle, color: '#fff', fontWeight: 700 }}>ق.واحد</th>
+            <th style={{ ...cellStyle, color: '#fff', fontWeight: 700 }}>جمع</th>
+          </tr>
+        </thead>
+        <tbody>
+          {invoice.lines.map((line) => {
+            const qty = line.quantity ?? line.requestedQty ?? 1;
+            const unitPrice = line.unitPriceEffective ?? line.unitPriceBase ?? 0;
+            const lineTotal = line.lineTotal ?? unitPrice * (qty || 1);
+            return (
+              <tr key={line.id}>
+                <td style={cellStyle}>{line.title}</td>
+                <td style={cellStyle}>{qty}</td>
+                <td style={{ ...cellStyle, fontSize: 10 }}>
+                  {formatToman(unitPrice).replace('تومان', '').trim()}
+                </td>
+                <td style={{ ...cellStyle, fontSize: 10 }}>
+                  {formatToman(lineTotal).replace('تومان', '').trim()}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <span>جمع کل</span>
         <span>{formatToman(invoice.subtotal)}</span>
-      </Box>
+      </div>
       {invoice.discountTotal > 0 ? (
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>تخفیف</span>
           <span>-{formatToman(invoice.discountTotal)}</span>
-        </Box>
+        </div>
       ) : null}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <span>ارسال</span>
         <span>{formatToman(shippingAmount)}</span>
-      </Box>
+      </div>
       {vatAmount > 0 ? (
-        <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>مالیات</span>
           <span>{formatToman(vatAmount)}</span>
-        </Box>
+        </div>
       ) : null}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
         <span>مبلغ قابل پرداخت</span>
         <span>{formatToman(invoice.grandTotal)}</span>
-      </Box>
+      </div>
 
-      <Box sx={{ mt: 2 }}>
-        <Box>مشتری: {customerName || '—'}</Box>
-        <Box>تلفن: {invoice.addressSnapshot?.phone ?? '—'}</Box>
-        <Box>
+      <div style={{ marginTop: 8 }}>
+        <div>مشتری: {customerName || '—'}</div>
+        <div>تلفن: {invoice.addressSnapshot?.phone ?? '—'}</div>
+        <div>
           ادرس: {invoice.addressSnapshot?.state ?? '—'}, {invoice.addressSnapshot?.city ?? '—'},{' '}
           {invoice.addressSnapshot?.address ?? '—'}
-        </Box>
-      </Box>
+        </div>
+      </div>
 
-      <Box sx={{ textAlign: 'center', my: 1 }}>------------------------------</Box>
-      <Box sx={{ textAlign: 'center', fontSize: '11px' }}>{data?.addresses?.[0].address}</Box>
-      <Box sx={{ textAlign: 'center', fontSize: '11px' }}>از خرید شما متشکریم</Box>
-    </Box>
+      <div style={{ textAlign: 'center', margin: '4px 0' }}>------------------------------</div>
+      <div style={{ textAlign: 'center', fontSize: '11px' }}>{data?.addresses?.[0].address}</div>
+      <div style={{ textAlign: 'center', fontSize: '11px' }}>از خرید شما متشکریم</div>
+    </div>
   );
 });
 

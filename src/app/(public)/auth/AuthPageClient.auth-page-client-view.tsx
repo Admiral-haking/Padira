@@ -1,20 +1,15 @@
 'use client';
-import {
-  Alert,
-  Box,
-  Button,
-  InputAdornment,
-  Link,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import SmsOutlinedIcon from '@mui/icons-material/SmsOutlined';
 import PhoneIphoneRoundedIcon from '@mui/icons-material/PhoneIphoneRounded';
 import { OtpInput } from './auth-page-otp';
 import { LOGIN_CODE_LENGTH, LOGIN_CODE_PATTERN } from '@/auth/login-code-constants';
+import { Alert } from '@/components/ui/alert';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 import type { useAuthPageClientController } from './AuthPageClient.auth-page-client-controller';
 
@@ -26,6 +21,7 @@ export function renderAuthPageClient(model: Model) {
     code,
     step,
     error,
+    notice,
     isSubmitting,
     setPhone,
     setCode,
@@ -66,22 +62,7 @@ export function renderAuthPageClient(model: Model) {
       }}
     >
       <Box sx={{ width: 'min(100%, 420px)' }}>
-        <Paper
-          elevation={0}
-          sx={{
-            width: '100%',
-            minWidth: 0,
-            boxSizing: 'border-box',
-            borderRadius: { xs: 3, sm: 4 },
-            p: { xs: 2.5, sm: 4 },
-            border: '1px solid',
-            borderColor: 'rgba(var(--mui-palette-secondary-mainChannel) / 0.22)',
-            boxShadow: '0 24px 70px rgba(16, 16, 16, 0.12)',
-            background:
-              'linear-gradient(145deg, rgba(var(--mui-palette-background-paperChannel) / 0.98), rgba(var(--mui-palette-background-paperChannel) / 0.9))',
-            backdropFilter: 'blur(14px)',
-          }}
-        >
+        <Card className="w-full min-w-0 rounded-3xl border-border bg-card p-6 shadow-xl sm:p-8">
           <Stack spacing={{ xs: 2.5, sm: 3 }}>
             {/* Header */}
             <Stack spacing={1.5} alignItems="center" textAlign="center">
@@ -127,8 +108,13 @@ export function renderAuthPageClient(model: Model) {
             </Stack>
 
             {error ? (
-              <Alert severity="error" sx={{ textAlign: 'right', borderRadius: 2 }}>
+              <Alert className="border-destructive/30 bg-destructive/10 text-right text-destructive">
                 {error}
+              </Alert>
+            ) : null}
+            {notice ? (
+              <Alert className="border-primary/20 bg-primary/5 text-right text-foreground">
+                {notice}
               </Alert>
             ) : null}
 
@@ -136,68 +122,47 @@ export function renderAuthPageClient(model: Model) {
             {!isCodeStep ? (
               <Box component="form" onSubmit={handlePhoneSubmit} textAlign="right">
                 <Stack spacing={2}>
-                  <TextField
-                    label="شماره موبایل"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => {
-                      // Persian/Arabic digits → Latin; keep an optional leading
-                      // "+" then digits only. Clean and LTR so it never reverses.
-                      const latin = e.target.value
-                        .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-                        .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-                      const plus = latin.trimStart().startsWith('+') ? '+' : '';
-                      setPhone(plus + latin.replace(/\D/g, ''));
-                    }}
-                    fullWidth
-                    autoFocus
-                    inputRef={phoneInputRef}
-                    disabled={isSubmitting && step === 'requesting'}
-                    placeholder="مثال: 09031234567"
-                    helperText="می‌توانید شماره را با 0 یا +98 وارد کنید."
-                    FormHelperTextProps={{ sx: { textAlign: 'right' } }}
-                    inputProps={{
-                      inputMode: 'numeric',
-                      dir: 'ltr',
-                      // Inline style only — `sx` direction/textAlign get flipped
-                      // by stylis-plugin-rtl, which reversed the number.
-                      style: {
-                        direction: 'ltr',
-                        textAlign: 'left',
-                        letterSpacing: 1,
-                        unicodeBidi: 'plaintext',
-                      },
-                    }}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <PhoneIphoneRoundedIcon fontSize="small" color="action" />
-                        </InputAdornment>
-                      ),
-                    }}
-                    required
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: 2.25,
-                        backgroundColor: 'rgba(var(--mui-palette-background-defaultChannel) / 0.5)',
-                        '& fieldset': {
-                          borderColor: 'rgba(var(--mui-palette-dividerChannel) / 0.9)',
-                        },
-                        '&:hover fieldset': { borderColor: 'var(--mui-palette-secondary-main)' },
-                        '&.Mui-focused fieldset': { borderWidth: 2 },
-                      },
-                    }}
-                  />
-                  <Button
+                  <div className="space-y-2 text-right">
+                    <Label htmlFor="auth-phone" className="flex items-center gap-1.5">
+                      <PhoneIphoneRoundedIcon fontSize="small" aria-hidden />
+                      شماره موبایل
+                    </Label>
+                    <Input
+                      id="auth-phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => {
+                        // Persian/Arabic digits → Latin; keep an optional leading
+                        // "+" then digits only. Clean and LTR so it never reverses.
+                        const latin = e.target.value
+                          .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+                          .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+                        const plus = latin.trimStart().startsWith('+') ? '+' : '';
+                        setPhone(plus + latin.replace(/\D/g, ''));
+                      }}
+                      ref={phoneInputRef}
+                      autoFocus
+                      disabled={isSubmitting && step === 'requesting'}
+                      placeholder="مثال: 09031234567"
+                      inputMode="numeric"
+                      dir="ltr"
+                      autoComplete="tel"
+                      required
+                      className="h-12 rounded-xl bg-background text-left tracking-wider"
+                      style={{ unicodeBidi: 'plaintext' }}
+                    />
+                    <p className="text-xs leading-6 text-muted-foreground">
+                      می‌توانید شماره را با 0 یا +98 وارد کنید.
+                    </p>
+                  </div>
+                  <ShadcnButton
                     type="submit"
-                    variant="contained"
-                    color="secondary"
-                    size="large"
+                    size="lg"
                     disabled={isSubmitting || !phone.trim()}
-                    sx={{ borderRadius: 2.25, py: 1.35, fontWeight: 800, minHeight: 50 }}
+                    className="h-12 w-full rounded-xl bg-accent font-extrabold text-accent-foreground hover:bg-accent/90"
                   >
                     {step === 'requesting' ? 'در حال ارسال...' : 'ارسال کد تایید'}
-                  </Button>
+                  </ShadcnButton>
                 </Stack>
               </Box>
             ) : (
@@ -212,51 +177,48 @@ export function renderAuthPageClient(model: Model) {
                     isVerifying={isVerifying}
                   />
 
-                  <Button
+                  <ShadcnButton
                     type="submit"
-                    variant="contained"
-                    size="large"
+                    size="lg"
                     disabled={isSubmitting || !LOGIN_CODE_PATTERN.test(code.trim())}
-                    color="secondary"
-                    fullWidth
-                    sx={{ borderRadius: 2, py: 1.25, fontWeight: 700 }}
+                    className="h-12 w-full rounded-xl bg-accent font-extrabold text-accent-foreground hover:bg-accent/90"
                   >
                     {step === 'verifying' ? 'در حال ورود...' : 'تایید و ورود'}
-                  </Button>
+                  </ShadcnButton>
 
                   <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Link
-                      component="button"
+                    <ShadcnButton
                       type="button"
-                      variant="caption"
+                      variant="link"
+                      size="sm"
                       onClick={editPhone}
-                      underline="hover"
                       disabled={isSubmitting}
+                      className="h-auto p-0 text-xs text-muted-foreground"
                     >
                       ویرایش شماره
-                    </Link>
+                    </ShadcnButton>
                     {resendIn > 0 ? (
                       <Typography variant="caption" color="text.secondary">
                         ارسال مجدد تا {resendIn.toLocaleString('fa-IR')} ثانیه دیگر
                       </Typography>
                     ) : (
-                      <Link
-                        component="button"
+                      <ShadcnButton
                         type="button"
-                        variant="caption"
+                        variant="link"
+                        size="sm"
                         onClick={handleResend}
-                        underline="hover"
                         disabled={isSubmitting}
+                        className="h-auto p-0 text-xs"
                       >
                         ارسال مجدد کد
-                      </Link>
+                      </ShadcnButton>
                     )}
                   </Stack>
                 </Stack>
               </Box>
             )}
           </Stack>
-        </Paper>
+        </Card>
 
         <Typography
           variant="caption"

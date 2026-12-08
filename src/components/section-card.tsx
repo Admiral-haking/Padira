@@ -1,9 +1,9 @@
-import { Box, Stack, Typography } from '@mui/material';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import ContextHelpButton from '@/components/help/context-help-button';
-import { surfaceCardPadding, surfaceCardSx } from '@/theme/surface-tokens';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 type SectionCardProps = {
   id?: string;
@@ -23,16 +23,11 @@ type SectionCardProps = {
 };
 
 /**
- * A titled white card — the unit every public page is built from.
+ * Shared shadcn surface for public sections.
  *
- * The product page and the store pages each grew their own copy of this shape
- * during the redesign (`PdpSection`, `StoreSection`, `ProductSuggestionGrid`).
- * The homepage was about to be the fourth, so it lives here now: one heading
- * rhythm, one radius, one padding, sourced from `theme/surface-tokens`.
- *
- * `flush` exists for horizontal carousels, which need to bleed to the card edge
- * so a partially visible card signals "scrollable" — but still want the padded
- * heading above them.
+ * Product rails, category pages and the homepage all use the same semantic
+ * card contract. MUI remains inside legacy children where their data contracts
+ * still require it, but the surface/chrome belongs to the shadcn layer.
  */
 export default function SectionCard({
   id,
@@ -50,93 +45,65 @@ export default function SectionCard({
   const isHighlight = variant === 'highlight';
 
   return (
-    <Box
-      component="section"
+    <Card
       id={id}
       aria-labelledby={headingId}
-      sx={{
-        ...surfaceCardSx,
-        p: flush ? 0 : surfaceCardPadding,
-        overflow: 'hidden',
-        borderRadius: variant === 'plain' ? 1.5 : '16px 16px 0 0',
-        background: isFlash
-          ? 'linear-gradient(180deg, #000 0%, #000 50%, #fff 100%)'
+      data-accent={accent}
+      data-variant={variant}
+      className={cn(
+        'flex flex-col gap-0 overflow-hidden rounded-xl border py-0 shadow-none',
+        isFlash
+          ? 'border-primary-foreground/15 bg-primary text-primary-foreground'
           : isHighlight
-            ? 'linear-gradient(180deg, #f0f0f2 0%, #f0f0f2 50%, #fff 100%)'
-            : '#fff',
-      }}
+            ? 'border-border bg-secondary/25 text-card-foreground'
+            : 'border-border bg-card text-card-foreground',
+      )}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1.5}
-        sx={{
-          mb: flush ? 1.5 : { xs: 1.25, md: 1.5 },
-          px: flush ? { xs: 1.5, md: 2 } : 0,
-          pt: flush ? { xs: 1.5, md: 2 } : 0,
-          pb: 0,
-        }}
+      <CardHeader
+        className={cn(
+          'flex flex-row items-center justify-between gap-4',
+          flush ? 'px-4 pb-0 pt-4 sm:px-5 sm:pt-5' : 'px-4 pb-0 pt-4 sm:px-5 sm:pt-5',
+        )}
       >
-        <Stack direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
-          <Box sx={{ minWidth: 0 }}>
-            {titleImageSrc ? (
-              <Box component="h2" id={headingId} sx={{ m: 0, lineHeight: 0 }}>
-                {/*
-                  The responsive size lives on this wrapper and the image fills
-                  it. It must not go on the image itself: `width` and `height`
-                  are MUI *system props*, so `Box component={Image}` swallowed
-                  them as styles and never forwarded them to `next/image`, which
-                  then threw "missing required width property" during SSR. That
-                  throw aborted the stream, so the hero's Suspense boundary never
-                  received its reveal script and the homepage rendered empty.
-                */}
-                <Box
-                  sx={{
-                    position: 'relative',
-                    width: { xs: 'min(43vw, 190px)', sm: 230, lg: 270 },
-                    height: { xs: 48, sm: 56, lg: 64 },
-                  }}
-                >
-                  <Image
-                    src={titleImageSrc}
-                    alt={title}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 600px) 43vw, 270px"
-                    style={{ objectFit: 'contain', objectPosition: 'right center' }}
-                  />
-                </Box>
-              </Box>
-            ) : (
-              <Typography
-                id={headingId}
-                component="h2"
-                sx={{
-                  fontSize: { xs: 15, lg: 19 },
-                  fontWeight: 600,
-                  letterSpacing: 0,
-                  color: isFlash ? 'common.white' : 'text.primary',
-                }}
-              >
-                {title}
-              </Typography>
-            )}
-            {subtitle ? (
-              <Typography
-                sx={{ fontSize: 12.5, color: isFlash ? 'grey.300' : 'text.secondary', mt: 0.4 }}
-              >
-                {subtitle}
-              </Typography>
-            ) : null}
-          </Box>
-        </Stack>
-        <Stack direction="row" alignItems="center" gap={0.5}>
+        <div className="min-w-0">
+          {titleImageSrc ? (
+            <h2 id={headingId} className="m-0 leading-none">
+              <span className="relative block h-12 w-[min(43vw,190px)] sm:h-14 sm:w-[230px] lg:h-16 lg:w-[270px]">
+                <Image
+                  src={titleImageSrc}
+                  alt={title}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 600px) 43vw, 270px"
+                  className="object-contain object-right"
+                />
+              </span>
+            </h2>
+          ) : (
+            <h2
+              id={headingId}
+              className={cn(
+                'text-base font-semibold leading-tight lg:text-lg',
+                isFlash ? 'text-primary-foreground' : 'text-foreground',
+              )}
+            >
+              {title}
+            </h2>
+          )}
+          {subtitle ? (
+            <CardDescription className={cn('mt-1', isFlash && 'text-primary-foreground/75')}>
+              {subtitle}
+            </CardDescription>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           <ContextHelpButton label={title} />
           {action}
-        </Stack>
-      </Stack>
-      {children}
-    </Box>
+        </div>
+      </CardHeader>
+      <CardContent className={cn(flush ? 'p-0' : 'px-4 pb-4 pt-4 sm:px-5 sm:pb-5')}>
+        {children}
+      </CardContent>
+    </Card>
   );
 }

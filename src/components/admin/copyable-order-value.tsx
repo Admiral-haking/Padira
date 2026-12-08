@@ -1,10 +1,10 @@
 'use client';
 
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
-import { ButtonBase, Tooltip, type SxProps, type Theme } from '@mui/material';
+import { Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
 import { copyTextToClipboard } from '@/utils/clipboard';
 
 /** Turn display values into safe clipboard text without copying placeholder UI. */
@@ -13,10 +13,7 @@ export function getCopyableOrderValue(value: unknown): string | null {
   return text && text !== '—' ? text : null;
 }
 
-/**
- * Shared order-detail copy action. It keeps the feedback and the browser
- * compatibility fallback consistent for all order fields.
- */
+/** Copy an order value and keep feedback consistent across the admin. */
 export async function copyOrderValue(label: string, value: unknown): Promise<boolean> {
   const text = getCopyableOrderValue(value);
   if (!text) {
@@ -38,19 +35,10 @@ type CopyableOrderValueProps = {
   label: string;
   value: unknown;
   children?: ReactNode;
-  sx?: SxProps<Theme>;
 };
 
-/**
- * A keyboard-accessible, discoverable value control for order details. The
- * complete rendered value is the click target; the icon is only an affordance.
- */
-export default function CopyableOrderValue({
-  label,
-  value,
-  children,
-  sx,
-}: CopyableOrderValueProps) {
+/** A keyboard-accessible, discoverable value control for order details. */
+export default function CopyableOrderValue({ label, value, children }: CopyableOrderValueProps) {
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const text = getCopyableOrderValue(value);
@@ -72,50 +60,22 @@ export default function CopyableOrderValue({
   };
 
   return (
-    <Tooltip title={text ? `برای کپی ${label} کلیک کنید` : `${label} قابل کپی نیست`}>
-      <span>
-        <ButtonBase
-          type="button"
-          disabled={!text}
-          aria-label={text ? `کپی ${label}` : `${label} قابل کپی نیست`}
-          onClick={() => void handleCopy()}
-          sx={
-            [
-              {
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.5,
-                maxWidth: '100%',
-                borderRadius: 0.75,
-                color: 'inherit',
-                font: 'inherit',
-                textAlign: 'inherit',
-                '& .copyable-order-value-icon': {
-                  color: 'text.disabled',
-                  fontSize: '1em',
-                  transition: 'color 150ms ease',
-                },
-                '&:hover .copyable-order-value-icon, &:focus-visible .copyable-order-value-icon': {
-                  color: 'primary.main',
-                },
-                '&:focus-visible': {
-                  outline: '2px solid',
-                  outlineColor: 'primary.main',
-                  outlineOffset: 2,
-                },
-              },
-              ...(Array.isArray(sx) ? sx : sx === undefined ? [] : [sx]),
-            ] as SxProps<Theme>
-          }
-        >
-          <span>{children ?? text}</span>
-          {copied ? (
-            <CheckRoundedIcon className="copyable-order-value-icon" aria-hidden="true" />
-          ) : (
-            <ContentCopyRoundedIcon className="copyable-order-value-icon" aria-hidden="true" />
-          )}
-        </ButtonBase>
-      </span>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      disabled={!text}
+      title={text ? `برای کپی ${label} کلیک کنید` : `${label} قابل کپی نیست`}
+      aria-label={text ? `کپی ${label}` : `${label} قابل کپی نیست`}
+      onClick={() => void handleCopy()}
+      className="inline-flex h-auto max-w-full justify-start gap-1 p-0 text-inherit hover:bg-transparent hover:text-inherit"
+    >
+      <span className="min-w-0">{children ?? text}</span>
+      {copied ? (
+        <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
+      ) : (
+        <Copy className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      )}
+    </Button>
   );
 }

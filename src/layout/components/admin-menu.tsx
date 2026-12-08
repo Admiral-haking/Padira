@@ -1,13 +1,7 @@
 'use client';
 
-import Image from 'next/image';
-import { Box } from '@mui/material';
 import { usePathname } from 'next/navigation';
-import digikala from '../assets/digikala.jpeg';
-import snapp from '../assets/snapp.jpg';
-import basalaam from '../assets/basalaam.png';
 import {
-  AccountBalanceRounded,
   AssessmentRounded,
   AutoAwesomeRounded,
   Category,
@@ -149,11 +143,6 @@ export const menu: AdminMenuItem[] = [
     title: 'فعالیت کاربران',
     href: '/admin/audit-logs',
     icon: <HistoryRounded />,
-  },
-  {
-    title: 'پنل پیامکی',
-    href: '/admin/walk-in-visits',
-    icon: <DialpadRounded />,
   },
   {
     title: 'گزارش تماس فراتماس',
@@ -308,56 +297,9 @@ export const menu: AdminMenuItem[] = [
     ),
   },
   {
-    title: 'دیجی‌کالا',
-    href: '/admin/digikala',
-    icon: (
-      <Box
-        component={Image}
-        src={digikala}
-        width={20}
-        height={20}
-        alt="digikala"
-        sx={{ borderRadius: 0.6 }}
-      />
-    ),
-  },
-  {
-    title: 'اسنپ‌شاپ',
-    href: '/admin/snapp',
-    icon: (
-      <Box
-        component={Image}
-        src={snapp}
-        width={20}
-        height={20}
-        alt="snapp"
-        sx={{ borderRadius: 0.6 }}
-      />
-    ),
-  },
-  {
     title: 'تپسی‌شاپ',
     href: '/admin/tapsishop',
     icon: <LocalShippingRounded />,
-  },
-  {
-    title: 'باسلام',
-    href: '/admin/basalaam',
-    icon: (
-      <Box
-        component={Image}
-        src={basalaam}
-        width={20}
-        height={20}
-        alt="basalaam"
-        sx={{ borderRadius: 0.6 }}
-      />
-    ),
-  },
-  {
-    title: 'حسابداری هلو',
-    href: '/admin/holoo',
-    icon: <AccountBalanceRounded />,
   },
   {
     title: 'پیگیری سفارش‌ها',

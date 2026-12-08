@@ -2,8 +2,9 @@ import ReactDOM from 'react-dom';
 import { getImageProps } from 'next/image';
 import { listSlides } from '@/services/content/slideService';
 import InstagramBannerCarousel from './instagram-banner.client';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
-const FALLBACK_SRC = '/generated-store-assets/store-hero.png';
+const FALLBACK_SRC = PADIRA_FALLBACK_ASSETS.hero;
 const DESKTOP_BREAKPOINT = '(min-width: 900px)';
 
 export default async function InstagramBanner() {

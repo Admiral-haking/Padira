@@ -9,7 +9,24 @@ export const PADIRA_DISABLED_SYSTEMS = [
   'bulkSms',
 ] as const;
 
+/**
+ * Padira keeps the legacy marketplace data model for compatibility, but its
+ * active catalog is intentionally site-only until those providers are
+ * connected again. This flag is shared by the admin mutation boundaries so a
+ * hidden control cannot accidentally re-enable an external write.
+ */
+export const PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED = true;
+export const PADIRA_CATALOG_TARGETS = ['site'] as const;
+
 export type PadiraDisabledSystem = (typeof PADIRA_DISABLED_SYSTEMS)[number];
+
+export function isPadiraCatalogTargetDisabled(target: string): boolean {
+  return target !== 'site';
+}
+
+export function padiraCatalogSyncMessage(): string {
+  return 'همگام‌سازی مارکت‌پلیس‌ها در نسخهٔ پادیرا غیرفعال است؛ تغییرات فقط روی سایت ذخیره می‌شوند.';
+}
 
 const DISABLED_SYSTEM_PATHS: ReadonlyArray<readonly [string, PadiraDisabledSystem]> = [
   ['/api/sync', 'worker'],

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+  <title id="title">مواد اولیه قنادی</title>
+  <desc id="desc">شیشه‌های پودر کاکائو، رنگ خوراکی و آرد</desc>
+  <rect width="800" height="800" rx="56" fill="#FFF8EC"/>
+  <circle cx="150" cy="120" r="110" fill="#E5B94F" opacity=".3"/>
+  <circle cx="680" cy="650" r="170" fill="#8FA477" opacity=".22"/>
+  <g stroke="#2C1A16" stroke-width="12" stroke-linejoin="round">
+    <path d="M145 260h185l-18 390H163z" fill="#E7DCCF"/>
+    <path d="M135 260h205v-45H135z" fill="#2C1A16"/>
+    <path d="M178 390h118v105H178z" fill="#A93643" opacity=".9"/>
+    <path d="M395 210h185l-18 440H413z" fill="#F5E9CE"/>
+    <path d="M385 210h205v-45H385z" fill="#2C1A16"/>
+    <path d="M420 350h135v130H420z" fill="#8FA477"/>
+    <path d="M545 315c30-55 82-64 110-29 24 31 16 80-25 100-42 20-91-6-85-71z" fill="#E5B94F"/>
+  </g>
+  <g font-family="Peyda, Noto Sans Arabic, sans-serif" direction="rtl" fill="#2C1A16">
+    <text x="700" y="740" text-anchor="end" font-size="48" font-weight="800">مواد اولیه</text>
+  </g>
+</svg>

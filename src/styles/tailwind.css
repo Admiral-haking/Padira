@@ -1,43 +1,296 @@
-/*
- * Tailwind for Creative Tim / shadcn blocks only.
- * Preflight is intentionally NOT imported so Tailwind's global reset does not
- * clash with MUI's base styling. We pull in the theme + utilities layers only.
- */
+/* Tailwind/shadcn shared entry point. Preflight stays disabled for MUI legacy screens. */
 @layer theme, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
-/* Semantic color tokens used by the shadcn-style block (light theme). */
+/* Padira primitive → semantic token bridge. */
+:root {
+  --padira-vanilla: #fff8ec;
+  --padira-espresso: #2c1a16;
+  --padira-cherry: #a93643;
+  --padira-butter: #e5b94f;
+  --padira-pistachio: #8fa477;
+  --padira-shell: #e7dccf;
+
+  --background: var(--padira-vanilla);
+  --foreground: var(--padira-espresso);
+  --card: #fffdf8;
+  --card-foreground: var(--padira-espresso);
+  --primary: var(--padira-espresso);
+  --primary-foreground: var(--padira-vanilla);
+  --secondary: var(--padira-shell);
+  --secondary-foreground: var(--padira-espresso);
+  --muted: #f3ebdd;
+  --muted-foreground: #6e5148;
+  --accent: var(--padira-cherry);
+  --accent-foreground: var(--padira-vanilla);
+  --destructive: #8f2638;
+  --destructive-foreground: var(--padira-vanilla);
+  --border: var(--padira-shell);
+  --input: var(--padira-shell);
+  --ring: var(--padira-cherry);
+  --success: var(--padira-pistachio);
+  --success-foreground: var(--padira-espresso);
+  --warning: var(--padira-butter);
+  --warning-foreground: var(--padira-espresso);
+  --padira-control-focus-color: var(--ring);
+}
+
 @theme {
-  --color-background: #ffffff;
-  --color-foreground: #0a0a0a;
-
-  --color-card: #ffffff;
-  --color-card-foreground: #0a0a0a;
-
-  --color-primary: #a52a2a;
-  --color-primary-foreground: #ffffff;
-
-  --color-secondary: #f4f4f5;
-  --color-secondary-foreground: #18181b;
-
-  --color-muted: #f4f4f5;
-  --color-muted-foreground: #71717a;
-
-  --color-accent: #f4f4f5;
-  --color-accent-foreground: #18181b;
-
-  --color-destructive: #ef4444;
-
-  --color-border: #e4e4e7;
-  --color-input: #e4e4e7;
-  --color-ring: #a52a2a;
+  --font-sans: var(--font-default), Peyda, Tahoma, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
 }
 
 /* Default border color for utilities that rely on preflight, scoped to the block. */
 .ct-block *,
 .ct-block *::before,
-.ct-block *::after {
+.ct-block *::after,
+.padira-shadcn *,
+.padira-shadcn *::before,
+.padira-shadcn *::after {
   border-color: var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .padira-shadcn *,
+  .padira-shadcn *::before,
+  .padira-shadcn *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Responsive admin data lists. The same semantic table becomes a readable
+   card grid on phones without duplicating row content or relying on MUI. */
+.padira-data-list-table {
+  width: 100%;
+  display: block;
+  min-width: 0;
+  border-collapse: collapse;
+}
+
+.padira-data-list-table .admin-head {
+  display: none;
+}
+
+.padira-data-list-table .admin-body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.padira-data-list-table .admin-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.padira-data-list-table .admin-row[data-tone='critical'] {
+  border-color: color-mix(in srgb, var(--destructive) 40%, transparent);
+  background: color-mix(in srgb, var(--destructive) 6%, var(--card));
+}
+
+.padira-data-list-table .admin-cell {
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.padira-data-list-table .admin-cell > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.padira-data-list-table .admin-cell[data-role='title'],
+.padira-data-list-table .admin-cell[data-role='wide'],
+.padira-data-list-table .admin-cell[data-role='actions'] {
+  grid-column: 1 / -1;
+}
+
+.padira-data-list-table .admin-cell[data-role='title'] {
+  padding-inline-end: 0;
+}
+
+.padira-data-list-table .admin-row[data-selectable='true'] .admin-cell[data-role='title'] {
+  padding-inline-end: 36px;
+}
+
+.padira-data-list-table .admin-cell[data-role='actions'] {
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.padira-data-list-table .admin-cell[data-role='select'] {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 4px;
+  width: auto;
+  padding: 0;
+}
+
+.padira-data-list-table .admin-cell-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.padira-data-list-table .admin-detail-row {
+  display: block;
+}
+
+.padira-data-list-table .admin-detail-cell {
+  display: block;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--muted);
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .padira-data-list-table .admin-row {
+    grid-template-columns: var(--data-list-mobile-grid);
+  }
+
+  .padira-data-list-table .admin-cell[data-role='default'],
+  .padira-data-list-table .admin-cell[data-role='meta'] {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .padira-data-list-table {
+    display: table;
+    table-layout: fixed;
+    min-width: var(--data-list-min-width);
+  }
+
+  .padira-data-list-table .admin-head {
+    display: table-header-group;
+  }
+
+  .padira-data-list-table .admin-head th {
+    position: sticky;
+    top: var(--data-list-sticky-top);
+    z-index: 2;
+    box-sizing: border-box;
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: 0.71875rem;
+    font-weight: 800;
+    text-align: start;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .padira-data-list-table .admin-head th[data-role='actions'] {
+    inset-inline-end: 0;
+    z-index: 3;
+  }
+
+  .padira-data-list-table .admin-body {
+    display: table-row-group;
+    padding: 0;
+  }
+
+  .padira-data-list-table .admin-row {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .padira-data-list-table .admin-row:hover {
+    background: color-mix(in srgb, var(--muted) 55%, transparent);
+  }
+
+  .padira-data-list-table .admin-cell {
+    display: table-cell;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .padira-data-list-table .admin-cell-label {
+    display: none;
+  }
+
+  .padira-data-list-table .admin-cell[data-role='title'] {
+    padding-inline-end: 10px;
+  }
+
+  .padira-data-list-table .admin-row[data-selectable='true'] .admin-cell[data-role='title'] {
+    padding-inline-end: 10px;
+  }
+
+  .padira-data-list-table .admin-cell[data-role='actions'] {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    margin-top: 0;
+    padding-top: 0.625rem;
+    border-top: 0;
+    background: inherit;
+  }
+
+  .padira-data-list-table .admin-cell[data-role='select'] {
+    position: static;
+    width: 44px;
+    padding: 0.625rem 0;
+  }
+
+  .padira-data-list-table .admin-detail-row {
+    display: table-row;
+  }
+
+  .padira-data-list-table .admin-detail-cell {
+    display: table-cell;
+    padding: 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  .padira-data-list-table .admin-cell[data-align='end'] {
+    text-align: end;
+  }
+
+  .padira-data-list-table .admin-cell[data-align='center'] {
+    text-align: center;
+  }
 }

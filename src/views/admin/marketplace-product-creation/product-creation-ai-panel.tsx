@@ -104,7 +104,7 @@ export function ProductCreationAiPanel({
             onChange={(event) => onInstructionChange(event.target.value)}
             multiline
             minRows={3}
-            placeholder="مثلاً: کفش زنانه مشکی، سایزهای ۳۸ تا ۴۱، توضیحات فروشگاهی دقیق تولید کن"
+            placeholder="مثلاً: پودر کاکائو ۲۵۰ گرمی، کاربردها و مشخصات فروشگاهی دقیق تولید کن"
           />
           <Button variant="contained" onClick={onAnalyze} disabled={aiLoading}>
             {aiLoading ? 'در حال تحلیل…' : 'تحلیل و پیشنهاد با هوش مصنوعی'}

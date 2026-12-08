@@ -9,13 +9,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControlLabel,
   MenuItem,
   Stack,
   Step,
   StepLabel,
   Stepper,
-  Switch,
   TextField,
   Typography,
   ToggleButton,
@@ -24,7 +22,6 @@ import {
 
 import JalaliDateField from '@/components/jalali-date-field';
 import { faNumber } from '@/components/admin/admin-tokens';
-import { PRICEABLE_SITES } from '@/catalog/site-labels';
 import { VariantsBulkConfirmDialog } from './variants-bulk-confirm-dialog';
 import { BulkApplyReportAlert } from './bulk-apply-report-alert';
 import { BulkEditTargetsPanel } from './bulk-edit-targets-panel';
@@ -73,8 +70,6 @@ export function renderVariantsDialogs(model: Model) {
     setBulkEditTargets,
     bulkSiteTargets,
     setBulkSiteTargets,
-    bulkVendorTargets,
-    setBulkVendorTargets,
     bulkEditActive,
     setBulkEditActive,
     bulkEditPriceMode,
@@ -109,24 +104,10 @@ export function renderVariantsDialogs(model: Model) {
     saveBulkPreset,
     loadBulkPreset,
     selectedCount,
-    sync,
-    setSync,
     toggleBulkDiscountTarget,
     applyBulkDiscount,
     applyBulkActive,
   } = model;
-  const selectedVariants = model.variants.data.filter((item) => model.selectedIds.has(item._id));
-  const boothOptions = {
-    dgk: Array.from(
-      new Set(selectedVariants.flatMap((item) => (item.dgk ?? []).map((row) => row.vendorId))),
-    ),
-    snp: Array.from(
-      new Set(selectedVariants.flatMap((item) => (item.snp ?? []).map((row) => row.vendorId))),
-    ),
-    bsl: Array.from(
-      new Set(selectedVariants.flatMap((item) => (item.bsl ?? []).map((row) => row.vendorId))),
-    ),
-  };
   return (
     <>
       <VariantsBulkConfirmDialog
@@ -227,8 +208,7 @@ export function renderVariantsDialogs(model: Model) {
         </DialogActions>
       </Dialog>
 
-      {/* Comprehensive group edit: status / price / stock, applied to the site
-        and/or each marketplace separately or all together. */}
+      {/* Comprehensive group edit: status / price / stock for the Padira site. */}
       <Dialog
         open={bulkEditOpen}
         onClose={() => !bulkBusy && setBulkEditOpen(false)}
@@ -271,8 +251,7 @@ export function renderVariantsDialogs(model: Model) {
                 {faNumber(selectedCount)} واریانت انتخاب شده است
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                فقط فیلدهای تکمیل‌شده تغییر می‌کنند؛ هر مقصد به‌صورت مستقل گزارش می‌شود. فعال‌سازی
-                اسنپ‌شاپ و باسلام با موجودی امن انجام می‌شود و غیرفعال‌سازی موجودی را صفر می‌کند.
+                فقط فیلدهای تکمیل‌شده تغییر می‌کنند و تغییرات در کاتالوگ سایت پادیرا ثبت می‌شود.
               </Typography>
             </Box>
             <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
@@ -332,8 +311,6 @@ export function renderVariantsDialogs(model: Model) {
             <BulkEditTargetsPanel
               siteTargets={bulkSiteTargets}
               platformTargets={bulkEditTargets}
-              vendorTargets={bulkVendorTargets}
-              boothOptions={boothOptions}
               busy={bulkBusy}
               onToggleSite={(key) => {
                 setBulkEditPreview([]);
@@ -342,15 +319,6 @@ export function renderVariantsDialogs(model: Model) {
                 );
               }}
               onTogglePlatform={toggleBulkEditTarget}
-              onVendorChange={(service, vendors) => {
-                setBulkEditPreview([]);
-                setBulkVendorTargets((prev) => {
-                  const next = { ...prev };
-                  if (vendors.length) next[service] = vendors;
-                  else delete next[service];
-                  return next;
-                });
-              }}
             />
 
             <TextField
@@ -422,13 +390,10 @@ export function renderVariantsDialogs(model: Model) {
                   setBulkEditQuantity(event.target.value)
                 )}
                 disabled={bulkBusy}
-                // The targets above scope PRICE and وضعیت only. Quantity always
-                // goes to the site ledger and from there to every linked
-                // platform, so selecting «دیجی‌کالا» alone and typing a number
-                // still rewrites the site's موجودی اصلی for every selected row.
-                // That was buried in the shared caption under the chips; it
-                // belongs on the field it actually surprises people about.
-                helperText="خالی = بدون تغییر. موجودی همیشه روی سایت ثبت و به همهٔ پلتفرم‌های متصل ارسال می‌شود — مستقل از مقصدهای بالا."
+                // Quantity always goes to the site's own inventory ledger. The
+                // external integration targets are intentionally unavailable in
+                // Padira, so this field never triggers an external write.
+                helperText="خالی = بدون تغییر. موجودی اصلی فقط در دفتر موجودی سایت ثبت می‌شود."
                 inputProps={{ inputMode: 'decimal' }}
                 fullWidth
               />
@@ -537,23 +502,6 @@ export function renderVariantsDialogs(model: Model) {
             </Box>
 
             <BulkEditPreview rows={bulkEditPreview} />
-
-            <Box
-              sx={{
-                p: 1.5,
-                borderRadius: 2,
-                bgcolor: 'rgba(46, 125, 50, 0.06)',
-                border: '1px solid',
-                borderColor: 'success.200',
-              }}
-            >
-              <FormControlLabel
-                label="همگام‌سازی موجودی با مارکت‌پلیس‌ها"
-                control={
-                  <Switch checked={sync} onChange={(_, c) => setSync(c)} disabled={bulkBusy} />
-                }
-              />
-            </Box>
           </Stack>
         </DialogContent>
         <DialogActions>

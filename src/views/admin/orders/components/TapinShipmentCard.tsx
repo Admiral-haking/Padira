@@ -1,20 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  FormControlLabel,
-  MenuItem,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { TAPIN_STATUS_LABELS as STATUS_LABELS } from '@/services/tapin/statuses';
 import type { InvoiceView } from '../detail-helpers';
 import { requestTapin } from './tapin-shipment-api';
@@ -28,6 +22,67 @@ import { shouldLoadShopSpecificOptions } from './tapin-options-state';
 
 function normalize(value: string) {
   return value.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, '').trim().toLowerCase();
+}
+
+const CONTROL_CLASS =
+  'h-10 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30';
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      {children}
+    </div>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string | number;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <Field label={label}>
+      <select
+        className={CONTROL_CLASS}
+        value={String(value)}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {children}
+      </select>
+    </Field>
+  );
+}
+
+function NumberField({
+  label,
+  value,
+  onChange,
+  dir,
+}: {
+  label: string;
+  value: string | number;
+  onChange: (value: string) => void;
+  dir?: 'ltr' | 'rtl';
+}) {
+  return (
+    <Field label={label}>
+      <Input
+        className="h-10"
+        type="number"
+        value={value}
+        min={0}
+        dir={dir}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Field>
+  );
 }
 
 function useTapinShipmentCardView({
@@ -287,365 +342,316 @@ function useTapinShipmentCardView({
   };
 
   const shipment = invoice.tapinShipment;
-  if (shipment)
+  if (shipment) {
     return (
-      <Card variant="outlined" sx={{ borderRadius: 1 }}>
-        <CardContent>
-          <Stack spacing={1.5}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography variant="h6">مرسوله تاپین</Typography>
-              <Chip
-                color="primary"
-                label={STATUS_LABELS[shipment.status] ?? `وضعیت ${shipment.status}`}
-              />
-            </Stack>
-            <Typography variant="body2">
-              شناسه: <span dir="ltr">{shipment.orderId}</span>
-            </Typography>
-            <Typography variant="body2">
-              بارکد: <span dir="ltr">{shipment.barcode || 'هنوز صادر نشده'}</span>
-            </Typography>
-            <Stack direction="row" gap={1} flexWrap="wrap">
-              <Button disabled={loading} variant="outlined" onClick={() => syncOrStatus()}>
-                به‌روزرسانی
+      <Card className="rounded-lg">
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>مرسوله تاپین</CardTitle>
+            <Badge>{STATUS_LABELS[shipment.status] ?? `وضعیت ${shipment.status}`}</Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm">
+            شناسه: <span dir="ltr">{shipment.orderId}</span>
+          </p>
+          <p className="text-sm">
+            بارکد: <span dir="ltr">{shipment.barcode || 'هنوز صادر نشده'}</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={loading} variant="outline" onClick={() => syncOrStatus()}>
+              به‌روزرسانی
+            </Button>
+            {[0, 1, 100, -1].includes(shipment.status) && shipment.provinceCode ? (
+              <Button disabled={loading} variant="outline" onClick={updateShipment}>
+                ارسال ویرایش‌ها به تاپین
               </Button>
-              {[0, 1, 100, -1].includes(shipment.status) && shipment.provinceCode ? (
-                <Button disabled={loading} variant="outlined" onClick={updateShipment}>
-                  ارسال ویرایش‌ها به تاپین
-                </Button>
-              ) : null}
-              {shipment.barcode ? (
-                <Button
-                  component="a"
+            ) : null}
+            {shipment.barcode ? (
+              <Button asChild variant="outline">
+                <a
                   target="_blank"
+                  rel="noreferrer"
                   href={`/api/admin/tapin/shipments/${invoice.id}/label`}
                 >
                   چاپ لیبل
-                </Button>
-              ) : null}
-              <Button
-                component="a"
+                </a>
+              </Button>
+            ) : null}
+            <Button asChild variant="outline">
+              <a
                 target="_blank"
+                rel="noreferrer"
                 href={`/api/admin/tapin/shipments/${invoice.id}/invoice`}
               >
                 فاکتور تاپین
+              </a>
+            </Button>
+            {shipment.status === 0 ? (
+              <Button disabled={loading} onClick={() => syncOrStatus(1)}>
+                آماده چاپ
               </Button>
-              {shipment.status === 0 ? (
-                <Button disabled={loading} onClick={() => syncOrStatus(1)}>
-                  آماده چاپ
-                </Button>
-              ) : null}
-              {shipment.status === 1 ? (
-                <Button disabled={loading} onClick={() => syncOrStatus(2)}>
-                  آماده ارسال
-                </Button>
-              ) : null}
-              {[0, 1, 3].includes(shipment.status) ? (
-                <Button
-                  disabled={loading}
-                  color="error"
-                  onClick={() => window.confirm('مرسوله حذف شود؟') && syncOrStatus(80)}
-                >
-                  حذف مرسوله
-                </Button>
-              ) : null}
-            </Stack>
-          </Stack>
+            ) : null}
+            {shipment.status === 1 ? (
+              <Button disabled={loading} onClick={() => syncOrStatus(2)}>
+                آماده ارسال
+              </Button>
+            ) : null}
+            {[0, 1, 3].includes(shipment.status) ? (
+              <Button
+                disabled={loading}
+                variant="destructive"
+                onClick={() => window.confirm('مرسوله حذف شود؟') && syncOrStatus(80)}
+              >
+                حذف مرسوله
+              </Button>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
     );
+  }
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 1 }}>
-      <CardContent>
-        <Stack spacing={1.5}>
-          <Typography variant="h6">ثبت مرسوله تاپین</Typography>
-          <TextField
-            select
-            size="small"
-            label="فروشگاه تاپین"
-            value={shopId}
-            onChange={(event) => setShopId(event.target.value)}
-          >
-            {options?.shops.map((item) => (
-              <MenuItem key={item.id} value={item.id}>
-                {item.title}
-              </MenuItem>
-            ))}
-          </TextField>
-          {optionsError ? <Alert severity="error">{optionsError}</Alert> : null}
-          {productWeight <= 0 ? (
-            <Alert severity="warning">وزن محصولات این سفارش ثبت نشده است.</Alert>
-          ) : (
-            <Typography variant="caption">
-              وزن کالا: {productWeight.toLocaleString('fa-IR')} گرم
-            </Typography>
-          )}
-          <Stack
-            spacing={1}
-            sx={{
-              p: 1.25,
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 1,
-              bgcolor: 'background.default',
-            }}
-          >
-            <Typography variant="subtitle2" fontWeight={800}>
-              وزن هر کالا برای تاپین
-            </Typography>
-            {invoice.lines.map((line) => {
-              const key = line.variantId ?? line.sku;
-              const count = Math.max(1, line.quantity ?? line.requestedQty ?? 1);
-              const weight = key ? (itemWeights[key] ?? 0) : 0;
-              return (
-                <Stack
-                  key={key || line.id}
-                  direction={{ xs: 'column', sm: 'row' }}
-                  gap={1}
-                  alignItems={{ xs: 'stretch', sm: 'center' }}
-                >
-                  <Stack sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography variant="body2" fontWeight={700} noWrap title={line.title}>
-                      {line.title}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      تعداد: {count.toLocaleString('fa-IR')} — وزن کل ردیف:{' '}
-                      {(weight * count).toLocaleString('fa-IR')} گرم
-                    </Typography>
-                  </Stack>
-                  <TextField
-                    size="small"
-                    type="number"
-                    label="وزن هر عدد (گرم)"
-                    value={weight}
-                    onChange={(event) => {
-                      if (!key) return;
-                      setItemWeights((previous) => ({
-                        ...previous,
-                        [key]: Math.max(0, Math.round(Number(event.target.value) || 0)),
-                      }));
-                      setQuote(null);
-                    }}
-                    sx={{ width: { xs: '100%', sm: 180 } }}
-                  />
-                </Stack>
-              );
-            })}
-          </Stack>
-          <TextField
-            select
-            size="small"
+    <Card className="rounded-lg">
+      <CardHeader>
+        <CardTitle>ثبت مرسوله تاپین</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <SelectField label="فروشگاه تاپین" value={shopId} onChange={setShopId}>
+          <option value="">انتخاب کنید</option>
+          {options?.shops.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </SelectField>
+        {optionsError ? (
+          <Alert className="border-destructive/40 bg-destructive/10 text-destructive">
+            {optionsError}
+          </Alert>
+        ) : null}
+        {productWeight <= 0 ? (
+          <Alert className="border-warning/40 bg-warning/10 text-warning-foreground">
+            وزن محصولات این سفارش ثبت نشده است.
+          </Alert>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            وزن کالا: {productWeight.toLocaleString('fa-IR')} گرم
+          </p>
+        )}
+        <div className="space-y-3 rounded-md border bg-muted/20 p-3">
+          <h3 className="text-sm font-extrabold">وزن هر کالا برای تاپین</h3>
+          {invoice.lines.map((line) => {
+            const key = line.variantId ?? line.sku;
+            const count = Math.max(1, line.quantity ?? line.requestedQty ?? 1);
+            const weight = key ? (itemWeights[key] ?? 0) : 0;
+            return (
+              <div key={key || line.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold" title={line.title}>
+                    {line.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    تعداد: {count.toLocaleString('fa-IR')} — وزن کل ردیف:{' '}
+                    {(weight * count).toLocaleString('fa-IR')} گرم
+                  </p>
+                </div>
+                <NumberField
+                  label="وزن هر عدد (گرم)"
+                  value={weight}
+                  onChange={(next) => {
+                    if (!key) return;
+                    setItemWeights((previous) => ({
+                      ...previous,
+                      [key]: Math.max(0, Math.round(Number(next) || 0)),
+                    }));
+                    setQuote(null);
+                  }}
+                  dir="ltr"
+                />
+              </div>
+            );
+          })}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
             label="استان"
             value={provinceCode}
-            onChange={(event) => {
-              setProvinceCode(Number(event.target.value));
+            onChange={(next) => {
+              setProvinceCode(Number(next));
               setCityCode(0);
             }}
           >
-            <MenuItem value={0}>انتخاب کنید</MenuItem>
+            <option value="0">انتخاب کنید</option>
             {options?.states.map((item) => (
-              <MenuItem key={item.code} value={item.code}>
+              <option key={item.code} value={item.code}>
                 {item.title}
-              </MenuItem>
+              </option>
             ))}
-          </TextField>
-          <TextField
-            select
-            size="small"
-            label="شهر"
-            value={cityCode}
-            onChange={(event) => setCityCode(Number(event.target.value))}
-          >
-            <MenuItem value={0}>انتخاب کنید</MenuItem>
+          </SelectField>
+          <SelectField label="شهر" value={cityCode} onChange={(next) => setCityCode(Number(next))}>
+            <option value="0">انتخاب کنید</option>
             {cities.map((item) => (
-              <MenuItem key={item.code} value={item.code}>
+              <option key={item.code} value={item.code}>
                 {item.title}
-              </MenuItem>
+              </option>
             ))}
-          </TextField>
-          <TextField
-            select
-            size="small"
-            label="ابعاد بسته"
-            value={boxId}
-            onChange={(event) => setBoxId(Number(event.target.value))}
-          >
-            <MenuItem value={0}>انتخاب کنید</MenuItem>
+          </SelectField>
+          <SelectField label="ابعاد بسته" value={boxId} onChange={(next) => setBoxId(Number(next))}>
+            <option value="0">انتخاب کنید</option>
             {options?.boxes.map((item) => (
-              <MenuItem key={item.pk} value={item.pk}>
+              <option key={item.pk} value={item.pk}>
                 {item.title}
-              </MenuItem>
+              </option>
             ))}
-          </TextField>
-          <TextField
-            size="small"
-            type="number"
+          </SelectField>
+          <NumberField
             label="وزن بسته‌بندی (گرم)"
             value={packageWeight}
-            onChange={(event) => setPackageWeight(Math.max(0, Number(event.target.value)))}
+            onChange={(next) => setPackageWeight(Math.max(0, Number(next)))}
+            dir="ltr"
           />
-          <TextField
-            select
-            size="small"
+          <SelectField
             label="نوع سرویس"
             value={orderType}
-            onChange={(event) => setOrderType(Number(event.target.value) as 1 | 3 | 5)}
+            onChange={(next) => setOrderType(Number(next) as 1 | 3 | 5)}
           >
-            <MenuItem value={1}>پیشتاز</MenuItem>
-            <MenuItem value={3}>ویژه</MenuItem>
-            <MenuItem value={5}>اکسپرس</MenuItem>
-          </TextField>
-          <TextField
-            select
-            size="small"
+            <option value="1">پیشتاز</option>
+            <option value="3">ویژه</option>
+            <option value="5">اکسپرس</option>
+          </SelectField>
+          <SelectField
             label="نوع پرداخت"
             value={payType}
-            onChange={(event) =>
-              (() => {
-                const next = event.target.value === '' ? '' : Number(event.target.value);
-                setPayType(next);
-                if (next !== 1) setHasInsurance(false);
-              })()
-            }
+            onChange={(next) => {
+              const value = next === '' ? '' : Number(next);
+              setPayType(value);
+              if (value !== 1) setHasInsurance(false);
+            }}
           >
-            <MenuItem value="">مطابق سفارش</MenuItem>
-            <MenuItem value={0}>پرداخت در محل COD</MenuItem>
-            <MenuItem value={1}>آنلاین</MenuItem>
-            <MenuItem value={2}>پس‌کرایه</MenuItem>
-            <MenuItem value={3}>ارسال رایگان</MenuItem>
-          </TextField>
-          <TextField
-            select
-            size="small"
+            <option value="">مطابق سفارش</option>
+            <option value="0">پرداخت در محل COD</option>
+            <option value="1">آنلاین</option>
+            <option value="2">پس‌کرایه</option>
+            <option value="3">ارسال رایگان</option>
+          </SelectField>
+          <SelectField
             label="نوع بسته‌بندی"
             value={packetType}
-            onChange={(event) => setPacketType(Number(event.target.value))}
+            onChange={(next) => setPacketType(Number(next))}
           >
-            <MenuItem value={1}>پاکت</MenuItem>
-            <MenuItem value={2}>بسته</MenuItem>
-            <MenuItem value={3}>پاکت جوف</MenuItem>
-          </TextField>
-          <TextField
-            select
-            size="small"
+            <option value="1">پاکت</option>
+            <option value="2">بسته</option>
+            <option value="3">پاکت جوف</option>
+          </SelectField>
+          <SelectField
             label="محتوای مرسوله"
             value={contentType}
-            onChange={(event) => setContentType(Number(event.target.value))}
+            onChange={(next) => setContentType(Number(next))}
           >
-            <MenuItem value={1}>عادی</MenuItem>
-            <MenuItem value={2}>مایعات</MenuItem>
-            <MenuItem value={3}>شکستنی</MenuItem>
-          </TextField>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={hasInsurance}
-                disabled={!insuranceAllowed}
-                onChange={(event) => setHasInsurance(event.target.checked)}
-              />
-            }
-            label={insuranceAllowed ? 'بیمه تاپین' : 'بیمه تاپین (فقط پرداخت آنلاین)'}
+            <option value="1">عادی</option>
+            <option value="2">مایعات</option>
+            <option value="3">شکستنی</option>
+          </SelectField>
+        </div>
+        <label className="flex items-center gap-3 text-sm">
+          <Switch
+            checked={hasInsurance}
+            disabled={!insuranceAllowed}
+            onChange={(event) => setHasInsurance(event.target.checked)}
           />
-          <TextField
-            size="small"
-            type="number"
+          {insuranceAllowed ? 'بیمه تاپین' : 'بیمه تاپین (فقط پرداخت آنلاین)'}
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NumberField
             label="هزینه بسته‌بندی (تومان)"
             value={packagingPriceToman}
-            onChange={(event) => setPackagingPriceToman(Math.max(0, Number(event.target.value)))}
+            onChange={(next) => setPackagingPriceToman(Math.max(0, Number(next)))}
+            dir="ltr"
           />
           {payType === 0 ? (
-            <TextField
-              size="small"
-              type="number"
+            <NumberField
               label="پیش‌پرداخت COD (تومان)"
               value={prePaidPriceToman}
-              onChange={(event) => setPrePaidPriceToman(Math.max(0, Number(event.target.value)))}
+              onChange={(next) => setPrePaidPriceToman(Math.max(0, Number(next)))}
+              dir="ltr"
             />
           ) : null}
-          <TextField
-            size="small"
-            type="number"
+          <NumberField
             label="کد کارمند"
             value={employeeCode}
-            onChange={(event) => setEmployeeCode(Number(event.target.value))}
+            onChange={(next) => setEmployeeCode(Number(next))}
+            dir="ltr"
           />
-          <TextField
-            size="small"
-            type="number"
+          <NumberField
             label="کد معرف (اختیاری)"
             value={presenterCode}
-            onChange={(event) => setPresenterCode(event.target.value)}
+            onChange={setPresenterCode}
+            dir="ltr"
           />
-          <Stack direction="row" gap={1}>
-            <Button
-              variant="outlined"
-              disabled={!provinceCode || !cityCode || !shopId || loading}
-              onClick={loadKiosks}
-            >
-              دریافت لاکرها
-            </Button>
-            {kiosks.length ? (
-              <TextField
-                select
-                fullWidth
-                size="small"
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!provinceCode || !cityCode || !shopId || loading}
+            onClick={loadKiosks}
+          >
+            دریافت لاکرها
+          </Button>
+          {kiosks.length ? (
+            <div className="min-w-0 flex-1">
+              <SelectField
                 label="لاکر مقصد (اختیاری)"
                 value={kioskId}
-                onChange={(event) =>
-                  setKioskId(event.target.value === '' ? '' : Number(event.target.value))
-                }
+                onChange={(next) => setKioskId(next === '' ? '' : Number(next))}
               >
-                <MenuItem value="">بدون لاکر</MenuItem>
+                <option value="">بدون لاکر</option>
                 {kiosks.map((item) => (
-                  <MenuItem key={item.pk} value={item.pk}>
+                  <option key={item.pk} value={item.pk}>
                     {item.company} — {item.address}
-                  </MenuItem>
+                  </option>
                 ))}
-              </TextField>
-            ) : null}
-          </Stack>
-          {kioskId !== '' ? (
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={parcelTurning}
-                  onChange={(event) => setParcelTurning(event.target.checked)}
-                />
-              }
-              label="مرسوله قابلیت چرخش دارد"
+              </SelectField>
+            </div>
+          ) : null}
+        </div>
+        {kioskId !== '' ? (
+          <label className="flex items-center gap-3 text-sm">
+            <Switch
+              checked={parcelTurning}
+              onChange={(event) => setParcelTurning(event.target.checked)}
             />
-          ) : null}
-          <TextField
-            select
-            size="small"
-            label="وضعیت ثبت"
-            value={registerType}
-            onChange={(event) => setRegisterType(Number(event.target.value) as 0 | 1 | 2)}
+            مرسوله قابلیت چرخش دارد
+          </label>
+        ) : null}
+        <SelectField
+          label="وضعیت ثبت"
+          value={registerType}
+          onChange={(next) => setRegisterType(Number(next) as 0 | 1 | 2)}
+        >
+          <option value="0">تحت بررسی</option>
+          <option value="1">آماده چاپ</option>
+          <option value="2">آماده ارسال</option>
+        </SelectField>
+        {quote ? (
+          <Alert className="border-success/40 bg-success/10 text-success-foreground">
+            هزینه کل: {Math.round(quote.total_price / 10).toLocaleString('fa-IR')} تومان — وزن کل:{' '}
+            {quote.total_weight?.toLocaleString('fa-IR')} گرم
+          </Alert>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={!ready || loading} variant="outline" onClick={() => run('quote')}>
+            استعلام قیمت
+          </Button>
+          <Button
+            disabled={!ready || loading}
+            onClick={() => window.confirm('مرسوله در تاپین ثبت شود؟') && run('register')}
           >
-            <MenuItem value={0}>تحت بررسی</MenuItem>
-            <MenuItem value={1}>آماده چاپ</MenuItem>
-            <MenuItem value={2}>آماده ارسال</MenuItem>
-          </TextField>
-          {quote ? (
-            <Alert severity="success">
-              هزینه کل: {Math.round(quote.total_price / 10).toLocaleString('fa-IR')} تومان — وزن کل:{' '}
-              {quote.total_weight?.toLocaleString('fa-IR')} گرم
-            </Alert>
-          ) : null}
-          <Stack direction="row" gap={1}>
-            <Button disabled={!ready || loading} variant="outlined" onClick={() => run('quote')}>
-              استعلام قیمت
-            </Button>
-            <Button
-              disabled={!ready || loading}
-              variant="contained"
-              onClick={() => window.confirm('مرسوله در تاپین ثبت شود؟') && run('register')}
-            >
-              ثبت مرسوله
-            </Button>
-          </Stack>
-        </Stack>
+            ثبت مرسوله
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

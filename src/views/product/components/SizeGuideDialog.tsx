@@ -18,27 +18,18 @@ import {
   Typography,
 } from '@mui/material';
 
-// جدول تبدیل سایز کفش بر اساس طول کف پا (استاندارد Mondopoint / ISO 9407).
-// ستون‌ها: طول کف پا (سانتی‌متر) | EU | US مردانه | UK
-const SIZE_ROWS: [string, string, string, string][] = [
-  ['۲۲٫۰', '۳۵', '۴', '۳'],
-  ['۲۲٫۷', '۳۶', '۴٫۵', '۳٫۵'],
-  ['۲۳٫۳', '۳۷', '۵', '۴٫۵'],
-  ['۲۴٫۰', '۳۸', '۶', '۵'],
-  ['۲۴٫۷', '۳۹', '۶٫۵', '۶'],
-  ['۲۵٫۳', '۴۰', '۷', '۶٫۵'],
-  ['۲۶٫۰', '۴۱', '۸', '۷٫۵'],
-  ['۲۶٫۷', '۴۲', '۸٫۵', '۸'],
-  ['۲۷٫۳', '۴۳', '۹٫۵', '۹'],
-  ['۲۸٫۰', '۴۴', '۱۰', '۹٫۵'],
-  ['۲۸٫۷', '۴۵', '۱۱', '۱۰٫۵'],
+const PACK_ROWS: [string, string, string, string][] = [
+  ['۱۰۰ گرم', 'تست دستور', 'پودرها', 'مصرف کم'],
+  ['۲۵۰ گرم', 'مصرف خانگی', 'مواد اولیه', 'انتخاب روزمره'],
+  ['۵۰۰ گرم', 'پخت مداوم', 'مواد اولیه', 'مناسب کارگاه کوچک'],
+  ['۱ کیلوگرم', 'مصرف کارگاهی', 'مواد اولیه', 'صرفه‌جویی در خرید'],
 ];
 
 const MEASURE_STEPS = [
-  'یک برگه کاغذ را کنار دیوار روی زمین بگذارید و پاشنه پا را به دیوار بچسبانید.',
-  'انتهای بلندترین انگشت پا را با مداد روی کاغذ علامت بزنید.',
-  'فاصله لبه کاغذ تا علامت را با خط‌کش به سانتی‌متر اندازه بگیرید.',
-  'عدد به‌دست‌آمده را با جدول زیر مقایسه کنید؛ اگر بین دو سایز بودید، سایز بزرگ‌تر را انتخاب کنید.',
+  'اول مقدار موردنیاز دستور را از روی تعداد نفرات یا اندازه قالب مشخص کنید.',
+  'برای مواد پودری، مقدار را با ترازو یا پیمانهٔ استاندارد اندازه بگیرید.',
+  'اگر بین دو وزن مردد هستید، بستهٔ بزرگ‌تر را فقط در صورت مصرف نزدیک انتخاب کنید.',
+  'پس از باز کردن، تاریخ و شرایط نگهداری درج‌شده روی بسته را رعایت کنید.',
 ];
 
 type SizeGuideDialogProps = {
@@ -47,10 +38,7 @@ type SizeGuideDialogProps = {
   sizeLabel?: string;
 };
 
-/**
- * مودال راهنمای سایز در PDP: کاربر بدون خروج از صفحه، روش اندازه‌گیری کف پا و
- * جدول تبدیل سایز را می‌بیند. حذف تردید سایز، اصلی‌ترین اهرم کاهش رها شدن سبد است.
- */
+/** راهنمای انتخاب وزن، تعداد یا بسته‌بندی برای محصولات لوازم قنادی. */
 export default function SizeGuideDialog({ open, onClose, sizeLabel }: SizeGuideDialogProps) {
   return (
     <Dialog
@@ -61,11 +49,7 @@ export default function SizeGuideDialog({ open, onClose, sizeLabel }: SizeGuideD
       fullWidth
       aria-labelledby="size-guide-title"
       slotProps={{
-        backdrop: {
-          sx: {
-            bgcolor: 'rgba(16,16,16,.34)',
-          },
-        },
+        backdrop: { sx: { bgcolor: 'rgba(16,16,16,.34)' } },
         paper: {
           sx: {
             width: 'min(calc(100vw - 24px), 620px)',
@@ -94,10 +78,14 @@ export default function SizeGuideDialog({ open, onClose, sizeLabel }: SizeGuideD
         <Stack direction="row" alignItems="center" gap={1}>
           <StraightenRoundedIcon color="secondary" />
           <Typography component="span" sx={{ fontSize: 15, fontWeight: 700 }}>
-            راهنمای {sizeLabel ?? 'سایز'} و اندازه‌گیری پا
+            راهنمای {sizeLabel ?? 'وزن و بسته‌بندی'}
           </Typography>
         </Stack>
-        <IconButton aria-label="بستن راهنمای سایز" onClick={onClose} sx={{ width: 44, height: 44 }}>
+        <IconButton
+          aria-label="بستن راهنمای انتخاب مقدار"
+          onClick={onClose}
+          sx={{ width: 44, height: 44 }}
+        >
           <CloseRoundedIcon />
         </IconButton>
       </DialogTitle>
@@ -113,7 +101,7 @@ export default function SizeGuideDialog({ open, onClose, sizeLabel }: SizeGuideD
           }}
         >
           <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
-            چطور کف پا را اندازه بگیرم؟
+            چطور مقدار مناسب را انتخاب کنم؟
           </Typography>
           <Stack component="ol" spacing={0.35} sx={{ m: 0, pr: 2.5, pl: 0 }}>
             {MEASURE_STEPS.map((step) => (
@@ -127,26 +115,26 @@ export default function SizeGuideDialog({ open, onClose, sizeLabel }: SizeGuideD
         <TableContainer sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
           <Table
             size="small"
-            aria-label="جدول تبدیل سایز بر اساس طول کف پا"
+            aria-label="راهنمای انتخاب وزن و بسته‌بندی"
             sx={{ '& th, & td': { py: 0.6, px: 1 } }}
           >
             <TableHead>
               <TableRow sx={{ '& th': { fontWeight: 700, bgcolor: 'action.hover' } }}>
-                <TableCell align="center">طول کف پا (سانتی‌متر)</TableCell>
-                <TableCell align="center">EU</TableCell>
-                <TableCell align="center">US</TableCell>
-                <TableCell align="center">UK</TableCell>
+                <TableCell align="center">مقدار بسته</TableCell>
+                <TableCell align="center">مناسب برای</TableCell>
+                <TableCell align="center">دسته</TableCell>
+                <TableCell align="center">نکته</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {SIZE_ROWS.map(([cm, eu, us, uk]) => (
-                <TableRow key={eu} hover>
-                  <TableCell align="center">{cm}</TableCell>
+              {PACK_ROWS.map(([amount, use, category, note]) => (
+                <TableRow key={amount} hover>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>
-                    {eu}
+                    {amount}
                   </TableCell>
-                  <TableCell align="center">{us}</TableCell>
-                  <TableCell align="center">{uk}</TableCell>
+                  <TableCell align="center">{use}</TableCell>
+                  <TableCell align="center">{category}</TableCell>
+                  <TableCell align="center">{note}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -154,8 +142,8 @@ export default function SizeGuideDialog({ open, onClose, sizeLabel }: SizeGuideD
         </TableContainer>
 
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-          بهترین زمان اندازه‌گیری، عصر است؛ پاها در پایان روز کمی بزرگ‌تر می‌شوند. سایز US برای
-          مدل‌های زنانه معمولاً حدود ۱٫۵ واحد بزرگ‌تر از مقدار جدول است.
+          مقدار دقیق مصرف به دستور، تعداد و نوع محصول بستگی دارد؛ مشخصات درج‌شده در صفحهٔ همان کالا
+          اولویت دارد.
         </Typography>
       </DialogContent>
     </Dialog>

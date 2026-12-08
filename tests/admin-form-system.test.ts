@@ -23,6 +23,6 @@ describe('admin form system contract', () => {
     expect(source).toContain('aria-describedby');
     expect(source).toContain('beforeunload');
     expect(source).toContain('isSubmitting');
-    expect(source).toContain('minHeight: 44');
+    expect(source).toContain('min-h-11');
   });
 });

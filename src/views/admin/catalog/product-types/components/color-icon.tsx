@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { cn } from '@/lib/utils';
 
 type Props = {
   swatches: string[];
@@ -8,28 +8,14 @@ export default function ColorIcon({ swatches }: Props) {
   const width = swatches.length <= 1 ? 16 : 8;
 
   return (
-    <Box
-      sx={{
-        borderRadius: 0.5,
-        display: 'flex',
-        flexWrap: 'nowrap',
-        minHeight: 24,
-        overflow: 'hidden',
-        borderWidth: 0.5,
-        borderStyle: 'solid',
-        borderColor: 'background.default',
-      }}
-    >
+    <span className="flex min-h-6 overflow-hidden rounded-sm border border-background">
       {swatches.map((x, i) => (
-        <Box
+        <span
           key={x + i}
-          sx={{
-            height: '100%',
-            width,
-            backgroundColor: x,
-          }}
+          className={cn('h-6', swatches.length <= 1 ? 'w-4' : 'w-2')}
+          style={{ backgroundColor: x, width }}
         />
       ))}
-    </Box>
+    </span>
   );
 }

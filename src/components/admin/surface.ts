@@ -49,3 +49,10 @@ export {
   type AdminBulkBarProps,
   type AdminFilterPanelProps,
 } from './toolbars';
+
+export {
+  AdminShadcnBridge,
+  adminClasses,
+  adminShadcnClasses,
+  type AdminShadcnBridgeProps,
+} from './admin-shadcn-bridge';

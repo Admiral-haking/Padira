@@ -1,6 +1,7 @@
 import TabbedProductSection from './tabbed-product-section';
 import type { ProductTab } from './tabbed-product-section.client';
 import { loadPopular } from './loaders';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 export default async function PopularProducts({ tabs }: { tabs: ProductTab[] }) {
   const products = await loadPopular();
@@ -9,7 +10,7 @@ export default async function PopularProducts({ tabs }: { tabs: ProductTab[] }) 
   return (
     <TabbedProductSection
       id="home-popular"
-      title="پرفروش‌های پادیرا"
+      title={PADIRA_DEMO_COPY.sections.popular}
       titleImageSrc="/section-titles/bestsellers.svg"
       href="/store?sort=popular"
       products={products}

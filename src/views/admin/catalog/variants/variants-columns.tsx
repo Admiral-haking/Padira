@@ -13,31 +13,18 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import {
-  EditRounded,
-  TuneRounded,
-  AutoAwesomeRounded,
-  OpenInNewRounded,
-} from '@mui/icons-material';
+import { EditRounded, AutoAwesomeRounded, OpenInNewRounded } from '@mui/icons-material';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
 import type { DataColumn } from '@/components/admin/data-list';
-import StatusBadge from '@/components/admin/status-badge';
 import { adminFullTextSx } from '@/components/admin/admin-tokens';
 import VariantMediaGallery from '@/components/variant-media-gallery';
 
 import type { VariantResponse } from './type';
-import { MarketplaceBadges } from './marketplace-controls';
 import SitePriceEditor, { SiteDiscountAmountView } from './site-price-editor';
 import GroupedNumberField from './grouped-number-field';
 import VariantInventoryEditor from './variant-inventory-editor';
-import {
-  formatPriceMismatchDetail,
-  formatStockMismatchDetail,
-  getPriceMismatchDetails,
-  getStockMismatchDetails,
-} from './variant-stock-mismatch';
 import { VariantColorValue } from './variant-color-value';
 import { attributeLabel, attributePriority, attributeText } from './variant-attributes';
 import { VariantAttributesEditor } from './variant-attributes-editor';
@@ -48,8 +35,10 @@ export { digikalaVariantHref, variantSiteHref } from './variant-links';
 
 export interface VariantColumnDeps {
   onSelect?: (variant: VariantResponse) => void;
-  controlsId: string | null;
-  setControlsId: (updater: (current: string | null) => string | null) => void;
+  /** @deprecated retained for callers that still own the legacy row state. */
+  controlsId?: string | null;
+  /** @deprecated retained for callers that still own the legacy row state. */
+  setControlsId?: (updater: (current: string | null) => string | null) => void;
   handlePatch: (id: string, patch: Record<string, unknown>) => Promise<boolean>;
   onAskAssistant?: (variant: VariantResponse) => void;
 }
@@ -134,7 +123,7 @@ function VariantAttributeValues({
  * whether to render them, so a cell that labels itself sets `hideLabel`.
  */
 export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<VariantResponse>[] {
-  const { onSelect, controlsId, setControlsId, handlePatch, onAskAssistant } = deps;
+  const { onSelect, handlePatch, onAskAssistant } = deps;
 
   const productColumn: DataColumn<VariantResponse> = {
     key: 'product',
@@ -173,23 +162,6 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
             >
               مشاهدهٔ همین واریانت در سایت
             </Button>
-            {item.dgk
-              ?.filter((entry) => entry.dgkProductId)
-              .map((entry) => (
-                <Button
-                  key={entry._id}
-                  component="a"
-                  href={digikalaVariantHref(entry.dgkProductId, entry.dgkVariantId)}
-                  target="_blank"
-                  rel="noreferrer"
-                  size="small"
-                  variant="text"
-                  sx={{ minWidth: 0, px: 0.5, fontSize: 11, color: 'error.main' }}
-                >
-                  <OpenInNewRounded sx={{ fontSize: 14, mr: 0.25 }} />
-                  همین واریانت در دیجی‌کالا {entry.dgkVariantId ? `#${entry.dgkVariantId}` : ''}
-                </Button>
-              ))}
           </Stack>
           <Typography
             variant="caption"
@@ -250,18 +222,6 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
               <EditRounded fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="کنترل جداگانهٔ مارکت‌پلیس‌ها">
-            <IconButton
-              size="small"
-              aria-label={`کنترل تفکیکی مارکت‌پلیس‌ها برای ${item.displayName}`}
-              aria-expanded={controlsId === item._id}
-              aria-controls={`mp-controls-${item._id}`}
-              color={controlsId === item._id ? 'secondary' : 'default'}
-              onClick={() => setControlsId((current) => (current === item._id ? null : item._id))}
-            >
-              <TuneRounded fontSize="small" />
-            </IconButton>
-          </Tooltip>
           {onAskAssistant && (
             <Tooltip title="ارسال واریانت به دستیار هوش مصنوعی">
               <IconButton
@@ -296,9 +256,7 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
       render: (item) => (
         <VariantInventoryEditor
           variant={item}
-          onCommit={(quantity, options) =>
-            handlePatch(item._id, options?.forceSync ? { syncStock: true } : { quantity })
-          }
+          onCommit={(quantity) => handlePatch(item._id, { quantity })}
         />
       ),
     },
@@ -386,38 +344,6 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
           />
         </Tooltip>
       ),
-    },
-    {
-      key: 'services',
-      width: 270,
-      header: 'سرویس‌ها',
-      role: 'wide',
-      render: (item) => {
-        const stockDetails = getStockMismatchDetails(item);
-        const priceDetails = getPriceMismatchDetails(item);
-        const details = [
-          ...stockDetails.map(formatStockMismatchDetail),
-          ...priceDetails.map(formatPriceMismatchDetail),
-        ];
-        return (
-          <Stack sx={{ gap: 0.75, minWidth: 0, width: '100%', alignItems: 'stretch' }}>
-            <MarketplaceBadges variant={item} />
-            {details.length > 0 ? (
-              <StatusBadge
-                tone="critical"
-                label={
-                  stockDetails.length > 0 && priceDetails.length > 0
-                    ? 'اختلاف قیمت و موجودی'
-                    : priceDetails.length > 0
-                      ? 'اختلاف قیمت'
-                      : 'اختلاف موجودی'
-                }
-                title={details.join(' | ')}
-              />
-            ) : null}
-          </Stack>
-        );
-      },
     },
     barcodeColumn,
     actionsColumn,

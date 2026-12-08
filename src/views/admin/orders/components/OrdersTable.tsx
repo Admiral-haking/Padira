@@ -1,6 +1,8 @@
 'use client';
 import { useState, useTransition, type MouseEvent } from 'react';
-import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
 
 import { settleTorobInvoiceAction } from '@/app/admin/orders/[id]/actions';
 
@@ -48,26 +50,23 @@ export function TorobSettleButton({
   };
 
   return (
-    <Stack spacing={0.5} alignItems="flex-end" sx={{ minWidth: 0 }}>
+    <div className="min-w-0 space-y-1 text-end">
       <Button
-        size="small"
-        variant="outlined"
-        color="warning"
+        type="button"
+        size="sm"
+        variant="outline"
+        className="border-warning/40 text-warning"
         onClick={handleSettle}
-        sx={{ minHeight: 30, px: 1.25 }}
-        startIcon={isPending ? <CircularProgress color="inherit" size={14} /> : null}
       >
+        {isPending ? <Loader2 className="animate-spin" /> : null}
         تسویه
       </Button>
       {error ? (
-        <Alert
-          severity="error"
-          sx={{ py: 0, px: 1, maxWidth: 180, '& .MuiAlert-message': { p: 0 } }}
-        >
+        <Alert className="max-w-[180px] border-destructive/30 bg-destructive/5 px-2 py-0 text-xs text-destructive">
           {error}
         </Alert>
       ) : null}
-    </Stack>
+    </div>
   );
 }
 

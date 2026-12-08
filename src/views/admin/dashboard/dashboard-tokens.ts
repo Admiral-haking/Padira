@@ -54,6 +54,28 @@ export const STATUS_TOKEN = {
   neutral: 'text.secondary',
 } as const;
 
+/** Resolve the legacy MUI colour names used by dashboard data into CSS tokens. */
+export function dashboardColor(value: string): string {
+  if (value.startsWith('var(')) return value;
+  if (value.endsWith('.main')) {
+    return `var(--mui-palette-${value.replace('.', '-')})`;
+  }
+  return value;
+}
+
+/** Accent colours for the shadcn dashboard surfaces. */
+export function dashboardAccentColor(accent: string): string {
+  const map: Record<string, string> = {
+    primary: 'var(--primary)',
+    secondary: 'var(--accent)',
+    info: 'var(--muted-foreground)',
+    success: 'var(--success)',
+    warning: 'var(--warning)',
+    error: 'var(--destructive)',
+  };
+  return map[accent] ?? map.primary;
+}
+
 export type StatusKey = keyof typeof STATUS_TOKEN;
 
 /** Flat card. Same chrome as the storefront's section cards. */

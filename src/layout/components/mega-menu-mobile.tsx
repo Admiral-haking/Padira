@@ -1,9 +1,17 @@
 'use client';
 import { CategoryDocument } from '@/business/model-access/catalog/Category';
 import CategoryIconFrame from '@/components/category/category-icon-frame';
-import { Box, Button, Dialog, DialogContent, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerOverlay,
+  DrawerTitle,
+} from '@/components/ui/drawer';
 
 type Props = {
   categories: CategoryDocument[];
@@ -46,7 +54,14 @@ export default function MegaMenuMobile({ categories }: Props) {
 
   return (
     <>
-      <IconButton onClick={() => setOpen(true)} id="mega-btn-xs" aria-label="باز کردن منوی محصولات">
+      <ShadcnButton
+        onClick={() => setOpen(true)}
+        id="mega-btn-xs"
+        aria-label="باز کردن منوی محصولات"
+        variant="ghost"
+        size="icon"
+        className="h-11 w-11 rounded-full text-foreground hover:bg-muted"
+      >
         <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
           <path
             fill="none"
@@ -56,111 +71,72 @@ export default function MegaMenuMobile({ categories }: Props) {
             d="M4 7h3m13 0h-9m9 10h-3M4 17h9m-9-5h16"
           ></path>
         </svg>
-      </IconButton>
+      </ShadcnButton>
 
-      <Dialog
-        open={open}
-        onClose={closeMenu}
-        maxWidth={false}
-        slotProps={{
-          backdrop: {
-            sx: {
-              bgcolor: 'rgba(16, 16, 16, 0.26)',
-            },
-          },
-          paper: {
-            sx: {
-              bgcolor: 'background.paper',
-              backgroundImage: 'none',
-              width: 'min(calc(100vw - 16px), 480px)',
-              maxHeight: 'min(82dvh, 640px)',
-              borderRadius: 2.25,
-              border: '1px solid',
-              borderColor: 'divider',
-              boxShadow: '0 12px 36px rgba(16, 16, 16, 0.16)',
-              overflow: 'hidden',
-              m: 1,
-              '& .MuiListItemButton-root, & .MuiButton-root': {
-                borderRadius: 1.25,
-                color: 'text.primary',
-                fontWeight: 500,
-                '&:hover': { bgcolor: 'action.hover' },
-              },
-              '& .MuiListItemText-primary': { fontSize: 15, fontWeight: 500 },
-            },
-          },
-        }}
-        sx={{
-          '& .MuiDialog-container': {
-            alignItems: 'flex-end',
-            pb: 'calc(64px + env(safe-area-inset-bottom))',
-          },
-        }}
-      >
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          gap={1}
-          sx={{
-            px: 2,
-            py: 1,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography sx={{ fontSize: { xs: 18, sm: 20 }, fontWeight: 800, lineHeight: 1.35 }}>
-            {selected ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌ها'}
-          </Typography>
-
-          <IconButton
-            onClick={closeMenu}
-            aria-label="بستن منو"
+      <Drawer open={open} onOpenChange={(next) => (next ? setOpen(true) : closeMenu())}>
+        <DrawerOverlay className="bg-foreground/30" />
+        <DrawerContent className="fixed inset-x-2 bottom-[calc(12px+env(safe-area-inset-bottom))] top-auto z-50 mx-auto max-h-[82dvh] w-full max-w-[480px] translate-y-0 overflow-hidden rounded-2xl border bg-card p-0 text-card-foreground shadow-lg outline-none">
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap={1}
             sx={{
-              width: 44,
-              height: 44,
-              border: '1px solid',
+              px: 2,
+              py: 1,
+              borderBottom: '1px solid',
               borderColor: 'divider',
-              bgcolor: 'rgba(255,255,255,.82)',
-              '&:hover': { bgcolor: 'common.white' },
             }}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
-              <path
-                fill="currentColor"
-                d="m6.4 19l-1.4-1.4l5.6-5.6l-5.6-5.6l1.4-1.4l5.6 5.6l5.6-5.6l1.4 1.4l-5.6 5.6l5.6 5.6l-1.4 1.4l-5.6-5.6z"
+            <DrawerTitle className="text-lg font-extrabold leading-snug">
+              {selected ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌ها'}
+            </DrawerTitle>
+
+            <DrawerClose asChild>
+              <ShadcnButton
+                aria-label="بستن منو"
+                variant="outline"
+                size="icon"
+                className="h-11 w-11 rounded-lg border-input bg-background text-foreground hover:bg-muted"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
+                  <path
+                    fill="currentColor"
+                    d="m6.4 19l-1.4-1.4l5.6-5.6l-5.6-5.6l1.4-1.4l5.6 5.6l5.6-5.6l1.4 1.4l-5.6 5.6l5.6 5.6l-1.4 1.4l-5.6-5.6z"
+                  />
+                </svg>
+              </ShadcnButton>
+            </DrawerClose>
+          </Stack>
+          <div className="max-h-[calc(82dvh-64px)] overflow-y-auto p-4 sm:p-5">
+            <Box sx={{ mb: 1 }}>
+              <Button
+                onClick={closeMenu}
+                LinkComponent={Link}
+                href="/store"
+                startIcon={storeIcon}
+                variant="outlined"
+                fullWidth
+                sx={{ minHeight: 48, fontSize: 14, fontWeight: 750 }}
+              >
+                مشاهده همه محصولات
+              </Button>
+            </Box>
+            {!selected ? (
+              <MobileRootCategories roots={roots} setSelected={setSelected} />
+            ) : (
+              <MobileSubcategories
+                roots={roots}
+                subs={subs}
+                categories={categories}
+                selected={selected}
+                setSelected={setSelected}
+                closeMenu={closeMenu}
               />
-            </svg>
-          </IconButton>
-        </Stack>
-        <DialogContent sx={{ p: { xs: 1.5, sm: 1.75 }, overflowY: 'auto' }}>
-          <Box sx={{ mb: 1 }}>
-            <Button
-              onClick={closeMenu}
-              LinkComponent={Link}
-              href="/store"
-              startIcon={storeIcon}
-              variant="outlined"
-              fullWidth
-              sx={{ minHeight: 48, fontSize: 14, fontWeight: 750 }}
-            >
-              مشاهده همه محصولات
-            </Button>
-          </Box>
-          {!selected ? (
-            <MobileRootCategories roots={roots} setSelected={setSelected} />
-          ) : (
-            <MobileSubcategories
-              roots={roots}
-              subs={subs}
-              categories={categories}
-              selected={selected}
-              setSelected={setSelected}
-              closeMenu={closeMenu}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 }

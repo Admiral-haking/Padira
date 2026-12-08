@@ -10,9 +10,11 @@ import { useEffect, useState } from 'react';
 
 import OptimizedImage from '@/components/image';
 import SearchBox from './index';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
+import { Button as ShadcnButton } from '@/components/ui/button';
 
 const HISTORY_KEY = 'storefront-search-history';
-const POPULAR_SEARCHES = ['کفش', 'کیف', 'ساعت', 'عطر', 'لباس زنانه', 'لباس مردانه'];
+const POPULAR_SEARCHES = PADIRA_DEMO_COPY.search.popular;
 
 function readHistory(): string[] {
   try {
@@ -57,34 +59,16 @@ export default function StorefrontSearch({
 
   return (
     <>
-      <Box
-        component="button"
+      <ShadcnButton
         type="button"
         aria-label="باز کردن جست‌وجوی فروشگاه"
         onClick={() => setOpen(true)}
-        sx={{
-          width: '100%',
-          maxWidth: 632,
-          minHeight: 44,
-          border: 0,
-          borderRadius: 1,
-          bgcolor: 'grey.200',
-          px: 1.5,
-          py: 0.75,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          color: 'text.secondary',
-          cursor: 'text',
-          textAlign: 'start',
-          '&:hover': { bgcolor: 'grey.100' },
-        }}
+        variant="outline"
+        className="h-11 w-full max-w-[632px] justify-start gap-2 rounded-lg border-transparent bg-muted px-4 text-start text-muted-foreground shadow-none hover:bg-muted/70 hover:text-muted-foreground"
       >
         <SearchRoundedIcon sx={{ fontSize: 21, opacity: 0.65 }} />
-        <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-          {placeholder || 'جست‌وجو...'}
-        </Typography>
-      </Box>
+        <span className="text-sm text-muted-foreground">{placeholder || 'جست‌وجو...'}</span>
+      </ShadcnButton>
 
       <Dialog
         open={open}
@@ -157,23 +141,15 @@ export default function StorefrontSearch({
               autoFocus
               placeholder={placeholder || 'جست‌وجوی کالا، برند یا دسته‌بندی...'}
             />
-            <Button
+            <ShadcnButton
               onClick={() => setOpen(false)}
               aria-label="بستن جست‌وجو"
-              sx={{
-                minWidth: 44,
-                width: 44,
-                height: 44,
-                p: 0,
-                color: 'text.primary',
-                border: '1px solid',
-                borderColor: 'divider',
-                bgcolor: 'background.paper',
-                '&:hover': { bgcolor: 'grey.100' },
-              }}
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 shrink-0 rounded-lg border-input bg-background text-foreground hover:bg-muted"
             >
               <CloseRoundedIcon />
-            </Button>
+            </ShadcnButton>
           </Stack>
 
           <SearchPromoBanner promo={promo} onClose={() => setOpen(false)} />

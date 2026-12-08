@@ -46,8 +46,8 @@ export default function StoreResultsToolbar({
           }}
         >
           {total > 0
-            ? `${total.toLocaleString('fa-IR')} مدل لباس و کفش یافت شد`
-            : 'مدلی با این فیلترها یافت نشد'}
+            ? `${total.toLocaleString('fa-IR')} محصول لوازم قنادی یافت شد`
+            : 'محصولی با این فیلترها یافت نشد'}
         </Typography>
         <Stack
           direction="row"

@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import StraightenRoundedIcon from '@mui/icons-material/StraightenRounded';
-import { Box, Button, ButtonBase, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import type { VariantAttributeDefinition } from '../data';
 import ColorAttributeControl from './ColorAttributeControl';
@@ -86,25 +88,16 @@ export default function AttributeControl({
         </Box>
 
         {isSizeAttribute ? (
-          <Button
-            size="small"
-            color="secondary"
+          <ShadcnButton
+            type="button"
+            size="sm"
+            variant="link"
             onClick={() => setSizeGuideOpen(true)}
-            startIcon={<StraightenRoundedIcon sx={{ fontSize: 18 }} />}
-            sx={{
-              m: 0,
-              minHeight: 44,
-              px: 0.75,
-              fontWeight: 700,
-              fontSize: { xs: 12.5, sm: 13 },
-              textDecoration: 'underline',
-              textUnderlineOffset: 4,
-              whiteSpace: 'nowrap',
-              '&:hover': { textDecoration: 'underline', bgcolor: 'transparent' },
-            }}
+            className="m-0 min-h-11 whitespace-nowrap px-2 text-xs font-bold text-primary underline underline-offset-4 hover:no-underline sm:text-[13px]"
           >
+            <StraightenRoundedIcon className="size-[18px]" />
             راهنمای {attribute.label}
-          </Button>
+          </ShadcnButton>
         ) : null}
       </Typography>
 
@@ -122,27 +115,20 @@ export default function AttributeControl({
           const isDisabled = isOptionDisabled(attribute, option.value);
 
           return (
-            <ButtonBase
+            <ShadcnButton
               key={option.value}
+              type="button"
+              variant="outline"
               disabled={isDisabled}
               onClick={() => onSelect(attribute, option.value)}
               aria-pressed={isActive}
-              sx={{
-                minWidth: 60,
-                minHeight: 40,
-                maxWidth: '100%',
-                px: 1,
-                borderRadius: 1,
-                border: '1px solid',
-                borderColor: isActive ? 'secondary.main' : 'divider',
-                bgcolor: 'background.paper',
-                color: 'text.primary',
-                opacity: isDisabled ? 0.45 : 1,
-                textDecoration: isDisabled ? 'line-through' : 'none',
-                transition: 'border-color 150ms ease, background-color 150ms ease',
-                '&:hover': { borderColor: 'text.primary' },
-                '&.Mui-focusVisible': { outline: '3px solid', outlineColor: 'info.main' },
-              }}
+              className={cn(
+                'min-h-10 min-w-[60px] max-w-full rounded-lg px-3 py-2 text-sm font-normal transition-colors',
+                isActive
+                  ? 'border-primary bg-primary/10 text-foreground'
+                  : 'border-input bg-card text-foreground',
+                isDisabled ? 'opacity-45 line-through' : 'hover:border-foreground',
+              )}
             >
               <Stack direction="row" alignItems="center" gap={0.5}>
                 <Typography
@@ -159,7 +145,7 @@ export default function AttributeControl({
                   {option.label}
                 </Typography>
               </Stack>
-            </ButtonBase>
+            </ShadcnButton>
           );
         })}
       </Stack>

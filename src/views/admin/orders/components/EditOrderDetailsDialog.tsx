@@ -1,18 +1,20 @@
 'use client';
 
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  TextField,
-} from '@mui/material';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { updateInvoiceDetailsAction } from '@/app/admin/orders/[id]/actions';
 
 export type OrderDetailsDraft = {
@@ -44,7 +46,7 @@ function updateErrorMessage(reason: string): string {
 const FIELDS: {
   key: keyof OrderDetailsDraft;
   label: string;
-  width: number;
+  width: 6 | 12;
   ltr?: boolean;
   numeric?: boolean;
 }[] = [
@@ -59,17 +61,7 @@ const FIELDS: {
   { key: 'shippingAmount', label: 'هزینه ارسال (تومان)', width: 12, ltr: true, numeric: true },
 ];
 
-/**
- * Lets an admin correct the recipient details on a placed order.
- *
- * Only the address and the shipping method. Totals and line items are not here
- * on purpose: they are the record of what the customer was charged and what
- * stock moved against, so editing them would desynchronise the invoice from the
- * payment and the inventory ledger. Fixing a mistyped street is a different act
- * from changing what someone paid.
- *
- * Every saved change is written to the audit log field by field, server-side.
- */
+/** Lets an admin correct recipient details without changing paid line items. */
 export default function EditOrderDetailsDialog({
   open,
   onClose,
@@ -84,8 +76,6 @@ export default function EditOrderDetailsDialog({
   const [draft, setDraft] = useState<OrderDetailsDraft>(initial);
   const [pending, startTransition] = useTransition();
 
-  // Re-seed whenever the dialog reopens, so a cancelled edit does not persist
-  // into the next one.
   useEffect(() => {
     if (open) setDraft(initial);
   }, [open, initial]);
@@ -112,57 +102,83 @@ export default function EditOrderDetailsDialog({
   };
 
   return (
-    <Dialog open={open} onClose={pending ? undefined : onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontSize: 16, fontWeight: 800 }}>ویرایش مشخصات سفارش</DialogTitle>
-      <DialogContent dividers>
-        <Alert severity="info" sx={{ mb: 2, borderRadius: 1, fontSize: 12.5 }}>
-          هزینه ارسال و مشخصات گیرنده قابل اصلاح‌اند. مبلغ کل برای ارسال آنلاین دوباره محاسبه
-          می‌شود؛ برای پرداخت در محل فقط مبلغ قابل دریافت هنگام تحویل تغییر می‌کند. همه تغییرها ثبت
-          می‌شوند.
-        </Alert>
+    <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
+      <DialogOverlay />
+      <DialogContent className="max-w-2xl">
+        <DialogTitle>ویرایش مشخصات سفارش</DialogTitle>
+        <DialogDescription className="sr-only">
+          اصلاح مشخصات گیرنده، نشانی، روش ارسال و هزینهٔ ارسال سفارش
+        </DialogDescription>
+        <div className="mt-4 space-y-4">
+          <Alert className="border-primary/30 bg-primary/5 text-sm text-foreground">
+            هزینه ارسال و مشخصات گیرنده قابل اصلاح‌اند. مبلغ کل برای ارسال آنلاین دوباره محاسبه
+            می‌شود؛ برای پرداخت در محل فقط مبلغ قابل دریافت هنگام تحویل تغییر می‌کند. همه تغییرها
+            ثبت می‌شوند.
+          </Alert>
 
-        <Grid container spacing={2}>
-          {FIELDS.map((field) => (
-            <Grid key={field.key} size={{ xs: 12, sm: field.width }}>
-              <TextField
-                fullWidth
-                size="small"
-                label={field.label}
-                value={draft[field.key] ?? ''}
-                required={REQUIRED.includes(field.key)}
-                error={REQUIRED.includes(field.key) && !textValue(draft[field.key])}
-                onChange={(event) =>
-                  setDraft((prev) => ({
-                    ...prev,
-                    [field.key]: field.numeric
-                      ? Math.max(0, Number(event.target.value) || 0)
-                      : event.target.value,
-                  }))
-                }
-                multiline={field.key === 'address'}
-                minRows={field.key === 'address' ? 2 : undefined}
-                type={field.numeric ? 'number' : undefined}
-                inputProps={field.numeric ? { min: 0, step: 1 } : undefined}
-                slotProps={field.ltr ? { htmlInput: { dir: 'ltr' } } : undefined}
-              />
-            </Grid>
-          ))}
-        </Grid>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {FIELDS.map((field) => {
+              const fieldId = `order-detail-${field.key}`;
+              const required = REQUIRED.includes(field.key);
+              const invalid = required && !textValue(draft[field.key]);
+              const className = field.width === 12 ? 'sm:col-span-2' : undefined;
+              const value = draft[field.key] ?? '';
+              const onChange = (nextValue: string) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  [field.key]: field.numeric ? Math.max(0, Number(nextValue) || 0) : nextValue,
+                }));
+
+              return (
+                <div key={field.key} className={`space-y-2 ${className ?? ''}`}>
+                  <Label htmlFor={fieldId}>
+                    {field.label}
+                    {required ? ' *' : ''}
+                  </Label>
+                  {field.key === 'address' ? (
+                    <Textarea
+                      id={fieldId}
+                      value={String(value)}
+                      required={required}
+                      aria-invalid={invalid}
+                      dir={field.ltr ? 'ltr' : undefined}
+                      rows={3}
+                      onChange={(event) => onChange(event.target.value)}
+                    />
+                  ) : (
+                    <Input
+                      id={fieldId}
+                      value={value}
+                      required={required}
+                      aria-invalid={invalid}
+                      dir={field.ltr ? 'ltr' : undefined}
+                      type={field.numeric ? 'number' : 'text'}
+                      min={field.numeric ? 0 : undefined}
+                      step={field.numeric ? 1 : undefined}
+                      onChange={(event) => onChange(event.target.value)}
+                      className={
+                        invalid ? 'border-destructive focus-visible:ring-destructive/30' : ''
+                      }
+                    />
+                  )}
+                  {invalid ? (
+                    <p className="text-xs text-destructive">این فیلد الزامی است.</p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+              انصراف
+            </Button>
+            <Button type="button" onClick={save} disabled={pending || missing.length > 0 || !dirty}>
+              {pending ? 'در حال ذخیره…' : 'ذخیره تغییرات'}
+            </Button>
+          </div>
+        </div>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose} disabled={pending} color="inherit">
-          انصراف
-        </Button>
-        <Button
-          variant="contained"
-          color="secondary"
-          onClick={save}
-          disabled={pending || missing.length > 0 || !dirty}
-          sx={{ fontWeight: 700, boxShadow: 'none' }}
-        >
-          {pending ? 'در حال ذخیره…' : 'ذخیره تغییرات'}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

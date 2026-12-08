@@ -1,30 +1,19 @@
-import { Box, Stack, Tooltip, Typography } from '@mui/material';
-
-import { MARK, faNumber, faPercent, readoutSx } from '../dashboard-tokens';
+import { dashboardColor, faNumber, faPercent, readoutSx } from '../dashboard-tokens';
 
 type BarMeterProps = {
   label: string;
   value: number;
   /** Denominator. When omitted the bar is treated as an already-computed percent. */
   total?: number;
-  /** Theme colour token for the fill, e.g. `success.main`. */
+  /** Theme colour token for the fill, e.g. `secondary.main`. */
   color?: string;
   /** Optional text to the left of the bar; defaults to "value از total". */
   valueLabel?: string;
-  /** Rendered inside the hover tooltip; the bar always gets one. */
+  /** Rendered as a native tooltip; the bar always gets one. */
   hint?: string;
 };
 
-/**
- * One horizontal magnitude bar.
- *
- * Replaces the customised MUI `LinearProgress` the old rail used. The differences
- * that matter: the track is a flat divider-toned rail rather than a tinted glow,
- * the fill carries a 4px rounded data-end anchored to the baseline, and the value
- * is printed beside the bar instead of being inferred from bar length alone —
- * the dataviz rule that a magnitude readable only by eyeballing a fill is not
- * readable.
- */
+/** One horizontal magnitude bar with an explicit, accessible numeric readout. */
 export default function BarMeter({
   label,
   value,
@@ -39,41 +28,29 @@ export default function BarMeter({
     valueLabel ?? (total ? `${faNumber(value)} از ${faNumber(total)}` : faPercent(percent));
 
   return (
-    <Stack spacing={0.75}>
-      <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1}>
-        <Typography sx={{ fontSize: 12.5, color: 'text.secondary', minWidth: 0 }}>
-          {label}
-        </Typography>
-        <Typography sx={{ ...readoutSx, fontSize: 13, flexShrink: 0 }}>{printed}</Typography>
-      </Stack>
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="min-w-0 text-[0.781rem] text-muted-foreground">{label}</span>
+        <span className="shrink-0 text-[0.8125rem] font-extrabold tabular-nums" style={readoutSx}>
+          {printed}
+        </span>
+      </div>
 
-      <Tooltip title={hint ?? `${label}: ${printed}`} placement="top" arrow>
-        <Box
-          role="meter"
-          aria-label={label}
-          aria-valuenow={Math.round(clamped)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuetext={printed}
-          sx={{
-            height: MARK.barThickness,
-            borderRadius: MARK.barRadius,
-            bgcolor: 'divider',
-            overflow: 'hidden',
-            cursor: 'default',
-          }}
-        >
-          <Box
-            sx={{
-              width: `${clamped}%`,
-              height: '100%',
-              borderRadius: MARK.barRadius,
-              bgcolor: color,
-              transition: 'width 260ms ease',
-            }}
-          />
-        </Box>
-      </Tooltip>
-    </Stack>
+      <div
+        role="meter"
+        aria-label={label}
+        aria-valuenow={Math.round(clamped)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuetext={printed}
+        title={hint ?? `${label}: ${printed}`}
+        className="h-2 overflow-hidden rounded bg-muted"
+      >
+        <div
+          className="h-full rounded transition-[width] duration-300 ease-out"
+          style={{ width: `${clamped}%`, backgroundColor: dashboardColor(color) }}
+        />
+      </div>
+    </div>
   );
 }

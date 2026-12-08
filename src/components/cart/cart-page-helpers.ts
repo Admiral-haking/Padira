@@ -1,4 +1,4 @@
-export const UPSELL_FALLBACK_IMAGE = '/sample.jpg';
+export const UPSELL_FALLBACK_IMAGE = '/posters/padira-category-tools.svg';
 export const PRICE_FORMATTER = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 });
 
 export const formatPrice = (value: number) =>

@@ -2,8 +2,13 @@
 
 import { useMemo } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import SelectDropDown from '@/components/select';
-import { Box } from '@mui/material';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import type { StoreViewSearchParams } from '..';
 
 type SortOption = 'newest' | 'expensive' | 'cheapest' | 'popular' | 'discount';
@@ -55,39 +60,30 @@ export default function StoreSort({ searchParams }: { searchParams: StoreViewSea
   };
 
   return (
-    <Box
-      sx={{
-        '& .MuiButton-root': {
-          minHeight: 44,
-          px: 1.75,
-          borderRadius: 1.25,
-          bgcolor: 'background.paper',
-          color: 'text.primary',
-          border: '1px solid',
-          borderColor: 'divider',
-          fontWeight: 600,
-          fontSize: 14,
-          justifyContent: 'space-between',
-          width: '100%',
-          '&:hover': {
-            bgcolor: 'background.paper',
-            borderColor: 'grey.400',
-          },
-        },
-      }}
-    >
-      <SelectDropDown
-        label="ترتیب"
-        value={currentSort}
-        options={[
-          { label: 'جدید ترین', value: 'newest' },
-          { label: 'پرفروش ترین', value: 'popular' },
-          { label: 'بیشترین تخفیف', value: 'discount' },
-          { label: 'گران ترین', value: 'expensive' },
-          { label: 'ارزان ترین', value: 'cheapest' },
-        ]}
-        onChange={handleChange}
-      />
-    </Box>
+    <Select value={currentSort} onValueChange={handleChange}>
+      <SelectTrigger
+        aria-label="مرتب‌سازی محصولات"
+        className="h-11 w-full min-w-0 rounded-lg border-input bg-card px-4 font-semibold text-foreground shadow-none hover:bg-muted"
+      >
+        <SelectValue placeholder="ترتیب">
+          {
+            {
+              newest: 'جدیدترین',
+              popular: 'پرفروش‌ترین',
+              discount: 'بیشترین تخفیف',
+              expensive: 'گران‌ترین',
+              cheapest: 'ارزان‌ترین',
+            }[currentSort]
+          }
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="newest">جدیدترین</SelectItem>
+        <SelectItem value="popular">پرفروش‌ترین</SelectItem>
+        <SelectItem value="discount">بیشترین تخفیف</SelectItem>
+        <SelectItem value="expensive">گران‌ترین</SelectItem>
+        <SelectItem value="cheapest">ارزان‌ترین</SelectItem>
+      </SelectContent>
+    </Select>
   );
 }

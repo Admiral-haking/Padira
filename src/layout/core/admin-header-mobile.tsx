@@ -1,12 +1,13 @@
 'use client';
 
-import { Box, Fab, IconButton, Stack, Tooltip } from '@mui/material';
+import { Box, Stack, Tooltip } from '@mui/material';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import { visibleAdminMenu } from '../components/admin-menu';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { forwardRef, type ComponentProps } from 'react';
+import { Button as ShadcnButton } from '@/components/ui/button';
 import BarcodeFinder from '../components/barcode';
 import AdminBackButton from '../components/admin-back-button';
 import {
@@ -61,20 +62,21 @@ export default function AdminHeaderMobile() {
         pb: 'calc(8px + env(safe-area-inset-bottom))',
         boxSizing: 'border-box',
         overflow: 'hidden',
-        '& > .MuiIconButton-root': { flex: '1 1 40px', minWidth: 40 },
+        '& > [data-slot="button"]': { flex: '1 1 40px', minWidth: 40 },
       }}
     >
       {mobileQuickMenu.slice(0, 2).map((x) => (
-        <IconButton
+        <ShadcnButton
           key={x.title}
-          LinkComponent={AdminNavLink}
-          href={x.href}
+          asChild
+          variant={isActive(x.href) ? 'secondary' : 'ghost'}
+          size="icon"
           aria-label={x.title}
-          aria-current={isActive(x.href) ? 'page' : undefined}
-          color={isActive(x.href) ? 'secondary' : 'default'}
         >
-          {x.icon}
-        </IconButton>
+          <AdminNavLink href={x.href} aria-current={isActive(x.href) ? 'page' : undefined}>
+            {x.icon}
+          </AdminNavLink>
+        </ShadcnButton>
       ))}
 
       <BarcodeFinder globalListener={false} />
@@ -83,38 +85,36 @@ export default function AdminHeaderMobile() {
         <AdminBackButton compact />
       </Box>
       <Tooltip title="رفتن به سایت">
-        <IconButton component={Link} href="/" aria-label="رفتن به سایت">
-          <HomeRoundedIcon fontSize="small" />
-        </IconButton>
+        <ShadcnButton asChild variant="ghost" size="icon" aria-label="رفتن به سایت">
+          <Link href="/">
+            <HomeRoundedIcon fontSize="small" />
+          </Link>
+        </ShadcnButton>
       </Tooltip>
-      <Fab
+      <ShadcnButton
         id="menu-admin-button-xs"
+        variant="default"
+        size="icon"
         aria-label="toggle admin menu"
         aria-controls="admin-navigation-drawer"
         aria-haspopup="dialog"
-        sx={{
-          transform: 'translateY(-50%)',
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: 0,
-          mx: 'auto',
-        }}
+        className="absolute left-1/2 top-0 mx-auto size-12 -translate-x-1/2 -translate-y-1/2 shadow-md"
       >
-        <MenuRoundedIcon sx={{ fontSize: 30 }} />
-      </Fab>
+        <MenuRoundedIcon className="size-7" />
+      </ShadcnButton>
 
       {mobileQuickMenu.slice(2).map((x) => (
-        <IconButton
+        <ShadcnButton
           key={x.title}
-          LinkComponent={AdminNavLink}
-          href={x.href}
+          asChild
+          variant={isActive(x.href) ? 'secondary' : 'ghost'}
+          size="icon"
           aria-label={x.title}
-          aria-current={isActive(x.href) ? 'page' : undefined}
-          color={isActive(x.href) ? 'secondary' : 'default'}
         >
-          {x.icon}
-        </IconButton>
+          <AdminNavLink href={x.href} aria-current={isActive(x.href) ? 'page' : undefined}>
+            {x.icon}
+          </AdminNavLink>
+        </ShadcnButton>
       ))}
     </Stack>
   );

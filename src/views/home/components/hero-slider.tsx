@@ -1,6 +1,7 @@
 'use server';
 
 import { showsOnDesktop, showsOnMobile } from '@/content/slide-placements';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 import { loadSlides } from '@/lib/cache';
 import HeroSliderClient, { type HeroSlide } from './hero-slider.client';
 
@@ -21,7 +22,16 @@ import HeroSliderClient, { type HeroSlide } from './hero-slider.client';
  */
 export default async function HeroSlider() {
   const slides = await loadSlides();
-  if (!slides.length) return null;
+  if (!slides.length) {
+    const fallbackSlide: HeroSlide = {
+      id: 'padira-demo-hero',
+      href: '/store',
+      desktopSrc: PADIRA_FALLBACK_ASSETS.hero,
+      mobileSrc: PADIRA_FALLBACK_ASSETS.hero,
+      alt: 'مواد اولیه و ابزار قنادی پادیرا',
+    };
+    return <HeroSliderClient desktopSlides={[fallbackSlide]} mobileSlides={[fallbackSlide]} />;
+  }
 
   const toItem = (slide: (typeof slides)[number]): HeroSlide => {
     // `mediaId` is the legacy single-image field; desktop/mobile were added
@@ -40,6 +50,7 @@ export default async function HeroSlider() {
       href: slide.href,
       desktopSrc: `/api/media/${desktop}?type=original`,
       mobileSrc: `/api/media/${mobile}?type=original`,
+      alt: 'بنر لوازم قنادی پادیرا',
     };
   };
 

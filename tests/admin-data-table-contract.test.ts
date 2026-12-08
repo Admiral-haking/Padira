@@ -27,7 +27,7 @@ describe('enterprise data table contract', () => {
     const code = await source();
     expect(code).toContain('columnVisibility');
     expect(code).toContain('onColumnVisibilityChange');
-    expect(code).toContain("role: 'menu'");
+    expect(code).toContain('DropdownMenuContent');
   });
 
   it('keeps refresh failures visible while preserving already loaded rows', async () => {

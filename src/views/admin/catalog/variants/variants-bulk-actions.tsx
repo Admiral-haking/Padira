@@ -9,7 +9,6 @@ type VariantsBulkActionsProps = {
   onExport: () => void;
   onExportXlsx: () => void;
   onOpenEdit: () => void;
-  onResync: () => void | Promise<unknown>;
   onApplyActive: (active: boolean) => void;
   onOpenConfirm: (value: { active: boolean }) => void;
 };
@@ -21,7 +20,6 @@ export function VariantsBulkActions({
   onExport,
   onExportXlsx,
   onOpenEdit,
-  onResync,
   onApplyActive,
   onOpenConfirm,
 }: VariantsBulkActionsProps) {
@@ -60,15 +58,6 @@ export function VariantsBulkActions({
         onClick={onOpenEdit}
       >
         ویرایش گروهی
-      </Button>
-      <Button
-        size="small"
-        variant="outlined"
-        color="info"
-        disabled={busy || selectedCount === 0}
-        onClick={() => void onResync()}
-      >
-        رفع مغایرت و ارسال مجدد
       </Button>
       <Button
         size="small"

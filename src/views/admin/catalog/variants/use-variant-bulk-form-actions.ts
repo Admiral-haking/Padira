@@ -109,6 +109,7 @@ export function useVariantBulkFormActions({
 
   const toggleBulkEditTarget = useCallback(
     (target: string, checked: boolean) => {
+      if (target !== 'site') return;
       setBulkEditPreview([]);
       setBulkEditTargets((previous) => {
         const next = checked
@@ -142,6 +143,7 @@ export function useVariantBulkFormActions({
 
   const toggleBulkDiscountTarget = useCallback(
     (target: string, checked: boolean) => {
+      if (target !== 'site') return;
       setBulkDiscountTargets((previous) => {
         const next = checked
           ? Array.from(new Set([...previous, target]))

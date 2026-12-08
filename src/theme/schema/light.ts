@@ -1,72 +1,70 @@
 import { ColorSystemOptions } from '@mui/material';
+import { padiraBrandTokens } from '../padira-tokens';
 
 /**
- * پالت «سفید خالص» — بازطراحی ۱۴۰۴/۰۶.
+ * پالت گرم و خامه‌ای پادیرا — بازطراحی ۱۴۰۴/۰۶.
  *
- * جهت‌گیری: صفحه کاملاً سفید است و جداسازی بخش‌ها با «خط مو» (hairline) انجام
- * می‌شود، نه با سایه و نه با پس‌زمینه رنگی. پالت قبلی یک بژ گرم (#FAF7F2) زیر
- * کارت‌های سفید می‌گذاشت که کل صفحه را دو تُنه می‌کرد؛ اینجا صفحه و کارت هر دو
- * سفیدند و مرز کارت است که آن را از زمینه جدا می‌کند.
+ * جهت‌گیری: زمینهٔ وانیلی و کارت خامه‌ای با خط مو (hairline) از هم جدا می‌شوند.
+ * رنگ‌های اسپرسو، گیلاسی، کره‌ای و پسته‌ای فقط جایی می‌آیند که معنا دارند:
+ * CTA، تخفیف، وضعیت و راهنمای تعامل.
  *
  * رنگ تنها جایی می‌آید که معنا دارد: CTA، درصد تخفیف، و سیگنال‌های وضعیت.
  * هیچ سطح بزرگی رنگی نیست.
  *
- * کنتراست: text.primary روی سفید ۱۸.۲:۱ و text.secondary روی سفید ۴.۶:۱ — هر دو
- * بالاتر از حد WCAG 2.2 AA.
+ * کنتراست متن‌ها روی زمینهٔ وانیلی مطابق حد WCAG 2.2 AA نگه داشته می‌شود.
  */
 
 /** خط مو — مرز پیش‌فرض کارت‌ها و بخش‌ها. */
-export const HAIRLINE = '#EDEDED';
+export const HAIRLINE = padiraBrandTokens.semantic.border;
 
 /** خط مو‌ی نرم‌تر، برای جداکننده‌های داخل یک کارت. */
-export const HAIRLINE_SOFT = '#F3F3F3';
+export const HAIRLINE_SOFT = padiraBrandTokens.semantic.muted;
 
 /** مرز پررنگ‌تر، برای حالت انتخاب‌شده و ورودی‌های فرم. */
-export const HAIRLINE_STRONG = '#DDDDDD';
+export const HAIRLINE_STRONG = padiraBrandTokens.semantic.input;
 
 /** تنها سطح غیرسفید: پرکنندهٔ خنثی برای فیلدها، اسکلتون‌ها و کاشی‌های دسته‌بندی. */
-export const SURFACE_MUTED = '#F5F5F7';
+export const SURFACE_MUTED = padiraBrandTokens.semantic.muted;
 
 export const light: ColorSystemOptions = {
   palette: {
     mode: 'light',
-    // مشکی خنثی، نه گرم. روی سفید می‌نشیند و همان چیزی است که دکمه‌های
-    // «ثانویه»، متن‌ها و آیکون‌های هدر از آن رنگ می‌گیرند.
+    // اسپرسو برای متن، CTA و آیکون‌های اصلی.
     primary: {
-      main: '#101010',
-      light: '#2E2E2E',
-      dark: '#000000',
-      contrastText: '#FFFFFF',
+      main: padiraBrandTokens.semantic.primary,
+      light: padiraBrandTokens.semantic.foreground,
+      dark: padiraBrandTokens.semantic.foreground,
+      contrastText: padiraBrandTokens.semantic['primary-foreground'],
     },
-    // اکسنت قرمز فروشگاه؛ برای CTA، بج تخفیف و لبهٔ فوکوس.
+    // گیلاسی پادیرا؛ برای CTA، بج تخفیف و لبهٔ فوکوس.
     secondary: {
-      main: '#A52A2A',
-      light: '#B83232',
-      dark: '#8F1D1D',
-      contrastText: '#FFFFFF',
+      main: padiraBrandTokens.semantic.accent,
+      light: padiraBrandTokens.semantic.accent,
+      dark: padiraBrandTokens.semantic.destructive,
+      contrastText: padiraBrandTokens.semantic['accent-foreground'],
     },
     info: {
       main: '#0F6FDE',
       contrastText: '#FFFFFF',
     },
     warning: {
-      main: '#B26A00',
-      contrastText: '#FFFFFF',
+      main: padiraBrandTokens.semantic.warning,
+      contrastText: padiraBrandTokens.semantic['warning-foreground'],
     },
     // سبز معنایی فقط برای وضعیت‌های مثبت مثل پرداخت موفق، موجودی و تأیید.
     // این رنگ از اکسنت قرمز برند مستقل است.
     success: {
-      main: '#15803D',
-      light: '#22A95F',
-      dark: '#0F6634',
-      contrastText: '#FFFFFF',
+      main: padiraBrandTokens.semantic.success,
+      light: padiraBrandTokens.semantic.success,
+      dark: padiraBrandTokens.semantic.success,
+      contrastText: padiraBrandTokens.semantic['success-foreground'],
     },
     error: {
-      main: '#D92D20',
-      contrastText: '#FFFFFF',
+      main: padiraBrandTokens.semantic.destructive,
+      contrastText: padiraBrandTokens.semantic['destructive-foreground'],
     },
     grey: {
-      50: '#FBFBFB',
+      50: padiraBrandTokens.semantic.card,
       100: SURFACE_MUTED,
       200: HAIRLINE_SOFT,
       300: HAIRLINE,
@@ -75,25 +73,25 @@ export const light: ColorSystemOptions = {
       600: '#80858C',
       700: '#535353',
       800: '#2E2E2E',
-      900: '#101010',
+      900: padiraBrandTokens.semantic.foreground,
     },
     text: {
-      primary: '#101010',
-      secondary: '#6D6E71',
+      primary: padiraBrandTokens.semantic.foreground,
+      secondary: padiraBrandTokens.semantic['muted-foreground'],
       disabled: '#A0A4AA',
     },
-    // هر دو سفید — عمداً. جداسازی کار مرز است، نه اختلاف تُن.
+    // وانیلی و خامه‌ای؛ جداسازی اصلی با مرز ظریف انجام می‌شود.
     background: {
-      default: '#FFFFFF',
-      paper: '#FFFFFF',
+      default: padiraBrandTokens.semantic.background,
+      paper: padiraBrandTokens.semantic.card,
     },
-    divider: HAIRLINE,
+    divider: padiraBrandTokens.semantic.border,
     action: {
       hover: 'rgba(16, 16, 16, 0.04)',
       selected: 'rgba(16, 16, 16, 0.06)',
       disabled: '#A0A4AA',
       disabledBackground: SURFACE_MUTED,
-      focus: 'rgba(238, 95, 21, 0.12)',
+      focus: 'rgba(169, 54, 67, 0.16)',
     },
   },
 };

@@ -1,16 +1,9 @@
-import {
-  Box,
-  Collapse,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  ListSubheader,
-  Tooltip,
-} from '@mui/material';
+import { Box, Collapse, Tooltip } from '@mui/material';
 import { ExpandLessRounded, ExpandMoreRounded } from '@mui/icons-material';
 import Link from 'next/link';
 import { forwardRef, type ComponentProps } from 'react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import AdminMenuRiskBadge from './admin-menu-risk-badge';
 import { isAdminNavigationRouteActive } from './admin-navigation';
 import type { AdminMenuItem } from './use-admin-menu-model';
@@ -39,27 +32,15 @@ export function AdminMenuSection({
   if (!items.length) return null;
   return (
     <Box component="li" sx={{ listStyle: 'none' }}>
-      <ListSubheader
-        component="button"
-        disableSticky
+      <button
+        type="button"
         onClick={onToggle}
         aria-expanded={!sectionCollapsed}
         aria-controls={`admin-nav-section-${title.replace(/\s+/g, '-')}`}
-        sx={{
-          width: '100%',
-          border: 0,
-          cursor: 'pointer',
-          textAlign: 'right',
-          bgcolor: 'transparent',
-          px: 1.25,
-          py: 0.75,
-          color: 'text.secondary',
-          fontSize: 12,
-          fontWeight: 800,
-          display: collapsed ? 'none' : 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
+        className={cn(
+          'flex w-full items-center justify-between border-0 bg-transparent px-3 py-2 text-start text-xs font-extrabold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          collapsed && 'hidden',
+        )}
       >
         {title}
         {sectionCollapsed ? (
@@ -67,43 +48,48 @@ export function AdminMenuSection({
         ) : (
           <ExpandLessRounded fontSize="small" />
         )}
-      </ListSubheader>
+      </button>
       <Collapse
         id={`admin-nav-section-${title.replace(/\s+/g, '-')}`}
         in={!sectionCollapsed}
         timeout="auto"
         unmountOnExit
       >
-        {items.map((item) => {
-          const active = isAdminNavigationRouteActive(pathname, item.href);
-          return (
-            <ListItem key={item.href} disablePadding>
-              <Tooltip title={collapsed ? item.title : ''} placement="left">
-                <ListItemButton
-                  selected={active}
-                  LinkComponent={AdminNavLink}
-                  href={item.href}
-                  aria-label={item.title}
-                  aria-current={active ? 'page' : undefined}
-                  title={collapsed ? item.title : undefined}
-                  sx={{ justifyContent: collapsed ? 'center' : 'initial' }}
+        <div className="space-y-1">
+          {items.map((item) => {
+            const active = isAdminNavigationRouteActive(pathname, item.href);
+            return (
+              <Tooltip key={item.href} title={collapsed ? item.title : ''} placement="left">
+                <Button
+                  asChild
+                  variant={active ? 'secondary' : 'ghost'}
+                  className={cn(
+                    'min-h-[46px] w-full justify-start rounded-lg px-3 text-start transition-colors',
+                    active && 'font-extrabold text-primary',
+                    collapsed && 'justify-center px-2',
+                  )}
                 >
-                  {item.icon ? (
-                    <ListItemIcon
-                      sx={{ mr: collapsed ? 0 : 2, minWidth: collapsed ? 0 : undefined }}
-                    >
-                      {item.icon}
-                    </ListItemIcon>
-                  ) : null}
-                  {!collapsed ? <ListItemText primary={item.title} /> : null}
-                  {!collapsed && item.href === '/admin/inventory-risk' ? (
-                    <AdminMenuRiskBadge />
-                  ) : null}
-                </ListItemButton>
+                  <AdminNavLink
+                    href={item.href}
+                    aria-label={item.title}
+                    aria-current={active ? 'page' : undefined}
+                    title={collapsed ? item.title : undefined}
+                  >
+                    {item.icon ? (
+                      <span className="flex shrink-0 items-center">{item.icon}</span>
+                    ) : null}
+                    {!collapsed ? (
+                      <span className="min-w-0 flex-1 truncate text-start">{item.title}</span>
+                    ) : null}
+                    {!collapsed && item.href === '/admin/inventory-risk' ? (
+                      <AdminMenuRiskBadge />
+                    ) : null}
+                  </AdminNavLink>
+                </Button>
               </Tooltip>
-            </ListItem>
-          );
-        })}
+            );
+          })}
+        </div>
       </Collapse>
     </Box>
   );

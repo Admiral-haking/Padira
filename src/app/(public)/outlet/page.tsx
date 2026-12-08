@@ -31,19 +31,19 @@ export default async function Page() {
       <Stack spacing={{ xs: 1.5, md: 2 }}>
         <Box sx={{ ...surfaceCardSx, p: surfaceCardPadding }}>
           <Typography component="h1" sx={{ fontSize: { xs: 19, md: 23 }, fontWeight: 800 }}>
-            اوتلت
+            پیشنهادهای ویژه قنادی
           </Typography>
           <Typography
             sx={{ fontSize: { xs: 13, md: 13.5 }, color: 'text.secondary', mt: 0.5, maxWidth: 720 }}
           >
-            هر کالایی که همین حالا با قیمت کمتر از قیمت پایه عرضه می‌شود، یک‌جا.
+            مواد اولیه و ابزارهای قنادی که امروز با قیمت بهتر عرضه می‌شوند، یک‌جا.
           </Typography>
         </Box>
 
         {products.length > 0 ? (
           <SectionCard
             id="outlet-products"
-            title="کالاهای تخفیف‌دار"
+            title="مواد و ابزار تخفیف‌دار"
             // The full, paginated set lives on the store listing — this page is
             // the campaign landing, so it shows the current batch and hands off
             // rather than reimplementing pagination over the same query.
@@ -87,7 +87,7 @@ export default async function Page() {
               startIcon={<StorefrontRoundedIcon />}
               sx={{ mt: 1, borderRadius: 1.5 }}
             >
-              مشاهده همه کالاها
+              مشاهده همه محصولات
             </Button>
           </Stack>
         )}

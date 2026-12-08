@@ -32,7 +32,7 @@ type ProductReviewsProps = {
   reviewSummary?: ProductDetailData['reviewSummary'];
 };
 
-type ReviewFilter = 'all' | 'verified' | 'with-comment' | 'digikala' | 'with-media';
+type ReviewFilter = 'all' | 'verified' | 'with-comment' | 'with-media';
 type ReviewSort = 'helpful' | 'newest' | 'highest';
 
 const REVIEWS_PER_PAGE = 5;
@@ -198,11 +198,9 @@ function ReviewFilterChips({
   const withCommentCount =
     reviewStats?.withCommentCount ??
     reviews.filter((review) => Boolean(review.comment?.trim())).length;
-  const digikalaCount =
-    reviewStats?.digikalaCount ?? reviews.filter((review) => review.source === 'digikala').length;
   const withMediaCount = reviews.filter((review) => review.hasMedia).length;
   const usefulFilter = (count: number) => count > 0 && count < reviews.length;
-  if (![verifiedCount, withCommentCount, digikalaCount, withMediaCount].some(usefulFilter)) {
+  if (![verifiedCount, withCommentCount, withMediaCount].some(usefulFilter)) {
     return null;
   }
 
@@ -231,15 +229,6 @@ function ReviewFilterChips({
           variant={filter === 'with-comment' ? 'filled' : 'outlined'}
           label={`دارای متن ${withCommentCount.toLocaleString('fa-IR')}`}
           onClick={() => onFilter('with-comment')}
-          clickable
-        />
-      ) : null}
-      {usefulFilter(digikalaCount) ? (
-        <Chip
-          size="small"
-          variant={filter === 'digikala' ? 'filled' : 'outlined'}
-          label={`دیجی‌کالا ${digikalaCount.toLocaleString('fa-IR')}`}
-          onClick={() => onFilter('digikala')}
           clickable
         />
       ) : null}
@@ -297,9 +286,6 @@ function ReviewCard({
           {review.verifiedPurchase ? (
             <Chip size="small" color="success" variant="outlined" label="خریدار تاییدشده" />
           ) : null}
-          {review.source === 'digikala' ? (
-            <Chip size="small" color="warning" variant="outlined" label="دیجی‌کالا" />
-          ) : null}
         </Stack>
         <Typography variant="caption" color="text.secondary">
           {formatReviewDate(review.createdAt)}
@@ -354,7 +340,6 @@ export default function ProductReviews({
     const base = reviews.filter((review) => {
       if (filter === 'verified') return review.verifiedPurchase;
       if (filter === 'with-comment') return Boolean(review.comment?.trim());
-      if (filter === 'digikala') return review.source === 'digikala';
       if (filter === 'with-media') return review.hasMedia;
       return true;
     });

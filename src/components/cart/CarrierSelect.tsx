@@ -4,10 +4,11 @@ import CreditCardRoundedIcon from '@mui/icons-material/CreditCardRounded';
 import LocalPostOfficeRoundedIcon from '@mui/icons-material/LocalPostOfficeRounded';
 import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
 import PaymentsRoundedIcon from '@mui/icons-material/PaymentsRounded';
-import RadioButtonCheckedRoundedIcon from '@mui/icons-material/RadioButtonCheckedRounded';
-import RadioButtonUncheckedRoundedIcon from '@mui/icons-material/RadioButtonUncheckedRounded';
-import { Alert, Box, Chip, CircularProgress, FormControl, Stack, Typography } from '@mui/material';
+import { CircularProgress, Stack, Typography } from '@mui/material';
 import { useEffect } from 'react';
+import { Alert as ShadcnAlert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 import { useCart } from '@/hooks/cart/useCart';
 import { useTransportOptions, type TransportOption } from '@/hooks/cart/useTransportOptions';
@@ -43,70 +44,38 @@ function CarrierOptionList({
   onSelect: (id: string) => void;
 }) {
   return (
-    <Box role="radiogroup" aria-label="روش ارسال" sx={{ display: 'grid', gap: 0.7 }}>
+    <RadioGroup
+      value={value}
+      onValueChange={onSelect}
+      name="carrier"
+      aria-label="روش ارسال"
+      className="gap-2"
+    >
       {options.map((carrier) => {
         const selected =
           selectedCarrier?.id === carrier.id || (singleOption && carrier.id === value);
         const isPost = /پست|post|postal/i.test(carrier.name);
         return (
-          <Box
+          <label
             key={carrier.id}
-            component="button"
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onSelect(carrier.id)}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1,
-              width: '100%',
-              minHeight: 52,
-              px: 1,
-              py: 0.75,
-              borderRadius: 1.35,
-              border: '1px solid',
-              borderColor: selected
-                ? 'success.main'
-                : 'rgba(var(--mui-palette-text-primaryChannel) / 0.14)',
-              bgcolor: selected
-                ? 'rgba(var(--mui-palette-success-mainChannel) / 0.055)'
-                : 'background.paper',
-              color: 'text.primary',
-              textAlign: 'right',
-              cursor: 'pointer',
-              font: 'inherit',
-              transition: 'border-color 160ms ease, background-color 160ms ease',
-              '&:hover': {
-                borderColor: selected
-                  ? 'success.main'
-                  : 'rgba(var(--mui-palette-success-mainChannel) / 0.34)',
-                bgcolor: selected
-                  ? 'rgba(var(--mui-palette-success-mainChannel) / 0.075)'
-                  : 'rgba(var(--mui-palette-action-hoverChannel) / 0.08)',
-              },
-            }}
+            className={`flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${
+              selected
+                ? 'border-emerald-600/70 bg-emerald-50/70'
+                : 'border-border bg-card hover:border-emerald-600/40 hover:bg-muted/40'
+            }`}
           >
-            <Box
-              sx={{
-                width: 34,
-                height: 34,
-                borderRadius: 1.1,
-                display: 'grid',
-                placeItems: 'center',
-                color: selected ? 'success.main' : 'text.secondary',
-                bgcolor: selected
-                  ? 'rgba(var(--mui-palette-success-mainChannel) / 0.1)'
-                  : 'background.default',
-                flexShrink: 0,
-              }}
+            <RadioGroupItem value={carrier.id} aria-label={carrier.name} className="order-last" />
+            <span
+              className={`grid size-[34px] shrink-0 place-items-center rounded-lg ${
+                selected ? 'bg-emerald-100 text-emerald-700' : 'bg-muted text-muted-foreground'
+              }`}
             >
               {isPost ? (
                 <LocalPostOfficeRoundedIcon fontSize="small" />
               ) : (
                 <LocalShippingRoundedIcon fontSize="small" />
               )}
-            </Box>
+            </span>
             <Stack minWidth={0} flex={1} spacing={0.2}>
               <Typography variant="body2" fontWeight={850} noWrap>
                 {carrier.name}
@@ -118,21 +87,14 @@ function CarrierOptionList({
               ) : null}
             </Stack>
             {singleOption ? (
-              <Chip label="خودکار" size="small" color="success" variant="outlined" />
-            ) : selected ? (
-              <RadioButtonCheckedRoundedIcon sx={{ fontSize: 23, color: 'success.main' }} />
-            ) : (
-              <RadioButtonUncheckedRoundedIcon
-                sx={{
-                  fontSize: 23,
-                  color: 'rgba(var(--mui-palette-text-primaryChannel) / 0.34)',
-                }}
-              />
-            )}
-          </Box>
+              <Badge variant="outline" className="border-emerald-600/50 text-emerald-700">
+                خودکار
+              </Badge>
+            ) : null}
+          </label>
         );
       })}
-    </Box>
+    </RadioGroup>
   );
 }
 
@@ -144,7 +106,7 @@ function ShippingPaymentList({
   onSelect: (value: ShippingPaymentMethod) => void;
 }) {
   return (
-    <FormControl component="fieldset" fullWidth>
+    <fieldset className="w-full border-0 p-0">
       <Stack spacing={0.25} sx={{ mb: 0.75 }}>
         <Typography variant="body2" fontWeight={850}>
           زمان پرداخت هزینه ارسال
@@ -154,68 +116,36 @@ function ShippingPaymentList({
           می‌شود.
         </Typography>
       </Stack>
-      <Box
-        role="radiogroup"
+      <RadioGroup
+        value={paymentMethod}
+        onValueChange={(value) => onSelect(value as ShippingPaymentMethod)}
+        name="shipping-payment-method"
         aria-label="پرداخت هزینه ارسال"
-        sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 0.85 }}
+        className="grid-cols-1 gap-2 sm:grid-cols-2"
       >
         {shippingPaymentOptions.map((option) => {
           const selected = paymentMethod === option.value;
           return (
-            <Box
+            <label
               key={option.value}
-              component="button"
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onSelect(option.value)}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                width: '100%',
-                minHeight: 56,
-                px: 1,
-                py: 0.65,
-                borderRadius: 1.5,
-                border: '1px solid',
-                borderColor: selected
-                  ? 'secondary.main'
-                  : 'rgba(var(--mui-palette-text-primaryChannel) / 0.14)',
-                bgcolor: selected
-                  ? 'rgba(var(--mui-palette-secondary-mainChannel) / 0.1)'
-                  : 'background.paper',
-                color: 'text.primary',
-                textAlign: 'right',
-                cursor: 'pointer',
-                font: 'inherit',
-                transition: 'border-color 160ms ease, background-color 160ms ease',
-                '&:hover': {
-                  borderColor: selected
-                    ? 'secondary.main'
-                    : 'rgba(var(--mui-palette-secondary-mainChannel) / 0.34)',
-                  bgcolor: selected
-                    ? 'rgba(var(--mui-palette-secondary-mainChannel) / 0.12)'
-                    : 'rgba(var(--mui-palette-action-hoverChannel) / 0.08)',
-                },
-              }}
+              className={`flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-right transition-colors ${
+                selected
+                  ? 'border-primary/70 bg-primary/10'
+                  : 'border-border bg-card hover:border-primary/40 hover:bg-muted/40'
+              }`}
             >
-              <Box
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 1.15,
-                  display: 'grid',
-                  placeItems: 'center',
-                  color: selected ? 'secondary.main' : 'text.secondary',
-                  bgcolor: selected
-                    ? 'rgba(var(--mui-palette-secondary-mainChannel) / 0.12)'
-                    : 'background.default',
-                  flexShrink: 0,
-                }}
+              <RadioGroupItem
+                value={option.value}
+                aria-label={option.label}
+                className="order-last"
+              />
+              <span
+                className={`grid size-9 shrink-0 place-items-center rounded-lg ${
+                  selected ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
+                }`}
               >
                 {option.icon}
-              </Box>
+              </span>
               <Stack spacing={0.25} minWidth={0} flex={1}>
                 <Typography variant="body2" fontWeight={850} sx={{ lineHeight: 1.45 }}>
                   {option.label}
@@ -224,21 +154,11 @@ function ShippingPaymentList({
                   {option.helper}
                 </Typography>
               </Stack>
-              {selected ? (
-                <RadioButtonCheckedRoundedIcon sx={{ fontSize: 23, color: 'success.main' }} />
-              ) : (
-                <RadioButtonUncheckedRoundedIcon
-                  sx={{
-                    fontSize: 23,
-                    color: 'rgba(var(--mui-palette-text-primaryChannel) / 0.34)',
-                  }}
-                />
-              )}
-            </Box>
+            </label>
           );
         })}
-      </Box>
-    </FormControl>
+      </RadioGroup>
+    </fieldset>
   );
 }
 
@@ -288,13 +208,16 @@ export default function CarrierSelect() {
   return (
     <Stack spacing={0.75}>
       {error ? (
-        <Alert severity="error" role="alert" sx={{ borderRadius: 1.5 }}>
+        <ShadcnAlert
+          role="alert"
+          className="rounded-xl border-destructive/30 bg-destructive/5 text-destructive"
+        >
           خطا در دریافت روش‌های ارسال؛ لطفاً صفحه را دوباره بارگیری کنید.
-        </Alert>
+        </ShadcnAlert>
       ) : !hasOptions ? (
-        <Alert severity="info" sx={{ borderRadius: 1.5 }}>
+        <ShadcnAlert className="rounded-xl border-primary/20 bg-primary/5 text-foreground">
           فعلاً روشی برای ارسال ثبت نشده است.
-        </Alert>
+        </ShadcnAlert>
       ) : (
         <CarrierOptionList
           options={options}

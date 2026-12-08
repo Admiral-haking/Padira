@@ -9,6 +9,7 @@ import { guardPublicWrite, noStoreJson } from '@/lib/public-write-guard';
 import LoginCodeModel from '@/business/model-access/LoginCode';
 import { logAuditLater, requestContext } from '@/observability/audit-log';
 import { hashLoginCode, LOGIN_CODE_LENGTH } from '@/auth/login-code';
+import { getDevLoginFallbackConfig, isDevLoginFallbackPhone } from '@/auth/dev-login-fallback';
 
 const otp = customAlphabet('0123456789', LOGIN_CODE_LENGTH);
 const CODE_TTL_MS = 5 * 60 * 1000;
@@ -45,34 +46,38 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
   }
 
-  // Global backstop against SMS toll-fraud: even if per-IP / per-phone limits are
-  // evaded, total SMS spend per hour/day is hard-capped. Consumed only after the
-  // per-phone cooldown above, so legitimate resend attempts don't burn budget.
-  const budget = await reserveSmsBudget(now);
-  if (!budget.allowed) {
-    return jsonError(503, 'SMS temporarily unavailable, please try again later');
-  }
-
-  const code = otp();
+  const fallback = getDevLoginFallbackConfig();
+  const useDevFallback = Boolean(fallback && isDevLoginFallbackPhone(phone));
+  const code = useDevFallback && fallback ? fallback.code : otp();
   const expiresAt = new Date(now.getTime() + CODE_TTL_MS);
 
-  try {
-    await sendLoginCode(phone, code);
-  } catch {
-    // Never expose provider messages: they may contain vendor diagnostics or
-    // credentials. Keep the public contract stable and record only a safe,
-    // non-sensitive reason for operators.
-    logAuditLater({
-      action: 'other',
-      entity: 'auth',
-      entityLabel: phone,
-      summary: 'ارسال کد ورود توسط سرویس پیامک ناموفق بود',
-      actor: { phone, roles: ['customer'] },
-      severity: 'medium',
-      metadata: { event: 'otp_delivery_rejected', provider: 'sms' },
-      ...requestContext(req),
-    });
-    return jsonError(502, 'ارسال کد تأیید موقتاً ممکن نیست؛ دوباره تلاش کنید');
+  if (!useDevFallback) {
+    // Global backstop against SMS toll-fraud: even if per-IP / per-phone limits are
+    // evaded, total SMS spend per hour/day is hard-capped. Consumed only after the
+    // per-phone cooldown above, so legitimate resend attempts don't burn budget.
+    const budget = await reserveSmsBudget(now);
+    if (!budget.allowed) {
+      return jsonError(503, 'SMS temporarily unavailable, please try again later');
+    }
+
+    try {
+      await sendLoginCode(phone, code);
+    } catch {
+      // Never expose provider messages: they may contain vendor diagnostics or
+      // credentials. Keep the public contract stable and record only a safe,
+      // non-sensitive reason for operators.
+      logAuditLater({
+        action: 'other',
+        entity: 'auth',
+        entityLabel: phone,
+        summary: 'ارسال کد ورود توسط سرویس پیامک ناموفق بود',
+        actor: { phone, roles: ['customer'] },
+        severity: 'medium',
+        metadata: { event: 'otp_delivery_rejected', provider: 'sms' },
+        ...requestContext(req),
+      });
+      return jsonError(502, 'ارسال کد تأیید موقتاً ممکن نیست؛ دوباره تلاش کنید');
+    }
   }
 
   await LoginCodeModel.findOneAndUpdate(
@@ -94,9 +99,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     summary: `درخواست کد ورود برای ${phone}`,
     actor: { phone, roles: ['customer'] },
     severity: 'low',
-    metadata: { phone },
+    metadata: { phone, delivery: useDevFallback ? 'dev-fallback' : 'sms' },
     ...requestContext(req),
   });
 
-  return noStoreJson({ ok: true });
+  return noStoreJson({ ok: true, manualEntry: useDevFallback });
 }

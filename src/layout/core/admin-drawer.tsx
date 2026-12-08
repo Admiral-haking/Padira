@@ -1,9 +1,12 @@
 'use client';
 
-import { Box, Drawer, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Stack, Tooltip } from '@mui/material';
 import MenuOpenRounded from '@mui/icons-material/MenuOpenRounded';
 import CloseRounded from '@mui/icons-material/CloseRounded';
 import { useEffect, useState } from 'react';
+import { Drawer, DrawerContent, DrawerOverlay, DrawerTitle } from '@/components/ui/drawer';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import AdminMenu from '../components/admin-menu';
 
 export default function AdminDrawer() {
@@ -19,66 +22,47 @@ export default function AdminDrawer() {
     return () => buttons.forEach((button) => button.removeEventListener('click', toggle));
   }, []);
   return (
-    <Drawer
-      id="admin-navigation-drawer"
-      open={open}
-      onClose={() => setOpen(false)}
-      ModalProps={{ keepMounted: true }}
-      PaperProps={{ 'aria-label': 'منوی مدیریت' }}
-    >
-      <Box
-        sx={{
-          maxHeight: '100vh',
-          overflowY: 'auto',
-          width: collapsed ? 76 : 'min(400px, calc(100vw - 24px))',
-          minWidth: 0,
-          height: '100%',
-          p: { xs: 1.5, sm: 2 },
-          bgcolor: 'background.paper',
-          pt: 10,
-          pb: 2,
-          '& .MuiList-root': { pb: 3 },
-        }}
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerOverlay />
+      <DrawerContent
+        id="admin-navigation-drawer"
+        aria-label="منوی مدیریت"
+        className={cn(
+          'right-0 left-auto top-0 m-0 h-full max-h-none -translate-y-0 transform-none rounded-none border-y-0 border-s border-e-0 p-0',
+          collapsed ? 'w-[76px]' : 'w-[min(400px,calc(100vw-24px))]',
+        )}
       >
-        <AdminMenu collapsed={collapsed} />
-      </Box>
+        <div className="relative h-full min-w-0 overflow-y-auto bg-card px-3 pb-5 pt-20 sm:px-4">
+          <AdminMenu collapsed={collapsed} />
+        </div>
 
-      <Stack
-        direction="row"
-        alignItems="center"
-        gap={2}
-        justifyContent="space-between"
-        sx={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          left: 0,
-          p: 2,
-          bgcolor: 'background.paper',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        {!collapsed ? (
-          <Typography fontWeight="bold" variant="subtitle1">
-            منوی مدیریت
-          </Typography>
-        ) : null}
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-4 border-b border-border bg-card p-4">
+          {!collapsed ? (
+            <DrawerTitle className="text-base font-extrabold">منوی مدیریت</DrawerTitle>
+          ) : null}
 
-        <Stack direction="row" spacing={0.5}>
-          <Tooltip title={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}>
-            <IconButton
-              aria-label={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}
-              onClick={() => setCollapsed((value) => !value)}
+          <Stack direction="row" spacing={0.5}>
+            <Tooltip title={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}
+                onClick={() => setCollapsed((value) => !value)}
+              >
+                <MenuOpenRounded />
+              </Button>
+            </Tooltip>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="بستن منو"
+              onClick={() => setOpen(false)}
             >
-              <MenuOpenRounded />
-            </IconButton>
-          </Tooltip>
-          <IconButton aria-label="بستن منو" onClick={() => setOpen(false)}>
-            <CloseRounded />
-          </IconButton>
-        </Stack>
-      </Stack>
+              <CloseRounded />
+            </Button>
+          </Stack>
+        </div>
+      </DrawerContent>
     </Drawer>
   );
 }

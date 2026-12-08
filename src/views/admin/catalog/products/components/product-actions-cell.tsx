@@ -1,9 +1,8 @@
 'use client';
 
-import { Button, IconButton, Stack, Tooltip } from '@mui/material';
-import ArchiveRoundedIcon from '@mui/icons-material/ArchiveRounded';
-import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import Link from 'next/link';
+import { Archive, Pencil } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 import type { ProductListItem } from '..';
 
@@ -14,42 +13,37 @@ type ProductActionsCellProps = {
 
 export function ProductActionsCell({ product, onArchive }: ProductActionsCellProps) {
   const editHref = `/admin/catalog/products/save?id=${product.id}`;
+
   return (
-    <Stack direction="row" sx={{ gap: 0.5, justifyContent: { xs: 'stretch', md: 'flex-end' } }}>
-      <Button
-        size="small"
-        variant="outlined"
-        color="inherit"
-        startIcon={<EditRoundedIcon fontSize="small" />}
-        LinkComponent={Link}
-        href={editHref}
-        sx={{ flex: { xs: 1, md: 'none' }, display: { xs: 'inline-flex', md: 'none' } }}
-      >
-        ویرایش
+    <div className="flex justify-end gap-1">
+      <Button asChild size="sm" variant="outline" className="flex-1 md:hidden">
+        <Link href={editHref}>
+          <Pencil />
+          ویرایش
+        </Link>
       </Button>
-      <Tooltip title="ویرایش محصول">
-        <IconButton
-          size="small"
-          LinkComponent={Link}
-          href={editHref}
-          aria-label={`ویرایش ${product.title}`}
-          sx={{ display: { xs: 'none', md: 'inline-flex' } }}
-        >
-          <EditRoundedIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
+      <Button
+        asChild
+        size="icon"
+        variant="ghost"
+        className="hidden md:inline-flex"
+        aria-label={`ویرایش ${product.title}`}
+      >
+        <Link href={editHref}>
+          <Pencil />
+        </Link>
+      </Button>
       {product.status !== 'archived' ? (
-        <Tooltip title="آرشیو محصول">
-          <IconButton
-            size="small"
-            color="error"
-            onClick={() => onArchive(product.id)}
-            aria-label={`آرشیو ${product.title}`}
-          >
-            <ArchiveRoundedIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="text-destructive hover:text-destructive"
+          onClick={() => onArchive(product.id)}
+          aria-label={`آرشیو ${product.title}`}
+        >
+          <Archive />
+        </Button>
       ) : null}
-    </Stack>
+    </div>
   );
 }

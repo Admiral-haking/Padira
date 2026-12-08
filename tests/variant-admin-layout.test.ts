@@ -18,33 +18,36 @@ async function source(relativePath: string) {
 describe('admin list layout guards', () => {
   it('keeps the shared list scrollable on desktop rather than clipping modules', async () => {
     const list = await source('src/components/admin/data-list.tsx');
+    const styles = await source('src/styles/tailwind.css');
 
-    expect(list).toContain("overflowX: { xs: 'visible', md: 'auto' }");
-    expect(list).toContain("WebkitOverflowScrolling: 'touch'");
+    expect(list).toContain('overflow-x-visible');
+    expect(list).toContain('md:overflow-x-auto');
+    expect(styles).toContain('.padira-data-list-table');
   });
 
   it('turns rows into cards below the table breakpoint', async () => {
-    const styles = await source('src/components/admin/data-list-styles.ts');
+    const styles = await source('src/styles/tailwind.css');
 
     // The row is a grid below md and a real table-row on desktop. Without
     // this the products table rendered 699px wide inside a 311px viewport.
-    expect(styles).toMatch(/'& \.admin-row':[\s\S]*?display: \{ xs: 'grid', md: 'table-row' \}/);
+    expect(styles).toContain('.padira-data-list-table .admin-row');
+    expect(styles).toContain('grid-template-columns: var(--data-list-mobile-grid)');
+    expect(styles).toContain('display: table-row');
     // The desktop min-width must not leak below md, or the cards inherit it and
     // reintroduce the sideways scroll they exist to remove.
-    expect(styles).toContain('minWidth: { xs: 0, md: minWidth }');
+    expect(styles).toContain('min-width: var(--data-list-min-width)');
     // Column headers are hidden on mobile; per-field labels take over.
-    expect(styles).toMatch(
-      /'& \.admin-head':[\s\S]*?display: \{ xs: 'none', md: 'table-header-group' \}/,
-    );
-    expect(styles).toMatch(/'& \.admin-cell-label':[\s\S]*?display: \{ xs: 'block', md: 'none' \}/);
+    expect(styles).toContain('.padira-data-list-table .admin-head');
+    expect(styles).toContain('display: table-header-group');
+    expect(styles).toContain('display: none');
   });
 
   it('keeps the bulk-action bar sticky while a long list scrolls', async () => {
     const toolbars = await source('src/components/admin/toolbars.tsx');
 
-    expect(toolbars).toContain("position: 'sticky'");
+    expect(toolbars).toContain('sticky top-0');
     // Opaque, so rows scrolling underneath do not show through the bar's text.
-    expect(toolbars).toContain("bgcolor: 'background.paper'");
+    expect(toolbars).toContain('bg-card');
   });
 
   it('shows full product titles and wraps long identifiers inside the column', async () => {
@@ -81,7 +84,8 @@ describe('admin list layout guards', () => {
       "gridTemplateColumns: { xs: '1fr', xl: 'repeat(2, minmax(0, 1fr))' }",
     );
     expect(controls).not.toContain('maxWidth: 260');
-    expect(columns).toMatch(/key: 'services',[\s\S]*?role: 'wide'/);
+    expect(columns).not.toContain("key: 'services'");
+    expect(view).not.toContain('renderRowDetail');
     expect(view).toContain('<AdminPage maxWidth={false}>');
     expect(view).toContain('minWidth={onSelect ? 720 : 1280}');
   });
@@ -200,11 +204,13 @@ describe('variant filter and stock update guards', () => {
     const controller = await source(
       'src/views/admin/catalog/variants/index.variants-view-controller.ts',
     );
+    const dialogs = await source('src/views/admin/catalog/variants/variants-dialogs.tsx');
 
     expect(route).toContain('z.number().nonnegative().max(99)');
     expect(route).toContain('پاک‌کردن تخفیف فقط برای سایت پشتیبانی می‌شود');
     expect(route).toContain('clearingSiteDiscount');
-    expect(controller).toContain('percent === 0');
+    expect(controller).toContain('targets: [...PADIRA_SITE_ONLY_TARGETS]');
+    expect(dialogs).toContain("setBulkDiscountPercent('0')");
   });
 
   it('shows active reservation conflicts during bulk stock preview', async () => {
@@ -244,23 +250,22 @@ describe('variant filter and stock update guards', () => {
     expect(controller).toContain('Selection survives pagination');
   });
 
-  it('does not silently drop marketplace activation targets', async () => {
+  it('keeps active bulk mutations site-only', async () => {
     const controller = await source(
       'src/views/admin/catalog/variants/index.variants-view-controller.ts',
     );
-    expect(controller).toContain('حداقل یک مقصد برای تغییر وضعیت انتخاب کنید');
-    expect(controller).toContain('payload.activeTargets = activeTargets;');
-    expect(controller).not.toContain(
-      "payload.activeTargets = activeTargets.length ? activeTargets : ['site'];",
-    );
+    expect(controller).toContain('const PADIRA_SITE_ONLY_TARGETS = [...PADIRA_CATALOG_TARGETS];');
+    expect(controller).toContain('payload.activeTargets = [...PADIRA_SITE_ONLY_TARGETS];');
+    expect(controller).toContain('vendorTargets: {},');
+    expect(controller).not.toContain('vendorTargets: bulkVendorTargets');
   });
 
-  it('passes sync and vendor scope through the dedicated bulk discount action', async () => {
+  it('does not send disabled external scope through the dedicated bulk discount action', async () => {
     const controller = await source(
       'src/views/admin/catalog/variants/index.variants-view-controller.ts',
     );
-    expect(controller).toContain('vendorTargets: bulkVendorTargets');
-    expect(controller).toContain('ids,\n        sync,\n        vendorTargets: bulkVendorTargets,');
+    expect(controller).toContain('ids,\n        sync: false,\n        vendorTargets: {},');
+    expect(controller).toContain('targets: [...PADIRA_SITE_ONLY_TARGETS]');
   });
 
   it('batches the dedicated bulk discount action to avoid large-request timeouts', async () => {
@@ -305,15 +310,13 @@ describe('variant filter and stock update guards', () => {
     expect(route).toContain("discount && discount.targets.includes('site')");
   });
 
-  it('treats an empty booth selection as all booths in the bulk editor', async () => {
+  it('keeps legacy booth targeting as a non-rendered compatibility surface', async () => {
     const selector = await source(
       'src/views/admin/catalog/variants/bulk-vendor-targets-selector.tsx',
     );
-    expect(selector).toContain(".split(',').filter(Boolean)");
-    expect(selector).toContain('همهٔ غرفه‌ها');
+    expect(selector).toContain('return null');
     const dialogs = await source('src/views/admin/catalog/variants/variants-dialogs.tsx');
-    expect(dialogs).toContain('if (vendors.length) next[service] = vendors;');
-    expect(dialogs).toContain('else delete next[service];');
+    expect(dialogs).not.toContain('onVendorChange');
   });
 
   it('deduplicates bulk variant ids and bounds direct API payloads', async () => {

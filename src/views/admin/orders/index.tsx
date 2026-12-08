@@ -3,9 +3,9 @@
 import { axiosRequest } from '@/utils/axios-request';
 import { useMemo } from 'react';
 import useRequestCache from '@/hooks/use-request-cache';
-import { Alert, Box, Button, CircularProgress, Stack } from '@mui/material';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { RefreshCw, ReceiptText } from 'lucide-react';
 
 import OrdersTable, { type OrdersTableInvoice } from './components/OrdersTable';
 import OrderMetrics, { type StatusMetric } from './components/OrderMetrics';
@@ -82,7 +82,7 @@ export default function OrdersAdminView({ page = 1, status, q }: OrdersAdminView
   if (error) {
     return (
       <AdminPage maxWidth="lg">
-        <Alert severity="error">
+        <Alert className="border-destructive/40 text-destructive" role="alert">
           {error instanceof Error ? error.message : 'خطا در دریافت سفارش‌ها'}
         </Alert>
       </AdminPage>
@@ -112,18 +112,12 @@ export default function OrdersAdminView({ page = 1, status, q }: OrdersAdminView
   return (
     <AdminPage>
       <AdminPageHeader
-        icon={<ReceiptLongRoundedIcon />}
+        icon={<ReceiptText aria-hidden className="size-5" />}
         title="مدیریت سفارش‌ها و فاکتورها"
         subtitle={`${faNumber(totalCount)} سفارش پردازش شده — مجموع ${formatToman(totalRevenue)}`}
         actions={
-          <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            startIcon={isLoading ? <CircularProgress size={14} /> : <RefreshRoundedIcon />}
-            onClick={() => void mutate()}
-            disabled={isLoading}
-          >
+          <Button size="sm" variant="outline" onClick={() => void mutate()} disabled={isLoading}>
+            <RefreshCw aria-hidden className={isLoading ? 'size-4 animate-spin' : 'size-4'} />
             {isLoading ? 'در حال بارگیری…' : 'به‌روزرسانی'}
           </Button>
         }
@@ -150,21 +144,17 @@ export default function OrdersAdminView({ page = 1, status, q }: OrdersAdminView
           </>
         }
       >
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          alignItems={{ xs: 'stretch', md: 'center' }}
-          sx={{ gap: 1.5, minWidth: 0 }}
-        >
-          <Box sx={{ flex: '1 1 280px', minWidth: 0, maxWidth: { md: 420 } }}>
+        <div className="flex min-w-0 flex-col items-stretch gap-3 md:flex-row md:items-center">
+          <div className="min-w-0 md:max-w-[420px] md:flex-[1_1_280px]">
             <SearchBox
               onSearchUrl="/admin/orders"
               initialQuery={q ?? ''}
               preserveQueryParams
               placeholder="جست‌وجو: کد سفارش، نام، تلفن یا کد تراکنش"
             />
-          </Box>
+          </div>
           <StatusFilterChips currentStatus={resolvedStatus} query={q ?? undefined} />
-        </Stack>
+        </div>
       </AdminCard>
 
       <OrdersTable

@@ -1,8 +1,5 @@
 import { useVariantFullController } from './variant-full.variant-full-controller';
 import { renderVariantFull } from './variant-full.variant-full-view';
-import { Field } from '@/components/hook-form';
-import { Box, Button, Divider, Grid, MenuItem, Stack, Typography } from '@mui/material';
-import AttributeFields from './attribute-fields';
 
 export type Option = { label: string; value: string };
 

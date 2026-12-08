@@ -43,7 +43,7 @@ export type ProductCardProps = {
 
 export const CURRENCY_LABEL = 'تومان';
 export const CURRENCY_MARK_SRC = '/payment-logos/toman-mark.png';
-export const FALLBACK_IMAGE = '/sample.jpg';
+export const FALLBACK_IMAGE = '/posters/padira-category-materials.svg';
 /**
  * Card accent colour. Bound to the theme's `secondary` palette (a CSS variable)
  * so cards stay in sync with the active colour scheme (light/dark) instead of a

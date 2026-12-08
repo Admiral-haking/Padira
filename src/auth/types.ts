@@ -42,6 +42,7 @@ export interface LoginContextValue {
   code: string;
   step: LoginStep;
   error: string | null;
+  notice: string | null;
   isSubmitting: boolean;
   requestCode: (phone: string) => Promise<void>;
   verifyCode: (code: string) => Promise<void>;

@@ -3,6 +3,7 @@ import SmartPopup from '@/components/smart-popup/SmartPopup';
 import CartRecoveryPrompt from '@/components/cart/cart-recovery-prompt';
 import { ProductCardDisplaySettingsProvider } from '@/components/product/product-card-display-settings';
 import { resolveShowDigikalaOfferOnProductCards } from '@/components/product/card.shared';
+import { isPadiraSystemDisabled } from '@/config/padira';
 import StorefrontShell from '@/layout';
 import { loadSiteConfig } from '@/lib/cache';
 import SiteMaintenancePage from '@/components/site-maintenance-page';
@@ -16,9 +17,9 @@ export default async function Layout({
   const maintenanceMode =
     config?.values?.maintenanceMode === true || config?.values?.maintenanceMode === 'true';
   if (maintenanceMode) return <SiteMaintenancePage />;
-  const showDigikalaOffer = resolveShowDigikalaOfferOnProductCards(
-    config?.values?.showDigikalaOfferOnProductCards,
-  );
+  const showDigikalaOffer =
+    !isPadiraSystemDisabled('digikala') &&
+    resolveShowDigikalaOfferOnProductCards(config?.values?.showDigikalaOfferOnProductCards);
   // Never ship a provider key from source. Web-push is opt-in and the key must
   // be supplied by the runtime environment for the specific deployment.
   const ghasedakWebpushKey = process.env.NEXT_PUBLIC_GHASEDAK_WEBPUSH_API_KEY?.trim();

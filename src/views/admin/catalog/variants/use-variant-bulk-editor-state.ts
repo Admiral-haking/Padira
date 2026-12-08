@@ -8,7 +8,11 @@ import type {
 } from './variant-bulk.types';
 
 export function useVariantBulkEditorState() {
-  const [sync, setSync] = useState(true);
+  // Padira is currently a site-only catalog. Keep the legacy field in the
+  // controller contract for compatibility with presets and handlers, but make
+  // it impossible for active UI state to opt into an external write.
+  const sync = false;
+  const setSync = useCallback((_value: boolean) => undefined, []);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [resyncReport, setResyncReport] = useState<VariantResyncReportItem[] | null>(null);
   const [bulkConfirm, setBulkConfirm] = useState<null | { active: boolean }>(null);
@@ -68,7 +72,7 @@ export function useVariantBulkEditorState() {
     ],
   );
   const applyBulkPreset = useCallback((payload: Partial<VariantBulkPresetPayload>) => {
-    setBulkEditTargets(payload.targets ?? ['site']);
+    setBulkEditTargets(['site']);
     setBulkEditActive(payload.active ?? 'none');
     setBulkEditPriceMode(payload.priceMode ?? 'set');
     setBulkEditPriceValue(payload.priceValue ?? '');
@@ -78,7 +82,7 @@ export function useVariantBulkEditorState() {
     setBulkDiscountFinalPrice(payload.discountFinalPrice ?? '');
     setBulkDiscountRoundTo(payload.discountRoundTo ?? '1000');
     setBulkDiscountLabel(payload.discountLabel ?? '');
-    setSync(payload.sync !== false);
+    setSync(false);
   }, []);
   const presets = useVariantBulkPresets({ payload: bulkPresetPayload, apply: applyBulkPreset });
 

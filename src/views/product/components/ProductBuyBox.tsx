@@ -1,10 +1,11 @@
 'use client';
 
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-import { Box, Button, Divider, Stack, Typography } from '@mui/material';
+import { Box, Divider, Stack, Typography } from '@mui/material';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 import type { ProductVariantDetail } from '../data';
-import { pdpCardSx } from '../pdp-tokens';
 import ProductBuyBoxPrice from './ProductBuyBoxPrice';
 import ProductBuyBoxRows from './ProductBuyBoxRows';
 import ProductQuantityStepper from './ProductQuantityStepper';
@@ -70,16 +71,10 @@ export default function ProductBuyBox({
       : undefined;
 
   return (
-    <Box
-      component="aside"
+    <Card
+      role="complementary"
       aria-label="خرید محصول"
-      sx={{
-        ...pdpCardSx,
-        bgcolor: { xs: 'background.paper', md: 'grey.50' },
-        borderColor: 'divider',
-        borderRadius: 1.5,
-        p: { xs: 1.25, md: 1.5 },
-      }}
+      className="gap-0 rounded-lg border-border bg-card p-3 text-card-foreground shadow-sm md:p-4"
     >
       <Stack spacing={1}>
         <ProductBuyBoxRows
@@ -130,20 +125,12 @@ export default function ProductBuyBox({
 
         <Button
           id="product-primary-purchase-action"
-          fullWidth
-          size="large"
-          variant="contained"
-          color="secondary"
+          size="lg"
+          variant="default"
           onClick={inStock ? onAddToCart : onNotify}
-          startIcon={inStock ? <ShoppingCartOutlinedIcon /> : undefined}
-          sx={{
-            minHeight: 50,
-            borderRadius: 1,
-            fontWeight: 800,
-            fontSize: 14,
-            boxShadow: 'none',
-          }}
+          className="min-h-[50px] w-full rounded-lg text-sm font-extrabold shadow-none"
         >
+          {inStock ? <ShoppingCartOutlinedIcon /> : null}
           {inStock ? 'افزودن به سبد' : 'اطلاع از موجود شدن'}
         </Button>
         {inStock ? (
@@ -152,6 +139,6 @@ export default function ProductBuyBox({
           </Typography>
         ) : null}
       </Stack>
-    </Box>
+    </Card>
   );
 }

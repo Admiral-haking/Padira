@@ -2,6 +2,7 @@
 
 import { Box, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 import { PDP_HEADER_OFFSET, PDP_SECTION_NAV_HEIGHT, PDP_SCROLL_MARGIN } from '../pdp-tokens';
 
@@ -86,30 +87,21 @@ export default function ProductSectionNav({ sections }: ProductSectionNavProps) 
         {present.map((section) => {
           const isActive = section.id === activeId;
           return (
-            <Box
+            <Button
               key={section.id}
-              component="a"
-              href={`#${section.id}`}
-              aria-current={isActive ? 'true' : undefined}
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                px: 1,
-                minHeight: 44,
-                whiteSpace: 'nowrap',
-                fontSize: { xs: 12, md: 13 },
-                fontWeight: isActive ? 800 : 600,
-                color: isActive ? 'secondary.main' : 'text.secondary',
-                textDecoration: 'none',
-                borderBottom: '2px solid',
-                borderBottomColor: isActive ? 'secondary.main' : 'transparent',
-                transition: 'color 150ms ease, border-color 150ms ease',
-                '&:hover': { color: 'text.primary' },
-                '&:focus-visible': { outline: '2px solid', outlineColor: 'info.main' },
-              }}
+              asChild
+              variant="ghost"
+              size="sm"
+              className={`h-11 shrink-0 rounded-none border-b-2 px-3 text-xs transition-colors md:text-[13px] ${
+                isActive
+                  ? 'border-primary font-extrabold text-primary'
+                  : 'border-transparent font-semibold text-muted-foreground hover:text-foreground'
+              }`}
             >
-              {section.label}
-            </Box>
+              <a href={`#${section.id}`} aria-current={isActive ? 'true' : undefined}>
+                {section.label}
+              </a>
+            </Button>
           );
         })}
       </Stack>

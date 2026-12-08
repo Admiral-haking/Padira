@@ -12,18 +12,17 @@ type TargetLink = {
 };
 
 const FALLBACK_LINKS = {
-  shoes: '/store?search=%DA%A9%D9%81%D8%B4',
-  bags: '/store?search=%DA%A9%DB%8C%D9%81',
-  fragrance: '/store?search=%D8%B9%D8%B7%D8%B1',
-  apparel: '/store?search=%D9%BE%D9%88%D8%B4%D8%A7%DA%A9',
-  sizeGuide: '/store?search=%D8%B3%D8%A7%DB%8C%D8%B2',
+  ingredients: '/store?search=%D9%85%D9%88%D8%A7%D8%AF%20%D8%A7%D9%88%D9%84%DB%8C%D9%87',
+  tools: '/store?search=%D8%A7%D8%A8%D8%B2%D8%A7%D8%B1%20%D9%82%D9%86%D8%A7%D8%AF%DB%8C',
+  molds: '/store?search=%D9%82%D8%A7%D9%84%D8%A8%20%DA%A9%DB%8C%DA%A9',
+  decoration: '/store?search=%D8%AA%D8%B2%D8%A6%DB%8C%D9%86%20%D9%82%D9%86%D8%A7%D8%AF%DB%8C',
 } as const;
 
 const TARGETS = {
-  shoes: ['کفش', 'shoe', 'shoes', 'sneaker'],
-  bags: ['کیف', 'bag', 'bags'],
-  fragrance: ['عطر', 'ادکلن', 'perfume', 'fragrance'],
-  apparel: ['پوشاک', 'لباس', 'مانتو', 'شلوار', 'shirt', 'clothes', 'apparel'],
+  ingredients: ['مواد اولیه', 'مواد', 'ingredient', 'cocoa'],
+  tools: ['ابزار', 'قنادی', 'tool', 'baking'],
+  molds: ['قالب', 'پخت', 'mold', 'bake'],
+  decoration: ['تزئین', 'بسته‌بندی', 'decoration', 'packaging'],
 } as const;
 
 function normalize(value: string): string {
@@ -46,21 +45,18 @@ function findCategory(categories: LinkableCategory[], keywords: readonly string[
   return categoryHref(match);
 }
 
-export async function loadHomeTargetLinks(): Promise<
-  Record<keyof typeof TARGETS | 'sizeGuide', TargetLink>
-> {
+export async function loadHomeTargetLinks(): Promise<Record<keyof typeof TARGETS, TargetLink>> {
   const categories = (await loadCategoryTree().catch(() => [])) as LinkableCategory[];
 
-  const shoes = findCategory(categories, TARGETS.shoes) || FALLBACK_LINKS.shoes;
-  const bags = findCategory(categories, TARGETS.bags) || FALLBACK_LINKS.bags;
-  const fragrance = findCategory(categories, TARGETS.fragrance) || FALLBACK_LINKS.fragrance;
-  const apparel = findCategory(categories, TARGETS.apparel) || FALLBACK_LINKS.apparel;
+  const ingredients = findCategory(categories, TARGETS.ingredients) || FALLBACK_LINKS.ingredients;
+  const tools = findCategory(categories, TARGETS.tools) || FALLBACK_LINKS.tools;
+  const molds = findCategory(categories, TARGETS.molds) || FALLBACK_LINKS.molds;
+  const decoration = findCategory(categories, TARGETS.decoration) || FALLBACK_LINKS.decoration;
 
   return {
-    shoes: { href: shoes, label: 'کفش' },
-    bags: { href: bags, label: 'کیف' },
-    fragrance: { href: fragrance, label: 'عطر' },
-    apparel: { href: apparel, label: 'پوشاک' },
-    sizeGuide: { href: shoes || FALLBACK_LINKS.sizeGuide, label: 'راهنمای سایز' },
+    ingredients: { href: ingredients, label: 'مواد اولیه' },
+    tools: { href: tools, label: 'ابزار قنادی' },
+    molds: { href: molds, label: 'قالب و پخت' },
+    decoration: { href: decoration, label: 'تزئین و بسته‌بندی' },
   };
 }

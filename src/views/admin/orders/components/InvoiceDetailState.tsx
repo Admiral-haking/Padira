@@ -1,4 +1,4 @@
-import { Alert, Container } from '@mui/material';
+import { Alert } from '@/components/ui/alert';
 import Splash from '@/components/splash';
 
 type Props = {
@@ -9,26 +9,26 @@ type Props = {
 
 export function InvoiceDetailState({ loading, error, notFound }: Props) {
   if (loading) {
-    return (
-      <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Splash />
-      </Container>
-    );
+    return <Splash />;
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Alert severity={notFound ? 'warning' : 'error'}>
-          {notFound ? 'سفارش مورد نظر یافت نشد.' : error}
-        </Alert>
-      </Container>
+      <Alert
+        className={
+          notFound
+            ? 'border-warning/30 bg-warning/5 text-warning-foreground'
+            : 'border-destructive/30 bg-destructive/5 text-destructive'
+        }
+      >
+        {notFound ? 'سفارش مورد نظر یافت نشد.' : error}
+      </Alert>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 6 }}>
-      <Alert severity="warning">سفارش مورد نظر یافت نشد.</Alert>
-    </Container>
+    <Alert className="border-warning/30 bg-warning/5 text-warning-foreground">
+      سفارش مورد نظر یافت نشد.
+    </Alert>
   );
 }

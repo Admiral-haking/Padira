@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Stack, TextField, Tooltip, Typography } from '@mui/material';
-import SyncRounded from '@mui/icons-material/SyncRounded';
+import { Stack, TextField, Typography } from '@mui/material';
 
 import StatusBadge from '@/components/admin/status-badge';
 import { faNumber } from '@/components/admin/admin-tokens';
@@ -30,7 +29,7 @@ export default function VariantInventoryEditor({
   onCommit,
 }: {
   variant: VariantResponse;
-  onCommit: (value: number, options?: { forceSync?: boolean }) => void;
+  onCommit: (value: number) => void;
 }) {
   const [belowReservation, setBelowReservation] = useState<string | null>(null);
   const [pendingQuantity, setPendingQuantity] = useState<number | null>(null);
@@ -41,13 +40,10 @@ export default function VariantInventoryEditor({
   const state = getSiteInventoryState({
     baseQuantity: base,
     availableQuantity: variant.inventory.quantity,
-    reservations: variant.inventory.reservations,
+    // External reservations belong to disabled integrations in Padira. Keep
+    // the active editor scoped to the site's own order ledger.
+    reservations: { site: variant.inventory.reservations?.site },
   });
-  const reservationDetails = [
-    state.reservations.site > 0 ? `سایت ${faNumber(state.reservations.site)}` : null,
-    state.reservations.digikala > 0 ? `دیجی‌کالا ${faNumber(state.reservations.digikala)}` : null,
-    state.reservations.basalaam > 0 ? `باسلام ${faNumber(state.reservations.basalaam)}` : null,
-  ].filter(Boolean);
   const sellableQuantity = state.expectedAvailableQuantity;
   const lowStockThreshold = Math.max(0, normalizeStock(variant.inventory.lowStockThreshold));
 
@@ -91,36 +87,17 @@ export default function VariantInventoryEditor({
           threshold={lowStockThreshold}
           unknown={!Number.isFinite(sellableQuantity)}
         />
-        <Tooltip title="ارسال دوبارهٔ همین موجودی به مارکت‌پلیس‌ها">
-          <Button
-            size="small"
-            variant="text"
-            startIcon={<SyncRounded fontSize="small" />}
-            onClick={() => onCommit(base, { forceSync: true })}
-            sx={{ minWidth: 0, px: 0.75 }}
-          >
-            ارسال مجدد
-          </Button>
-        </Tooltip>
         <StatusBadge
           tone="neutral"
-          label={`رزرو ${faNumber(state.reservedQuantity)}`}
-          title={reservationDetails.length ? reservationDetails.join('، ') : 'رزروی ثبت نشده است'}
+          label={`رزرو سایت ${faNumber(state.reservations.site)}`}
+          title={
+            state.reservations.site > 0 ? 'رزرو ثبت‌شده در سایت' : 'رزروی در سایت ثبت نشده است'
+          }
         />
         <StatusBadge
           tone={state.hasIssue ? 'critical' : 'success'}
           label={`باقی‌مانده ${faNumber(state.expectedAvailableQuantity)}`}
         />
-        {variant.holooStockLimit?.enabled ? (
-          <StatusBadge
-            tone="warning"
-            label={
-              variant.holooStockLimit.max !== undefined
-                ? `سقف ${faNumber(variant.holooStockLimit.max)}`
-                : 'سقف نامشخص'
-            }
-          />
-        ) : null}
       </Stack>
       <ReservationBreakdown reservations={state.reservations} />
       {state.hasIssue ? (

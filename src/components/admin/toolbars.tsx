@@ -1,22 +1,14 @@
 'use client';
 
-import { Box, Button, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
-import { ADMIN_GAP, adminCardSx, faNumber } from './admin-tokens';
-
-/**
- * The bar that appears once rows are selected.
- *
- * Products, variants and orders each had their own version. The variants one was
- * sticky (right — you select rows by scrolling a long table, and a toolbar that
- * scrolls away forces a trip back up), the other two were not. All three are
- * sticky now, and all three clear the admin header by the same offset.
- */
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { faNumber } from './admin-tokens';
+import { adminShadcnClasses } from './admin-shadcn-bridge';
 
 export interface AdminBulkBarProps {
   count: number;
-  /** Noun for the counter, e.g. "محصول" / "واریانت" / "سفارش". */
   noun: string;
   onClear: () => void;
   children: ReactNode;
@@ -25,48 +17,22 @@ export interface AdminBulkBarProps {
 export function AdminBulkBar({ count, noun, onClear, children }: AdminBulkBarProps) {
   if (count === 0) return null;
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      alignItems={{ xs: 'stretch', sm: 'center' }}
-      justifyContent="space-between"
-      sx={{
-        ...adminCardSx,
-        gap: 1,
-        p: 1.25,
-        position: 'sticky',
-        top: { xs: 0, md: 8 },
-        zIndex: 5,
-        // Opaque on purpose: a translucent fill lets the rows scrolling beneath
-        // the bar show through its own text.
-        bgcolor: 'background.paper',
-        borderColor: 'secondary.main',
-      }}
+    <div
+      className={cn(
+        adminShadcnClasses.card,
+        'sticky top-0 z-10 flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 md:top-2 sm:flex-row sm:items-center sm:justify-between',
+      )}
     >
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>
+      <p className="text-sm font-bold">
         {faNumber(count)} {noun} انتخاب شده
-      </Typography>
-      <Stack
-        direction="row"
-        flexWrap="wrap"
-        sx={{
-          gap: 1,
-          minWidth: 0,
-          flex: '1 1 520px',
-          justifyContent: { xs: 'stretch', sm: 'flex-end' },
-          '& .MuiButton-root': {
-            minHeight: 40,
-            maxWidth: '100%',
-            whiteSpace: { xs: 'normal', sm: 'nowrap' },
-            flex: { xs: '1 1 100%', sm: '0 1 auto' },
-          },
-        }}
-      >
+      </p>
+      <div className="flex min-w-0 flex-1 flex-wrap gap-2 sm:justify-end [&>button]:max-w-full [&>button]:sm:whitespace-nowrap">
         {children}
-        <Button size="small" color="inherit" onClick={onClear}>
+        <Button type="button" size="sm" variant="ghost" onClick={onClear}>
           لغو انتخاب
         </Button>
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }
 
@@ -76,20 +42,10 @@ export interface AdminFilterPanelProps {
   onClear?: () => void;
   applyLabel?: string;
   clearLabel?: string;
-  /** Extra controls beside apply/clear — refresh, live-sync, bulk copy. */
   extras?: ReactNode;
   activeCount?: number;
 }
 
-/**
- * A grid of filter fields with a single action row underneath.
- *
- * The tracking page laid nine filters out on a 12-column grid using
- * `md: 1.7` and `md: 1.6` sizes, so the last row never added up and the apply
- * button landed in a different place at every width. Here the fields flow in an
- * auto-fill grid with a 200px floor: the column count follows the width instead
- * of being asserted per field, and the actions always occupy their own row.
- */
 export function AdminFilterPanel({
   children,
   onApply,
@@ -100,55 +56,30 @@ export function AdminFilterPanel({
   activeCount,
 }: AdminFilterPanelProps) {
   return (
-    <Box sx={{ ...adminCardSx, p: { xs: 1.5, md: 2 }, minWidth: 0 }}>
-      <Stack sx={{ gap: ADMIN_GAP, minWidth: 0 }}>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: '1fr',
-              sm: 'repeat(auto-fill, minmax(200px, 1fr))',
-            },
-            gap: 1.25,
-            minWidth: 0,
-          }}
-        >
+    <div
+      data-ui="admin-filter-panel"
+      className={cn(adminShadcnClasses.card, 'min-w-0 rounded-xl border p-3 md:p-4')}
+    >
+      <div className="space-y-4">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
           {children}
-        </Box>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          sx={{
-            gap: 1,
-            pt: 1.5,
-            borderTop: '1px solid',
-            borderColor: 'divider',
-            flexWrap: 'wrap',
-          }}
-        >
-          {onApply ? (
-            <Button variant="contained" color="secondary" onClick={onApply}>
-              {applyLabel}
-            </Button>
-          ) : null}
+        </div>
+        <div className="flex flex-col flex-wrap gap-2 border-t pt-3 sm:flex-row sm:items-center">
+          {onApply ? <Button onClick={onApply}>{applyLabel}</Button> : null}
           {onClear ? (
-            <Button variant="outlined" color="inherit" onClick={onClear}>
+            <Button variant="outline" onClick={onClear}>
               {clearLabel}
             </Button>
           ) : null}
           {activeCount ? (
-            <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>
+            <span className="self-center text-xs text-muted-foreground">
               {faNumber(activeCount)} فیلتر فعال
-            </Typography>
+            </span>
           ) : null}
-          <Box sx={{ flex: 1 }} />
-          {extras ? (
-            <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
-              {extras}
-            </Stack>
-          ) : null}
-        </Stack>
-      </Stack>
-    </Box>
+          <div className="flex-1" />
+          {extras ? <div className="flex flex-wrap gap-2">{extras}</div> : null}
+        </div>
+      </div>
+    </div>
   );
 }

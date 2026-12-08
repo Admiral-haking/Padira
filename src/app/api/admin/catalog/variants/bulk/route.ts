@@ -50,6 +50,7 @@ import {
   explainOperationError,
   operationResultState,
 } from '@/services/observability/operation-error';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 
 export const runtime = 'nodejs';
 
@@ -67,21 +68,7 @@ export async function GET(req: NextRequest) {
     { title: 1, variants: 1 },
   ).lean();
   const esc = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
-  const rows: string[][] = [
-    [
-      'شناسه',
-      'کالا',
-      'SKU',
-      'بارکد',
-      'قیمت',
-      'تخفیف',
-      'موجودی',
-      'فعال',
-      'دیجی‌کالا',
-      'اسنپ‌شاپ',
-      'باسلام',
-    ],
-  ];
+  const rows: string[][] = [['شناسه', 'کالا', 'SKU', 'بارکد', 'قیمت', 'تخفیف', 'موجودی', 'فعال']];
   for (const product of products)
     for (const variant of product.variants ?? [])
       if (ids.includes(String(variant._id))) {
@@ -94,9 +81,6 @@ export async function GET(req: NextRequest) {
           String(variant.offer?.amount ?? ''),
           String(variant.inventory?.quantity ?? ''),
           variant.active === false ? 'غیرفعال' : 'فعال',
-          '',
-          '',
-          '',
         ]);
       }
   if (req.nextUrl.searchParams.get('format') === 'xlsx') {
@@ -180,7 +164,7 @@ const bodySchema = z.object({
       roundTo: optionalNumber(z.number().int().positive()),
     })
     .optional(),
-  sync: z.boolean().optional().default(true),
+  sync: z.boolean().optional().default(false),
   vendorTargets: z.record(z.string(), z.array(z.string().trim().min(1))).optional(),
   siteTargets: z.array(siteTargetSchema).optional(),
   dryRun: z.boolean().optional().default(false),
@@ -687,6 +671,20 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     vendorTargets,
     siteTargets,
   } = parsed.data;
+  const requestedExternalTargets = [
+    ...(activeTargets ?? []),
+    ...(price?.targets ?? []),
+    ...(discount?.targets ?? []),
+  ].some((target) => target !== 'site');
+  const requestedExternalVendorScope = Object.keys(vendorTargets ?? {}).some((target) =>
+    ['dgk', 'snp', 'bsl'].includes(target),
+  );
+  if (
+    PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED &&
+    (sync || requestedExternalTargets || requestedExternalVendorScope)
+  ) {
+    return jsonError(409, padiraCatalogSyncMessage());
+  }
   // A repeated id must never receive the same stock, price, or discount twice
   // in one request. The UI already uses a Set, but the API must enforce this
   // invariant for direct callers and retries too.

@@ -3,32 +3,9 @@
 import { useMemo, useState } from 'react';
 import useRequestCache, { mutate } from '@/hooks/use-request-cache';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  CardHeader,
-  CircularProgress,
-  Container,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
 import { useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { toast } from 'sonner';
 import { useRouter, useSearchParams } from 'next/navigation';
-import OfferBulkDialog from '@/components/admin/products/OfferBulkDialog';
-import { Form, Field } from '@/components/hook-form';
-import AuditHistory from '@/components/admin/audit-history';
-import AttributeFields from './components/attribute-fields';
-import AIProductChatDialog from './components/llm-text';
-import Splash from '@/components/splash';
-import Orderly from '@/components/orderly';
-import VariantFull from './components/variant-full';
-import VariantWizard from './components/wizard';
 import {
   type AttributeRecord,
   type ProductTypeOption,

@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Box, Button, Chip, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Divider, Stack, Typography } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
+import { Badge } from '@/components/ui/badge';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Drawer, DrawerClose, DrawerContent, DrawerOverlay } from '@/components/ui/drawer';
 
 import type { StoreViewSearchParams } from '..';
 import type { StoreFilterAttribute } from '../data';
@@ -78,156 +81,116 @@ export default function StoreFilters({ attributes, searchParams }: Props) {
 
   return (
     <>
-      <Button
-        variant="outlined"
-        color="inherit"
-        startIcon={<TuneRoundedIcon />}
+      <ShadcnButton
+        variant="outline"
+        className="min-h-11 rounded-lg border-input px-3 font-semibold text-foreground hover:bg-muted"
         onClick={() => setOpen(true)}
-        sx={{
-          minHeight: 44,
-          borderRadius: 1.25,
-          borderColor: 'divider',
-          color: 'text.primary',
-          fontWeight: 600,
-          fontSize: 14,
-          px: 1.5,
-          whiteSpace: 'nowrap',
-        }}
       >
+        <TuneRoundedIcon className="size-4" />
         فیلترها
         {totalAppliedCount > 0 ? (
-          <Chip
-            label={totalAppliedCount.toLocaleString('fa-IR')}
-            size="small"
-            color="secondary"
-            sx={{ ml: 0, marginInlineStart: 0.75, height: 20, fontWeight: 800 }}
-          />
+          <Badge variant="secondary" className="min-h-5 rounded-full px-1.5 font-bold">
+            {totalAppliedCount.toLocaleString('fa-IR')}
+          </Badge>
         ) : null}
-      </Button>
+      </ShadcnButton>
 
-      <Drawer
-        anchor="bottom"
-        open={open}
-        onClose={() => setOpen(false)}
-        slotProps={{
-          backdrop: {
-            sx: {
-              bgcolor: 'rgba(16,16,16,.28)',
-            },
-          },
-          paper: {
-            sx: {
-              height: 'min(76dvh, 600px)',
-              width: 'min(calc(100vw - 24px), 520px)',
-              maxWidth: 'calc(100vw - 24px)',
-              mx: 'auto',
-              mb: 'calc(12px + env(safe-area-inset-bottom))',
-              borderRadius: 1,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
-              backgroundImage: 'none',
-              boxShadow: 'none',
-              overflow: 'hidden',
-            },
-          },
-        }}
-      >
-        <Stack sx={{ height: '100%' }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ minHeight: 48, px: { xs: 1.5, sm: 2 }, py: 0.5 }}
-          >
-            <Typography component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
-              فیلترها
-            </Typography>
-            <IconButton onClick={() => setOpen(false)} aria-label="بستن فیلترها">
-              <CloseRoundedIcon />
-            </IconButton>
-          </Stack>
-
-          <Divider />
-
-          <Box sx={{ flex: '1 1 auto', overflowY: 'auto', px: { xs: 1.5, sm: 2 } }}>
-            <StorePriceFilter
-              min={draftPrice.min}
-              max={draftPrice.max}
-              onSale={draftPrice.onSale}
-              onApply={(updates) =>
-                setDraftPrice((current) => ({
-                  min:
-                    PRICE_MIN_PARAM in updates
-                      ? updates[PRICE_MIN_PARAM]
-                        ? Number(updates[PRICE_MIN_PARAM])
-                        : undefined
-                      : current.min,
-                  max:
-                    PRICE_MAX_PARAM in updates
-                      ? updates[PRICE_MAX_PARAM]
-                        ? Number(updates[PRICE_MAX_PARAM])
-                        : undefined
-                      : current.max,
-                  onSale:
-                    ON_SALE_PARAM in updates ? updates[ON_SALE_PARAM] === '1' : current.onSale,
-                }))
-              }
-            />
-            {attributes.length === 0 ? (
-              <Typography sx={{ fontSize: 13.5, color: 'text.secondary', py: 3 }}>
-                فیلتری برای این دسته‌بندی در دسترس نیست.
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerOverlay className="bg-foreground/30" />
+        <DrawerContent className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] top-auto z-50 mx-auto h-[min(76dvh,600px)] max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),520px)] max-w-[calc(100vw-24px)] translate-y-0 overflow-hidden rounded-xl border bg-card p-0 text-card-foreground shadow-lg outline-none">
+          <Stack sx={{ height: '100%' }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              sx={{ minHeight: 48, px: { xs: 1.5, sm: 2 }, py: 0.5 }}
+            >
+              <Typography component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
+                فیلترها
               </Typography>
-            ) : (
-              attributes.map((attribute) => (
-                <StoreFilterGroup
-                  key={attribute.key}
-                  attribute={attribute}
-                  selected={draft}
-                  onToggle={(key, value) =>
-                    setDraft((current) => toggleAttributeValue(current, key, value))
-                  }
-                />
-              ))
-            )}
-          </Box>
+              <DrawerClose asChild>
+                <ShadcnButton
+                  variant="outline"
+                  size="icon"
+                  aria-label="بستن فیلترها"
+                  className="h-11 w-11 rounded-lg border-input bg-background text-foreground hover:bg-muted"
+                >
+                  <CloseRoundedIcon />
+                </ShadcnButton>
+              </DrawerClose>
+            </Stack>
 
-          <Divider />
+            <Divider />
 
-          <Stack
-            direction="row"
-            gap={0.75}
-            sx={{ p: { xs: 1.25, sm: 1.5 }, bgcolor: 'background.paper' }}
-          >
-            <Button
-              fullWidth
-              variant="contained"
-              color="secondary"
-              onClick={handleApply}
-              sx={{ minHeight: 48, borderRadius: 1, fontWeight: 600, boxShadow: 'none' }}
+            <Box sx={{ flex: '1 1 auto', overflowY: 'auto', px: { xs: 1.5, sm: 2 } }}>
+              <StorePriceFilter
+                min={draftPrice.min}
+                max={draftPrice.max}
+                onSale={draftPrice.onSale}
+                onApply={(updates) =>
+                  setDraftPrice((current) => ({
+                    min:
+                      PRICE_MIN_PARAM in updates
+                        ? updates[PRICE_MIN_PARAM]
+                          ? Number(updates[PRICE_MIN_PARAM])
+                          : undefined
+                        : current.min,
+                    max:
+                      PRICE_MAX_PARAM in updates
+                        ? updates[PRICE_MAX_PARAM]
+                          ? Number(updates[PRICE_MAX_PARAM])
+                          : undefined
+                        : current.max,
+                    onSale:
+                      ON_SALE_PARAM in updates ? updates[ON_SALE_PARAM] === '1' : current.onSale,
+                  }))
+                }
+              />
+              {attributes.length === 0 ? (
+                <Typography sx={{ fontSize: 13.5, color: 'text.secondary', py: 3 }}>
+                  فیلتری برای این دسته‌بندی در دسترس نیست.
+                </Typography>
+              ) : (
+                attributes.map((attribute) => (
+                  <StoreFilterGroup
+                    key={attribute.key}
+                    attribute={attribute}
+                    selected={draft}
+                    onToggle={(key, value) =>
+                      setDraft((current) => toggleAttributeValue(current, key, value))
+                    }
+                  />
+                ))
+              )}
+            </Box>
+
+            <Divider />
+
+            <Stack
+              direction="row"
+              gap={0.75}
+              sx={{ p: { xs: 1.25, sm: 1.5 }, bgcolor: 'background.paper' }}
             >
-              {draftCount > 0
-                ? `نمایش نتایج با ${draftCount.toLocaleString('fa-IR')} فیلتر`
-                : 'نمایش همه نتایج'}
-            </Button>
-            <Button
-              variant="outlined"
-              color="inherit"
-              onClick={handleClear}
-              disabled={totalAppliedCount === 0 && draftCount === 0}
-              sx={{
-                minHeight: 48,
-                borderRadius: 1,
-                borderColor: 'divider',
-                fontWeight: 700,
-                flexShrink: 0,
-                px: 2,
-              }}
-            >
-              پاک کردن
-            </Button>
+              <ShadcnButton
+                variant="default"
+                onClick={handleApply}
+                className="min-h-12 flex-1 rounded-lg font-semibold shadow-none"
+              >
+                {draftCount > 0
+                  ? `نمایش نتایج با ${draftCount.toLocaleString('fa-IR')} فیلتر`
+                  : 'نمایش همه نتایج'}
+              </ShadcnButton>
+              <ShadcnButton
+                variant="outline"
+                onClick={handleClear}
+                disabled={totalAppliedCount === 0 && draftCount === 0}
+                className="min-h-12 shrink-0 rounded-lg border-input px-4 font-bold"
+              >
+                پاک کردن
+              </ShadcnButton>
+            </Stack>
           </Stack>
-        </Stack>
+        </DrawerContent>
       </Drawer>
     </>
   );

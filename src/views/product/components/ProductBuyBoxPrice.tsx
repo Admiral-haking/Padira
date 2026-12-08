@@ -1,4 +1,5 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
 
 import CurrencyMark from '@/components/product/currency-mark';
 import type { ProductVariantDetail } from '../data';
@@ -44,21 +45,9 @@ export default function ProductBuyBoxPrice({
     <Stack spacing={0.4} sx={{ opacity: inStock ? 1 : 0.6 }}>
       {hasDiscount ? (
         <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-          <Box
-            sx={{
-              px: 0.75,
-              py: '1px',
-              borderRadius: '12px',
-              bgcolor: '#101010',
-              color: '#fff',
-              fontSize: { xs: 10, md: 12 },
-              fontWeight: 600,
-              lineHeight: 1.7,
-              flexShrink: 0,
-            }}
-          >
+          <Badge className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-semibold text-background md:text-xs">
             ٪{variant.discountPercent?.toLocaleString('fa-IR')}
-          </Box>
+          </Badge>
           <Typography variant="priceStrike" color="text.secondary" sx={{ fontSize: 13 }}>
             {FORMATTER.format(Math.max(0, Math.floor(variant.unitPrice)))}
           </Typography>

@@ -73,13 +73,13 @@ describe('cart and checkout focus', () => {
     expect(carrierSelect).toContain('aria-label="روش ارسال"');
     expect(carrierSelect).toContain('روش انتخاب‌شده برای ارسال');
     expect(carrierSelect).toContain('فقط هزینه ارسال را هنگام تحویل می‌پردازید.');
-    expect(carrierSelect).toContain('minHeight: 52');
+    expect(carrierSelect).toContain('min-h-[52px]');
 
     expect(cartLineItem).toContain('width: { xs: 72, sm: 74 }');
     expect(cartLineItem).toContain('height: { xs: 72, sm: 74 }');
-    expect(cartLineItem).toContain('width: { xs: 44, sm: 34 }');
-    expect(cartLineItem).toContain('height: { xs: 44, sm: 34 }');
-    expect(cartLineItem).toContain('width: { xs: 54, sm: 56 }');
+    expect(cartLineItem).toContain('sm:w-[34px]');
+    expect(cartLineItem).toContain('sm:h-[34px]');
+    expect(cartLineItem).toContain('w-[54px]');
     expect(cartLineItem).toContain('فروش وزنی');
 
     expect(offerInput).toContain('placeholder="مثلاً OFF10"');
@@ -87,7 +87,8 @@ describe('cart and checkout focus', () => {
     expect(offerInput).toContain('کد فعلی روی این سفارش اعمال شده است.');
     expect(offerInput).toContain('rejectedCodeRef');
     expect(offerInput).toContain("window.localStorage.removeItem('offerX')");
-    expect(offerInput).toContain("inputProps={{ dir: 'ltr', maxLength: 40 }}");
+    expect(offerInput).toContain('dir="ltr"');
+    expect(offerInput).toContain('maxLength={40}');
 
     expect(offerStatus).toContain('از مبلغ سفارش کم شد.');
     expect(offerStatus).toContain('هزینه ارسال رایگان شد.');

@@ -1,4 +1,3 @@
-import { Container } from '@mui/material';
 import CategoriesAdminView from '@/views/admin/catalog/categories';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -20,9 +19,5 @@ export async function generateMetadata() {
 export default async function Page({ searchParams }: { searchParams?: Promise<SearchParams> }) {
   const q = resolveQueryParam((await searchParams)?.q);
 
-  return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
-      <CategoriesAdminView q={q} />
-    </Container>
-  );
+  return <CategoriesAdminView q={q} />;
 }

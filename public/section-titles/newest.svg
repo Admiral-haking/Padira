@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260"><g font-family="Noto Sans Arabic, sans-serif" text-anchor="middle"><path d="M85 150c65-90 95 45 160-25s92-60 140 10" fill="none" stroke="#18b98a" stroke-width="9" stroke-linecap="round"/><circle cx="755" cy="73" r="29" fill="#ff684f"/><path d="M755 35v-25m0 112V97m-38-32h-25m126 0h-25" stroke="#18b98a" stroke-width="7" stroke-linecap="round"/><text x="450" y="130" font-size="76" font-weight="800" fill="#07352c" stroke="#fff" stroke-width="7" paint-order="stroke">تازه‌رسیده‌ها</text><text x="450" y="198" font-size="28" fill="#ff684f">استایل‌های جدید این هفته</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" role="img" aria-labelledby="title desc">
+  <title id="title">تازه‌رسیده‌های کارگاه</title>
+  <desc id="desc">محصولات تازه‌رسیده لوازم قنادی</desc>
+  <g font-family="Peyda, Noto Sans Arabic, sans-serif" direction="rtl" text-anchor="middle">
+    <path d="M85 150c65-90 95 45 160-25s92-60 140 10" fill="none" stroke="#8FA477" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="755" cy="73" r="29" fill="#A93643"/>
+    <path d="M755 35v-25m0 112V97m-38-32h-25m126 0h-25" stroke="#E5B94F" stroke-width="7" stroke-linecap="round"/>
+    <text x="450" y="130" font-size="76" font-weight="800" fill="#2C1A16" stroke="#FFF8EC" stroke-width="7" paint-order="stroke">تازه‌رسیده‌ها</text>
+    <text x="450" y="198" font-size="28" fill="#A93643">انتخاب‌های تازه برای کارگاه قنادی</text>
+  </g>
+</svg>

@@ -1,6 +1,4 @@
 import { Fragment } from 'react';
-import { Grid, MenuItem, Typography } from '@mui/material';
-
 import type { AttributeDef } from '@/business/model-access/catalog/ProductType';
 import { Field } from '@/components/hook-form';
 
@@ -20,11 +18,13 @@ export default function AttributeFields({
   disabled,
 }: AttributeFieldsProps) {
   if (!attributes.length) {
-    return <Typography color="text.secondary">ویژگی فعالی برای این بخش تعریف نشده است.</Typography>;
+    return (
+      <p className="text-sm text-muted-foreground">ویژگی فعالی برای این بخش تعریف نشده است.</p>
+    );
   }
 
   return (
-    <Grid container spacing={2}>
+    <div className="grid gap-4 md:grid-cols-2">
       {attributes.map((attr) => {
         const name = `${namePrefix}.${attr.key}`;
         const label = requiredLabel(attr.label, attr.required);
@@ -32,7 +32,7 @@ export default function AttributeFields({
         switch (attr.kind) {
           case 'text':
             return (
-              <Grid key={attr.key} size={{ xs: 12, md: 6 }}>
+              <div key={attr.key}>
                 <Field.Text
                   name={name}
                   label={label}
@@ -40,11 +40,11 @@ export default function AttributeFields({
                   fullWidth
                   required={attr.required}
                 />
-              </Grid>
+              </div>
             );
           case 'number':
             return (
-              <Grid key={attr.key} size={{ xs: 12, md: 6 }}>
+              <div key={attr.key}>
                 <Field.Text
                   name={name}
                   label={label}
@@ -53,36 +53,37 @@ export default function AttributeFields({
                   fullWidth
                   required={attr.required}
                 />
-              </Grid>
+              </div>
             );
           case 'boolean':
             return (
-              <Grid key={attr.key} size={{ xs: 12, md: 6 }}>
+              <div key={attr.key}>
                 <Field.Switch name={name} label={label} disabled={disabled} />
-              </Grid>
+              </div>
             );
           case 'enum':
             return (
-              <Grid key={attr.key} size={{ xs: 12, md: 6 }}>
+              <div key={attr.key}>
                 <Field.Select
                   name={name}
                   label={label}
                   disabled={disabled}
                   required={attr.required}
                   fullWidth
+                  native
                 >
-                  <MenuItem value="">انتخاب کنید</MenuItem>
+                  <option value="">انتخاب کنید</option>
                   {(attr.enumValues ?? []).map((option) => (
-                    <MenuItem key={option} value={option}>
+                    <option key={option} value={option}>
                       {option}
-                    </MenuItem>
+                    </option>
                   ))}
                 </Field.Select>
-              </Grid>
+              </div>
             );
           case 'multi-enum':
             return (
-              <Grid key={attr.key} size={{ xs: 12, md: 6 }}>
+              <div key={attr.key}>
                 <Field.MultiSelect
                   name={name}
                   label={label}
@@ -92,11 +93,11 @@ export default function AttributeFields({
                   chip
                   disabled={disabled}
                 />
-              </Grid>
+              </div>
             );
           case 'json':
             return (
-              <Grid key={attr.key} size={{ xs: 12 }}>
+              <div key={attr.key} className="md:col-span-2">
                 <Field.Text
                   name={name}
                   label={label}
@@ -106,39 +107,38 @@ export default function AttributeFields({
                   minRows={4}
                   helperText="مقدار JSON را به صورت قالب معتبر وارد کنید"
                 />
-              </Grid>
+              </div>
             );
           case 'color':
             return (
-              <Grid key={attr.key} size={{ xs: 12, md: 6 }}>
+              <div key={attr.key}>
                 <Field.Select
                   name={name}
                   label={label}
                   disabled={disabled}
                   required={attr.required}
                   fullWidth
+                  native
                 >
-                  <MenuItem value="">انتخاب کنید</MenuItem>
+                  <option value="">انتخاب کنید</option>
                   {(attr.values ?? []).map((color) => (
-                    <MenuItem key={color.key} value={color.key}>
+                    <option key={color.key} value={color.key}>
                       {color.name}
-                    </MenuItem>
+                    </option>
                   ))}
                 </Field.Select>
-              </Grid>
+              </div>
             );
           default:
             return (
               <Fragment key={attr.key}>
-                <Grid size={{ xs: 12 }}>
-                  <Typography color="text.secondary">
-                    ویژگی {attr.label} پشتیبانی نمی‌شود.
-                  </Typography>
-                </Grid>
+                <div className="md:col-span-2 text-sm text-muted-foreground">
+                  <p>ویژگی {attr.label} پشتیبانی نمی‌شود.</p>
+                </div>
               </Fragment>
             );
         }
       })}
-    </Grid>
+    </div>
   );
 }

@@ -58,7 +58,7 @@ type LeanProduct = {
   bundleProductIds?: Types.ObjectId[];
 };
 
-const PRICE_FALLBACK_IMAGE = '/sample.jpg';
+const PRICE_FALLBACK_IMAGE = '/posters/padira-category-tools.svg';
 
 function isOfferActive(offer: LeanOffer | null | undefined, now: Date): boolean {
   if (!offer) return false;

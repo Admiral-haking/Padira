@@ -9,6 +9,7 @@ import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { clearCheckoutSession } from '@/components/cart/checkout-session';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
 function formatPublicPaymentCode(value?: string): string | undefined {
   if (!value) return undefined;
@@ -96,7 +97,7 @@ export default function PaymentVerificationView({
             {status && (
               <Box
                 component="img"
-                src="/generated-store-assets/order-success.png"
+                src={PADIRA_FALLBACK_ASSETS.materials}
                 alt=""
                 aria-hidden="true"
                 sx={{ width: 180, maxWidth: '70%', borderRadius: 1 }}

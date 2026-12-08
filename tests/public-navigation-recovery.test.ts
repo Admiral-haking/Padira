@@ -10,7 +10,7 @@ describe('public navigation recovery paths', () => {
     ]);
 
     expect(outlet).toContain('href="/store"');
-    expect(outlet).toContain('مشاهده همه کالاها');
+    expect(outlet).toContain('مشاهده همه محصولات');
 
     expect(search).not.toContain("window.scrollTo({ top: 0, behavior: 'smooth' })");
     expect(search).toContain('id="search-results-start"');

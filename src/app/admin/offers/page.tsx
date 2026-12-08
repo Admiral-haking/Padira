@@ -1,4 +1,3 @@
-import { Container } from '@mui/material';
 import OffersAdminView from '@/views/admin/offers';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -21,9 +20,5 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Se
   const resolvedSearchParams = await searchParams;
   const q = resolveQueryParam(resolvedSearchParams?.q);
 
-  return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
-      <OffersAdminView q={q} />
-    </Container>
-  );
+  return <OffersAdminView q={q} />;
 }

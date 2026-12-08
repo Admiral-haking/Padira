@@ -1,6 +1,7 @@
 import TabbedProductSection from './tabbed-product-section';
 import type { ProductTab } from './tabbed-product-section.client';
 import { loadNewest } from './loaders';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 /**
  * Two full rows at the widest breakpoint (4 per row). The loader returns 12,
@@ -16,8 +17,8 @@ export default async function NewestProducts({ tabs }: { tabs: ProductTab[] }) {
   return (
     <TabbedProductSection
       id="home-newest"
-      title="جدیدترین محصولات"
-      titleImageSrc="/section-titles/newest.svg"
+      title={PADIRA_DEMO_COPY.sections.newest}
+      titleImageSrc="/section-titles/padira-newest.svg"
       href="/store?sort=newest"
       products={products}
       tabs={tabs}

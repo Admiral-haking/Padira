@@ -22,6 +22,9 @@ import {
   validateBulkDiscount,
 } from './variants-bulk-payload';
 import { buildVariantExportUrl } from './variant-export';
+import { PADIRA_CATALOG_TARGETS } from '@/config/padira';
+
+const PADIRA_SITE_ONLY_TARGETS = [...PADIRA_CATALOG_TARGETS];
 
 export function useVariantsViewController({ onSelect, search }: Props) {
   const {
@@ -227,7 +230,6 @@ export function useVariantsViewController({ onSelect, search }: Props) {
     sync,
     setVariants,
     handleLoadInventory,
-    resyncSelectedVariants,
   });
 
   async function previewBulkEdit() {
@@ -237,16 +239,14 @@ export function useVariantsViewController({ onSelect, search }: Props) {
     const normalizedBulkEnd = normalizeDateInput(bulkDiscountEndsAt);
     const payload: Record<string, unknown> = {
       ids,
-      sync,
+      sync: false,
       dryRun: true,
-      vendorTargets: bulkVendorTargets,
+      vendorTargets: {},
       siteTargets: bulkSiteTargets,
     };
     if (bulkEditActive !== 'none') {
       payload.active = bulkEditActive === 'activate';
-      payload.activeTargets = bulkEditTargets.filter((t) =>
-        ['site', 'dgk', 'snp', 'bsl'].includes(t),
-      );
+      payload.activeTargets = [...PADIRA_SITE_ONLY_TARGETS];
     }
     if (bulkEditQuantity.trim()) {
       const quantity = parseLocalizedNumber(bulkEditQuantity, NaN);
@@ -267,7 +267,7 @@ export function useVariantsViewController({ onSelect, search }: Props) {
       const value = parseLocalizedNumber(bulkEditPriceValue, NaN);
       if (!Number.isFinite(value) || value <= 0) return toast.error('مقدار قیمت معتبر نیست');
       payload.price = buildBulkPrice({
-        targets: bulkEditTargets,
+        targets: [...PADIRA_SITE_ONLY_TARGETS],
         mode: bulkEditPriceMode,
         value,
         roundTo: parseLocalizedNumber(bulkEditPriceRound, 1000) || 1000,
@@ -282,16 +282,8 @@ export function useVariantsViewController({ onSelect, search }: Props) {
       ) {
         return toast.error('درصد تخفیف باید بین صفر و صد باشد');
       }
-      if (percent === 0 && bulkEditTargets.some((target) => target !== 'site')) {
-        return toast.error(
-          'پاک‌کردن تخفیف فقط برای سایت انجام می‌شود؛ مقصد مارکت‌پلیس را جدا کنید',
-        );
-      }
-      if (bulkEditTargets.includes('dgk') && (!normalizedBulkStart || !normalizedBulkEnd)) {
-        return toast.error('برای پیش‌نمایش تخفیف دیجی‌کالا، تاریخ شروع و پایان را انتخاب کنید');
-      }
       payload.discount = buildBulkDiscount({
-        targets: bulkEditTargets,
+        targets: [...PADIRA_SITE_ONLY_TARGETS],
         ...(bulkDiscountPercent.trim() ? { percent } : {}),
         ...(bulkDiscountFinalPrice.trim() ? { finalPrice } : {}),
         ...(bulkDiscountRoundTo.trim()
@@ -336,14 +328,6 @@ export function useVariantsViewController({ onSelect, search }: Props) {
     setBulkApplyReport(null);
     const normalizedBulkStart = normalizeDateInput(bulkDiscountStartsAt);
     const normalizedBulkEnd = normalizeDateInput(bulkDiscountEndsAt);
-    if (
-      (bulkDiscountPercent.trim() || bulkDiscountFinalPrice.trim()) &&
-      bulkEditTargets.includes('dgk') &&
-      (!normalizedBulkStart || !normalizedBulkEnd)
-    ) {
-      toast.error('برای تخفیف دیجی‌کالا، تاریخ شروع و پایان را انتخاب کنید');
-      return;
-    }
     if (!bulkEditPreview.length) {
       toast.error('ابتدا پیش‌نمایش تغییرات را بررسی کنید');
       return;
@@ -366,22 +350,13 @@ export function useVariantsViewController({ onSelect, search }: Props) {
 
     const payload: Record<string, unknown> = {
       ids,
-      sync,
-      vendorTargets: bulkVendorTargets,
+      sync: false,
+      vendorTargets: {},
       siteTargets: bulkSiteTargets,
     };
     if (hasActive) {
       payload.active = bulkEditActive === 'activate';
-      // Digikala has an activation endpoint; Snapp/Basalam use stock zero or
-      // the reservation-aware safe ceiling to represent sellability.
-      const activeTargets = bulkEditTargets.filter((t) =>
-        ['site', 'dgk', 'snp', 'bsl'].includes(t),
-      );
-      if (!activeTargets.length) {
-        toast.error('حداقل یک مقصد برای تغییر وضعیت انتخاب کنید');
-        return;
-      }
-      payload.activeTargets = activeTargets;
+      payload.activeTargets = [...PADIRA_SITE_ONLY_TARGETS];
     }
     if (quantityValue) {
       const parsed = parseLocalizedNumber(quantityValue, NaN);
@@ -433,16 +408,12 @@ export function useVariantsViewController({ onSelect, search }: Props) {
         toast.error('درصد تخفیف باید بین صفر و صد باشد');
         return;
       }
-      if (percent === 0 && bulkEditTargets.some((target) => target !== 'site')) {
-        toast.error('پاک‌کردن تخفیف فقط برای سایت انجام می‌شود؛ مقصد مارکت‌پلیس را جدا کنید');
-        return;
-      }
       if (bulkDiscountFinalPrice.trim() && (!Number.isFinite(finalPrice) || finalPrice <= 0)) {
         toast.error('قیمت نهایی تخفیف معتبر نیست');
         return;
       }
       payload.discount = buildBulkDiscount({
-        targets: bulkEditTargets,
+        targets: [...PADIRA_SITE_ONLY_TARGETS],
         ...(bulkDiscountPercent.trim() ? { percent } : {}),
         ...(bulkDiscountFinalPrice.trim() ? { finalPrice } : {}),
         ...(bulkDiscountRoundTo.trim()
@@ -454,9 +425,9 @@ export function useVariantsViewController({ onSelect, search }: Props) {
       });
     }
 
-    // Attribute edits and marketplace edits need the synchronous per-item
-    // result. Do not send them through the legacy stock-only queue, otherwise a
-    // large selection would silently omit the requested attribute change.
+    // Attribute edits need the synchronous per-item result. Do not send them
+    // through the legacy stock-only queue, otherwise a large selection would
+    // silently omit the requested attribute change.
     if (ids.length > 20 && !payload.price && !payload.discount && !payload.attributePatch) {
       setBulkBusy(true);
       try {
@@ -468,7 +439,7 @@ export function useVariantsViewController({ onSelect, search }: Props) {
               ? { quantity: payload.quantity, stockChangeReason: payload.stockChangeReason }
               : {}),
           },
-          sync,
+          sync: false,
         });
         const jobId = String((queued as any)?.job?._id ?? '');
         setBulkJob({ id: jobId, status: 'queued' });
@@ -514,8 +485,8 @@ export function useVariantsViewController({ onSelect, search }: Props) {
         setBulkEditOpen(false);
         resetBulkEditForm();
       }
-      // The edit can touch price/stock/status and marketplace rows at once —
-      // refetch the page instead of duplicating all that update logic locally.
+      // The edit can touch price/stock/status at once — refetch the page instead
+      // of duplicating all that update logic locally.
       handleLoadInventory();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'خطا در ویرایش گروهی');
@@ -538,7 +509,7 @@ export function useVariantsViewController({ onSelect, search }: Props) {
       return;
     }
     const discountError = validateBulkDiscount({
-      targets: bulkDiscountTargets,
+      targets: [...PADIRA_SITE_ONLY_TARGETS],
       ...(bulkDiscountPercent.trim() ? { percent } : {}),
       ...(bulkDiscountFinalPrice.trim() ? { finalPrice } : {}),
       startsAt: normalizedBulkStart,
@@ -557,11 +528,11 @@ export function useVariantsViewController({ onSelect, search }: Props) {
     try {
       const payload = {
         ids,
-        sync,
-        vendorTargets: bulkVendorTargets,
+        sync: false,
+        vendorTargets: {},
         siteTargets: bulkSiteTargets,
         discount: buildBulkDiscount({
-          targets: bulkDiscountTargets,
+          targets: [...PADIRA_SITE_ONLY_TARGETS],
           ...(bulkDiscountFinalPrice.trim() ? { finalPrice: Math.max(0, finalPrice || 0) } : {}),
           ...(bulkDiscountPercent.trim() ? { percent: Math.max(0, percent || 0) } : {}),
           ...(bulkDiscountRoundTo.trim()
@@ -583,8 +554,8 @@ export function useVariantsViewController({ onSelect, search }: Props) {
       const fail = failed.length;
       setBulkApplyReport({ succeeded: ok, partial, failed });
 
-      // The server writes sitePrices[].offer and may also update marketplace
-      // rows. Reload the authoritative response instead of patching the shared
+      // The server writes sitePrices[].offer. Reload the authoritative response
+      // instead of patching the shared
       // `price.amount` field locally, which made a successful site discount look
       // unchanged in the table.
       await handleLoadInventory();

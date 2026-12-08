@@ -10,6 +10,7 @@ import type { RawSearchParams } from './search-params';
 import type { StoreCategoryContext } from '../data';
 import { storeCardSx } from '../store-tokens';
 import StoreSubcategoryRow from './StoreSubcategoryRow';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
 function serializeSearchParams(
   searchParams: RawSearchParams,
@@ -95,7 +96,7 @@ export default async function StoreProductGrid({
           >
             <Box
               component="img"
-              src="/generated-store-assets/unavailable-product.png"
+              src={PADIRA_FALLBACK_ASSETS.tools}
               alt=""
               aria-hidden="true"
               sx={{ width: 170, maxWidth: '65%' }}

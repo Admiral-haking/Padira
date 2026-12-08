@@ -1,100 +1,62 @@
 'use client';
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import useRequestCache from '@/hooks/use-request-cache';
+
 import Link from 'next/link';
-import { useReactToPrint } from 'react-to-print';
 import {
-  Alert,
-  Button,
-  Box,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Stack,
-  Tooltip,
-  Typography,
-  CardHeader,
-} from '@mui/material';
-import ReplyRoundedIcon from '@mui/icons-material/ReplyRounded';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
-import PaymentsRoundedIcon from '@mui/icons-material/PaymentsRounded';
-import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
-import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
-import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
-import PercentRoundedIcon from '@mui/icons-material/PercentRounded';
-import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
-import InvoiceLinesTable, { type InvoiceLineView } from './components/InvoiceLinesTable';
+  ArrowRight,
+  Clock3,
+  Copy,
+  CreditCard,
+  MapPin,
+  Percent,
+  Pencil,
+  Phone,
+  Printer,
+  User,
+  Truck,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import CopyableOrderValue, { copyOrderValue } from '@/components/admin/copyable-order-value';
+import AuditHistory from '@/components/admin/audit-history';
+import ReceiptToPrint from './components/ReceiptToPrint';
+import TapinShipmentCard from './components/TapinShipmentCard';
+import EditOrderDetailsDialog from './components/EditOrderDetailsDialog';
+import InvoicePaymentCard from './components/InvoicePaymentCard';
+import { InvoiceTotalsCard } from './components/InvoiceTotalsCard';
+import InvoiceLinesTable from './components/InvoiceLinesTable';
 import SnappPayUpdateDialog, {
   type SnappPayUpdatePayload,
   type SnappPayUpdateSummary,
 } from './components/SnappPayUpdateDialog';
-import ProgressUpdateForm, { type InvoiceProgressView } from './components/ProgressUpdateForm';
+import ProgressUpdateForm from './components/ProgressUpdateForm';
 import StatusChip from './components/StatusChip';
 import StatusUpdateForm from './components/StatusUpdateForm';
-import {
-  formatToman,
-  STATUS_LABELS,
-  INVOICE_STATUSES,
-  PROGRESS_LABELS,
-  type InvoiceStatus,
-} from './constants';
-import { ContentCopy } from '@mui/icons-material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import EditOrderDetailsDialog from './components/EditOrderDetailsDialog';
-import { toast } from 'sonner';
-import { copyShippingText } from '@/orders/utils/shippingText';
+import { InvoiceDetailState } from './components/InvoiceDetailState';
+import { formatToman, INVOICE_STATUSES, PROGRESS_LABELS, STATUS_LABELS } from './constants';
 import {
   cancelSnappPayInvoiceAction,
   updateSnappPayInvoiceAction,
 } from '@/app/admin/orders/[id]/actions';
-import ReceiptToPrint from './components/ReceiptToPrint';
-import AuditHistory from '@/components/admin/audit-history';
-import TapinShipmentCard from './components/TapinShipmentCard';
-import CopyableOrderValue, { copyOrderValue } from '@/components/admin/copyable-order-value';
-import InvoicePaymentCard from './components/InvoicePaymentCard';
-import { InvoiceTotalsCard } from './components/InvoiceTotalsCard';
-import {
-  dateFormatter,
-  serializeInvoice,
-  fetchInvoice,
-  type InvoiceView,
-  type FetchError,
-} from './detail-helpers';
-import { InvoiceDetailProps } from './detail';
 import { resolveSnappPayMutationError } from './snapp-pay-error-messages';
 import { buildSnappPayDetailModel } from './snapp-pay-detail-model';
 import { buildInvoiceDetailDisplayModel } from './invoice-detail-display-model';
-import { ORDER_DETAIL_SECTION_GAP } from './order-detail-layout';
-import { InvoiceDetailState } from './components/InvoiceDetailState';
-
-/**
- * One vertical rhythm for the page: header→grid, column→column and card→card
- * all use it. Three different values (32/24/24) made the top of the page read
- * looser than the rest.
- */
 import type { useInvoiceDetailViewController } from './detail.invoice-detail-view-controller';
+import type { FetchError } from './detail-helpers';
 
 type Model = ReturnType<typeof useInvoiceDetailViewController>;
 
 export function renderInvoiceDetailView(model: Model) {
   const {
     invoiceId,
-    data,
     error,
     isLoading,
     mutate,
     invoice,
-    variantIds,
-    presenceData,
     presence,
     currentStatus,
     setCurrentStatus,
@@ -107,6 +69,7 @@ export function renderInvoiceDetailView(model: Model) {
     printRef,
     handlePrint,
   } = model;
+
   if (isLoading) {
     return <InvoiceDetailState loading />;
   }
@@ -130,27 +93,31 @@ export function renderInvoiceDetailView(model: Model) {
     createdDate,
     updatedDate,
     customerName,
-    shippingPaymentMethod,
     shippingPaymentLabel,
     shippingCostLabel,
   } = buildInvoiceDetailDisplayModel(invoice, currentStatus);
+
   const handleCopyShippingText = () => {
-    copyShippingText({
-      customerName,
-      customerPhone: invoice.addressSnapshot?.phone,
-      postalCode: invoice.addressSnapshot?.postalCode,
-      state: invoice.addressSnapshot?.state,
-      city: invoice.addressSnapshot?.city,
-      address: invoice.addressSnapshot?.address,
-      items: invoice.lines.map((line) => ({
-        title: line.title,
-        variantSummary: line.variantSummary,
-        quantity: line.quantity ?? line.requestedQty ?? 0,
-      })),
-    })
+    import('@/orders/utils/shippingText')
+      .then(({ copyShippingText }) =>
+        copyShippingText({
+          customerName,
+          customerPhone: invoice.addressSnapshot?.phone,
+          postalCode: invoice.addressSnapshot?.postalCode,
+          state: invoice.addressSnapshot?.state,
+          city: invoice.addressSnapshot?.city,
+          address: invoice.addressSnapshot?.address,
+          items: invoice.lines.map((line) => ({
+            title: line.title,
+            variantSummary: line.variantSummary,
+            quantity: line.quantity ?? line.requestedQty ?? 0,
+          })),
+        }),
+      )
       .then(() => toast.success('متن ارسال سفارش کپی شد.'))
       .catch(() => toast.error('کپی متن ارسال انجام نشد.'));
   };
+
   const {
     paymentMethod,
     paymentTransactionId,
@@ -164,10 +131,6 @@ export function renderInvoiceDetailView(model: Model) {
     defaultTaxAmountToman,
     snappPayInitialPayload,
   } = buildSnappPayDetailModel(invoice);
-
-  const handleOpenSnappPayUpdateDialog = () => {
-    setSnappPayUpdateDialogOpen(true);
-  };
 
   const handleSnappPayUpdateSubmit = (
     payload: SnappPayUpdatePayload,
@@ -210,376 +173,247 @@ export function renderInvoiceDetailView(model: Model) {
     });
   };
 
+  const shippingRows = [
+    { label: 'روش ارسال', value: invoice.transportName, Icon: Truck },
+    { label: 'نحوه پرداخت هزینه ارسال', value: shippingPaymentLabel, Icon: CreditCard },
+    { label: 'استان', value: invoice.addressSnapshot?.state, Icon: MapPin },
+    { label: 'شهر', value: invoice.addressSnapshot?.city, Icon: MapPin },
+    { label: 'آدرس کامل', value: invoice.addressSnapshot?.address, Icon: MapPin },
+    { label: 'کد پستی', value: invoice.addressSnapshot?.postalCode, Icon: MapPin },
+    { label: 'شماره تماس', value: invoice.addressSnapshot?.phone, Icon: Phone },
+    { label: 'گیرنده', value: customerName, Icon: User },
+  ];
+
   return (
-    // The page had no Container: it ran edge-to-edge, so on a wide monitor the
-    // 8/4 split stretched far past a readable measure. `xl` with the same
-    // padding as the dashboard puts it on the admin area's column.
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 }, px: { xs: 1.5, sm: 2 } }}>
-      {/* One rhythm for the whole page. The header used to sit 32px from the
-          grid while cards sat 24px apart, so the top of the page read looser
-          than the rest of it. */}
-      <Stack spacing={ORDER_DETAIL_SECTION_GAP}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
-          <Stack spacing={1} sx={{ minWidth: 0 }}>
-            <Typography component="h1" sx={{ fontSize: { xs: 18, md: 21 }, fontWeight: 800 }}>
+    <main className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-4 md:py-6">
+      <div className="space-y-4 md:space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            <h1 className="text-lg font-extrabold md:text-xl">
               <CopyableOrderValue label="شماره سفارش" value={invoice.number}>
                 سفارش #{invoice.number}
               </CopyableOrderValue>
-            </Typography>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+            </h1>
+            <div className="flex flex-wrap items-center gap-2">
               <StatusChip status={statusValue} size="medium" />
-              <Tooltip title="برای کپی زمان ثبت کلیک کنید">
-                <Chip
-                  icon={<ScheduleRoundedIcon />}
-                  label={createdDate}
-                  variant="outlined"
-                  size="small"
-                  onClick={() => void copyOrderValue('زمان ثبت', createdDate)}
-                  aria-label="کپی زمان ثبت"
-                  sx={{ borderRadius: 1, borderColor: 'divider' }}
-                />
-              </Tooltip>
-            </Stack>
-          </Stack>
-          <Tooltip title="بازگشت به فهرست سفارش‌ها">
-            <IconButton LinkComponent={Link} href="/admin/orders" sx={{ flexShrink: 0 }}>
-              <ReplyRoundedIcon />
-            </IconButton>
-          </Tooltip>
-        </Stack>
+              <button
+                type="button"
+                title="برای کپی زمان ثبت کلیک کنید"
+                aria-label="کپی زمان ثبت"
+                className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => void copyOrderValue('زمان ثبت', createdDate)}
+              >
+                <Clock3 className="size-3.5" aria-hidden="true" />
+                {createdDate}
+              </button>
+            </div>
+          </div>
+          <Button variant="ghost" size="icon" asChild title="بازگشت به فهرست سفارش‌ها">
+            <Link href="/admin/orders" aria-label="بازگشت به فهرست سفارش‌ها">
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
 
-        <Grid container spacing={ORDER_DETAIL_SECTION_GAP}>
-          <Grid size={{ xs: 12, md: 8 }}>
-            <Stack spacing={ORDER_DETAIL_SECTION_GAP}>
-              <Card variant="outlined" sx={{ borderRadius: 1 }}>
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Typography variant="h6">اقلام سفارش</Typography>
-                    <InvoiceLinesTable lines={invoice.lines} presence={presence} />
-                  </Stack>
-                </CardContent>
-              </Card>
+        <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] md:gap-6">
+          <div className="min-w-0 space-y-4 md:space-y-6">
+            <Card className="rounded-lg">
+              <CardHeader>
+                <CardTitle>اقلام سفارش</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <InvoiceLinesTable lines={invoice.lines} presence={presence} />
+              </CardContent>
+            </Card>
 
-              <Card variant="outlined" sx={{ borderRadius: 1 }}>
-                <CardHeader
-                  title="اطلاعات ارسال"
-                  action={
-                    <Stack direction="row" gap={0.5}>
-                      <Tooltip title="ویرایش مشخصات">
-                        <IconButton onClick={() => setEditOpen(true)}>
-                          <EditOutlinedIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="کپی متن ارسال">
-                        <IconButton onClick={handleCopyShippingText}>
-                          <ContentCopy fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </Stack>
-                  }
-                />
-                <CardContent>
-                  <Stack spacing={2}>
-                    <List disablePadding>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() => void copyOrderValue('روش ارسال', invoice.transportName)}
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی روش ارسال"
-                        >
-                          <ListItemIcon>
-                            <LocalShippingRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText primary="روش ارسال" secondary={invoice.transportName} />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() =>
-                            void copyOrderValue('نحوه پرداخت هزینه ارسال', shippingPaymentLabel)
-                          }
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی نحوه پرداخت هزینه ارسال"
-                        >
-                          <ListItemIcon>
-                            <PaymentsRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary="نحوه پرداخت هزینه ارسال"
-                            secondary={shippingPaymentLabel}
-                          />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() =>
-                            void copyOrderValue('استان', invoice.addressSnapshot?.state)
-                          }
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی استان"
-                        >
-                          <ListItemIcon>
-                            <PlaceRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary="استان"
-                            secondary={invoice.addressSnapshot?.state ?? '—'}
-                          />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() => void copyOrderValue('شهر', invoice.addressSnapshot?.city)}
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی شهر"
-                        >
-                          <ListItemIcon>
-                            <PlaceRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary="شهر"
-                            secondary={invoice.addressSnapshot?.city ?? '—'}
-                          />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() =>
-                            void copyOrderValue('آدرس کامل', invoice.addressSnapshot?.address)
-                          }
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی آدرس کامل"
-                        >
-                          <ListItemIcon>
-                            <PlaceRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary="آدرس کامل"
-                            secondary={invoice.addressSnapshot?.address ?? '—'}
-                          />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() =>
-                            void copyOrderValue('کد پستی', invoice.addressSnapshot?.postalCode)
-                          }
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی کد پستی"
-                        >
-                          <ListItemIcon>
-                            <PlaceRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary="کد پستی"
-                            secondary={invoice.addressSnapshot?.postalCode ?? '—'}
-                          />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() =>
-                            void copyOrderValue('شماره تماس', invoice.addressSnapshot?.phone)
-                          }
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی شماره تماس"
-                        >
-                          <ListItemIcon>
-                            <PhoneRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary="شماره تماس"
-                            secondary={invoice.addressSnapshot?.phone ?? '—'}
-                          />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          onClick={() => void copyOrderValue('گیرنده', customerName)}
-                          title="برای کپی کلیک کنید"
-                          aria-label="کپی نام گیرنده"
-                        >
-                          <ListItemIcon>
-                            <PersonRoundedIcon color="primary" />
-                          </ListItemIcon>
-                          <ListItemText primary="گیرنده" secondary={customerName || '—'} />
-                          <ContentCopy fontSize="small" color="action" aria-hidden="true" />
-                        </ListItemButton>
-                      </ListItem>
-                    </List>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Stack>
-          </Grid>
-
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Stack spacing={ORDER_DETAIL_SECTION_GAP}>
-              <Button variant="contained" fullWidth onClick={() => handlePrint?.()}>
-                پرینت فاکتور
-              </Button>
-              <TapinShipmentCard invoice={invoice} onChanged={() => void mutate()} />
-              <InvoicePaymentCard
-                paymentMethod={paymentMethod}
-                invoicePaymentMethod={invoice.paymentMethod}
-                paymentStatus={paymentStatus}
-                paymentTransactionId={paymentTransactionId}
-                paymentToken={paymentToken}
-                canMutateSnappPay={canMutateSnappPay}
-                isPending={isSnappPayPending}
-                isSingleItem={snappPaySingleItem}
-                onUpdate={handleOpenSnappPayUpdateDialog}
-                onCancel={handleSnappPayCancel}
-              />
-              <InvoiceTotalsCard
-                subtotal={invoice.subtotal}
-                discountTotal={invoice.discountTotal}
-                shippingCostLabel={shippingCostLabel}
-                grandTotal={invoice.grandTotal}
-              />
-
-              <Card variant="outlined" sx={{ borderRadius: 1 }}>
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Typography variant="h6">وضعیت سفارش</Typography>
-                      <Chip
-                        label={STATUS_LABELS[statusValue]}
-                        color="primary"
-                        variant="outlined"
-                        size="small"
+            <Card className="rounded-lg">
+              <CardHeader className="flex flex-row items-center justify-between gap-3 border-b pb-4">
+                <CardTitle>اطلاعات ارسال</CardTitle>
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    title="ویرایش مشخصات"
+                    aria-label="ویرایش مشخصات"
+                    onClick={() => setEditOpen(true)}
+                  >
+                    <Pencil className="size-4" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    title="کپی متن ارسال"
+                    aria-label="کپی متن ارسال"
+                    onClick={handleCopyShippingText}
+                  >
+                    <Copy className="size-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <div className="divide-y rounded-md border">
+                  {shippingRows.map(({ label, value, Icon }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="flex w-full items-center gap-3 px-3 py-2.5 text-right transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                      title="برای کپی کلیک کنید"
+                      aria-label={`کپی ${label}`}
+                      onClick={() => void copyOrderValue(label, value)}
+                    >
+                      <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs text-muted-foreground">{label}</span>
+                        <span className="block break-words text-sm font-medium">
+                          {value || '—'}
+                        </span>
+                      </span>
+                      <Copy
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
                       />
-                    </Stack>
-                    {/* Deliberately not disabled for SnappPay orders. Blocking the
-                        form here meant an order that landed in the wrong status —
-                        a replayed gateway callback cancelling a settled invoice,
-                        say — could not be put right from the panel at all. The
-                        warning below carries the same message the disable was
-                        making, without taking the correction away. */}
-                    <StatusUpdateForm
-                      invoiceId={invoice.id}
-                      status={statusValue}
-                      disabled={isFrozen}
-                      onStatusChange={(next) => {
-                        setCurrentStatus(next);
-                        void mutate();
-                      }}
-                    />
-                    {canMutateSnappPay && !isFrozen ? (
-                      <Alert severity="warning" variant="outlined">
-                        این سفارش پرداخت اسنپ‌پی نهایی‌شده دارد. تغییر وضعیت از اینجا فقط وضعیت
-                        سفارش را عوض می‌کند و پولی به مشتری برنمی‌گرداند؛ برای برگشت وجه از دکمه
-                        «کنسل کامل اسنپ‌پی» در بخش اطلاعات پرداخت استفاده کنید.
-                      </Alert>
-                    ) : null}
-                    {isFrozen ? (
-                      <Alert severity="warning" variant="outlined">
-                        {freezeDeadlineLabel
-                          ? `این سفارش از ${freezeDeadlineLabel} قفل شده و امکان تغییر وضعیت یا مرحله وجود ندارد.`
-                          : 'این سفارش به دلیل تکمیل فرآیند قفل شده و امکان تغییر وضعیت یا مرحله وجود ندارد.'}
-                      </Alert>
-                    ) : null}
-                    <Divider flexItem />
-                    <Stack spacing={1.5}>
-                      <Typography variant="subtitle2" color="text.secondary">
-                        پیشرفت وضعیت
-                      </Typography>
-                      <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                        {INVOICE_STATUSES.map((item) => (
-                          <Chip
-                            key={item}
-                            label={STATUS_LABELS[item]}
-                            color={reachedStatuses.has(item) ? 'success' : 'default'}
-                            variant={reachedStatuses.has(item) ? 'filled' : 'outlined'}
-                            size="small"
-                          />
-                        ))}
-                      </Stack>
-                    </Stack>
-                  </Stack>
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="min-w-0 space-y-4 md:space-y-6">
+            <Button type="button" className="w-full" onClick={() => handlePrint?.()}>
+              <Printer aria-hidden="true" />
+              پرینت فاکتور
+            </Button>
+            <TapinShipmentCard invoice={invoice} onChanged={() => void mutate()} />
+            <InvoicePaymentCard
+              paymentMethod={paymentMethod}
+              invoicePaymentMethod={invoice.paymentMethod}
+              paymentStatus={paymentStatus}
+              paymentTransactionId={paymentTransactionId}
+              paymentToken={paymentToken}
+              canMutateSnappPay={canMutateSnappPay}
+              isPending={isSnappPayPending}
+              isSingleItem={snappPaySingleItem}
+              onUpdate={() => setSnappPayUpdateDialogOpen(true)}
+              onCancel={handleSnappPayCancel}
+            />
+            <InvoiceTotalsCard
+              subtotal={invoice.subtotal}
+              discountTotal={invoice.discountTotal}
+              shippingCostLabel={shippingCostLabel}
+              grandTotal={invoice.grandTotal}
+            />
+
+            <Card className="rounded-lg">
+              <CardHeader>
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle>وضعیت سفارش</CardTitle>
+                  <Badge variant="outline">{STATUS_LABELS[statusValue]}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <StatusUpdateForm
+                  invoiceId={invoice.id}
+                  status={statusValue}
+                  disabled={isFrozen}
+                  onStatusChange={(next) => {
+                    setCurrentStatus(next);
+                    void mutate();
+                  }}
+                />
+                {canMutateSnappPay && !isFrozen ? (
+                  <Alert className="border-warning/40 bg-warning/10 text-warning-foreground">
+                    این سفارش پرداخت اسنپ‌پی نهایی‌شده دارد. تغییر وضعیت از اینجا فقط وضعیت سفارش را
+                    عوض می‌کند و پولی به مشتری برنمی‌گرداند؛ برای برگشت وجه از دکمه «کنسل کامل
+                    اسنپ‌پی» در بخش اطلاعات پرداخت استفاده کنید.
+                  </Alert>
+                ) : null}
+                {isFrozen ? (
+                  <Alert className="border-warning/40 bg-warning/10 text-warning-foreground">
+                    {freezeDeadlineLabel
+                      ? `این سفارش از ${freezeDeadlineLabel} قفل شده و امکان تغییر وضعیت یا مرحله وجود ندارد.`
+                      : 'این سفارش به دلیل تکمیل فرآیند قفل شده و امکان تغییر وضعیت یا مرحله وجود ندارد.'}
+                  </Alert>
+                ) : null}
+                <Separator />
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold text-muted-foreground">پیشرفت وضعیت</p>
+                  <div className="flex flex-wrap gap-2">
+                    {INVOICE_STATUSES.map((item) => (
+                      <Badge key={item} variant={reachedStatuses.has(item) ? 'default' : 'outline'}>
+                        {STATUS_LABELS[item]}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-lg">
+              <CardHeader>
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle>مراحل ارسال</CardTitle>
+                  <Badge
+                    variant={progressView?.current ? 'default' : 'outline'}
+                    className={
+                      progressView?.current === 'order-finished'
+                        ? 'bg-success text-success-foreground'
+                        : ''
+                    }
+                  >
+                    {progressView?.current
+                      ? PROGRESS_LABELS[progressView.current].title
+                      : 'ثبت نشده'}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ProgressUpdateForm
+                  invoiceId={invoice.id}
+                  status={statusValue}
+                  progress={progressView}
+                  isFrozen={isFrozen}
+                  freezeDeadline={freezeDeadlineLabel}
+                  onProgressChange={() => {
+                    void mutate();
+                  }}
+                />
+              </CardContent>
+            </Card>
+
+            <AuditHistory entity="order" entityId={invoice.id} title="تاریخچه تغییرات سفارش" />
+
+            {invoice.appliedOfferCode ? (
+              <Card className="rounded-lg">
+                <CardContent className="space-y-3 pt-6">
+                  <div className="flex items-center gap-2">
+                    <Percent className="size-4 text-primary" aria-hidden="true" />
+                    <h2 className="font-semibold">کد تخفیف اعمال شده</h2>
+                  </div>
+                  <p className="text-lg font-bold">{invoice.appliedOfferCode}</p>
+                  <p className="text-sm text-muted-foreground">
+                    نوع: {invoice.offerType ?? 'نامشخص'}
+                  </p>
                 </CardContent>
               </Card>
+            ) : null}
 
-              <Card variant="outlined" sx={{ borderRadius: 1 }}>
-                <CardContent>
-                  <Stack spacing={2}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Typography variant="h6">مراحل ارسال</Typography>
-                      <Chip
-                        label={
-                          progressView?.current
-                            ? PROGRESS_LABELS[progressView.current].title
-                            : 'ثبت نشده'
-                        }
-                        color={progressView?.current === 'order-finished' ? 'success' : 'default'}
-                        size="small"
-                        variant={progressView?.current ? 'filled' : 'outlined'}
-                      />
-                    </Stack>
-                    <ProgressUpdateForm
-                      invoiceId={invoice.id}
-                      status={statusValue}
-                      progress={progressView}
-                      isFrozen={isFrozen}
-                      freezeDeadline={freezeDeadlineLabel}
-                      onProgressChange={() => {
-                        void mutate();
-                      }}
-                    />
-                  </Stack>
-                </CardContent>
-              </Card>
-
-              <AuditHistory entity="order" entityId={invoice.id} title="تاریخچه تغییرات سفارش" />
-
-              {invoice.appliedOfferCode && (
-                <Card variant="outlined" sx={{ borderRadius: 1 }}>
-                  <CardContent>
-                    <Stack spacing={1.5}>
-                      <Stack direction="row" spacing={1} alignItems="center">
-                        <PercentRoundedIcon color="primary" />
-                        <Typography variant="subtitle1" fontWeight={600}>
-                          کد تخفیف اعمال شده
-                        </Typography>
-                      </Stack>
-                      <Typography variant="h6">{invoice.appliedOfferCode}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        نوع: {invoice.offerType ?? 'نامشخص'}
-                      </Typography>
-                    </Stack>
-                  </CardContent>
-                </Card>
-              )}
-
-              <Card variant="outlined" sx={{ borderRadius: 1 }}>
-                <CardContent>
-                  <Stack spacing={1}>
-                    <Typography variant="subtitle2" color="text.secondary">
-                      آخرین به‌روزرسانی
-                    </Typography>
-                    <Typography variant="body2">{updatedDate}</Typography>
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Stack>
-          </Grid>
-        </Grid>
+            <Card className="rounded-lg">
+              <CardContent className="space-y-1 pt-6">
+                <p className="text-sm font-semibold text-muted-foreground">آخرین به‌روزرسانی</p>
+                <p className="text-sm">{updatedDate}</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
         <SnappPayUpdateDialog
           open={isSnappPayUpdateDialogOpen}
           onClose={() => setSnappPayUpdateDialogOpen(false)}
           lines={invoice.lines}
           defaultCartId={defaultCartId}
-          // Fallback build (no stored gateway request): items now carry the
-          // pre-coupon lineTotal (matching the token), so the order coupon must
-          // be carried in discountAmount — exactly like the token's payload.
           defaultDiscountAmountToman={invoice.discountTotal ?? 0}
           defaultExternalSourceAmountToman={defaultExternalSourceAmountToman}
           defaultShippingAmountToman={invoice.shippingTotal}
@@ -594,8 +428,6 @@ export function renderInvoiceDetailView(model: Model) {
           open={editOpen}
           onClose={() => {
             setEditOpen(false);
-            // Re-fetch so the card shows what was actually persisted rather than
-            // the draft the dialog held.
             void mutate();
           }}
           invoiceId={invoiceId}
@@ -615,10 +447,10 @@ export function renderInvoiceDetailView(model: Model) {
           }}
         />
 
-        <Box sx={{ position: 'fixed', top: -10000, left: -10000 }}>
-          {invoice ? <ReceiptToPrint ref={printRef} invoice={invoice} /> : null}
-        </Box>
-      </Stack>
-    </Container>
+        <div className="fixed -left-[10000px] -top-[10000px]">
+          <ReceiptToPrint ref={printRef} invoice={invoice} />
+        </div>
+      </div>
+    </main>
   );
 }

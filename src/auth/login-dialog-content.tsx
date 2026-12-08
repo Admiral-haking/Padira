@@ -1,18 +1,7 @@
 'use client';
 
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Box, CircularProgress, Dialog, DialogContent, Stack, Typography } from '@mui/material';
 import {
   useEffect,
   useRef,
@@ -23,6 +12,10 @@ import {
 } from 'react';
 
 import { useAuth, useLogin } from '@/auth';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { LOGIN_CODE_LENGTH, LOGIN_CODE_PATTERN } from './login-code-constants';
 import { useSmsOtpAutofill } from './use-sms-otp-autofill';
 
@@ -39,7 +32,6 @@ function toLatin(value: string): string {
     .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
     .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
 }
-
 function OtpBoxes({
   value,
   onChange,
@@ -195,39 +187,32 @@ function PhoneStep({
       }}
     >
       <Stack spacing={1.25}>
-        <TextField
-          label="شماره موبایل"
-          type="tel"
-          value={login.phone}
-          onChange={(event) => {
-            const latin = toLatin(event.target.value);
-            const plus = latin.trimStart().startsWith('+') ? '+' : '';
-            login.setPhone(plus + latin.replace(/\D/g, ''));
-          }}
-          fullWidth
-          inputRef={phoneInputRef}
-          required
-          placeholder="مثال: 09031234567"
-          disabled={login.isSubmitting}
-          autoComplete="tel"
-          inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              height: 48,
-              borderRadius: 2,
-              bgcolor: 'rgba(var(--mui-palette-background-defaultChannel) / 0.5)',
-              '& fieldset': { borderColor: 'var(--mui-palette-divider)' },
-              '&:hover fieldset': { borderColor: 'var(--mui-palette-secondary-main)' },
-              '&.Mui-focused fieldset': { borderColor: 'secondary.main', borderWidth: 2 },
-            },
-          }}
-        />
+        <div className="space-y-2 text-right">
+          <Label htmlFor="login-dialog-phone">شماره موبایل</Label>
+          <Input
+            id="login-dialog-phone"
+            type="tel"
+            value={login.phone}
+            onChange={(event) => {
+              const latin = toLatin(event.target.value);
+              const plus = latin.trimStart().startsWith('+') ? '+' : '';
+              login.setPhone(plus + latin.replace(/\D/g, ''));
+            }}
+            ref={phoneInputRef}
+            required
+            placeholder="مثال: 09031234567"
+            disabled={login.isSubmitting}
+            autoComplete="tel"
+            inputMode="numeric"
+            dir="ltr"
+            className="h-12 rounded-xl bg-background text-left tracking-wider"
+          />
+        </div>
         <Button
           type="submit"
-          variant="contained"
-          size="large"
+          size="lg"
           disabled={login.isSubmitting || !login.phone.trim()}
-          sx={primaryButtonSx}
+          className="h-12 rounded-xl bg-accent font-extrabold text-accent-foreground hover:bg-accent/90"
         >
           {login.isSubmitting ? <CircularProgress size={22} color="inherit" /> : 'ارسال کد تأیید'}
         </Button>
@@ -251,20 +236,27 @@ function CodeStep({
     <Stack spacing={1.25}>
       <OtpBoxes value={login.code} onChange={login.setCode} disabled={login.isSubmitting} />
       <Button
-        variant="contained"
-        size="large"
+        size="lg"
         onClick={() => login.verifyCode(login.code)}
         disabled={login.isSubmitting || !LOGIN_CODE_PATTERN.test(login.code)}
-        sx={primaryButtonSx}
+        className="h-12 rounded-xl bg-accent font-extrabold text-accent-foreground hover:bg-accent/90"
       >
         {login.isSubmitting ? <CircularProgress size={22} color="inherit" /> : 'تأیید و ورود'}
       </Button>
       <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-        <Button size="small" color="inherit" onClick={onEditPhone} disabled={login.isSubmitting}>
+        <Button
+          size="sm"
+          variant="link"
+          className="h-auto p-0 text-xs text-muted-foreground"
+          onClick={onEditPhone}
+          disabled={login.isSubmitting}
+        >
           تغییر شماره
         </Button>
         <Button
-          size="small"
+          size="sm"
+          variant="link"
+          className="h-auto p-0 text-xs"
           onClick={onResendCode}
           disabled={login.isSubmitting || resendCountdown > 0}
         >
@@ -404,29 +396,28 @@ export default function LoginDialogContent({ open, onClose, onSuccess }: LoginDi
             'radial-gradient(circle at 12% 0%, rgba(var(--mui-palette-secondary-mainChannel) / .1), transparent 42%), var(--mui-palette-background-paper)',
         }}
       >
-        <IconButton
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={close}
           disabled={login.isSubmitting}
-          sx={{
-            position: 'absolute',
-            insetInlineEnd: 10,
-            top: 10,
-            width: 44,
-            height: 44,
-            bgcolor: 'rgba(var(--mui-palette-background-paperChannel) / .82)',
-            border: '1px solid',
-            borderColor: 'divider',
-            '&:hover': { bgcolor: 'background.paper' },
-          }}
           aria-label="بستن"
+          className="absolute end-2 top-2 z-10 size-10 rounded-xl border border-border bg-card/80"
         >
-          <CloseRoundedIcon sx={{ fontSize: 20 }} />
-        </IconButton>
+          <CloseRoundedIcon className="size-5" />
+        </Button>
 
         <Stack spacing={1.75} sx={{ pt: 1 }}>
           <LoginDialogHeader isCodeStep={isCodeStep} phone={login.phone} />
 
-          {login.error ? <Alert severity="error">{login.error}</Alert> : null}
+          {login.error ? (
+            <Alert className="border-destructive/30 bg-destructive/10 text-destructive">
+              {login.error}
+            </Alert>
+          ) : null}
+          {login.notice ? (
+            <Alert className="border-primary/20 bg-primary/5 text-foreground">{login.notice}</Alert>
+          ) : null}
 
           {!isCodeStep ? (
             <PhoneStep login={login} phoneInputRef={phoneInputRef} />
@@ -443,13 +434,3 @@ export default function LoginDialogContent({ open, onClose, onSuccess }: LoginDi
     </Dialog>
   );
 }
-
-const primaryButtonSx = {
-  height: 48,
-  borderRadius: 1.5,
-  fontSize: 14,
-  fontWeight: 600,
-  color: 'common.white',
-  background: 'linear-gradient(268deg, #B83232 0%, #8F1D1D 100%)',
-  '&:hover': { filter: 'brightness(.96)' },
-} as const;

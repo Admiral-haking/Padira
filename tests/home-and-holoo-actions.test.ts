@@ -164,7 +164,7 @@ describe('home design and Holoo invoice actions', () => {
     expect(sweep).toContain('.skip(skip)');
   });
 
-  it('surfaces Holoo invoice lag on the main admin dashboard', async () => {
+  it('keeps the disabled Holoo integration out of the main admin dashboard', async () => {
     const route = await source('src/app/api/admin/dashboard/route.ts');
     const types = await source('src/views/admin/dashboard/dashboard-helpers.ts');
     const alerts = await source(
@@ -176,9 +176,9 @@ describe('home design and Holoo invoice actions', () => {
     expect(route).toContain('deferredTotal');
     expect(types).toContain('holoo?:');
     expect(types).toContain('deferredTotal: number;');
-    expect(alerts).toContain('وضعیت ثبت فاکتور در هلو');
-    expect(alerts).toContain('defer شده‌اند');
-    expect(alerts).toContain('/admin/holoo?tab=store-invoices');
+    expect(alerts).not.toContain('وضعیت ثبت فاکتور در هلو');
+    expect(alerts).not.toContain('defer شده‌اند');
+    expect(alerts).not.toContain('/admin/holoo?tab=store-invoices');
   });
 
   it('exposes invoice maintenance to the worker tick instead of running module-load timers', async () => {

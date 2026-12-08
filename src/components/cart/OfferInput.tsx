@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, InputAdornment, Stack, TextField } from '@mui/material';
+import { Stack } from '@mui/material';
 import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 import { checkOfferCodeAction, type OfferCodeCheckResult } from '@/app/(public)/cart/actions';
 import { useAuth } from '@/auth';
@@ -123,44 +126,44 @@ export default function OfferInput() {
   return (
     <Stack spacing={1} sx={{ p: { xs: 0, sm: 0.5 } }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems="stretch">
-        <TextField
-          label="کد تخفیف"
-          placeholder="مثلاً OFF10"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          fullWidth
-          inputProps={{ dir: 'ltr', maxLength: 40 }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <LocalOfferRoundedIcon fontSize="small" color="action" />
-              </InputAdornment>
-            ),
-          }}
-          size="medium"
-          helperText={
-            state.offerCode
+        <div className="min-w-0 flex-1">
+          <Label htmlFor="offer-code-input">کد تخفیف</Label>
+          <div className="relative mt-2">
+            <LocalOfferRoundedIcon className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="offer-code-input"
+              placeholder="مثلاً OFF10"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              dir="ltr"
+              maxLength={40}
+              aria-describedby="offer-code-help"
+              className="h-12 ps-10 font-bold tracking-[0.04em]"
+            />
+          </div>
+          <p id="offer-code-help" className="mt-1 text-xs text-muted-foreground">
+            {state.offerCode
               ? 'کد فعلی روی این سفارش اعمال شده است.'
-              : 'اگر کد دارید، همین‌جا وارد کنید.'
-          }
-          sx={{ '& input': { letterSpacing: '0.04em', fontWeight: 700 } }}
-        />
+              : 'اگر کد دارید، همین‌جا وارد کنید.'}
+          </p>
+        </div>
         <Button
           type="button"
-          variant="contained"
+          variant="default"
+          size="lg"
           onClick={handleApply}
-          startIcon={<CheckRoundedIcon />}
-          sx={{ minWidth: { sm: 112 }, minHeight: 48, fontWeight: 800, borderRadius: 1 }}
+          className="min-h-12 font-extrabold sm:min-w-28"
         >
+          <CheckRoundedIcon />
           اعمال
         </Button>
         {state.offerCode ? (
           <Button
             type="button"
-            variant="text"
-            color="error"
+            variant="ghost"
+            size="lg"
             onClick={handleRemove}
-            sx={{ minHeight: 48, fontWeight: 700, borderRadius: 1 }}
+            className="min-h-12 font-bold text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             حذف
           </Button>

@@ -4,6 +4,7 @@ import { requirePermission } from '@/lib/auth';
 import { jsonError } from '@/lib/http';
 import { connectMongoose } from '@/lib/mongoose';
 import { actorFromUser } from '@/observability/audit-log';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 import {
   logVariantChangeFailure,
   logVariantMutations,
@@ -20,8 +21,12 @@ export async function PATCH(req: NextRequest, context: RouteContext): Promise<Ne
   // `!!searchParams.get('sync')` treated the STRING "false" as true, so an
   // explicit ?sync=false opted into exactly what it asked to opt out of.
   const syncParam = searchParams.get('sync');
-  const sync =
+  const requestedSync =
     syncParam !== null && syncParam !== 'false' && syncParam !== '0' && syncParam !== 'no';
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED && requestedSync) {
+    return jsonError(409, padiraCatalogSyncMessage());
+  }
+  const sync = false;
   await connectMongoose();
   let payload: any;
   try {

@@ -70,13 +70,13 @@ export type SearchResults = {
 };
 
 const SEARCH_SYNONYMS: Record<string, string[]> = {
-  موبایل: ['گوشی', 'تلفن همراه'],
-  گوشی: ['موبایل', 'تلفن همراه'],
-  کفش: ['کتانی', 'کفش راحتی'],
-  کتانی: ['کفش', 'کفش راحتی'],
-  شلوار: ['اسلش', 'لگ'],
-  کرم: ['لوسیون'],
-  شامپو: ['شامپو مو', 'شوینده مو'],
+  کاکائو: ['پودر کاکائو', 'cocoa'],
+  'پودر کاکائو': ['کاکائو', 'cocoa'],
+  قالب: ['قالب کیک', 'قالب شیرینی'],
+  ماسوره: ['سری ماسوره', 'ابزار تزئین'],
+  وردنه: ['غلتک خمیر', 'ابزار خمیر'],
+  آرد: ['آرد قنادی', 'مواد اولیه'],
+  رنگ: ['رنگ خوراکی', 'رنگ قنادی'],
 };
 
 type SearchIndexPayload = {
@@ -661,8 +661,8 @@ const SUGGEST_ENTITY_RANK: Record<SearchEntityType, number> = {
 };
 
 async function suggestEntities(prefix: string, limit: number): Promise<SearchSuggestion[]> {
-  // Anchor on the normalized title/searchableText so typing "کف" surfaces
-  // "کفش ...". `searchableText` is already normalized at index time, so we match
+  // Anchor on the normalized title/searchableText so typing a short product
+  // prefix surfaces the matching baking-supplies result. `searchableText` is already normalized at index time, so we match
   // it with a normalized, escaped prefix regex (avoids needing the text index
   // for the very short queries autocomplete fires on).
   const escaped = escapeRegExp(prefix);

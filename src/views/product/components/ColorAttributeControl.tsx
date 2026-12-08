@@ -1,6 +1,8 @@
 'use client';
 
-import { Box, ButtonBase, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import type { VariantAttributeDefinition } from '../data';
 import { resolveColorSwatch } from '@/components/product/card.shared';
@@ -96,44 +98,19 @@ export default function ColorAttributeControl({
           const textColor = readableTextColor(swatches);
 
           return (
-            <ButtonBase
+            <ShadcnButton
               key={option.value}
+              type="button"
+              variant="outline"
               disabled={isDisabled}
               onClick={() => onSelect(attribute, option.value)}
               aria-pressed={isActive}
-              sx={{
-                width: '100%',
-                minWidth: 0,
-                minHeight: 48,
-                px: 0.5,
-                borderRadius: 1.25,
-                border: '1px solid',
-                borderColor: isActive ? 'secondary.main' : 'divider',
-                background,
-                color: textColor,
-                textShadow:
-                  textColor === '#fff'
-                    ? '0 1px 2px rgba(var(--mui-palette-common-blackChannel) / 0.7)'
-                    : '0 1px 1px rgba(var(--mui-palette-common-whiteChannel) / 0.55)',
-                position: 'relative',
-                isolation: 'isolate',
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: 'inherit',
-                  backgroundColor:
-                    textColor === '#fff'
-                      ? 'rgba(var(--mui-palette-common-blackChannel) / 0.16)'
-                      : 'rgba(var(--mui-palette-common-whiteChannel) / 0.2)',
-                  pointerEvents: 'none',
-                  zIndex: 0,
-                },
-                opacity: isDisabled ? 0.45 : 1,
-                textDecoration: isDisabled ? 'line-through' : 'none',
-                '&:hover': { borderColor: 'text.primary' },
-                '&.Mui-focusVisible': { outline: '3px solid', outlineColor: 'info.main' },
-              }}
+              style={{ background, color: textColor }}
+              className={cn(
+                'relative min-h-12 w-full min-w-0 overflow-hidden rounded-xl border px-1 text-inherit transition-colors',
+                isActive ? 'border-primary ring-2 ring-primary/20' : 'border-input',
+                isDisabled ? 'opacity-45 line-through' : 'hover:border-foreground',
+              )}
             >
               <Stack
                 direction="row"
@@ -164,7 +141,7 @@ export default function ColorAttributeControl({
                   {option.label}
                 </Typography>
               </Stack>
-            </ButtonBase>
+            </ShadcnButton>
           );
         })}
       </Box>

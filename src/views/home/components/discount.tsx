@@ -7,6 +7,7 @@ import DealCountdown from './deal-countdown';
 import DiscountClient from './discount-client';
 import SectionLink from './section-link';
 import { loadDiscount } from './loaders';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 export default async function DiscountProducts() {
   const products = await loadDiscount();
@@ -17,7 +18,7 @@ export default async function DiscountProducts() {
   return (
     <SectionCard
       id="home-discount"
-      title="شگفت‌انگیزها"
+      title={PADIRA_DEMO_COPY.sections.discount}
       titleImageSrc="/section-titles/amazing.svg"
       action={
         <Stack direction="row" alignItems="center" gap={1.5} sx={{ flexShrink: 0 }}>

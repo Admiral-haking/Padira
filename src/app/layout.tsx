@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import '@/styles/tailwind.css';
 import { headers } from 'next/headers';
 import { resolveStoreName } from '@/services/settings/storeName';
-import AppTheme from '@/theme';
+import AppTheme, { defaultFont } from '@/theme';
 import CartProvider from '@/components/cart/CartProvider';
 import { AuthProvider, LoginProvider, LoginDialogProvider } from '@/auth';
 import { Toaster } from 'sonner';
@@ -11,12 +12,13 @@ import JsonLd from '@/components/seo/json-ld';
 import DeferredClientEffects from '@/components/deferred-client-effects';
 import { isCustomerMonitoringEnabled } from '@/services/settings/settingsService';
 import HelpCenterWidget from '@/components/help/help-center-widget';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 // Takes the resolved store name rather than baking one in: this file exists in
 // both repos, so a literal brand here becomes the wrong shop's description the
 // moment the file is copied across — which is how this class of bug started.
 const buildDefaultDescription = (storeName: string) =>
-  `${storeName}؛ خرید امن با ضمانت اصالت کالا، ارسال سریع و پشتیبانی پاسخ‌گو.`;
+  `${storeName}؛ ${PADIRA_DEMO_COPY.footer.bio}`;
 
 // Google renders ~60 chars of <title> and ~160 of meta description; social cards
 // clip far earlier, around 110. Kept in sync with services/seo/metadataGenerator.
@@ -58,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
   // Resolved, never a literal: both stores run this file, so a hard-coded brand
   // here labels the wrong shop the moment `appName` is unset in site settings.
   const appName = await resolveStoreName();
-  const title = clampText(`${appName} | فروشگاه اینترنتی کیف، کفش و پوشاک`, TITLE_MAX);
+  const title = clampText(`${appName} | فروشگاه اینترنتی لوازم قنادی`, TITLE_MAX);
   const rawDescription = info?.description?.trim() || buildDefaultDescription(appName);
   const description = clampText(rawDescription, DESC_MAX);
   // Clamped from the raw text rather than from `description`, so a long value is
@@ -134,7 +136,7 @@ export default async function RootLayout({
     ? String(logoField.thumbId ?? logoField.mobileId ?? logoField.originalId ?? '')
     : '';
   const logoSrc = logoId ? `/api/media/${logoId}` : null;
-  const appName = info?.appName ?? 'فروشگاه آنلاین';
+  const appName = info?.appName?.trim() || (await resolveStoreName());
   const description = info?.description?.trim() || buildDefaultDescription(appName);
   const absoluteLogoUrl = logoId ? buildMediaUrl(logoId, baseUrlObj ?? undefined) : undefined;
 
@@ -168,7 +170,7 @@ export default async function RootLayout({
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>{logoSrc && <link rel="icon" href={logoSrc} />}</head>
-      <body style={{ margin: 0, padding: 0 }}>
+      <body className={defaultFont.variable} style={{ margin: 0, padding: 0 }}>
         {/* Minimal fallback for crawlers/browsers with JS disabled (SEO audit item). */}
         <noscript>
           <div style={{ padding: 16, textAlign: 'center', fontFamily: 'inherit' }}>

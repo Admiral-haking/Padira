@@ -1,12 +1,16 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import useRequestCache from '@/hooks/use-request-cache';
-import { Alert, Box, Button, Container, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Plus, Search } from 'lucide-react';
 
-import SearchBox from '@/components/search';
-import Splash from '@/components/splash';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import OffersTable from './components/offers-table';
 import { includesNormalizedSearch, normalizeSearchText } from '@/utils/text';
@@ -55,7 +59,13 @@ function mapOffer(offer: Record<string, any>): OfferListItem {
 }
 
 export default function OffersAdminView({ q }: { q?: string }) {
+  const router = useRouter();
+  const [searchValue, setSearchValue] = useState(q ?? '');
   const { data, error, isLoading } = useRequestCache('/api/offers', fetcher);
+
+  useEffect(() => {
+    setSearchValue(q ?? '');
+  }, [q]);
 
   const items = useMemo<OfferListItem[]>(() => {
     const list = data?.data ?? [];
@@ -69,36 +79,67 @@ export default function OffersAdminView({ q }: { q?: string }) {
 
   if (isLoading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Splash />
-      </Container>
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        <div className="space-y-4" aria-busy="true" aria-label="در حال بارگیری پیشنهادها">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-11 max-w-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        <Alert className="border-destructive/30 bg-destructive/10 text-destructive">
           {error instanceof Error ? error.message : 'خطا در دریافت اطلاعات کوپن‌ها'}
         </Alert>
-      </Container>
+      </main>
     );
   }
 
-  return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h4">کوپن‌ها و تخفیف‌ها</Typography>
-        <Button LinkComponent={Link} href="/admin/offers/save" variant="contained">
-          کوپن جدید
-        </Button>
-      </Stack>
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = searchValue.trim();
+    router.push(query ? `/admin/offers?q=${encodeURIComponent(query)}` : '/admin/offers');
+  }
 
-      <Box sx={{ mb: 3 }}>
-        <SearchBox onSearchUrl="/admin/offers" value={q ?? ''} alwaysShowSearch />
-      </Box>
+  return (
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-muted-foreground">فروش روزمره و مناسبتی</p>
+          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">کوپن‌ها و تخفیف‌ها</h1>
+        </div>
+        <Button asChild className="shrink-0">
+          <Link href="/admin/offers/save">
+            <Plus className="size-4" aria-hidden />
+            کوپن جدید
+          </Link>
+        </Button>
+      </header>
+
+      <form onSubmit={submitSearch} className="mb-5" role="search">
+        <Label htmlFor="offer-search" className="sr-only">
+          جست‌وجوی کد تخفیف
+        </Label>
+        <div className="relative max-w-xl">
+          <Search
+            className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            id="offer-search"
+            value={searchValue}
+            onChange={(event) => setSearchValue(event.target.value)}
+            placeholder="جست‌وجوی کد تخفیف..."
+            className="h-11 pe-10"
+          />
+        </div>
+      </form>
 
       <OffersTable items={items} />
-    </Container>
+    </main>
   );
 }

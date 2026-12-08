@@ -1,6 +1,4 @@
 import { axiosRequest } from '@/utils/axios-request';
-import type { ElementType } from 'react';
-import type { ChipProps } from '@mui/material/Chip';
 import { DateTime } from 'luxon';
 
 export const currencyFormatter = new Intl.NumberFormat('fa-IR');
@@ -114,6 +112,15 @@ export interface StatCardItem {
   trend?: number[];
 }
 
+export type DashboardStatusColor =
+  | 'default'
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'info';
+
 export async function fetchDashboard(url: string): Promise<DashboardResponse> {
   const response = await axiosRequest(url, { credentials: 'include' });
   if (!response.ok) {
@@ -123,14 +130,16 @@ export async function fetchDashboard(url: string): Promise<DashboardResponse> {
   return response.json() as Promise<DashboardResponse>;
 }
 
-export const statusIntentions: Record<InvoiceStatus, { label: string; color: ChipProps['color'] }> =
-  {
-    draft: { label: 'پیش‌نویس', color: 'default' },
-    pending: { label: 'در انتظار پرداخت', color: 'info' },
-    paid: { label: 'پرداخت شده', color: 'success' },
-    canceled: { label: 'لغو شده', color: 'error' },
-    refunded: { label: 'مرجوع شده', color: 'secondary' },
-  };
+export const statusIntentions: Record<
+  InvoiceStatus,
+  { label: string; color: DashboardStatusColor }
+> = {
+  draft: { label: 'پیش‌نویس', color: 'default' },
+  pending: { label: 'در انتظار پرداخت', color: 'info' },
+  paid: { label: 'پرداخت شده', color: 'success' },
+  canceled: { label: 'لغو شده', color: 'error' },
+  refunded: { label: 'مرجوع شده', color: 'secondary' },
+};
 
 export function formatSeriesLabel(range: TrendRange, isoDate: string): string {
   const date = DateTime.fromISO(isoDate, { zone: TEHRAN_ZONE }).setLocale('fa-IR');

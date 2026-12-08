@@ -1,19 +1,21 @@
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
+
 const CATEGORY_FALLBACKS = [
   {
-    keywords: ['کفش', 'بوت', 'صندل', 'اسنیکر', 'shoe', 'boot', 'sandal', 'sneaker'],
-    src: '/posters/home-assets/collection-shoes-v2.webp',
+    keywords: ['مواد اولیه', 'مواد', 'ingredient', 'cocoa', 'آرد', 'رنگ خوراکی'],
+    src: PADIRA_FALLBACK_ASSETS.materials,
   },
   {
-    keywords: ['کیف', 'اکسسوری', 'کمربند', 'wallet', 'bag', 'accessory', 'belt'],
-    src: '/posters/home-assets/collection-bags-v2.webp',
+    keywords: ['ابزار', 'قنادی', 'وردنه', 'ماسوره', 'tool', 'baking'],
+    src: PADIRA_FALLBACK_ASSETS.tools,
   },
   {
-    keywords: ['عطر', 'ادکلن', 'پوشاک', 'لباس', 'شال', 'fragrance', 'perfume', 'clothing'],
-    src: '/posters/home-assets/collection-style-v2.webp',
+    keywords: ['قالب', 'پخت', 'تزئین', 'بسته‌بندی', 'mold', 'decoration', 'packaging'],
+    src: PADIRA_FALLBACK_ASSETS.tools,
   },
 ];
 
-export const DEFAULT_CATEGORY_IMAGE = '/generated-store-assets/category-collage.png';
+export const DEFAULT_CATEGORY_IMAGE = PADIRA_FALLBACK_ASSETS.materials;
 
 export function getCategoryImageSrc(category: {
   imageId?: string | null;

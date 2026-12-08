@@ -276,7 +276,7 @@ export function renderSiteConfigForm(model: Model) {
 
               <CardActions sx={{ px: 0 }}>
                 <AdminSubmitButton
-                  variant="contained"
+                  variant="default"
                   submitting={saving}
                   disabled={!canEdit}
                   startIcon={saving ? <CircularProgress size={18} color="inherit" /> : null}

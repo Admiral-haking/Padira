@@ -1,28 +1,24 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Grid,
-  MenuItem,
-  Stack,
-  Typography,
-} from '@mui/material';
 import { DateTime } from 'luxon';
 import { toast } from 'sonner';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowRight, Loader2, Save } from 'lucide-react';
 
-import { Form, Field } from '@/components/hook-form';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Form } from '@/components/hook-form';
 import { apiFetch } from '@/utils/api';
+import {
+  OfferBasicCard,
+  OfferRestrictionsCard,
+  OfferScopeCard,
+} from './components/offer-save-sections';
 
 const offerFormSchema = z
   .object({
@@ -105,6 +101,7 @@ const offerFormSchema = z
         message: 'تاریخ پایان باید بعد از شروع باشد',
       });
     }
+
     const total =
       data.usageLimitTotal && data.usageLimitTotal.trim().length > 0
         ? Number(data.usageLimitTotal)
@@ -136,7 +133,7 @@ const offerFormSchema = z
     }
   });
 
-type OfferFormValues = z.infer<typeof offerFormSchema>;
+export type OfferFormValues = z.infer<typeof offerFormSchema>;
 
 type OfferDTO = {
   id?: string;
@@ -190,10 +187,7 @@ function toNumberOrUndefined(value?: string): number | undefined {
   const trimmed = value?.trim();
   if (!trimmed) return undefined;
   const parsed = Number(trimmed);
-  if (Number.isNaN(parsed)) {
-    return undefined;
-  }
-  return parsed;
+  return Number.isNaN(parsed) ? undefined : parsed;
 }
 
 function toIdList(value?: string): string[] | undefined {
@@ -207,8 +201,7 @@ function toIdList(value?: string): string[] | undefined {
 export default function OfferSaveView({ defaultValues = null }: OfferSaveProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-
-  const isEditing = useMemo(() => Boolean(defaultValues?.id), [defaultValues?.id]);
+  const isEditing = Boolean(defaultValues?.id);
 
   const methods = useForm<OfferFormValues>({
     resolver: zodResolver(offerFormSchema),
@@ -218,16 +211,13 @@ export default function OfferSaveView({ defaultValues = null }: OfferSaveProps) 
   const {
     handleSubmit,
     reset,
-    watch,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
   } = methods;
 
   useEffect(() => {
     reset(buildDefaultValues(defaultValues ?? undefined));
     setFormError(null);
   }, [defaultValues, reset]);
-
-  const offerType = watch('type');
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
@@ -249,16 +239,13 @@ export default function OfferSaveView({ defaultValues = null }: OfferSaveProps) 
       isActive: values.isActive ?? true,
     };
 
-    if (values.type === 'transport') {
-      delete payload.amount;
-    }
+    if (values.type === 'transport') delete payload.amount;
 
     const url = isEditing ? `/api/offers/${defaultValues?.id}` : '/api/offers';
     const method = isEditing ? 'PATCH' : 'POST';
 
     try {
       await apiFetch(url, { method, data: payload }, 'ذخیره کوپن با خطا مواجه شد');
-
       toast.success(isEditing ? 'کوپن به‌روزرسانی شد.' : 'کوپن جدید ایجاد شد.');
       router.push('/admin/offers');
       router.refresh();
@@ -270,134 +257,43 @@ export default function OfferSaveView({ defaultValues = null }: OfferSaveProps) 
   });
 
   return (
-    <Box sx={{ py: 4 }}>
-      <Stack spacing={3}>
-        <Typography variant="h4">{isEditing ? 'ویرایش کوپن' : 'کوپن جدید'}</Typography>
+    <Form methods={methods} onSubmit={onSubmit}>
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <Button asChild variant="ghost" size="sm" className="mb-2 -ms-3">
+              <Link href="/admin/offers">
+                <ArrowRight className="size-4" aria-hidden />
+                بازگشت به تخفیف‌ها
+              </Link>
+            </Button>
+            <p className="text-sm font-semibold text-muted-foreground">فروش روزمره و مناسبتی</p>
+            <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+              {isEditing ? 'ویرایش کوپن' : 'کوپن جدید'}
+            </h1>
+          </div>
+          <Button type="submit" disabled={isSubmitting} className="shrink-0">
+            {isSubmitting ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <Save className="size-4" aria-hidden />
+            )}
+            ذخیره
+          </Button>
+        </header>
 
-        {formError && <Alert severity="error">{formError}</Alert>}
+        {formError ? (
+          <Alert className="mb-5 border-destructive/30 bg-destructive/10 text-destructive">
+            {formError}
+          </Alert>
+        ) : null}
 
-        <Form methods={methods as any} onSubmit={onSubmit}>
-          <Stack spacing={3}>
-            <Card>
-              <CardHeader title="اطلاعات پایه" />
-              <CardContent>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="code"
-                      label="کد کوپن *"
-                      fullWidth
-                      inputProps={{ dir: 'ltr' }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Select name="type" label="نوع تخفیف">
-                      <MenuItem value="percentage">درصدی</MenuItem>
-                      <MenuItem value="absolute">مبلغ ثابت</MenuItem>
-                      <MenuItem value="transport">ارسال رایگان</MenuItem>
-                    </Field.Select>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="amount"
-                      label={offerType === 'percentage' ? 'درصد تخفیف' : 'مبلغ (تومان)'}
-                      disabled={offerType === 'transport'}
-                      inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                    />
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader title="محدودیت‌ها" />
-              <CardContent>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.JalaliDate name="startsAt" label="تاریخ شروع" withTime fullWidth />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.JalaliDate name="endsAt" label="تاریخ پایان" withTime fullWidth />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Switch name="isActive" label="فعال" />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="usageLimitTotal"
-                      label="محدودیت کل"
-                      placeholder="مثال: 100"
-                      inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="usageLimitPerUser"
-                      label="محدودیت هر کاربر"
-                      placeholder="مثال: 1"
-                      inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="minOrderSubtotal"
-                      label="حداقل مبلغ سفارش (تومان)"
-                      inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Switch name="firstOrderOnly" label="فقط اولین خرید" />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Switch name="cartRecoveryOnly" label="فقط بازیابی سبد" />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="allowedProductTypeIds"
-                      label="شناسه نوع محصول‌های مجاز"
-                      multiline
-                      minRows={3}
-                      fullWidth
-                      inputProps={{ dir: 'ltr' }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="allowedCategoryIds"
-                      label="شناسه دسته‌های مجاز"
-                      multiline
-                      minRows={3}
-                      fullWidth
-                      inputProps={{ dir: 'ltr' }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 4 }}>
-                    <Field.Text
-                      name="allowedUserIds"
-                      label="شناسه کاربران مجاز"
-                      multiline
-                      minRows={3}
-                      fullWidth
-                      inputProps={{ dir: 'ltr' }}
-                    />
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-
-            <Stack direction="row" justifyContent="flex-end">
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={20} /> : null}
-              >
-                ذخیره
-              </Button>
-            </Stack>
-          </Stack>
-        </Form>
-      </Stack>
-    </Box>
+        <div className="space-y-5">
+          <OfferBasicCard methods={methods} errors={errors} />
+          <OfferRestrictionsCard methods={methods} errors={errors} />
+          <OfferScopeCard methods={methods} />
+        </div>
+      </main>
+    </Form>
   );
 }

@@ -54,6 +54,26 @@ fi
 export SITE_SETTINGS_KEY="${SITE_SETTINGS_KEY:-ghalb-dovom}"
 export NEXT_PUBLIC_SITE_NAME="${NEXT_PUBLIC_SITE_NAME:-پادیرا}"
 export STANDALONE_SYNC_WORKER_ENABLED="false"
+# Keep local onboarding friction low without weakening production: an ephemeral
+# JWT secret is safe for a dev process and is intentionally regenerated on each
+# start unless the developer supplies a stable value through the environment.
+if [[ "${NODE_ENV:-development}" != "production" ]] && [[ -z "${JWT_SECRET:-}" ]]; then
+  JWT_SECRET="$(node -e "const { randomBytes } = require('node:crypto'); console.log(randomBytes(32).toString('hex'))")"
+  export JWT_SECRET
+  echo "Generated an ephemeral local JWT_SECRET for this development process."
+fi
+# SMS is intentionally disconnected for the local Padira rollout. Keep the
+# temporary fallback limited to this development entrypoint and to the one
+# operator phone; production still requires an explicit runtime secret.
+if [[ "${NODE_ENV:-development}" != "production" ]]; then
+  export PADIRA_DEV_LOGIN_FALLBACK="${PADIRA_DEV_LOGIN_FALLBACK:-true}"
+  export PADIRA_DEV_LOGIN_PHONE="${PADIRA_DEV_LOGIN_PHONE:-09354395264}"
+  if [[ -z "${PADIRA_DEV_LOGIN_CODE:-}" ]]; then
+    PADIRA_DEV_LOGIN_CODE="$(node -e "const { randomInt } = require('node:crypto'); console.log(String(randomInt(1000, 10000)))")"
+    export PADIRA_DEV_LOGIN_CODE
+    echo "Padira temporary login code for ${PADIRA_DEV_LOGIN_PHONE}: ${PADIRA_DEV_LOGIN_CODE}"
+  fi
+fi
 # Local dev must NOT run the production sync/SEO cron: it hammers OpenAI (429s)
 # and Google, and an aborted upstream socket can destabilize the dev server's
 # client rendering. Off by default here; opt back in with DISABLE_BACKGROUND_JOBS=0.

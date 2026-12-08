@@ -1,23 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 export function StorefrontHeader({ children }: { children: React.ReactNode }) {
   return (
-    <Box
-      component="header"
-      sx={{
-        position: 'relative',
-        zIndex: 10,
-        '& a:focus-visible, & button:focus-visible, & input:focus-visible': {
-          outline: '3px solid',
-          outlineColor: 'secondary.main',
-          outlineOffset: 2,
-        },
-      }}
+    <header
+      data-ui="public-header"
+      className={cn(
+        'relative z-10',
+        '[&:is(a,button,input):focus-visible]:outline-none',
+        '[&:is(a,button,input):focus-visible]:ring-2',
+        '[&:is(a,button,input):focus-visible]:ring-ring',
+      )}
     >
       {children}
-    </Box>
+    </header>
   );
 }
 export function CategoryNav({ items }: { items: Array<{ href: string; label: string }> }) {
@@ -78,12 +77,9 @@ export function PriceBlock({
         ) : null}
       </Stack>
       {discounted && discountPercent ? (
-        <Chip
-          size="small"
-          color="error"
-          label={`${discountPercent.toLocaleString('fa-IR')}٪ تخفیف`}
-          sx={{ minHeight: 24 }}
-        />
+        <Badge variant="destructive" className="min-h-6 rounded-full px-2 font-semibold">
+          {`${discountPercent.toLocaleString('fa-IR')}٪ تخفیف`}
+        </Badge>
       ) : null}
     </Stack>
   );
@@ -103,14 +99,18 @@ export function AvailabilityBadge({
       ? `موجودی محدود${typeof stockCount === 'number' ? `؛ ${stockCount.toLocaleString('fa-IR')} عدد` : ''}`
       : 'موجود';
   return (
-    <Chip
-      size="small"
-      variant="outlined"
-      color={!inStock ? 'default' : lowStock ? 'warning' : 'success'}
-      label={label}
+    <Badge
+      variant="outline"
       aria-label={`وضعیت موجودی: ${label}`}
-      sx={{ minHeight: 28, fontWeight: 700 }}
-    />
+      className={cn(
+        'min-h-7 rounded-full px-2 font-semibold',
+        !inStock && 'border-border bg-muted text-muted-foreground',
+        inStock && lowStock && 'border-accent/40 bg-accent/15 text-foreground',
+        inStock && !lowStock && 'border-success/40 bg-success/15 text-success-foreground',
+      )}
+    >
+      {label}
+    </Badge>
   );
 }
 export function ProductGallery({ title, children }: { title: string; children: React.ReactNode }) {

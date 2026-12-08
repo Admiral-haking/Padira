@@ -18,12 +18,17 @@ import Socials from '../components/socials';
 import Enamad, { ZarinPalIcon } from '@/components/e-namad';
 import { shellSurfaceSx } from '@/theme/shell-tokens';
 import { STORE_POLICY_ROUTES } from '@/content/torob-store-profile';
+import { resolveStoreName } from '@/services/settings/storeName';
 
 const QUICK_LINKS = [
   { label: 'فروشگاه', href: '/store' },
   { label: 'تازه‌رسیده‌ها', href: '/store?sort=newest' },
   { label: 'پیشنهادهای امروز', href: '/store?sort=discount' },
-  { label: 'اوتلت', href: '/outlet' },
+  { label: 'فروش ویژه', href: '/outlet' },
+  {
+    label: 'مواد اولیه',
+    href: '/store?search=%D9%85%D9%88%D8%A7%D8%AF%20%D8%A7%D9%88%D9%84%DB%8C%D9%87',
+  },
   { label: 'بلاگ', href: '/blog' },
   { label: 'مقایسه', href: '/compare' },
   { label: 'پیگیری سفارش', href: '/orders' },
@@ -32,7 +37,7 @@ const QUICK_LINKS = [
 const POLICY_LINKS = [
   { label: 'شرایط ارسال و تحویل', href: STORE_POLICY_ROUTES.shipping },
   { label: 'روش‌های پرداخت', href: STORE_POLICY_ROUTES.payment },
-  { label: 'تست و مرجوعی کالا', href: STORE_POLICY_ROUTES.returns },
+  { label: 'شرایط مرجوعی کالا', href: STORE_POLICY_ROUTES.returns },
 ] as const;
 
 const expandIcon = (
@@ -478,11 +483,11 @@ const mobileAccordionDetailsSx = { px: 0, pt: 0, pb: 1 } as const;
 
 export default async function Footer() {
   const siteInfo = await loadSiteInfo();
-  const appName = siteInfo?.appName ?? 'برند شما';
+  const appName = siteInfo?.appName?.trim() || (await resolveStoreName());
   const addresses = siteInfo?.addresses ?? [];
   const phones = siteInfo?.phones ?? [];
   const bio = siteInfo?.bio ?? siteInfo?.description ?? '';
-  const fallbackBio = `${appName}؛ خرید آنلاین کالای اصل با ضمانت اصالت، ارسال سریع به سراسر کشور و پشتیبانی پاسخ‌گو.`;
+  const fallbackBio = `${appName}؛ فروشگاه تخصصی مواد اولیه، ابزار و ملزومات قنادی با ارسال مطمئن و پشتیبانی پاسخ‌گو.`;
   const socials = siteInfo?.socials ?? [];
   const cd = siteInfo?.customData ?? {};
   const enamadCode = cd.enamad;

@@ -1,14 +1,9 @@
 'use client';
-import { useMemo } from 'react';
-import { Box, IconButton, Stack, Typography, InputAdornment, InputBase, Chip } from '@mui/material';
-import { useCart, type CartLine } from '@/hooks/cart/useCart';
-import {
-  FALLBACK_IMAGE,
-  formatToman,
-  QUANTITY_FORMATTER,
-  formatQuantity,
-  CartLineItemProps,
-} from './CartLineItem';
+import { Box, Stack, Typography } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { FALLBACK_IMAGE, formatToman } from './CartLineItem';
 
 import type { useCartLineItemController } from './CartLineItem.cart-line-item-controller';
 import { CartStockNotice } from './CartStockNotice';
@@ -19,20 +14,14 @@ export function renderCartLineItem(model: Model) {
   const {
     line,
     mode,
-    updateQty,
-    updateRequestedQty,
     removeLine,
     saveForLater,
     moveSavedToCart,
     removeSavedLine,
-    effectiveUnitPrice,
     subtotal,
     baseSubtotal,
     min,
-    rawMax,
     max,
-    clampPerUnit,
-    clampFixed,
     quantityConstraintLabel,
     handleIncrease,
     handleDecrease,
@@ -120,12 +109,9 @@ export function renderCartLineItem(model: Model) {
                 </Typography>
               ) : null}
               {line.priceModel === 'per_unit' ? (
-                <Chip
-                  label="فروش وزنی"
-                  size="small"
-                  variant="outlined"
-                  sx={{ borderRadius: 1.1, height: 24, fontWeight: 700 }}
-                />
+                <Badge variant="outline" className="h-6 rounded-lg font-bold">
+                  فروش وزنی
+                </Badge>
               ) : null}
             </Stack>
           </Stack>
@@ -176,79 +162,52 @@ export function renderCartLineItem(model: Model) {
                 overflow: 'hidden',
               }}
             >
-              <IconButton
-                size="small"
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="کاهش"
                 onClick={handleDecrease}
                 disabled={!canDecrease}
-                sx={{
-                  fontSize: '1.1rem',
-                  borderRadius: 0,
-                  width: { xs: 44, sm: 34 },
-                  height: { xs: 44, sm: 34 },
-                }}
+                className="h-11 w-11 rounded-none text-base sm:h-[34px] sm:w-[34px]"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width={18} height={18} viewBox="0 0 24 24">
                   <path fill="currentColor" d="M19 12.998H5v-2h14z"></path>
                 </svg>
-              </IconButton>
-              <InputBase
+              </Button>
+              <Input
                 value={qtyDisplay}
                 type="number"
-                slotProps={{
-                  input: {
-                    min:
-                      line.priceModel === 'per_unit'
-                        ? (min ?? undefined)
-                        : Math.max(1, Math.ceil(min ?? 1)),
-                    max:
-                      max === undefined
-                        ? undefined
-                        : line.priceModel === 'per_unit'
-                          ? max
-                          : Math.floor(max),
-                    step: qtyStep,
-                    inputMode: 'decimal',
-                    dir: 'ltr',
-                    style: {
-                      textAlign: 'center',
-                    },
-                  },
-                }}
+                min={
+                  line.priceModel === 'per_unit'
+                    ? (min ?? undefined)
+                    : Math.max(1, Math.ceil(min ?? 1))
+                }
+                max={
+                  max === undefined
+                    ? undefined
+                    : line.priceModel === 'per_unit'
+                      ? max
+                      : Math.floor(max)
+                }
+                step={qtyStep}
+                inputMode="decimal"
+                dir="ltr"
                 onChange={(event) => handleManualChange(event.target.value)}
-                sx={{
-                  p: 0,
-                  minWidth: { xs: 40, sm: 46 },
-                  width: { xs: 54, sm: 56 },
-                  height: { xs: 44, sm: 34 },
-                  textAlign: 'center',
-
-                  '& input[type=number]': {
-                    MozAppearance: 'textfield',
-                  },
-                  '& input[type=number]::-webkit-outer-spin-button': {
-                    WebkitAppearance: 'none',
-                    margin: 0,
-                  },
-                  '& input[type=number]::-webkit-inner-spin-button': {
-                    WebkitAppearance: 'none',
-                    margin: 0,
-                  },
-                }}
+                className="h-11 min-w-10 w-[54px] rounded-none border-x-0 border-y-0 border-input bg-transparent p-0 text-center shadow-none sm:h-[34px] sm:w-14 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              {!!unitLabel && <InputAdornment position="end">{unitLabel}</InputAdornment>}
+              {!!unitLabel ? (
+                <span className="px-1 text-xs text-muted-foreground">{unitLabel}</span>
+              ) : null}
 
-              <IconButton
-                size="small"
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
                 aria-label="افزایش"
                 onClick={handleIncrease}
                 disabled={!canIncrease}
-                sx={{
-                  fontSize: '1.1rem',
-                  borderRadius: 0,
-                  width: { xs: 44, sm: 34 },
-                  height: { xs: 44, sm: 34 },
-                }}
+                className="h-11 w-11 rounded-none text-base sm:h-[34px] sm:w-[34px]"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width={18} height={18} viewBox="0 0 24 24">
                   <path
@@ -256,7 +215,7 @@ export function renderCartLineItem(model: Model) {
                     d="M18 12.998h-5v5a1 1 0 0 1-2 0v-5H6a1 1 0 0 1 0-2h5v-5a1 1 0 0 1 2 0v5h5a1 1 0 0 1 0 2"
                   ></path>
                 </svg>
-              </IconButton>
+              </Button>
             </Stack>
             {quantityConstraintLabel ? (
               <Typography
@@ -281,51 +240,35 @@ export function renderCartLineItem(model: Model) {
             sx={{ ml: { xs: -0.5, sm: 0 } }}
           >
             {mode === 'cart' ? (
-              <Typography
-                component="button"
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => saveForLater(line.variantId)}
-                sx={{
-                  border: 0,
-                  bgcolor: 'transparent',
-                  color: 'primary.main',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  px: 0.5,
-                  py: 0.35,
-                  textAlign: 'right',
-                }}
+                className="h-auto px-1 py-1 text-xs font-bold"
               >
                 ذخیره برای بعد
-              </Typography>
+              </Button>
             ) : (
-              <Typography
-                component="button"
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => moveSavedToCart(line.variantId)}
-                sx={{
-                  border: 0,
-                  bgcolor: 'transparent',
-                  color: 'primary.main',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  px: 0.5,
-                  py: 0.35,
-                  textAlign: 'right',
-                }}
+                className="h-auto px-1 py-1 text-xs font-bold"
               >
                 بازگردانی به سبد
-              </Typography>
+              </Button>
             )}
-            <IconButton
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
               aria-label="حذف"
               onClick={() =>
                 mode === 'cart' ? removeLine(line.variantId) : removeSavedLine(line.variantId)
               }
-              sx={{ fontSize: '1.2rem' }}
-              color="error"
+              className="h-10 w-10 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
                 <path
@@ -333,7 +276,7 @@ export function renderCartLineItem(model: Model) {
                   d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"
                 ></path>
               </svg>
-            </IconButton>
+            </Button>
           </Stack>
         </Stack>
       </Stack>

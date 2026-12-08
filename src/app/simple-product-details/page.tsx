@@ -3,7 +3,7 @@ import SimpleProductDetails01 from '@/components/creative-tim/blocks/simple-prod
 
 export default function Page() {
   return (
-    <div className="ct-block" dir="ltr">
+    <div className="ct-block" dir="rtl">
       <SimpleProductDetails01 />
     </div>
   );

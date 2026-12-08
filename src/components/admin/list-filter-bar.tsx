@@ -1,52 +1,34 @@
 'use client';
 
-import { ReactNode } from 'react';
-import {
-  Box,
-  Chip,
-  Divider,
-  InputAdornment,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
-import { Button } from '@mui/material';
+import { FilterX, Search } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { adminCardSx, faNumber } from './admin-tokens';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
+import { faNumber } from './admin-tokens';
 
 export type FacetOption = { value: string; label: string; count?: number };
 
 export type Facet = {
-  /** Stable key for this facet group. */
   key: string;
-  /** Persian label shown before the option chips. */
   label: string;
   options: FacetOption[];
-  /** Currently selected values. */
   value: string[];
-  /** Allow more than one option at once (default true). */
   multi?: boolean;
 };
 
 export type RangeFacet = {
   key: string;
   label: string;
-  /** Current min / max as strings (empty = unbounded). */
   min: string;
   max: string;
-  /** Optional unit shown after the inputs (e.g. "تومان"). */
   unit?: string;
 };
 
-/**
- * A reusable, compact filter bar for admin lists: a search field on top and a
- * single wrapping row of facet-chip groups + numeric ranges below it, separated
- * by dividers — instead of one full row per group, which grew very tall.
- * Each list owns its state and filtering; this is purely the consistent UI.
- */
 export default function ListFilterBar({
   search,
   onSearchChange,
@@ -67,9 +49,7 @@ export default function ListFilterBar({
   onFacetChange?: (key: string, values: string[]) => void;
   onRangeChange?: (key: string, next: { min: string; max: string }) => void;
   onClear?: () => void;
-  /** Extra controls on the right (e.g. a refresh button). */
   right?: ReactNode;
-  /** Optional "N نتیجه" badge. */
   resultCount?: number;
 }) {
   const activeCount =
@@ -79,164 +59,127 @@ export default function ListFilterBar({
 
   function toggle(facet: Facet, value: string) {
     const has = facet.value.includes(value);
-    let next: string[];
-    if (facet.multi === false) {
-      next = has ? [] : [value];
-    } else {
-      next = has ? facet.value.filter((v) => v !== value) : [...facet.value, value];
-    }
+    const next =
+      facet.multi === false
+        ? has
+          ? []
+          : [value]
+        : has
+          ? facet.value.filter((v) => v !== value)
+          : [...facet.value, value];
     onFacetChange?.(facet.key, next);
   }
 
   const groupLabel = (text: string) => (
-    <Typography
-      variant="caption"
-      color="text.secondary"
-      sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
-    >
-      {text}
-    </Typography>
+    <span className="whitespace-nowrap text-xs font-bold text-muted-foreground">{text}</span>
   );
 
   return (
-    <Paper variant="outlined" sx={{ ...adminCardSx, p: 1.25 }}>
-      <Stack gap={1}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          gap={1}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-        >
-          <TextField
-            size="small"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder}
-            inputProps={{ 'aria-label': searchPlaceholder }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-            sx={{ minWidth: { xs: '100%', sm: 260 }, flex: { sm: '1 1 260px' }, maxWidth: 480 }}
-          />
-          {resultCount !== undefined && (
-            <Chip
-              size="small"
-              variant="outlined"
-              label={`${faNumber(resultCount)} نتیجه`}
-              sx={{ flexShrink: 0 }}
+    <Card
+      data-ui="admin-list-filter-bar"
+      className="min-w-0 rounded-xl border-border bg-card p-3 shadow-none"
+    >
+      <div className="space-y-2">
+        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1 sm:max-w-[480px]">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute end-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
             />
-          )}
-          {activeCount > 0 && (
-            <Chip
-              size="small"
-              color="primary"
-              label={`${faNumber(activeCount)} فیلتر فعال`}
-              sx={{ flexShrink: 0 }}
+            <Input
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              className="h-9 pe-10"
             />
-          )}
-          <Box flex={1} />
-          {hasActive && onClear && (
+          </div>
+          {resultCount !== undefined ? (
+            <Badge variant="outline" className="shrink-0">
+              {faNumber(resultCount)} نتیجه
+            </Badge>
+          ) : null}
+          {activeCount > 0 ? (
+            <Badge className="shrink-0">{faNumber(activeCount)} فیلتر فعال</Badge>
+          ) : null}
+          <div className="flex-1" />
+          {hasActive && onClear ? (
             <Button
-              size="small"
-              color="inherit"
-              startIcon={<FilterAltOffRoundedIcon fontSize="small" />}
+              type="button"
+              size="sm"
+              variant="ghost"
               onClick={onClear}
-              sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+              className="shrink-0 whitespace-nowrap"
             >
+              <FilterX aria-hidden="true" />
               پاک کردن
             </Button>
-          )}
+          ) : null}
           {right}
-        </Stack>
+        </div>
 
-        {(facets.length > 0 || ranges.length > 0) && (
-          <Stack
-            direction="row"
-            alignItems="center"
-            flexWrap="wrap"
-            useFlexGap
-            sx={{ columnGap: 0.75, rowGap: 0.75 }}
-            divider={<Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.25 }} />}
-          >
-            {facets.map((facet) => (
-              <Stack
-                key={facet.key}
-                direction="row"
-                gap={0.5}
-                alignItems="center"
-                flexWrap="wrap"
-                useFlexGap
-              >
+        {facets.length > 0 || ranges.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+            {facets.map((facet, facetIndex) => (
+              <div key={facet.key} className="flex flex-wrap items-center gap-1">
+                {facetIndex > 0 ? (
+                  <Separator orientation="vertical" className="mx-1 my-1 h-5" />
+                ) : null}
                 {groupLabel(facet.label)}
                 {facet.options.map((opt) => {
                   const active = facet.value.includes(opt.value);
                   return (
-                    <Chip
+                    <Button
                       key={opt.value}
-                      size="small"
-                      label={
-                        opt.count !== undefined
-                          ? `${opt.label} (${faNumber(opt.count)})`
-                          : opt.label
-                      }
-                      color={active ? 'primary' : 'default'}
-                      variant={active ? 'filled' : 'outlined'}
+                      type="button"
+                      size="sm"
+                      variant={active ? 'secondary' : 'outline'}
                       onClick={() => toggle(facet, opt.value)}
-                      clickable
                       aria-pressed={active}
-                      sx={{ height: 26 }}
-                    />
+                      className={cn('h-7 rounded-md px-2 text-xs', active && 'font-bold')}
+                    >
+                      {opt.count !== undefined
+                        ? `${opt.label} (${faNumber(opt.count)})`
+                        : opt.label}
+                    </Button>
                   );
                 })}
-              </Stack>
+              </div>
             ))}
-            {ranges.map((range) => (
-              <Stack
-                key={range.key}
-                direction="row"
-                gap={0.5}
-                alignItems="center"
-                flexWrap="wrap"
-                useFlexGap
-              >
+            {ranges.map((range, rangeIndex) => (
+              <div key={range.key} className="flex flex-wrap items-center gap-1">
+                {facets.length > 0 || rangeIndex > 0 ? (
+                  <Separator orientation="vertical" className="mx-1 my-1 h-5" />
+                ) : null}
                 {groupLabel(range.unit ? `${range.label} (${range.unit})` : range.label)}
-                <TextField
-                  size="small"
+                <Input
                   type="number"
                   placeholder="از"
-                  inputProps={{ 'aria-label': `${range.label}؛ حداقل` }}
+                  aria-label={`${range.label}؛ حداقل`}
                   value={range.min}
-                  onChange={(e) =>
-                    onRangeChange?.(range.key, { min: e.target.value, max: range.max })
+                  onChange={(event) =>
+                    onRangeChange?.(range.key, { min: event.target.value, max: range.max })
                   }
-                  sx={{ width: 96, '& .MuiInputBase-input': { py: 0.4, fontSize: 13 } }}
-                  slotProps={{ input: { inputProps: { min: 0 } } }}
+                  min={0}
+                  className="h-8 w-24 px-2 text-xs"
                 />
-                <Typography variant="caption" color="text.secondary">
-                  تا
-                </Typography>
-                <TextField
-                  size="small"
+                <span className="text-xs text-muted-foreground">تا</span>
+                <Input
                   type="number"
                   placeholder="تا"
-                  inputProps={{ 'aria-label': `${range.label}؛ حداکثر` }}
+                  aria-label={`${range.label}؛ حداکثر`}
                   value={range.max}
-                  onChange={(e) =>
-                    onRangeChange?.(range.key, { min: range.min, max: e.target.value })
+                  onChange={(event) =>
+                    onRangeChange?.(range.key, { min: range.min, max: event.target.value })
                   }
-                  sx={{ width: 96, '& .MuiInputBase-input': { py: 0.4, fontSize: 13 } }}
-                  slotProps={{ input: { inputProps: { min: 0 } } }}
+                  min={0}
+                  className="h-8 w-24 px-2 text-xs"
                 />
-              </Stack>
+              </div>
             ))}
-          </Stack>
-        )}
-      </Stack>
-    </Paper>
+          </div>
+        ) : null}
+      </div>
+    </Card>
   );
 }

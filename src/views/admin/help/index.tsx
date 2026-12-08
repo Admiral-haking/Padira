@@ -1,38 +1,39 @@
 'use client';
 
+import Link from 'next/link';
 import {
-  Alert,
-  Box,
-  Chip,
-  Container,
-  Divider,
-  Grid,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
-import {
-  CategoryRounded,
-  HubRounded,
-  Inventory2Rounded,
-  LocalShippingRounded,
-  PaymentsRounded,
-  ReceiptLongRounded,
-  SettingsRounded,
-  StorefrontRounded,
-  SyncRounded,
-} from '@mui/icons-material';
+  BellRing,
+  Boxes,
+  CircleHelp,
+  CreditCard,
+  FolderTree,
+  PackageCheck,
+  ReceiptText,
+  Settings2,
+  ShieldCheck,
+  Truck,
+  type LucideIcon,
+} from 'lucide-react';
 
-const guides = [
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+
+type Guide = {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  items: string[];
+};
+
+const guides: Guide[] = [
   {
     title: 'محصولات و تنوع‌ها',
     href: '/admin/catalog/products',
-    icon: <StorefrontRounded />,
+    icon: PackageCheck,
     items: [
-      'ثبت یا ویرایش کالا',
+      'ثبت یا ویرایش کالای آماده',
       'مدیریت عکس، قیمت، بارکد و موجودی',
       'بررسی تنوع‌های فعال و ناموجود',
     ],
@@ -40,231 +41,153 @@ const guides = [
   {
     title: 'سفارش‌ها و فاکتورها',
     href: '/admin/orders',
-    icon: <ReceiptLongRounded />,
+    icon: ReceiptText,
     items: ['مشاهده جزئیات فاکتور', 'تغییر وضعیت سفارش', 'ثبت کد رهگیری و مرحله ارسال'],
-  },
-  {
-    title: 'مقایسه و سینک موجودی',
-    href: '/admin/inventory-comparison',
-    icon: <Inventory2Rounded />,
-    items: ['پیدا کردن اختلاف موجودی', 'سینک تکی یا گروهی', 'بررسی کالاهای بدون اتصال به سرویس'],
   },
   {
     title: 'مفاهیم موجودی',
     href: '/admin/help/inventory',
-    icon: <Inventory2Rounded />,
+    icon: Boxes,
     items: [
       'معنی موجودی اصلی، رزرو و قابل فروش',
       'فرمول محاسبه و خطاهای رایج',
-      'قفل فروش، کسری و آزادسازی پرداخت رهاشده',
+      'قفل فروش و آزادسازی پرداخت رهاشده',
     ],
-  },
-  {
-    title: 'مارکت‌پلیس‌ها',
-    href: '/admin/marketplace-health',
-    icon: <SyncRounded />,
-    items: ['بررسی سلامت اتصال‌ها', 'پیگیری خطاهای سینک', 'کنترل وضعیت دیجی‌کالا، اسنپ و باسلام'],
-  },
-  {
-    title: 'اتصال مارکت‌پلیس‌ها',
-    href: '/admin/marketplace-linkage',
-    icon: <SyncRounded />,
-    items: [
-      'کالاهای بدون کد فروشنده',
-      'کالاهای وصل‌نشده به واریانت سایت',
-      'باسلام و اسنپِ بدون معادل دیجی‌کالا',
-    ],
-  },
-  {
-    title: 'ربات بله',
-    href: '/admin/bale',
-    icon: <SyncRounded />,
-    items: ['تست و ثبت وبهوک', 'ارسال دستی پیام برای ادمین‌ها', 'بررسی لاگ خطا و وضعیت اعلان‌ها'],
   },
   {
     title: 'فلوهای اعلان',
     href: '/admin/notification-flows',
-    icon: <HubRounded />,
+    icon: BellRing,
     items: [
       'مشاهده ارسال موفق/ناموفق',
-      'ردیابی رویدادهای تایید سفارش و رهگیری',
+      'ردیابی رویدادهای تأیید سفارش و رهگیری',
       'خروجی CSV برای بررسی تیمی',
     ],
   },
   {
     title: 'ارسال و حمل',
     href: '/admin/transport',
-    icon: <LocalShippingRounded />,
+    icon: Truck,
     items: ['تعریف روش ارسال', 'تنظیم هزینه و محدوده', 'غیرفعال کردن روش‌های قدیمی'],
   },
   {
     title: 'تنظیمات سایت',
     href: '/admin/settings/site-info',
-    icon: <SettingsRounded />,
-    items: ['ویرایش اطلاعات و لوگوی سایت', 'تنظیم پیامک‌ها', 'کنترل تنظیمات عمومی فروشگاه'],
+    icon: Settings2,
+    items: ['ویرایش اطلاعات و لوگوی سایت', 'تنظیم اعلان‌های سفارش', 'کنترل تنظیمات عمومی فروشگاه'],
   },
   {
     title: 'تخفیف‌ها و پرداخت',
     href: '/admin/offers',
-    icon: <PaymentsRounded />,
+    icon: CreditCard,
     items: ['ساخت کد تخفیف', 'کنترل کیفیت پرداخت‌ها', 'بررسی وضعیت درگاه‌ها'],
   },
   {
     title: 'دسته‌بندی‌ها',
     href: '/admin/catalog/categories',
-    icon: <CategoryRounded />,
+    icon: FolderTree,
     items: ['ساخت دسته جدید', 'ویرایش ساختار فروشگاه', 'اتصال کالاها به دسته درست'],
   },
   {
-    title: 'حسابداری هلو',
-    href: '/admin/holoo',
-    icon: <ReceiptLongRounded />,
-    items: [
-      'اتصال هر پنل مارکت‌پلیس به طرف‌حساب هلو',
-      'نگاشت پریفیکس بارکد به گروه فرعی حسابداری',
-      'بررسی وضعیت اتصال و فاکتورهای ارسال‌شده',
-    ],
-  },
-  {
-    title: 'کنترل کیفیت پرداخت',
-    href: '/admin/payment-quality',
-    icon: <PaymentsRounded />,
-    items: ['بررسی نرخ موفقیت درگاه‌ها', 'مشاهده خطاهای اخیر پرداخت', 'تشخیص افت کیفیت درگاه'],
-  },
-  {
-    title: 'لاگ خطاها',
+    title: 'امنیت و لاگ‌ها',
     href: '/admin/error-logs',
-    icon: <SettingsRounded />,
-    items: [
-      'پیگیری خطاهای سیستم و سینک',
-      'فیلتر بر اساس منبع و شدت',
-      'ریشه‌یابی مشکلات مارکت‌پلیس',
-    ],
-  },
-  {
-    title: 'رهگیری سفارش‌ها',
-    href: '/admin/tracking',
-    icon: <LocalShippingRounded />,
-    items: [
-      'مشاهده کد رهگیری مرسوله‌ها',
-      'وضعیت واقعی سفارش‌های مارکت‌پلیس',
-      'کپی متن رهگیری برای مشتری',
-    ],
+    icon: ShieldCheck,
+    items: ['پیگیری خطاهای سیستم', 'فیلتر بر اساس منبع و شدت', 'بررسی رویدادهای حساس پنل'],
   },
 ];
 
 const dailyChecklist = [
   'داشبورد را برای سفارش‌های جدید و پرداخت‌های امروز بررسی کنید.',
   'در سفارش‌ها، وضعیت سفارش‌های پرداخت‌شده را به مرحله آماده‌سازی منتقل کنید.',
-  'در مقایسه موجودی، ابتدا اختلاف‌ها را فیلتر کنید و بعد سینک گروهی بزنید.',
-  'اگر خطای سینک دیدید، صفحه لاگ خطاها و سلامت مارکت‌پلیس‌ها را بررسی کنید.',
-  'بعد از تغییر قیمت یا موجودی مهم، یک بار مقایسه موجودی را به‌روزرسانی کنید.',
+  'در ریسک موجودی، کالاهای نزدیک به اتمام را قبل از فروش بررسی کنید.',
+  'بعد از تغییر قیمت یا موجودی مهم، یک بار فهرست محصولات را به‌روزرسانی کنید.',
 ];
 
 export default function AdminHelpView() {
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }} dir="rtl">
-      <Stack spacing={3}>
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2.5, md: 4 },
-            borderRadius: 3,
-            color: 'common.white',
-            background:
-              'linear-gradient(135deg, var(--mui-palette-success-dark) 0%, var(--mui-palette-grey-900) 100%)',
-          }}
-        >
-          <Stack spacing={1.25}>
-            <Chip
-              label="راهنمای داخلی مدیران"
-              sx={{
-                alignSelf: 'flex-start',
-                color: 'var(--mui-palette-grey-900)',
-                bgcolor: 'common.white',
-              }}
-            />
-            <Typography variant="h4" fontWeight={950}>
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6" dir="rtl">
+      <div className="space-y-6">
+        <header className="rounded-3xl bg-gradient-to-br from-primary via-primary/90 to-foreground p-6 text-primary-foreground shadow-sm sm:p-10">
+          <div className="max-w-3xl space-y-3">
+            <Badge
+              variant="outline"
+              className="border-primary-foreground/30 text-primary-foreground"
+            >
+              راهنمای داخلی مدیران پادیرا
+            </Badge>
+            <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
               آموزش کار با پنل مدیریت
-            </Typography>
-            <Typography variant="body1" sx={{ maxWidth: 820, opacity: 0.86, lineHeight: 1.9 }}>
-              این صفحه مسیرهای اصلی پنل را برای کارهای روزانه فروشگاه، سفارش‌ها، موجودی و سرویس‌های
-              بیرونی خلاصه می‌کند.
-            </Typography>
-          </Stack>
-        </Paper>
+            </h1>
+            <p className="text-sm leading-7 text-primary-foreground/80 sm:text-base">
+              مسیرهای اصلی پنل برای کارهای روزانهٔ فروشگاه لوازم قنادی، سفارش‌ها، موجودی و محتوای
+              فروشگاه را سریع پیدا کنید.
+            </p>
+          </div>
+        </header>
 
-        <Alert severity="info" sx={{ borderRadius: 2 }}>
-          پیشنهاد عملی: برای هر تغییر موجودی، اول کالا را در پنل محصولات اصلاح کنید و سپس از «مقایسه
-          موجودی» سینک را انجام دهید.
+        <Alert className="border-primary/20 bg-primary/5 text-foreground">
+          پیشنهاد عملی: برای هر تغییر موجودی، ابتدا کالای آماده را در پنل محصولات اصلاح کنید و سپس
+          وضعیت سفارش‌ها و ریسک موجودی را بررسی کنید.
         </Alert>
 
-        <Grid container spacing={2}>
-          {guides.map((guide) => (
-            <Grid key={guide.title} size={{ xs: 12, md: 6, xl: 3 }}>
-              <Paper
-                component="a"
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {guides.map((guide) => {
+            const Icon = guide.icon;
+            return (
+              <Link
+                key={guide.title}
                 href={guide.href}
-                elevation={0}
-                sx={{
-                  display: 'block',
-                  height: '100%',
-                  p: 2.25,
-                  borderRadius: 2,
-                  border: '1px solid rgba(var(--mui-palette-primary-mainChannel) / 0.16)',
-                  color: 'text.primary',
-                  textDecoration: 'none',
-                  bgcolor: 'background.paper',
-                  transition:
-                    'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease',
-                  '&:hover': {
-                    borderColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.38)',
-                    bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)',
-                    transform: 'translateY(-3px)',
-                    boxShadow: '0 10px 24px rgba(var(--mui-palette-primary-mainChannel) / 0.15)',
-                  },
-                }}
+                className="group rounded-2xl border bg-card p-5 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Stack spacing={1.5}>
-                  <Box sx={{ color: 'var(--mui-palette-primary-main)', display: 'flex' }}>
-                    {guide.icon}
-                  </Box>
-                  <Typography variant="h6" fontWeight={900}>
-                    {guide.title}
-                  </Typography>
-                  <Divider />
-                  <List dense disablePadding>
-                    {guide.items.map((item) => (
-                      <ListItem key={item} disableGutters sx={{ py: 0.25 }}>
-                        <ListItemText
-                          primary={item}
-                          slotProps={{ primary: { variant: 'body2', color: 'text.secondary' } }}
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                </Stack>
-              </Paper>
-            </Grid>
-          ))}
-        </Grid>
+                <div className="space-y-4">
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon className="size-5" aria-hidden />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-black">{guide.title}</h2>
+                    <Separator className="my-3" />
+                    <ul className="space-y-2 text-sm leading-6 text-muted-foreground">
+                      {guide.items.map((item) => (
+                        <li key={item} className="flex gap-2">
+                          <span
+                            className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/60"
+                            aria-hidden
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </section>
 
-        <Paper
-          elevation={0}
-          sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, border: 1, borderColor: 'divider' }}
-        >
-          <Typography variant="h6" fontWeight={950} gutterBottom>
-            چک‌لیست روزانه مدیر
-          </Typography>
-          <List>
-            {dailyChecklist.map((item, index) => (
-              <ListItem key={item} disableGutters>
-                <ListItemText primary={`${index + 1}. ${item}`} />
-              </ListItem>
-            ))}
-          </List>
-        </Paper>
-      </Stack>
-    </Container>
+        <Card className="shadow-none">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CircleHelp className="size-5 text-primary" aria-hidden />
+              چک‌لیست روزانه مدیر
+            </CardTitle>
+            <CardDescription>
+              چند کار کوتاه برای حفظ نظم فروشگاه و آماده‌سازی سفارش‌ها.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ol className="grid gap-3 text-sm leading-7 text-muted-foreground sm:grid-cols-2">
+              {dailyChecklist.map((item, index) => (
+                <li key={item} className="flex gap-3 rounded-xl border bg-muted/30 p-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-black text-primary-foreground">
+                    {index + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
+      </div>
+    </main>
   );
 }

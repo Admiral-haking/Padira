@@ -31,8 +31,10 @@ describe('product page purchase focus', () => {
     expect(purchaseBar).toContain("getElementById('product-primary-purchase-action')");
     expect(purchaseBar).toContain('intersectionRatio >= 0.5');
 
-    // The CTA is the accent colour and full width.
-    expect(buyBox).toContain('color="secondary"');
+    // The CTA uses the shared accent button contract and remains full width.
+    expect(buyBox).toContain("from '@/components/ui/button'");
+    expect(buyBox).toContain('variant="default"');
+    expect(buyBox).toContain('w-full');
     expect(buyBox).toContain('افزودن به سبد');
     expect(buyBox).toContain('عدد در انبار باقی مانده');
   });
@@ -172,7 +174,7 @@ describe('product page purchase focus', () => {
 
     // Color choices remain touchable but no longer consume a full square tile for
     // every option on narrow screens.
-    expect(colors).toContain('minHeight: 48');
+    expect(colors).toContain('min-h-12');
     expect(colors).toContain('minmax(68px, 1fr)');
   });
 

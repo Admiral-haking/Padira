@@ -1,5 +1,6 @@
-import { Box, Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import { Button } from '@/components/ui/button';
 
 type CheckoutProgressNavProps = {
   steps: string[];
@@ -22,40 +23,29 @@ export function CheckoutProgressNav({ steps, activeStep, onSelect }: CheckoutPro
         return (
           <Button
             key={label}
-            color={active || done ? 'secondary' : 'inherit'}
+            type="button"
+            variant="ghost"
             disabled={!reachable}
             onClick={() => reachable && onSelect(index)}
             aria-current={active ? 'step' : undefined}
-            startIcon={
-              <Box
-                sx={{
-                  width: 21,
-                  height: 21,
-                  display: 'grid',
-                  placeItems: 'center',
-                  borderRadius: '50%',
-                  bgcolor: active || done ? 'secondary.main' : 'grey.100',
-                  color: active || done ? 'secondary.contrastText' : 'text.secondary',
-                  fontSize: 12,
-                  fontWeight: 900,
-                }}
-              >
-                {done ? <CheckRoundedIcon sx={{ fontSize: 16 }} /> : index + 1}
-              </Box>
-            }
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              minHeight: 42,
-              px: { xs: 0.5, sm: 1.25 },
-              borderRadius: 0,
-              borderBottom: '2px solid',
-              borderColor: active ? 'secondary.main' : done ? 'secondary.light' : 'divider',
-              color: active ? 'text.primary' : 'text.secondary',
-              fontWeight: active ? 900 : 700,
-              '&.Mui-disabled': { color: 'text.disabled' },
-            }}
+            className={`min-h-[42px] min-w-0 flex-1 rounded-none border-b-2 px-1.5 font-bold sm:px-5 ${
+              active
+                ? 'border-primary text-foreground font-black'
+                : done
+                  ? 'border-primary/40 text-muted-foreground'
+                  : 'border-border text-muted-foreground'
+            }`}
           >
+            <span
+              aria-hidden
+              className={`grid size-[21px] shrink-0 place-items-center rounded-full text-xs font-black ${
+                active || done
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground'
+              }`}
+            >
+              {done ? <CheckRoundedIcon className="size-4" /> : index + 1}
+            </span>
             {label}
           </Button>
         );

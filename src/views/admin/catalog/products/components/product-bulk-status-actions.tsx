@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@mui/material';
+import { Button } from '@/components/ui/button';
 
 import {
   PRODUCT_BULK_STATUS_ACTIONS,
@@ -16,9 +16,16 @@ export function ProductBulkStatusActions({ busy, onApply }: ProductBulkStatusAct
   return PRODUCT_BULK_STATUS_ACTIONS.map((action) => (
     <Button
       key={action.status}
-      size="small"
-      variant={action.variant}
-      color={action.color}
+      size="sm"
+      variant={
+        action.color === 'error'
+          ? 'destructive'
+          : action.variant === 'contained'
+            ? action.color === 'secondary'
+              ? 'secondary'
+              : 'default'
+            : 'outline'
+      }
       disabled={busy}
       onClick={() => onApply(action.status)}
     >

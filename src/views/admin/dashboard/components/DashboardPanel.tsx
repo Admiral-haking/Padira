@@ -1,7 +1,8 @@
-import { Alert, Box, Skeleton, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
-import { dashboardCardPadding, dashboardCardSx } from '../dashboard-tokens';
+import { Alert } from '@/components/ui/alert';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export type DashboardPanelState = 'ready' | 'loading' | 'error' | 'empty';
 
@@ -26,54 +27,39 @@ export default function DashboardPanel({
   children,
 }: DashboardPanelProps) {
   return (
-    <Box
-      component="section"
+    <Card
+      data-ui="dashboard-panel"
       aria-busy={state === 'loading' || undefined}
-      sx={{ ...dashboardCardSx, minWidth: 0, overflow: 'hidden' }}
+      className="min-w-0 gap-0 overflow-hidden border-border bg-card p-0 text-card-foreground shadow-none"
     >
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        gap={1}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-        justifyContent="space-between"
-        sx={{
-          px: dashboardCardPadding,
-          py: 1.5,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography component="h2" sx={{ fontSize: 14.5, fontWeight: 800 }}>
-            {title}
-          </Typography>
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
+        <div className="min-w-0">
+          <h2 className="text-[0.906rem] font-extrabold leading-6">{title}</h2>
           {description ? (
-            <Typography sx={{ mt: 0.25, fontSize: 12, color: 'text.secondary', lineHeight: 1.7 }}>
-              {description}
-            </Typography>
+            <p className="mt-0.5 text-xs leading-6 text-muted-foreground">{description}</p>
           ) : null}
-        </Box>
-        {action ? <Box sx={{ flexShrink: 0 }}>{action}</Box> : null}
-      </Stack>
-      <Box sx={{ p: dashboardCardPadding }}>
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </CardHeader>
+      <CardContent className="p-4 md:p-5">
         {state === 'loading' ? (
-          <Stack gap={1} aria-label="در حال بارگذاری" role="status">
-            <Skeleton variant="rounded" height={20} width="38%" />
-            <Skeleton variant="rounded" height={44} />
-            <Skeleton variant="rounded" height={20} width="72%" />
-          </Stack>
+          <div className="space-y-2" aria-label="در حال بارگذاری" role="status">
+            <Skeleton className="h-5 w-[38%]" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="h-5 w-[72%]" />
+          </div>
         ) : state === 'error' ? (
-          <Alert severity="error" variant="outlined" role="alert">
+          <Alert className="border-destructive/40 text-destructive" role="alert">
             {errorMessage}
           </Alert>
         ) : state === 'empty' ? (
-          <Typography role="status" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
+          <p className="py-2 text-center text-sm text-muted-foreground" role="status">
             {emptyMessage}
-          </Typography>
+          </p>
         ) : (
           children
         )}
-      </Box>
-    </Box>
+      </CardContent>
+    </Card>
   );
 }

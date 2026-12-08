@@ -1,39 +1,5 @@
 'use client';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Chip,
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  LinearProgress,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Paper,
-  Skeleton,
-  Stack,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Tabs,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  TrendingUp as TrendingUpIcon,
-  ShoppingBag as ShoppingBagIcon,
-  LocalShipping as LocalShippingIcon,
-  PeopleAlt as PeopleAltIcon,
-  MoreHoriz as MoreHorizIcon,
-  RefreshOutlined as RefreshOutlinedIcon,
-} from '@mui/icons-material';
+import { ShoppingBag, TrendingUp, Truck, Users } from 'lucide-react';
 import { DateTime } from 'luxon';
 import useRequestCache from '@/hooks/use-request-cache';
 import { toast } from 'sonner';
@@ -41,12 +7,8 @@ import { useMemo, useState } from 'react';
 import { axiosRequest } from '@/utils/axios-request';
 import {
   currencyFormatter,
-  percentFormatter,
-  dateFormatter,
   fetchDashboard,
-  statusIntentions,
   formatSeriesLabel,
-  formatOrderTimestamp,
   clampRate,
   TEHRAN_ZONE,
   type TrendRange,
@@ -101,7 +63,7 @@ export function usePageController() {
         metric: dashboard?.stats.salesToday.value ?? 0,
         suffix: ' تومان',
         change: dashboard?.stats.salesToday.change ?? 0,
-        icon: TrendingUpIcon,
+        icon: TrendingUp,
         accentKey: 'primary',
         trend: dashboard?.revenueSeries.week.map((point) => point.total),
       },
@@ -111,7 +73,7 @@ export function usePageController() {
         metric: dashboard?.stats.ordersToday.value ?? 0,
         suffix: ' سفارش',
         change: dashboard?.stats.ordersToday.change ?? 0,
-        icon: ShoppingBagIcon,
+        icon: ShoppingBag,
         accentKey: 'secondary',
       },
       {
@@ -120,7 +82,7 @@ export function usePageController() {
         metric: dashboard?.stats.pendingOrders.value ?? 0,
         suffix: ' سفارش',
         change: dashboard?.stats.pendingOrders.change ?? 0,
-        icon: LocalShippingIcon,
+        icon: Truck,
         accentKey: 'info',
       },
       {
@@ -129,7 +91,7 @@ export function usePageController() {
         metric: dashboard?.stats.activeCustomers.value ?? 0,
         suffix: ' نفر',
         change: dashboard?.stats.activeCustomers.change ?? 0,
-        icon: PeopleAltIcon,
+        icon: Users,
         accentKey: 'success',
       },
     ];

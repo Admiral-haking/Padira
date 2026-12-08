@@ -2,18 +2,19 @@ import type { MetadataRoute } from 'next';
 
 import { loadSiteInfo } from '@/lib/cache';
 import { buildMediaUrl, resolveSiteBaseUrl } from '@/seo/utils/url';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const info = await loadSiteInfo().catch(() => null);
   const baseUrl = resolveSiteBaseUrl();
   const appName = info?.appName?.trim() || 'پادیرا';
-  const description = info?.description?.trim() || 'فروشگاه آنلاین پادیرا';
+  const description = info?.description?.trim() || PADIRA_DEMO_COPY.footer.bio;
   const logoId = (
     info?.logo?.thumbId ??
     info?.logo?.mobileId ??
     info?.logo?.originalId
   )?.toString();
-  const iconUrl = logoId ? buildMediaUrl(logoId, baseUrl ?? undefined) : '/category.png';
+  const iconUrl = logoId ? buildMediaUrl(logoId, baseUrl ?? undefined) : '/padira-icon.svg';
 
   return {
     name: appName,
@@ -22,8 +23,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#111827',
+    background_color: '#FFF8EC',
+    theme_color: '#2C1A16',
     dir: 'rtl',
     lang: 'fa-IR',
     categories: ['shopping', 'business'],
@@ -31,13 +32,13 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       {
         src: iconUrl,
         sizes: '192x192',
-        type: logoId ? 'image/png' : 'image/png',
+        type: logoId ? 'image/png' : 'image/svg+xml',
         purpose: 'any',
       },
       {
         src: iconUrl,
         sizes: '512x512',
-        type: logoId ? 'image/png' : 'image/png',
+        type: logoId ? 'image/png' : 'image/svg+xml',
         purpose: 'maskable',
       },
     ],

@@ -1,73 +1,47 @@
 'use client';
+
+import Link from 'next/link';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
-  TableContainer,
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  Chip,
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  LinearProgress,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Paper,
-  Skeleton,
-  Stack,
-  Tab,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  Tabs,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  TrendingUp as TrendingUpIcon,
-  ShoppingBag as ShoppingBagIcon,
-  LocalShipping as LocalShippingIcon,
-  PeopleAlt as PeopleAltIcon,
-  MoreHoriz as MoreHorizIcon,
-  RefreshOutlined as RefreshOutlinedIcon,
-} from '@mui/icons-material';
-import Link from 'next/link';
-import { DateTime } from 'luxon';
-import useRequestCache from '@/hooks/use-request-cache';
-import { useMemo, useState } from 'react';
+} from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import StatTile from './components/StatTile';
 import TrendChart from './components/TrendChart';
-import OperationalMetricsPanel from './components/OperationalMetricsPanel';
 import StatusRail from './components/StatusRail';
 import OrderStatusPanel from './components/OrderStatusPanel';
 import TopProductsPanel from './components/TopProductsPanel';
 import QuickActionsPanel from './components/QuickActionsPanel';
 import { DashboardOperationalAlerts } from './components/DashboardOperationalAlerts';
-import { adminCardSx } from '@/components/admin/admin-tokens';
 import {
   currencyFormatter,
-  percentFormatter,
-  dateFormatter,
   fetchDashboard,
   statusIntentions,
-  formatSeriesLabel,
   formatOrderTimestamp,
-  clampRate,
-  TEHRAN_ZONE,
   type TrendRange,
-  type DashboardResponse,
-  type StatCardItem,
-  type AccentKey,
 } from './dashboard-helpers';
 
 import type { usePageController } from './index.page-controller';
 
 type Model = ReturnType<typeof usePageController>;
+
+function statusBadgeClass(color: string | undefined) {
+  if (color === 'error') return 'border-destructive/50 text-destructive';
+  if (color === 'success') return 'border-success/50 text-success';
+  if (color === 'warning') return 'border-warning/50 text-warning-foreground';
+  if (color === 'info') return 'border-accent/50 text-accent';
+  return undefined;
+}
 
 export function renderPage(model: Model) {
   const {
@@ -77,8 +51,6 @@ export function renderPage(model: Model) {
     runRiskSweep,
     data,
     error,
-    isLoading,
-    isValidating,
     mutate,
     dashboard,
     now,
@@ -90,27 +62,32 @@ export function renderPage(model: Model) {
     conversionRate,
     isFetching,
   } = model;
+
   return (
-    <Box sx={{ minHeight: '100%', bgcolor: 'background.default' }}>
-      <Container maxWidth="xl" sx={{ overflowX: 'hidden' }}>
-        <Box sx={{ px: { xs: 1.25, md: 3 }, py: { xs: 2, md: 3 }, pb: 7, mx: 'auto' }}>
-          {isFetching ? (
-            <LinearProgress
-              sx={{
-                mb: 2.5,
-                height: 6,
-                borderRadius: 999,
-                bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-              }}
-            />
-          ) : null}
+    <main
+      data-ui="admin-dashboard"
+      className="min-h-full overflow-x-hidden bg-background text-foreground"
+    >
+      <div className="mx-auto w-full max-w-[1440px] px-3 py-4 pb-14 sm:px-4 md:px-6 md:py-6">
+        {isFetching ? (
+          <div
+            className="mb-5 h-1.5 overflow-hidden rounded-full bg-primary/10"
+            aria-label="در حال به‌روزرسانی"
+          >
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          </div>
+        ) : null}
 
-          {error ? (
-            <Alert severity="error" sx={{ mb: 3, borderRadius: 3 }}>
-              خطا در بارگیری داده‌های داشبورد. لطفا دقایقی دیگر دوباره تلاش کنید.
-            </Alert>
-          ) : null}
+        {error ? (
+          <Alert
+            className="mb-5 border-destructive/40 bg-destructive/5 text-destructive"
+            role="alert"
+          >
+            خطا در بارگیری داده‌های داشبورد. لطفا دقایقی دیگر دوباره تلاش کنید.
+          </Alert>
+        ) : null}
 
+        <div className="space-y-4 md:space-y-5">
           <StatusRail
             siteName={data?.data?.siteName ?? ''}
             lastUpdatedLabel={lastUpdatedLabel}
@@ -123,64 +100,58 @@ export function renderPage(model: Model) {
 
           <QuickActionsPanel />
 
-          <OperationalMetricsPanel />
-
           <DashboardOperationalAlerts
             dashboard={dashboard}
             riskSweepRunning={riskSweepRunning}
             onRunRiskSweep={() => void runRiskSweep()}
           />
 
-          {/* Console instrument bank: the lead metric is given double width so
-              the row has a clear primary reading, and the rest sit beside it as
-              secondary gauges. پادیرا tiles the same data as an even bento
-              mosaic — the layouts are meant to diverge, not match. */}
-          <Grid container spacing={3}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
             {statCards.map((item, index) => (
-              <Grid key={item.id} size={index === 0 ? 12 : { xs: 12, sm: 6, lg: 4 }}>
+              <div
+                key={item.id}
+                className={index === 0 ? 'sm:col-span-2 lg:col-span-12' : 'lg:col-span-4'}
+              >
                 <StatTile item={item} lead={index === 0} />
-              </Grid>
+              </div>
             ))}
-          </Grid>
+          </div>
 
-          <Grid container spacing={3} sx={{ mt: 1 }}>
-            <Grid size={{ xs: 12, lg: 7 }}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <section className="min-w-0 lg:col-span-7" aria-label="روند فروش">
               <Tabs
                 value={range}
-                onChange={(_, value) => setRange(value)}
-                sx={{
-                  mb: 2,
-                  '.MuiTabs-flexContainer': {
-                    justifyContent: { xs: 'space-between', sm: 'flex-start' },
-                  },
-                  '.MuiTab-root': {
-                    minHeight: 0,
-                    py: 1.2,
-                    px: 2.5,
-                    borderRadius: 999,
-                    mr: 1,
-                    bgcolor: 'background.paper',
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    border: '1px solid rgba(var(--mui-palette-dividerChannel) / 0.6)',
-                  },
-                  '.Mui-selected': {
-                    bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.12) !important',
-                    color: 'var(--mui-palette-primary-main) !important',
-                    borderColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.4)',
-                  },
-                  '.MuiTabs-indicator': {
-                    display: 'none',
-                  },
-                }}
+                onValueChange={(value) => setRange(value as TrendRange)}
+                className="gap-3"
               >
-                <Tab disableRipple value="week" label="نمای کلی هفتگی" />
-                <Tab disableRipple value="month" label="روند هفتگی اخیر" />
-                <Tab disableRipple value="quarter" label="سه‌ماهه جاری" />
+                <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-lg bg-card p-1 text-muted-foreground">
+                  <TabsTrigger
+                    value="week"
+                    className="h-9 shrink-0 rounded-md px-3 text-xs sm:text-sm"
+                  >
+                    نمای کلی هفتگی
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="month"
+                    className="h-9 shrink-0 rounded-md px-3 text-xs sm:text-sm"
+                  >
+                    روند هفتگی اخیر
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="quarter"
+                    className="h-9 shrink-0 rounded-md px-3 text-xs sm:text-sm"
+                  >
+                    سه‌ماهه جاری
+                  </TabsTrigger>
+                </TabsList>
+                <Card className="gap-0 border-border bg-card p-0 shadow-none">
+                  <CardContent className="p-4 md:p-5">
+                    <TrendChart data={trend.data} labels={trend.labels} />
+                  </CardContent>
+                </Card>
               </Tabs>
-              <TrendChart data={trend.data} labels={trend.labels} />
-            </Grid>
-            <Grid size={{ xs: 12, lg: 5 }}>
+            </section>
+            <div className="min-w-0 lg:col-span-5">
               <OrderStatusPanel
                 stats={fulfillmentStats}
                 conversionRate={conversionRate}
@@ -189,66 +160,36 @@ export function renderPage(model: Model) {
                 isFetching={isFetching}
                 onRefresh={mutate}
               />
-            </Grid>
-          </Grid>
+            </div>
+          </div>
 
-          <Grid container spacing={3} sx={{ mt: 1 }}>
-            <Grid size={{ xs: 12, lg: 7 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  ...adminCardSx,
-                  p: { xs: 2, md: 3 },
-                  overflow: 'hidden',
-                }}
-              >
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Stack spacing={0.5}>
-                    <Typography variant="h6" fontWeight={700}>
-                      آخرین سفارش‌ها
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <section className="min-w-0 lg:col-span-7" aria-label="سفارش‌های اخیر">
+              <Card className="gap-0 overflow-hidden border-border bg-card p-0 shadow-none">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 py-4 md:px-5">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-extrabold">آخرین سفارش‌ها</h2>
+                    <p className="mt-1 text-sm leading-7 text-muted-foreground">
                       جزئیات سفارش‌های اخیر برای پیگیری سریع وضعیت
-                    </Typography>
-                  </Stack>
-                  <Chip
-                    label={`سفارش‌های امروز ${dashboard?.stats.ordersToday.value ?? 0}`}
-                    size="small"
-                    sx={{
-                      bgcolor: 'rgba(var(--mui-palette-info-mainChannel) / 0.1)',
-                      color: 'var(--mui-palette-info-main)',
-                      borderRadius: 999,
-                    }}
-                  />
-                </Stack>
+                    </p>
+                  </div>
+                  <Badge variant="outline" className="shrink-0 border-accent/40 text-accent">
+                    سفارش‌های امروز {dashboard?.stats.ordersToday.value ?? 0}
+                  </Badge>
+                </CardHeader>
 
-                <TableContainer>
-                  <Table
-                    sx={{
-                      mt: 2,
-                      '& th': {
-                        color: 'text.secondary',
-                        fontWeight: 800,
-                        borderBottomColor: 'rgba(var(--mui-palette-dividerChannel) / 0.5)',
-                      },
-                      '& td': {
-                        borderBottomColor: 'rgba(var(--mui-palette-dividerChannel) / 0.38)',
-                      },
-                      '& tbody tr:hover': {
-                        bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.035)',
-                      },
-                    }}
-                  >
-                    <TableHead>
+                <CardContent className="p-0">
+                  <Table className="min-w-[700px] [&_tbody_tr:hover]:bg-accent/5">
+                    <TableHeader>
                       <TableRow>
-                        <TableCell>کد سفارش</TableCell>
-                        <TableCell>مشتری</TableCell>
-                        <TableCell align="center">تعداد</TableCell>
-                        <TableCell align="center">شهر</TableCell>
-                        <TableCell align="right">مبلغ</TableCell>
-                        <TableCell align="right">وضعیت</TableCell>
+                        <TableHead>کد سفارش</TableHead>
+                        <TableHead>مشتری</TableHead>
+                        <TableHead className="text-center">تعداد</TableHead>
+                        <TableHead className="text-center">شهر</TableHead>
+                        <TableHead className="text-end">مبلغ</TableHead>
+                        <TableHead className="text-end">وضعیت</TableHead>
                       </TableRow>
-                    </TableHead>
+                    </TableHeader>
                     <TableBody>
                       {dashboard?.recentOrders.length ? (
                         dashboard.recentOrders.map((order) => {
@@ -257,56 +198,54 @@ export function renderPage(model: Model) {
                           return (
                             <TableRow key={order.id}>
                               <TableCell>
-                                <Stack spacing={0.5}>
-                                  <Typography fontWeight={600}>{order.number}</Typography>
-                                  <Typography variant="caption" color="text.secondary">
+                                <div className="space-y-1">
+                                  <p className="font-semibold">{order.number}</p>
+                                  <p className="text-xs text-muted-foreground">
                                     {formatOrderTimestamp(order.createdAt)}
-                                  </Typography>
-                                </Stack>
+                                  </p>
+                                </div>
                               </TableCell>
-                              <TableCell>
-                                <Typography fontWeight={500}>{order.customer}</Typography>
-                              </TableCell>
-                              <TableCell align="center">{order.items || '-'}</TableCell>
-                              <TableCell align="center">{order.city ?? '—'}</TableCell>
-                              <TableCell align="right">
+                              <TableCell className="font-medium">{order.customer}</TableCell>
+                              <TableCell className="text-center">{order.items || '-'}</TableCell>
+                              <TableCell className="text-center">{order.city ?? '—'}</TableCell>
+                              <TableCell className="text-end font-semibold tabular-nums">
                                 {currencyFormatter.format(Math.round(order.total))} تومان
                               </TableCell>
-                              <TableCell align="right">
-                                <Chip
-                                  label={intention.label}
-                                  size="small"
-                                  color={intention.color}
-                                  variant="outlined"
-                                />
+                              <TableCell className="text-end">
+                                <Badge
+                                  variant="outline"
+                                  className={cn('rounded-md', statusBadgeClass(intention.color))}
+                                >
+                                  {intention.label}
+                                </Badge>
                               </TableCell>
                             </TableRow>
                           );
                         })
                       ) : (
                         <TableRow>
-                          <TableCell colSpan={6} align="center">
-                            <Typography variant="body2" color="text.secondary">
-                              {isFetching ? (
-                                <Skeleton width={200} />
-                              ) : (
-                                'سفارشی برای نمایش وجود ندارد.'
-                              )}
-                            </Typography>
+                          <TableCell colSpan={6} className="py-8 text-center">
+                            {isFetching ? (
+                              <Skeleton className="mx-auto h-5 w-52" />
+                            ) : (
+                              <span className="text-sm text-muted-foreground">
+                                سفارشی برای نمایش وجود ندارد.
+                              </span>
+                            )}
                           </TableCell>
                         </TableRow>
                       )}
                     </TableBody>
                   </Table>
-                </TableContainer>
-              </Paper>
-            </Grid>
-            <Grid size={{ xs: 12, lg: 5 }}>
+                </CardContent>
+              </Card>
+            </section>
+            <div className="min-w-0 lg:col-span-5">
               <TopProductsPanel products={topProducts} isFetching={isFetching} />
-            </Grid>
-          </Grid>
-        </Box>
-      </Container>
-    </Box>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
   );
 }

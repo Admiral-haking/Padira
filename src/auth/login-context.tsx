@@ -12,6 +12,7 @@ interface VerifyResponse {
 
 interface RequestCodeResponse {
   ok: boolean;
+  manualEntry?: boolean;
 }
 
 const LoginContext = createContext<LoginContextValue | undefined>(undefined);
@@ -130,6 +131,7 @@ export function LoginProvider({ children }: ChildrenProps) {
   const [code, setCode] = useState('');
   const [step, setStep] = useState<LoginStep>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const reset = useCallback(() => {
@@ -137,6 +139,7 @@ export function LoginProvider({ children }: ChildrenProps) {
     setCode('');
     setStep('idle');
     setError(null);
+    setNotice(null);
     setIsSubmitting(false);
   }, []);
 
@@ -144,6 +147,7 @@ export function LoginProvider({ children }: ChildrenProps) {
     const normalized = normalizePhoneNumber(inputPhone);
     if (normalized.error) {
       setError(normalized.error);
+      setNotice(null);
       setStep('idle');
       return;
     }
@@ -151,6 +155,7 @@ export function LoginProvider({ children }: ChildrenProps) {
 
     setIsSubmitting(true);
     setError(null);
+    setNotice(null);
     setStep('requesting');
     try {
       const response = await axiosRequest('/api/auth/request-code', {
@@ -172,6 +177,11 @@ export function LoginProvider({ children }: ChildrenProps) {
 
       setPhone(normalizedPhone);
       setCode('');
+      setNotice(
+        data.manualEntry
+          ? 'کد موقت را از اپراتور یا خروجی ترمینال دریافت کنید؛ این مسیر تا اتصال پیامک فعال است.'
+          : null,
+      );
       setStep('code-sent');
     } catch (err) {
       if (err instanceof Error) {
@@ -199,6 +209,7 @@ export function LoginProvider({ children }: ChildrenProps) {
 
       setIsSubmitting(true);
       setError(null);
+      setNotice(null);
       setStep('verifying');
       try {
         const response = await axiosRequest('/api/auth/verify-code', {
@@ -220,6 +231,7 @@ export function LoginProvider({ children }: ChildrenProps) {
 
         auth.setUser(data.user);
         setCode(normalizedCode);
+        setNotice(null);
         setStep('idle');
       } catch (err) {
         if (err instanceof Error) {
@@ -241,6 +253,7 @@ export function LoginProvider({ children }: ChildrenProps) {
       code,
       step,
       error,
+      notice,
       isSubmitting,
       requestCode,
       verifyCode,
@@ -248,7 +261,7 @@ export function LoginProvider({ children }: ChildrenProps) {
       setPhone,
       setCode,
     }),
-    [phone, code, step, error, isSubmitting, requestCode, verifyCode, reset],
+    [phone, code, step, error, notice, isSubmitting, requestCode, verifyCode, reset],
   );
 
   return <LoginContext.Provider value={value}>{children}</LoginContext.Provider>;

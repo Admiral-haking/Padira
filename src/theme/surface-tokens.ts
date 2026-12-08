@@ -36,7 +36,7 @@ export const SURFACE_STICKY_TOP = {
 /**
  * Card corner. `1.5` resolves to 12px via `shape.borderRadius` — the reference
  * language keeps corners tight (a 2-12px range); anything at 16px+ starts to
- * read boutique rather than marketplace.
+ * read like a decorative card rather than a practical catalog surface.
  */
 export const SURFACE_CARD_RADIUS = 1.5;
 

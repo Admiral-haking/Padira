@@ -8,6 +8,7 @@ import {
 } from '@/services/sync/worker-control-client';
 import { getBackgroundRequest } from '@/services/sync/background-request-service';
 import { buildDigikalaTransferJobView } from '@/services/digikala/transfer-job-status';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 
 export const runtime = 'nodejs';
 
@@ -90,8 +91,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
   const action = String((await req.json().catch(() => ({})))?.action ?? '');
   if (action === 'cancel') return NextResponse.json(await cancelStandaloneSyncJob(id));
-  if (action === 'retry') return NextResponse.json(await retryStandaloneSyncJob(id));
+  if (action === 'retry') {
+    if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+      return NextResponse.json({ error: padiraCatalogSyncMessage() }, { status: 409 });
+    }
+    return NextResponse.json(await retryStandaloneSyncJob(id));
+  }
   if (action === 'retry-failed') {
+    if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+      return NextResponse.json({ error: padiraCatalogSyncMessage() }, { status: 409 });
+    }
     const siteRequest = await getBackgroundRequest(id);
     if (siteRequest?.kind === 'bulk-variant-edit') {
       const result = siteRequest.result as { failed?: Array<{ id?: unknown }> } | null;

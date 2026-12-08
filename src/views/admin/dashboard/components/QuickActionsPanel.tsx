@@ -1,47 +1,31 @@
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 const actions = [
   { href: '/admin/orders', label: 'سفارش‌ها' },
+  { href: '/admin/catalog/products', label: 'محصولات' },
   { href: '/admin/catalog/variants', label: 'موجودی و تنوع‌ها' },
-  { href: '/admin/inventory-comparison', label: 'مقایسه مارکت‌پلیس‌ها' },
-  { href: '/admin/marketplace-health', label: 'سلامت اتصال‌ها' },
+  { href: '/admin/offers', label: 'فروش ویژه' },
 ] as const;
 
 export default function QuickActionsPanel() {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        mb: 3,
-        p: { xs: 1.25, md: 1.5 },
-        borderRadius: 2.5,
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
+    <Card
+      data-ui="dashboard-quick-actions"
+      className="mb-5 gap-0 border-border bg-card p-3 text-card-foreground shadow-none md:p-4"
     >
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={1}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-      >
-        <Typography variant="body2" fontWeight={850} sx={{ px: 0.5, whiteSpace: 'nowrap' }}>
-          اقدام سریع
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+        <h2 className="whitespace-nowrap px-1 text-sm font-extrabold">اقدام سریع</h2>
+        <div className="flex flex-wrap gap-2">
           {actions.map((action) => (
-            <Button
-              key={action.href}
-              component={Link}
-              href={action.href}
-              size="small"
-              variant="outlined"
-            >
-              {action.label}
+            <Button key={action.href} asChild size="sm" variant="outline">
+              <Link href={action.href}>{action.label}</Link>
             </Button>
           ))}
-        </Box>
-      </Stack>
-    </Paper>
+        </div>
+      </div>
+    </Card>
   );
 }

@@ -4,7 +4,7 @@ import type {
   VariantAttributeDefinition,
 } from '../data';
 
-export const FALLBACK_IMAGE = '/sample.jpg';
+export const FALLBACK_IMAGE = '/posters/padira-category-materials.svg';
 export const FORMATTER = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 });
 
 export const formatPrice = (value: number) =>

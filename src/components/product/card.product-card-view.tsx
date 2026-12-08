@@ -9,6 +9,7 @@ import { FALLBACK_IMAGE, ACCENT, faNumber, formatPrice, resolveColorSwatch } fro
 import { surfaceCardSx } from '@/theme/surface-tokens';
 import type { useProductCardController } from './card.product-card-controller';
 import { AvailabilityBadge } from '@/components/storefront/storefront-primitives';
+import { Badge } from '@/components/ui/badge';
 
 type Model = ReturnType<typeof useProductCardController>;
 
@@ -79,7 +80,7 @@ export function renderProductCard(model: Model) {
             width: '100%',
             aspectRatio: '1 / 1',
             overflow: 'hidden',
-            // A restrained dark well makes light-background apparel photography
+            // A restrained dark well keeps light-background product photography
             // readable while preserving the storefront's black-red palette.
             bgcolor: 'grey.100',
             borderRadius: 1.25,
@@ -99,7 +100,7 @@ export function renderProductCard(model: Model) {
             loading={priorityImage ? undefined : 'lazy'}
             sizes="(max-width: 600px) 46vw, (max-width: 900px) 33vw, 25vw"
             // `contain`, not `cover`. Cover filled the 5:6 well by cropping, so a
-            // wide or square product photo lost its edges — shoes with the toe
+            // wide or square product photos can lose their edges when a subject
             // cut off, a bag with no handle. Contain shows the whole product and
             // lets the grey well absorb the leftover space.
             style={{ objectFit: 'contain', transition: 'transform 300ms ease' }}
@@ -107,26 +108,12 @@ export function renderProductCard(model: Model) {
           />
 
           {hasDiscount && typeof discountPercent === 'number' && discountPercent > 0 && (
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 8,
-                left: 8,
-                minWidth: { xs: 38, md: 44 },
-                height: 24,
-                px: 0.75,
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor: 'error.main',
-                color: 'common.white',
-                borderRadius: 1,
-                fontSize: { xs: 12, md: 12 },
-                fontWeight: 800,
-                lineHeight: 1,
-              }}
+            <Badge
+              variant="destructive"
+              className="absolute start-2 top-2 min-w-10 rounded-md border-0 px-2 py-1 text-xs font-extrabold leading-none md:min-w-11"
             >
               {faNumber(discountPercent)}٪
-            </Box>
+            </Badge>
           )}
 
           {!inStock && (

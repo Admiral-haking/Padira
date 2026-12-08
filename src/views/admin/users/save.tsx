@@ -1,15 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -254,47 +249,23 @@ export default function UserSave({ defaultValues = null }: UserSaveProps) {
   });
 
   return (
-    <Accordion
-      expanded
-      disableGutters
-      sx={{
-        bgcolor: 'background.paper',
-        boxShadow: 'none',
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 2,
-        '&:before': { display: 'none' },
-      }}
-    >
-      <AccordionSummary
-        expandIcon={
-          <Box
-            component="span"
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 24,
-              height: 24,
-            }}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24">
-              <path fill="currentColor" d="m12 15l-5-5h10z" />
-            </svg>
-          </Box>
-        }
-      >
-        <Typography fontWeight={600}>{isUpdate ? 'ویرایش کاربر' : 'ایجاد کاربر'}</Typography>
-      </AccordionSummary>
-
-      <AccordionDetails>
+    <Card className="mx-auto w-full max-w-4xl">
+      <CardHeader className="border-b">
+        <CardTitle>{isUpdate ? 'ویرایش کاربر' : 'ایجاد کاربر'}</CardTitle>
+        <CardDescription>اطلاعات مشتری و سطح دسترسی پنل را مدیریت کنید.</CardDescription>
+      </CardHeader>
+      <CardContent className="pt-6">
         <Form methods={methods as any} onSubmit={onSubmit}>
-          <Stack spacing={2}>
-            {formError ? <Alert severity="error">{formError}</Alert> : null}
+          <div className="space-y-5">
+            {formError ? (
+              <Alert className="border-destructive/30 bg-destructive/5 text-destructive">
+                {formError}
+              </Alert>
+            ) : null}
 
             <RHFUploadAvatar name="avatar" label="تصویر پروفایل" />
 
-            <Stack spacing={2}>
+            <div className="grid gap-4 md:grid-cols-2">
               <RHFTextField name="phone" label="شماره موبایل *" inputProps={{ dir: 'ltr' }} />
               <RHFTextField name="fname" label="نام" />
               <RHFTextField name="lname" label="نام خانوادگی" />
@@ -311,7 +282,9 @@ export default function UserSave({ defaultValues = null }: UserSaveProps) {
                 label="شهر"
                 disabled={!stateValue}
               />
-              <RHFTextField name="address" label="آدرس" multiline minRows={3} />
+              <div className="md:col-span-2">
+                <RHFTextField name="address" label="آدرس" multiline minRows={3} />
+              </div>
 
               <RHFAutocomplete
                 name="roles"
@@ -325,18 +298,14 @@ export default function UserSave({ defaultValues = null }: UserSaveProps) {
                 multiple
                 options={ALL_PERMISSIONS as unknown as string[]}
               />
-            </Stack>
+            </div>
 
-            <Box>
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : null}
-              >
+            <div className="flex justify-end">
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="animate-spin" /> : null}
                 {isSubmitting ? 'در حال ذخیره...' : isUpdate ? 'ذخیره تغییرات' : 'ایجاد کاربر'}
               </Button>
-            </Box>
+            </div>
             {defaultValues?.id ? (
               <AuditHistory
                 entity="user"
@@ -344,9 +313,9 @@ export default function UserSave({ defaultValues = null }: UserSaveProps) {
                 title="تاریخچه فعالیت کاربر"
               />
             ) : null}
-          </Stack>
+          </div>
         </Form>
-      </AccordionDetails>
-    </Accordion>
+      </CardContent>
+    </Card>
   );
 }

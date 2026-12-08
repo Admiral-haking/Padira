@@ -5,6 +5,7 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import { Box, IconButton, Stack } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { useHorizontalRail } from '@/hooks/use-horizontal-rail';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import ProductCard, { type ProductCardProps } from '@/components/product';
 import ProductRailSeeAll from './product-rail-see-all';
@@ -60,77 +61,26 @@ export default function TabbedProductSectionClient({
   return (
     <Box sx={{ position: 'relative', px: { xs: 1.5, md: 2 }, pb: { xs: 1.5, md: 2 } }}>
       {visibleTabs.length > 0 ? (
-        <Stack
-          direction="row"
-          gap={0.75}
-          role="tablist"
-          sx={{
-            mb: 1,
-            overflowX: 'auto',
-            borderBottom: 0,
-            scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': { display: 'none' },
+        <Tabs
+          value={active}
+          onValueChange={(next) => {
+            setActive(next);
+            requestAnimationFrame(update);
           }}
+          className="mb-3"
         >
-          {[{ id: ALL_TAB_ID, label: 'همه', matchIds: [] }, ...visibleTabs].map((tab) => {
-            const selected = tab.id === active;
-            return (
-              <Box
+          <TabsList className="h-auto w-full justify-start gap-2 overflow-x-auto bg-transparent p-0">
+            {[{ id: ALL_TAB_ID, label: 'همه', matchIds: [] }, ...visibleTabs].map((tab) => (
+              <TabsTrigger
                 key={tab.id}
-                component="button"
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => {
-                  setActive(tab.id);
-                  requestAnimationFrame(update);
-                }}
-                // Active underline as an inline style rather than `sx`: it is
-                // one declaration that must track `selected` exactly, and
-                // inline beats every generated class, so it cannot be lost to
-                // emotion class ordering or to the `borderColor` shorthand.
-                sx={{
-                  flexShrink: 0,
-                  border: 0,
-                  p: 0,
-                  px: 1.1,
-                  py: 0.65,
-                  minHeight: 44,
-                  borderRadius: '32px',
-                  bgcolor: selected ? 'secondary.main' : 'background.paper',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  fontSize: { xs: 12, md: 13 },
-                  fontWeight: selected ? 700 : 500,
-                  color: selected ? 'common.white' : 'text.primary',
-                  // The brand accent marks the active tab, matching the
-                  // "see all" links so both controls read as one system.
-                  //
-                  // Longhands, not `borderBottom: '2px solid'` + `borderColor`:
-                  // the shorthand carries an implicit colour, so whichever
-                  // emotion emits last wins and the underline stops tracking
-                  // the selected tab.
-                  // Underline lives in the inline `style` above.
-                  // Pull the 2px rule down onto the container's hairline so the
-                  // active marker sits on the line rather than above it.
-                  mb: 0,
-                  transition: 'color .16s ease, border-color .16s ease',
-                  '&:hover': {
-                    color: selected ? 'common.white' : 'text.primary',
-                    bgcolor: selected ? 'secondary.dark' : 'grey.100',
-                  },
-                  '&:focus-visible': {
-                    outline: '3px solid',
-                    outlineColor: 'secondary.main',
-                    outlineOffset: 2,
-                  },
-                }}
+                value={tab.id}
+                className="min-h-11 shrink-0 rounded-full bg-background px-3 py-2 text-xs font-medium text-foreground hover:bg-muted data-[state=active]:bg-primary data-[state=active]:text-primary-foreground md:text-sm"
               >
                 {tab.label}
-              </Box>
-            );
-          })}
-        </Stack>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       ) : null}
 
       <IconButton

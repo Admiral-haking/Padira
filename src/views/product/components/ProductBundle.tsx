@@ -30,7 +30,7 @@ import { useCart } from '@/hooks/cart/useCart';
 import type { UpsellProduct, UpsellProductResponse } from '@/components/cart/cart-page-types';
 import { PRICE_FORMATTER, formatPrice } from '@/components/cart/cart-page-helpers';
 
-const BUNDLE_IMAGE_FALLBACK = '/sample.jpg';
+const BUNDLE_IMAGE_FALLBACK = '/posters/padira-category-tools.svg';
 
 function BundleItemRow({
   item,

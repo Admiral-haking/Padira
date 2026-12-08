@@ -4,8 +4,10 @@ import { axiosRequest } from '@/utils/axios-request';
 import { JSX, useMemo } from 'react';
 import useRequestCache from '@/hooks/use-request-cache';
 import { useSearchParams } from 'next/navigation';
-import { Alert, Box, Button, CircularProgress, Container, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Loader2, Plus } from 'lucide-react';
 
 import SearchBox from '@/components/search';
 
@@ -102,32 +104,41 @@ export default function ProductTypesAdminView(): JSX.Element {
 
   if (isLoading && !data) {
     return (
-      <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Box>
+      <Loader2
+        className="mx-auto my-16 size-7 animate-spin text-primary"
+        aria-label="در حال بارگذاری"
+      />
     );
   }
 
   if (error) {
     return (
-      <Box sx={{ py: 4 }}>
-        <Alert severity="error">{error.message}</Alert>
-      </Box>
+      <Alert className="border-destructive/30 bg-destructive/5 text-destructive">
+        {error.message}
+      </Alert>
     );
   }
 
   return (
-    <Container maxWidth="lg">
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 4 }}>
-        <Typography variant="h4">انواع محصول</Typography>
-        <Button LinkComponent={Link} href="/admin/catalog/product-types/save">
-          نوع محصول جدید
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">انواع محصول</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            قالب ویژگی‌های لوازم قنادی را برای ساخت محصولات آماده مدیریت کنید.
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/admin/catalog/product-types/save">
+            <Plus />
+            نوع محصول جدید
+          </Link>
         </Button>
-      </Stack>
+      </header>
 
-      <Box sx={{ mb: 4 }}>
+      <div>
         <SearchBox onSearchUrl="/admin/catalog/product-types" alwaysShowSearch initialQuery={q} />
-      </Box>
+      </div>
 
       <ProductTypesTable
         productTypes={productTypes}
@@ -135,6 +146,6 @@ export default function ProductTypesAdminView(): JSX.Element {
           mutate();
         }}
       />
-    </Container>
+    </div>
   );
 }

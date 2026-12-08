@@ -121,17 +121,6 @@ export function renderVariantsFilters(model: Model) {
               { value: 'none', label: 'بدون اختلاف' },
             ],
           },
-          {
-            key: 'connection',
-            label: 'اتصال به مارکت‌پلیس',
-            value: facets.connection,
-            options: [
-              { value: 'dgk', label: 'دیجی‌کالا' },
-              { value: 'snp', label: 'اسنپ‌شاپ' },
-              { value: 'bsl', label: 'باسلام' },
-              { value: 'none', label: 'بدون اتصال' },
-            ],
-          },
         ]}
         ranges={[
           {

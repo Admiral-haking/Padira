@@ -1,8 +1,9 @@
 'use client';
 
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
+import { Button as ShadcnButton } from '@/components/ui/button';
 
 import CurrencyMark from '@/components/product/currency-mark';
 import { FORMATTER } from './view-client-helpers';
@@ -119,41 +120,24 @@ export default function MobilePurchaseBar({
           </Stack>
 
           {inStock ? (
-            <Button
-              size="large"
-              variant="contained"
-              color="secondary"
+            <ShadcnButton
+              size="lg"
+              variant="default"
               onClick={onAddToCart}
-              sx={{
-                flex: '1 1 auto',
-                minWidth: 0,
-                minHeight: 48,
-                borderRadius: 1,
-                fontWeight: 700,
-                fontSize: { xs: 13, sm: 14 },
-                boxShadow: 'none',
-              }}
+              className="min-h-12 min-w-0 flex-1 rounded-lg text-[13px] font-bold shadow-none sm:text-sm"
             >
               افزودن به سبد خرید
-            </Button>
+            </ShadcnButton>
           ) : (
-            <Button
-              size="large"
-              variant="contained"
-              color="secondary"
+            <ShadcnButton
+              size="lg"
+              variant="default"
               onClick={onNotify}
-              startIcon={<NotificationsActiveOutlinedIcon />}
-              sx={{
-                flex: '1 1 auto',
-                minWidth: 0,
-                minHeight: 48,
-                borderRadius: 1,
-                fontWeight: 700,
-                fontSize: { xs: 13, sm: 14 },
-              }}
+              className="min-h-12 min-w-0 flex-1 rounded-lg text-[13px] font-bold sm:text-sm"
             >
+              <NotificationsActiveOutlinedIcon />
               خبرم کن
-            </Button>
+            </ShadcnButton>
           )}
         </Stack>
       </Box>

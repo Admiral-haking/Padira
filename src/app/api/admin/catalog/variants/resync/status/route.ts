@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePermission } from '@/lib/auth';
 import { getBackgroundRequest } from '@/services/sync/background-request-service';
 import { getStandaloneSyncJob } from '@/services/sync/worker-control-client';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 
 export const runtime = 'nodejs';
 
@@ -27,6 +28,9 @@ function normalizeJob(job: any) {
 
 export async function GET(req: NextRequest) {
   await requirePermission(req, 'products:write');
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+    return NextResponse.json({ error: padiraCatalogSyncMessage() }, { status: 409 });
+  }
   const ids = Array.from(
     new Set(
       (req.nextUrl.searchParams.get('jobIds') ?? '')

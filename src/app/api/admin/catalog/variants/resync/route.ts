@@ -19,6 +19,7 @@ import {
   getInventoryReservations,
   inventoryQuantitiesEqual,
 } from '@/lib/inventory-state';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 
 export const runtime = 'nodejs';
 const bodySchema = z.object({ ids: z.array(z.string().trim().min(1)).min(1).max(500) });
@@ -26,6 +27,9 @@ const bodySchema = z.object({ ids: z.array(z.string().trim().min(1)).min(1).max(
 export async function POST(req: NextRequest) {
   try {
     await requirePermission(req, 'products:write');
+    if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+      return jsonError(409, padiraCatalogSyncMessage());
+    }
     const body = bodySchema.parse(await req.json());
     body.ids = Array.from(new Set(body.ids));
     // A manual retry must not reuse a terminal job for the same stock value.

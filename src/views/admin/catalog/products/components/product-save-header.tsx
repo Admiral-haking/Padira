@@ -1,65 +1,42 @@
-import { Alert, Button, Stack, Typography } from '@mui/material';
-
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { ProductSaveToolbar } from './product-save-toolbar';
 
 type ProductSaveHeaderProps = {
   editing: boolean;
-  source: string;
-  copying: boolean;
-  importing: boolean;
   submitting: boolean;
   formError?: string | null;
-  onSourceChange: (value: string) => void;
-  onCopyPrompt: () => void;
-  onManualImport: () => void;
   onResolveError: () => void;
 };
 
 export function ProductSaveHeader({
   editing,
-  source,
-  copying,
-  importing,
   submitting,
   formError,
-  onSourceChange,
-  onCopyPrompt,
-  onManualImport,
   onResolveError,
 }: ProductSaveHeaderProps) {
   return (
-    <>
-      <Stack
-        gap={2}
-        alignItems={{ xs: 'stretch', md: 'center' }}
-        justifyContent="space-between"
-        direction={{ xs: 'column', md: 'row' }}
-      >
-        <Typography variant="h4">{editing ? 'ویرایش محصول' : 'ایجاد محصول جدید'}</Typography>
-        <ProductSaveToolbar
-          source={source}
-          copying={copying}
-          importing={importing}
-          submitting={submitting}
-          onSourceChange={onSourceChange}
-          onCopyPrompt={onCopyPrompt}
-          onManualImport={onManualImport}
-        />
-      </Stack>
+    <div className="space-y-3">
+      <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+        <h1 className="text-xl font-extrabold md:text-2xl">
+          {editing ? 'ویرایش محصول' : 'ایجاد محصول جدید'}
+        </h1>
+        <ProductSaveToolbar submitting={submitting} />
+      </div>
 
-      <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-        با «ورود دستی» اطلاعات واقعی محصول، واریانت‌ها و تصاویر مستقیماً در فرم قرار می‌گیرد؛ این
-        مسیر به سرویس هوش مصنوعی وابسته نیست و قبل از ذخیره قابل ویرایش است.
-      </Typography>
+      <p className="text-xs leading-7 text-muted-foreground">
+        اطلاعات واقعی محصول، دسته‌بندی، واریانت‌ها و تصاویر را مستقیم در فرم وارد کنید؛ اطلاعات پیش
+        از ذخیره قابل ویرایش است.
+      </p>
 
       {formError ? (
-        <Alert
-          severity="error"
-          action={<Button onClick={onResolveError}>حل مشکل با هوش مصنوعی</Button>}
-        >
-          {formError}
+        <Alert className="flex flex-wrap items-center justify-between gap-2 border-destructive/40 bg-destructive/5 text-destructive">
+          <span>{formError}</span>
+          <Button type="button" size="sm" variant="outline" onClick={onResolveError}>
+            بررسی با دستیار هوشمند
+          </Button>
         </Alert>
       ) : null}
-    </>
+    </div>
   );
 }

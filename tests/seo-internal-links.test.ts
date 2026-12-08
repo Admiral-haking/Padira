@@ -59,14 +59,14 @@ describe('buildFaqJsonLd', () => {
 });
 
 describe('public internal-link coverage', () => {
-  it('keeps the outlet landing linked globally and discoverable in the sitemap', async () => {
+  it('keeps the baking-specials landing linked globally and discoverable in the sitemap', async () => {
     const fs = await import('node:fs/promises');
     const [footer, sitemap] = await Promise.all([
       fs.readFile('src/layout/core/footer.tsx', 'utf8'),
       fs.readFile('src/services/seo/sitemapRoutes.ts', 'utf8'),
     ]);
 
-    expect(footer).toContain("{ label: 'اوتلت', href: '/outlet' }");
+    expect(footer).toContain("{ label: 'فروش ویژه', href: '/outlet' }");
     expect(sitemap).toContain('url: `${baseUrl}/outlet`');
     expect(sitemap).toContain("priorityWithScore(0.75, scores, '/outlet')");
   });

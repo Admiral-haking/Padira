@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+  <title id="title">ابزار قنادی</title>
+  <desc id="desc">وردنه، لیسک و ماسوره در قاب کارگاهی</desc>
+  <rect width="800" height="800" rx="56" fill="#2C1A16"/>
+  <circle cx="680" cy="150" r="130" fill="#A93643" opacity=".8"/>
+  <circle cx="150" cy="680" r="180" fill="#8FA477" opacity=".5"/>
+  <g fill="none" stroke="#FFF8EC" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M130 560l370-370"/>
+    <path d="M120 570l35 35M175 515l35 35" stroke="#E5B94F" stroke-width="26"/>
+    <path d="M510 150l120 120"/>
+    <path d="M600 112l88 88" stroke="#E5B94F" stroke-width="28"/>
+    <path d="M420 620c-40-72-38-132 2-180 43-52 112-48 141 0 25 41 16 92-17 127-38 40-68 57-126 53z" fill="#A93643"/>
+    <path d="M485 563v88M450 651h70"/>
+  </g>
+  <g font-family="Peyda, Noto Sans Arabic, sans-serif" direction="rtl" fill="#FFF8EC">
+    <text x="680" y="735" text-anchor="end" font-size="48" font-weight="800">ابزار قنادی</text>
+  </g>
+</svg>

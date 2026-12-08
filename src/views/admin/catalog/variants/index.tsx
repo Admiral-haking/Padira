@@ -43,7 +43,6 @@ import { RefreshButton } from '@/components/refresh';
 import { normalizeStock } from '@/lib/stock';
 import ZoomableImage from '@/components/zoomable-image';
 import { ContentCopyRounded, PriceChange, TuneRounded } from '@mui/icons-material';
-import MarketplaceControls, { MarketplaceBadges } from './marketplace-controls';
 import type { Props, WithPage } from './variants-types';
 import { sortVariantsAndDataByDisplayNameMatch } from './variants-helpers';
 import JalaliDateField from '@/components/jalali-date-field';

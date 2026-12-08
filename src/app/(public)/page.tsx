@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import HomeView from '@/views/home';
 import { generatePageMetadata } from '@/services/seo/metadataGenerator';
 import { resolveStoreName } from '@/services/settings/storeName';
+import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 // ISR: the page is statically generated and refreshed at most once per 60s.
 // Site info (MongoDB) is read through `unstable_cache` (see loadSiteInfo), which
@@ -13,8 +14,8 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const storeName = await resolveStoreName();
-  const homepageTitle = `${storeName} | کیف، کفش، پوشاک و عطر`;
-  const homepageDescription = `خرید کیف، کفش، پوشاک، عطر و اکسسوری از ${storeName}؛ با پرداخت امن و ارسال سریع.`;
+  const homepageTitle = `${storeName} | فروشگاه لوازم قنادی`;
+  const homepageDescription = `${PADIRA_DEMO_COPY.hero.description} خرید مواد اولیه و ابزار قنادی از ${storeName} با پرداخت امن و ارسال مطمئن.`;
   const { metadata } = await generatePageMetadata({
     slug: '/',
     defaults: { title: homepageTitle, description: homepageDescription },

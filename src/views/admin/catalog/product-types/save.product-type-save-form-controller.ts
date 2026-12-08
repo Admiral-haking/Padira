@@ -4,39 +4,13 @@ import { axiosRequest, safeJson } from '@/utils/axios-request';
 import React, { JSX, useEffect, useMemo, useState } from 'react';
 import useRequestCache from '@/hooks/use-request-cache';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  Menu,
-  MenuItem,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { Form, Field } from '@/components/hook-form';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
-import { useRouter, useSearchParams } from 'next/navigation';
-import type { AttributeKind, ColorFamily } from '@/business/model-access/catalog/ProductType';
-import AIProductTypeChatDialog from './components/llm-text';
-import Orderly from '@/components/orderly';
-import ColorValuesEditor from './components/ColorValuesEditor';
+import { useRouter } from 'next/navigation';
 import {
-  ATTRIBUTE_KIND_VALUES,
-  ATTRIBUTE_KIND_LABEL,
-  fetcher,
-  productTypeSchema,
-  normalizeProductTypeResponse,
   buildDefaultValues,
-  createEmptyAttribute,
+  productTypeSchema,
   type ProductTypeFormValues,
-  type ProductTypeDTO,
-  type ProductTypeApiResponse,
 } from './product-type-helpers';
 import { ProductTypeSaveFormProps } from './save';
 

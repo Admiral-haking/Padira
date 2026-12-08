@@ -1,33 +1,9 @@
 import * as React from 'react';
-import {
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  InputAdornment,
-  CircularProgress,
-  Stack,
-  Typography,
-  Divider,
-  Tooltip,
-  Accordion,
-  AccordionSummary,
-  Chip,
-  AccordionDetails,
-  InputBase,
-} from '@mui/material';
-import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { ShinyText } from '@/components/react-bits/shiny';
 import { useFormContext } from 'react-hook-form';
 import { SYSTEM_PRODUCT_TYPE_PROMPT } from '../constants/product-type-prompt';
 import { useEasyLLM } from 'easy-llm-call/react';
 import { toast } from 'sonner';
-import { MessageBubble } from '../../products/components/llm-text';
-import { FuzzyText } from '@/components/react-bits';
-import z from 'zod';
-import { LlmResponse, AIProductChatDialogProps } from './llm-text';
+import type { AIProductChatDialogProps } from './llm-text';
 import { summarizeProductTypeForm, summarizeValidation } from './llm-text-helpers';
 import { compactProductTypeForPrompt } from '@/ai/prompt-payloads';
 import { registerFormValueTools } from '../../products/components/register-form-value-tools';
@@ -152,7 +128,7 @@ export function useAIProductTypeChatDialogController(props: AIProductChatDialogP
   };
 
   // Enter to send, Shift+Enter for newline
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();

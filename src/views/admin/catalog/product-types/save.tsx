@@ -1,43 +1,17 @@
 'use client';
+
+import { JSX, useMemo } from 'react';
+import useRequestCache from '@/hooks/use-request-cache';
+import { useSearchParams } from 'next/navigation';
+import { Alert } from '@/components/ui/alert';
+import { Loader2 } from 'lucide-react';
 import { useProductTypeSaveFormController } from './save.product-type-save-form-controller';
 import { renderProductTypeSaveForm } from './save.product-type-save-form-view';
-
-import React, { JSX, useEffect, useMemo, useState } from 'react';
-import useRequestCache from '@/hooks/use-request-cache';
-import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Divider,
-  Grid,
-  IconButton,
-  Menu,
-  MenuItem,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { Form, Field } from '@/components/hook-form';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
-import { useRouter, useSearchParams } from 'next/navigation';
-import type { AttributeKind, ColorFamily } from '@/business/model-access/catalog/ProductType';
-import AIProductTypeChatDialog from './components/llm-text';
-import Orderly from '@/components/orderly';
-import ColorValuesEditor from './components/ColorValuesEditor';
-import {
-  ATTRIBUTE_KIND_VALUES,
-  ATTRIBUTE_KIND_LABEL,
   fetcher,
-  productTypeSchema,
   normalizeProductTypeResponse,
-  buildDefaultValues,
-  createEmptyAttribute,
-  type ProductTypeFormValues,
-  type ProductTypeDTO,
   type ProductTypeApiResponse,
+  type ProductTypeDTO,
 } from './product-type-helpers';
 
 export interface ProductTypeSaveFormProps {
@@ -61,9 +35,7 @@ export default function ProductTypeSaveView(): JSX.Element {
   const { data, error, isLoading } = useRequestCache<ProductTypeApiResponse>(
     hasId ? `/api/catalog/product-types/${id}` : null,
     (url) => fetcher<ProductTypeApiResponse>(url),
-    {
-      revalidateOnFocus: false,
-    },
+    { revalidateOnFocus: false },
   );
 
   const { data: productTypesData, isLoading: productTypesLoading } = useRequestCache<any>(
@@ -81,26 +53,20 @@ export default function ProductTypeSaveView(): JSX.Element {
     [data],
   );
 
-  if (isLoading && hasId && !data) {
+  if ((isLoading && hasId && !data) || productTypesLoading) {
     return (
-      <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-  if (productTypesLoading) {
-    return (
-      <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Box>
+      <Loader2
+        className="mx-auto my-16 size-7 animate-spin text-primary"
+        aria-label="در حال بارگذاری"
+      />
     );
   }
 
   if (error) {
     return (
-      <Box sx={{ py: 4 }}>
-        <Alert severity="error">{error.message}</Alert>
-      </Box>
+      <Alert className="border-destructive/30 bg-destructive/5 text-destructive">
+        {error.message}
+      </Alert>
     );
   }
 

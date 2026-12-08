@@ -1,8 +1,9 @@
 'use client';
 
 import { ArrowForwardRounded } from '@mui/icons-material';
-import { IconButton, Tooltip } from '@mui/material';
+import { Tooltip } from '@mui/material';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 
 /** Consistent, safe return control for nested admin screens and direct links. */
 export default function AdminBackButton({ compact = false }: { compact?: boolean }) {
@@ -21,9 +22,15 @@ export default function AdminBackButton({ compact = false }: { compact?: boolean
   };
   return (
     <Tooltip title="بازگشت">
-      <IconButton onClick={goBack} aria-label="بازگشت" size={compact ? 'small' : 'medium'}>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={goBack}
+        aria-label="بازگشت"
+        className={compact ? 'size-9' : 'size-10'}
+      >
         <ArrowForwardRounded />
-      </IconButton>
+      </Button>
     </Tooltip>
   );
 }

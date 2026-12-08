@@ -1,9 +1,9 @@
 'use client';
 
-import AddRounded from '@mui/icons-material/AddRounded';
-import { Button, Stack } from '@mui/material';
 import type { FieldArrayWithId, UseFieldArrayAppend, UseFieldArrayRemove } from 'react-hook-form';
 import Orderly from '@/components/orderly';
+import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
 import VariantFull from './variant-full';
 import VariantWizard from './wizard';
 import type { AttributeDef } from '@/business/model-access/catalog/ProductType';
@@ -38,14 +38,14 @@ export default function ProductVariantsSection({
 }: Props) {
   return (
     <Orderly mountChildrenOnOpen buttonProps={{ children: 'واریانت‌ها', variant: 'contained' }}>
-      <Stack direction="row" justifyContent="space-between">
-        <Button sx={{ display: 'none' }} variant="contained" onClick={onOpenWizard}>
+      <div className="flex justify-between">
+        <button type="button" className="hidden" onClick={onOpenWizard}>
           جادوگر واریانت
-        </Button>
-        <Button variant="outlined" onClick={onOpenOfferDialog}>
+        </button>
+        <Button type="button" variant="outline" onClick={onOpenOfferDialog}>
           اعمال تخفیف درصدی روی همه واریانت‌ها
         </Button>
-      </Stack>
+      </div>
       <VariantWizard
         open={false}
         onClose={onOpenWizard}
@@ -55,7 +55,7 @@ export default function ProductVariantsSection({
         append={append}
         remove={remove}
       />
-      <Stack gap={1} direction="row" alignItems="center" flexWrap="wrap" sx={{ mt: 2 }}>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         {variantFields.map((field, index) => {
           const variantValue = variantsWatch[index];
           const basePrice = Number(variantValue?.priceAmount ?? 0);
@@ -100,13 +100,13 @@ export default function ProductVariantsSection({
         })}
         <Button
           type="button"
-          variant="outlined"
-          startIcon={<AddRounded />}
+          variant="outline"
           onClick={() => append(createEmptyVariant(variantAttributes))}
         >
+          <Plus />
           افزودن واریانت جدید
         </Button>
-      </Stack>
+      </div>
     </Orderly>
   );
 }

@@ -12,7 +12,7 @@ const requestSchema = z.object({
   provider: z.enum(['openai', 'deepseek']).optional(),
   title: z.string().trim().min(2),
   keywords: z.string().trim().optional().default(''),
-  tone: z.string().trim().optional().default('حرفه‌ای، روان و مناسب فروشگاه کفش'),
+  tone: z.string().trim().optional().default('حرفه‌ای، روان و مناسب فروشگاه لوازم قنادی'),
 });
 
 /**
@@ -24,7 +24,7 @@ const SYSTEM_PROMPT = [
   'فقط یک شیء JSON معتبر برگردان، بدون markdown و بدون توضیح اضافه.',
   'قالب خروجی: {"title": string, "slug": string, "excerpt": string, "content": string, "seoTitle": string, "seoDescription": string, "tags": string[]}',
   `seoTitle بین ${TITLE_MIN} تا ${TITLE_MAX} کاراکتر و seoDescription بین ${DESC_MIN} تا ${DESC_MAX} کاراکتر باشد؛ سقف را رد نکن.`,
-  'slug انگلیسی، کوتاه و با خط تیره باشد و دقیقاً با الگوی ^[a-z0-9]+(?:-[a-z0-9]+)*$ بخواند: فارسی را به لاتین برگردان (مثلاً «کفش» → "kafsh")، فقط a-z و 0-9 و خط تیره.',
+  'slug انگلیسی، کوتاه و با خط تیره باشد و دقیقاً با الگوی ^[a-z0-9]+(?:-[a-z0-9]+)*$ بخواند: فارسی را به لاتین برگردان (مثلاً «کاکائو» → "kakao")، فقط a-z و 0-9 و خط تیره.',
   'excerpt یک خلاصه‌ی ۱ تا ۲ جمله‌ای برای کارت مقاله باشد.',
   'content فقط HTML تمیز با <h2> <h3> <p> <ul> <li> <strong> باشد — بدون markdown، بدون <script>/<style>، بدون استایل inline و بدون تگ <h1>.',
   'ساختار مقاله: یک مقدمه‌ی کوتاه، سپس ۳ تا ۵ بخش با تیتر <h2>، و یک جمع‌بندی کوتاه با فراخوان به اقدام طبیعی.',

@@ -1,11 +1,12 @@
 'use client';
 
 import type { JSX } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem, Stack, Typography } from '@mui/material';
 import { useFieldArray, type Control } from 'react-hook-form';
-
 import { Field } from '@/components/hook-form';
 import Orderly from '@/components/orderly';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Plus, Trash2 } from 'lucide-react';
 import ColorIcon from './color-icon';
 import {
   COLOR_FAMILY_OPTIONS,
@@ -36,9 +37,9 @@ export default function ColorValuesEditor({
   });
 
   return (
-    <Stack gap={1} direction="row" flexWrap="wrap">
+    <div className="flex flex-wrap gap-2">
       {fields.length === 0 ? (
-        <Typography color="text.secondary">برای این ویژگی هنوز رنگی تعریف نشده است.</Typography>
+        <p className="text-sm text-muted-foreground">برای این ویژگی هنوز رنگی تعریف نشده است.</p>
       ) : null}
 
       {fields.map((field, colorIndex) => (
@@ -60,22 +61,11 @@ export default function ColorValuesEditor({
         </Orderly>
       ))}
 
-      <Button
-        type="button"
-        variant="outlined"
-        onClick={() => append(createEmptyColorValue())}
-        startIcon={
-          <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24">
-            <path
-              fill="currentColor"
-              d="M12 5c.414 0 .75.336.75.75V11.25H18c.414 0 .75.336.75.75s-.336.75-.75.75h-5.25V18c0 .414-.336.75-.75.75s-.75-.336-.75-.75v-5.25H6c-.414 0-.75-.336-.75-.75s.336-.75.75-.75h5.25V5.75c0-.414.336-.75.75-.75"
-            />
-          </svg>
-        }
-      >
+      <Button type="button" variant="outline" onClick={() => append(createEmptyColorValue())}>
+        <Plus />
         افزودن رنگ جدید
       </Button>
-    </Stack>
+    </div>
   );
 }
 
@@ -88,117 +78,106 @@ function ColorValueItem({
 }: ColorValueItemProps): JSX.Element {
   const swatchName = `attributes.${attributeIndex}.colorValues.${colorIndex}.swatches` as const;
   const { fields: swatchFields, append, remove } = useFieldArray({ control, name: swatchName });
-
   const swatchLimitReached = swatchFields.length >= 6;
 
   return (
-    <Box>
-      <Stack spacing={2}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Typography fontWeight={600}>رنگ #{colorIndex + 1}</Typography>
-          <Stack direction="row">
-            <Field.Switch
-              name={`attributes.${attributeIndex}.colorValues.${colorIndex}.active`}
-              label="فعال"
-            />
-            <Button
-              color="error"
-              variant="contained"
-              aria-label="remove color"
-              onClick={onRemove}
-              disabled={!canRemove}
-            >
-              حذف
-            </Button>
-          </Stack>
-        </Stack>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">رنگ #{colorIndex + 1}</h3>
+        <div className="flex items-center gap-2">
+          <Field.Switch
+            name={`attributes.${attributeIndex}.colorValues.${colorIndex}.active`}
+            label="فعال"
+          />
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            aria-label="حذف رنگ"
+            onClick={onRemove}
+            disabled={!canRemove}
+          >
+            <Trash2 />
+            حذف
+          </Button>
+        </div>
+      </div>
 
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Field.Text
-              name={`attributes.${attributeIndex}.colorValues.${colorIndex}.key`}
-              label="شناسه رنگ *"
-              inputProps={{ dir: 'ltr' }}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Field.Text
-              name={`attributes.${attributeIndex}.colorValues.${colorIndex}.name`}
-              label="نام نمایش"
-            />
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Field.Select
-              name={`attributes.${attributeIndex}.colorValues.${colorIndex}.family`}
-              label="خانواده رنگ"
-            >
-              {COLOR_FAMILY_OPTIONS.map((option) => (
-                <MenuItem key={option.value || 'unset'} value={option.value}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </Field.Select>
-          </Grid>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Field.Text
-              name={`attributes.${attributeIndex}.colorValues.${colorIndex}.rtlName`}
-              label="نام جایگزین (RTL)"
-            />
-          </Grid>
-          <Grid size={{ xs: 12, md: 6 }}></Grid>
-        </Grid>
-
+      <div className="grid gap-4 md:grid-cols-4">
         <Field.Text
-          name={`attributes.${attributeIndex}.colorValues.${colorIndex}.aliases`}
-          label="نام‌های مستعار"
-          multiline
-          minRows={2}
-          helperText="هر نام را در خط جداگانه وارد کنید"
+          name={`attributes.${attributeIndex}.colorValues.${colorIndex}.key`}
+          label="شناسه رنگ *"
+          inputProps={{ dir: 'ltr' }}
         />
+        <Field.Text
+          name={`attributes.${attributeIndex}.colorValues.${colorIndex}.name`}
+          label="نام نمایش"
+        />
+        <Field.Select
+          name={`attributes.${attributeIndex}.colorValues.${colorIndex}.family`}
+          label="خانواده رنگ"
+          native
+        >
+          <option value="">انتخاب کنید</option>
+          {COLOR_FAMILY_OPTIONS.map((option) => (
+            <option key={option.value || 'unset'} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </Field.Select>
+        <Field.Text
+          name={`attributes.${attributeIndex}.colorValues.${colorIndex}.rtlName`}
+          label="نام جایگزین (RTL)"
+        />
+      </div>
 
-        <Stack spacing={1}>
-          <Typography variant="subtitle2">کدهای رنگ</Typography>
-          <Stack spacing={1}>
-            {swatchFields.map((swatch, swatchIndex) => (
-              <Stack key={swatch.id} direction="row" spacing={1} alignItems="center">
+      <Field.Text
+        name={`attributes.${attributeIndex}.colorValues.${colorIndex}.aliases`}
+        label="نام‌های مستعار"
+        multiline
+        minRows={2}
+        helperText="هر نام را در خط جداگانه وارد کنید"
+      />
+
+      <Separator />
+
+      <div className="space-y-2">
+        <h4 className="text-sm font-semibold">کدهای رنگ</h4>
+        <div className="space-y-2">
+          {swatchFields.map((swatch, swatchIndex) => (
+            <div key={swatch.id} className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
                 <Field.Text
                   name={`attributes.${attributeIndex}.colorValues.${colorIndex}.swatches.${swatchIndex}.value`}
                   label={`کد ${swatchIndex + 1}`}
                   inputProps={{ dir: 'ltr', placeholder: '#FFFFFF' }}
                   type="color"
                 />
-                <IconButton
-                  aria-label="remove swatch"
-                  onClick={() => remove(swatchIndex)}
-                  disabled={swatchFields.length <= 1}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width={20}
-                    height={20}
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      fill="currentColor"
-                      d="M6 6h12v2H6zm1 4h10l-.7 9.1A1 1 0 0 1 15.305 20h-6.61a1 1 0 0 1-.995-.9zM10 4h4v2h-4z"
-                    />
-                  </svg>
-                </IconButton>
-              </Stack>
-            ))}
-          </Stack>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="حذف کد رنگ"
+                onClick={() => remove(swatchIndex)}
+                disabled={swatchFields.length <= 1}
+              >
+                <Trash2 />
+              </Button>
+            </div>
+          ))}
+        </div>
 
-          <Button
-            type="button"
-            variant="text"
-            onClick={() => append({ value: '#FFFFFF' })}
-            disabled={swatchLimitReached}
-            sx={{ alignSelf: 'flex-start' }}
-          >
-            افزودن کد رنگ
-          </Button>
-        </Stack>
-      </Stack>
-    </Box>
+        <Button
+          type="button"
+          variant="link"
+          className="px-0"
+          onClick={() => append({ value: '#FFFFFF' })}
+          disabled={swatchLimitReached}
+        >
+          افزودن کد رنگ
+        </Button>
+      </div>
+    </div>
   );
 }

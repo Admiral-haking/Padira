@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
+import { Button } from '@/components/ui/button';
 
 export function CartEmptyState() {
   return (
@@ -15,7 +17,7 @@ export function CartEmptyState() {
     >
       <Box
         component="img"
-        src="/generated-store-assets/empty-cart.png"
+        src={PADIRA_FALLBACK_ASSETS.tools}
         alt=""
         aria-hidden="true"
         sx={{ width: { xs: 150, md: 190 }, maxWidth: '60%', mb: 1, opacity: 0.96 }}
@@ -26,14 +28,11 @@ export function CartEmptyState() {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         محصولات مورد نظر خود را به سبد اضافه کنید.
       </Typography>
-      <Button
-        component={Link}
-        href="/store"
-        variant="contained"
-        startIcon={<StorefrontRoundedIcon />}
-        sx={{ borderRadius: 1.25, fontWeight: 800 }}
-      >
-        مشاهده محصولات
+      <Button asChild size="lg" className="rounded-lg font-extrabold">
+        <Link href="/store">
+          <StorefrontRoundedIcon />
+          مشاهده محصولات
+        </Link>
       </Button>
     </Box>
   );

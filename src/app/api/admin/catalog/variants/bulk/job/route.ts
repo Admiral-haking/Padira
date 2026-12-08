@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePermission } from '@/lib/auth';
 import { executeSiteRequest } from '@/services/sync/site-request-executor';
 import { patchVariant } from '@/services/catalog/variantsService';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 
 export const runtime = 'nodejs';
 
@@ -38,6 +39,9 @@ export async function POST(req: NextRequest) {
   if (!ids.length || !body?.updates || typeof body.updates !== 'object') {
     return NextResponse.json({ error: 'شناسه و تغییرات واریانت الزامی است' }, { status: 400 });
   }
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED && body.sync === true) {
+    return NextResponse.json({ error: padiraCatalogSyncMessage() }, { status: 409 });
+  }
   if (ids.length > 10_000) {
     return NextResponse.json(
       { error: 'حداکثر ۱۰٬۰۰۰ واریانت در هر عملیات مجاز است' },
@@ -52,8 +56,8 @@ export async function POST(req: NextRequest) {
   const execution = await executeSiteRequest({
     requestKey,
     kind: 'bulk-variant-edit',
-    payload: { ids, updates: body.updates, sync: body.sync === true },
-    run: () => executeBulkEdit(ids, body.updates as Record<string, unknown>, body.sync === true),
+    payload: { ids, updates: body.updates, sync: false },
+    run: () => executeBulkEdit(ids, body.updates as Record<string, unknown>, false),
   });
   const result = execution.result ?? { total: ids.length, succeeded: 0, failed: [], results: [] };
   return NextResponse.json(
@@ -65,7 +69,7 @@ export async function POST(req: NextRequest) {
       job: {
         _id: execution.requestId,
         status: result.failed?.length ? 'failed' : 'succeeded',
-        payload: { ids, updates: body.updates, sync: body.sync === true },
+        payload: { ids, updates: body.updates, sync: false },
         result,
       },
     },

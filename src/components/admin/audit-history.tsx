@@ -1,7 +1,11 @@
 'use client';
 
-import { Box, Chip, Divider, LinearProgress, Paper, Stack, Typography } from '@mui/material';
 import axios from 'axios';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import useRequestCache from '@/hooks/use-request-cache';
 
 type AuditItem = {
@@ -30,17 +34,15 @@ const actionLabels: Record<AuditItem['action'], string> = {
   other: 'رویداد سیستمی',
 };
 
-const severityLabels = {
-  low: 'کم',
-  medium: 'متوسط',
-  high: 'مهم',
-  critical: 'بحرانی',
+const severityLabels = { low: 'کم', medium: 'متوسط', high: 'مهم', critical: 'بحرانی' };
+const severityClasses = {
+  low: 'border-border bg-muted text-muted-foreground',
+  medium: 'border-primary/30 bg-primary/10 text-foreground',
+  high: 'border-warning/40 bg-warning/10 text-warning-foreground',
+  critical: 'border-destructive/40 bg-destructive/10 text-destructive',
 };
 
-const dateFormatter = new Intl.DateTimeFormat('fa-IR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+const dateFormatter = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
 
 async function fetcher(url: string): Promise<AuditResponse> {
   try {
@@ -85,12 +87,12 @@ const detailFieldLabels: Record<string, string> = {
   requestedUpdates: 'درخواست تغییر',
   service: 'سرویس',
   vendorId: 'فروشنده',
-  dgkVariantId: 'شناسه تنوع دیجیکالا',
-  dgkSellerStock: 'موجودی دیجیکالا',
+  dgkVariantId: 'شناسه تنوع دیجی‌کالا',
+  dgkSellerStock: 'موجودی دیجی‌کالا',
   expectedSellerStock: 'موجودی مورد انتظار سیستم',
   siteAvailableStock: 'موجودی آزاد سایت',
-  sellerReservation: 'رزرو فروشنده در دیجیکالا',
-  marketplaceSellerStock: 'موجودی ثبت‌شده در دیجیکالا',
+  sellerReservation: 'رزرو فروشنده در دیجی‌کالا',
+  marketplaceSellerStock: 'موجودی ثبت‌شده در دیجی‌کالا',
   previousCachedStock: 'آخرین موجودی کش‌شده',
   variantDisplayName: 'نام تنوع',
   source: 'منبع',
@@ -113,17 +115,16 @@ function formatValue(value: unknown): string {
   if (typeof value === 'boolean') return value ? 'بله' : 'خیر';
   if (typeof value === 'number') return new Intl.NumberFormat('fa-IR').format(value);
   if (value instanceof Date) return formatDate(value.toISOString());
-  if (Array.isArray(value)) {
-    if (!value.length) return '—';
-    return value.slice(0, 12).map(formatValue).join('، ');
-  }
+  if (Array.isArray(value))
+    return value.length ? value.slice(0, 12).map(formatValue).join('، ') : '—';
   if (typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>);
-    if (!entries.length) return '—';
-    return entries
-      .slice(0, 8)
-      .map(([key, item]) => `${humanFieldLabel(key)}: ${formatValue(item)}`)
-      .join(' | ');
+    return entries.length
+      ? entries
+          .slice(0, 8)
+          .map(([key, item]) => `${humanFieldLabel(key)}: ${formatValue(item)}`)
+          .join(' | ')
+      : '—';
   }
   return String(value);
 }
@@ -147,11 +148,7 @@ function metadataEntries(item: AuditItem) {
       ([key, value]) =>
         value != null && value !== '' && !['imageUrl', 'actorAvatarUrl'].includes(key),
     )
-    .map(([key, value]) => ({
-      key,
-      label: humanFieldLabel(key),
-      value: formatValue(value),
-    }));
+    .map(([key, value]) => ({ key, label: humanFieldLabel(key), value: formatValue(value) }));
 }
 
 export default function AuditHistory({
@@ -165,94 +162,85 @@ export default function AuditHistory({
 }) {
   const url =
     entityId && entityId.length > 0
-      ? `/api/admin/audit-logs?entity=${encodeURIComponent(entity)}&entityId=${encodeURIComponent(
-          entityId,
-        )}&limit=10`
+      ? `/api/admin/audit-logs?entity=${encodeURIComponent(entity)}&entityId=${encodeURIComponent(entityId)}&limit=10`
       : null;
   const { data, error, isLoading } = useRequestCache(url, fetcher, { revalidateOnFocus: false });
   const items = data?.data ?? [];
 
   return (
-    <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider' }}>
-      <Typography variant="subtitle1" fontWeight={800} sx={{ mb: 1.5 }}>
-        {title}
-      </Typography>
-      {isLoading ? <LinearProgress sx={{ mb: 1 }} /> : null}
-      {error ? (
-        <Typography variant="body2" color="error">
-          {(error as Error).message}
-        </Typography>
-      ) : null}
-      {!isLoading && items.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
-          فعالیتی ثبت نشده است.
-        </Typography>
-      ) : (
-        <Stack spacing={1.25}>
-          {items.map((item) => (
-            <Box key={item.id} sx={{ borderBottom: 1, borderColor: 'divider', pb: 1.25 }}>
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                <Chip size="small" label={actionLabels[item.action]} />
-                {item.severity ? (
-                  <Chip
-                    size="small"
-                    label={severityLabels[item.severity]}
-                    color={
-                      item.severity === 'critical'
-                        ? 'error'
-                        : item.severity === 'high'
-                          ? 'warning'
-                          : 'default'
-                    }
-                    variant={item.suspicious ? 'filled' : 'outlined'}
-                  />
-                ) : null}
-                <Typography variant="caption" color="text.secondary">
-                  {formatDate(item.createdAt)}
-                </Typography>
-              </Stack>
-              <Typography variant="body2" fontWeight={700} sx={{ mt: 0.75 }}>
-                {item.summary || `${item.changes?.length ?? 0} تغییر`}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {item.actorName || 'نامشخص'}
-                {item.actorPhone ? ` · ${item.actorPhone}` : ''}
-              </Typography>
-              {item.changes && item.changes.length > 0 ? (
-                <Stack spacing={0.5} sx={{ mt: 1 }}>
-                  {item.changes.slice(0, 8).map((change, index) => (
-                    <Typography
-                      key={`${item.id}-change-${index}`}
-                      variant="caption"
-                      color="text.secondary"
-                    >
-                      {describeChange(change)}
-                    </Typography>
-                  ))}
-                </Stack>
-              ) : null}
-              {metadataEntries(item).length > 0 ? (
-                <>
-                  <Divider sx={{ my: 1 }} />
-                  <Stack spacing={0.5}>
-                    {metadataEntries(item)
-                      .slice(0, 10)
-                      .map((entry) => (
-                        <Typography
-                          key={`${item.id}-meta-${entry.key}`}
-                          variant="caption"
-                          color="text.secondary"
+    <Card className="rounded-lg">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {isLoading ? <div className="h-1 w-full animate-pulse rounded bg-primary/30" /> : null}
+        {error ? (
+          <Alert className="border-destructive/40 bg-destructive/10 text-destructive">
+            {(error as Error).message}
+          </Alert>
+        ) : null}
+        {!isLoading && items.length === 0 ? (
+          <p className="text-sm text-muted-foreground">فعالیتی ثبت نشده است.</p>
+        ) : (
+          <div className="space-y-3">
+            {items.map((item) => {
+              const metadata = metadataEntries(item);
+              return (
+                <article
+                  key={item.id}
+                  className="space-y-2 border-b pb-3 last:border-b-0 last:pb-0"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="secondary">{actionLabels[item.action]}</Badge>
+                    {item.severity ? (
+                      <Badge variant="outline" className={severityClasses[item.severity]}>
+                        {severityLabels[item.severity]}
+                      </Badge>
+                    ) : null}
+                    <span className="text-xs text-muted-foreground">
+                      {formatDate(item.createdAt)}
+                    </span>
+                  </div>
+                  <p className="text-sm font-bold">
+                    {item.summary || `${item.changes?.length ?? 0} تغییر`}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.actorName || 'نامشخص'}
+                    {item.actorPhone ? ` · ${item.actorPhone}` : ''}
+                  </p>
+                  {item.changes?.length ? (
+                    <div className="space-y-1">
+                      {item.changes.slice(0, 8).map((change, index) => (
+                        <p
+                          key={`${item.id}-change-${index}`}
+                          className="text-xs leading-6 text-muted-foreground"
                         >
-                          {entry.label}: {entry.value}
-                        </Typography>
+                          {describeChange(change)}
+                        </p>
                       ))}
-                  </Stack>
-                </>
-              ) : null}
-            </Box>
-          ))}
-        </Stack>
-      )}
-    </Paper>
+                    </div>
+                  ) : null}
+                  {metadata.length ? (
+                    <>
+                      <Separator />
+                      <div className="space-y-1">
+                        {metadata.slice(0, 10).map((entry) => (
+                          <p
+                            key={`${item.id}-meta-${entry.key}`}
+                            className="text-xs text-muted-foreground"
+                          >
+                            {entry.label}: {entry.value}
+                          </p>
+                        ))}
+                      </div>
+                    </>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

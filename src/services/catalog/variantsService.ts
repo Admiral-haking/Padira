@@ -7,6 +7,7 @@ import ProductModel, {
 } from '@/models/catalog/Product';
 import ProductTypeModel from '@/models/catalog/ProductType';
 import { currentSiteKey, normalizeSiteKey, SITE_KEYS } from '@/services/settings/siteScope';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED } from '@/config/padira';
 import { getVendors } from '@/services/settings/vendorService';
 import {
   syncLinkedVariantActivationToServices,
@@ -1083,10 +1084,12 @@ export const patchVariant = async (input: PatchVariantInput, sync = false) => {
     }
     const reservations = getInventoryReservations(currentVariant.inventory);
     const reservedTotal = roundInventoryQuantity(
-      (reservations.site ?? 0) +
-        (reservations.digikala ?? 0) +
-        (reservations.snapp ?? 0) +
-        (reservations.basalaam ?? 0),
+      PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED
+        ? (reservations.site ?? 0)
+        : (reservations.site ?? 0) +
+            (reservations.digikala ?? 0) +
+            (reservations.snapp ?? 0) +
+            (reservations.basalaam ?? 0),
     );
     if (updates.quantity + INVENTORY_QUANTITY_EPSILON < reservedTotal) {
       throw new Error(
@@ -1101,9 +1104,11 @@ export const patchVariant = async (input: PatchVariantInput, sync = false) => {
   let computedAvailableStock: number | undefined;
   if (updates.quantity !== undefined) {
     const limitBarcode = barcodePatch.requested ? barcodePatch.value : currentVariant?.barcode;
-    const limitConfig = await getHolooStockLimitConfig();
-    if (limitConfig.source === 'holoo') {
-      await assertHolooStockLimit(limitBarcode, updates.quantity);
+    if (!PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+      const limitConfig = await getHolooStockLimitConfig();
+      if (limitConfig.source === 'holoo') {
+        await assertHolooStockLimit(limitBarcode, updates.quantity);
+      }
     }
   }
 
@@ -1175,7 +1180,7 @@ export const patchVariant = async (input: PatchVariantInput, sync = false) => {
 
   let stockSync: Awaited<ReturnType<typeof syncLinkedVariantToServices>> | undefined;
   let activationSync: Awaited<ReturnType<typeof syncLinkedVariantActivationToServices>> | undefined;
-  if (sync) {
+  if (sync && !PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
     const resolvedBarcode = String(updatedVariant?.barcode || updatedVariant?.sku || '').trim();
     // Target the linked marketplace records (by variantId OR barcode) and push
     // each with its own barcode, so records whose barcode drifted from the

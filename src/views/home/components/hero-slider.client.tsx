@@ -13,7 +13,13 @@ import HeroSlideArt, {
   type HeroArtKind,
 } from './hero-slider.art';
 
-export type HeroSlide = { id: string; href: string; desktopSrc: string; mobileSrc: string };
+export type HeroSlide = {
+  id: string;
+  href: string;
+  desktopSrc: string;
+  mobileSrc: string;
+  alt?: string;
+};
 
 /** The `md` breakpoint, where the hero switches between its two layouts. */
 const HERO_BREAKPOINT = SLIDE_PLACEMENTS['home-hero'].breakpoint;
@@ -160,6 +166,7 @@ function HeroCarousel({ slides, variant }: { slides: HeroSlide[]; variant: Carou
             <HeroSlideArt
               src={variant === 'main' ? slide.desktopSrc : slide.mobileSrc}
               kind={art}
+              alt={slide.alt}
               onError={() => {
                 setFailedIds((current) => new Set(current).add(slide.id));
               }}

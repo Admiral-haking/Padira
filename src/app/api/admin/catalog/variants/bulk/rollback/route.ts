@@ -8,11 +8,15 @@ import {
   restoreBulkMarketplaceSnapshots,
 } from '@/services/catalog/bulk-variant-operation';
 import { TAGS, revalidatePath, revalidateTag } from '@/lib/cache';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   await requirePermission(req, 'products:write');
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+    return NextResponse.json({ error: padiraCatalogSyncMessage() }, { status: 409 });
+  }
   await connectMongoose();
   const { operationId } = await req.json();
   if (typeof operationId !== 'string' || !operationId.trim())

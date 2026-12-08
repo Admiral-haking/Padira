@@ -38,15 +38,15 @@ export const CAMPAIGN_PRESETS = [
       '{brand} | یک پیشنهاد ویژه برای مشتریان ما آماده شده است. جزئیات را در فروشگاه ببینید.',
   },
   {
-    id: 'shoe-offer',
-    title: 'کفش + کد تخفیف + لینک',
-    subject: 'پیشنهاد کفش',
-    message: '{brand} | مدل‌های جدید کفش رسید. کد تخفیف: {offerCode} خرید: {link}',
+    id: 'ingredient-offer',
+    title: 'مواد اولیه + کد تخفیف + لینک',
+    subject: 'پیشنهاد مواد اولیه',
+    message: '{brand} | مواد اولیهٔ کاربردی قنادی رسید. کد تخفیف: {offerCode} خرید: {link}',
   },
   {
-    id: 'shoe-restock',
-    title: 'موجود شدن سایز کفش',
-    subject: 'موجود شدن کفش',
-    message: '{brand} | سایزهای جدید کفش موجود شدند. مشاهده و خرید: {link}',
+    id: 'tool-restock',
+    title: 'موجود شدن ابزار قنادی',
+    subject: 'موجود شدن ابزار قنادی',
+    message: '{brand} | ابزارهای کاربردی قنادی دوباره موجود شدند. مشاهده و خرید: {link}',
   },
 ] as const;

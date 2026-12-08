@@ -670,7 +670,7 @@ describe('SEO/build guards', () => {
     // than being tied to one deployment.
     expect.soft(home).toContain('title: { absolute: homepageTitle }');
     expect.soft(home).toContain('const storeName = await resolveStoreName()');
-    expect.soft(home).toContain('`${storeName} | کیف، کفش، پوشاک و عطر`');
+    expect.soft(home).toContain('`${storeName} | فروشگاه لوازم قنادی`');
   });
 
   it('keeps the metadata clamp budgets aligned with the SEO audit thresholds', async () => {

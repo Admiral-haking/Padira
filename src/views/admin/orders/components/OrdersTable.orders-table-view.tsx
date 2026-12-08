@@ -1,23 +1,13 @@
 'use client';
 import Link from 'next/link';
-import {
-  Box,
-  Button,
-  CircularProgress,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
-import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
-import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
+import { Button } from '@/components/ui/button';
+import { Copy, ExternalLink, ReceiptText } from 'lucide-react';
 
 import AdminDataList, { type DataColumn } from '@/components/admin/data-list';
 import { AdminEmptyState } from '@/components/admin/page-shell';
 import StatusBadge from '@/components/admin/status-badge';
 import { AdminBulkBar } from '@/components/admin/toolbars';
-import { adminReadoutSx, adminFullTextSx, faToman } from '@/components/admin/admin-tokens';
+import { faToman } from '@/components/admin/admin-tokens';
 import AppPagination from '@/components/search/pagination';
 
 import { PROGRESS_LABELS } from '../constants';
@@ -44,64 +34,42 @@ function buildColumns(model: Model): DataColumn<OrdersTableInvoice>[] {
       header: 'سفارش',
       role: 'title',
       render: (invoice) => (
-        <Stack sx={{ gap: 0.5, minWidth: 0 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            flexWrap="wrap"
-            sx={{ gap: 0.75, minWidth: 0 }}
-          >
-            <Typography
-              component={Link}
+        <div className="min-w-0 space-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Link
               href={`/admin/orders/${invoice.id}`}
-              variant="subtitle2"
-              sx={{
-                ...adminReadoutSx,
-                fontWeight: 800,
-                color: 'text.primary',
-                textDecoration: 'none',
-                '&:hover': { textDecoration: 'underline' },
-              }}
+              className="font-extrabold tabular-nums text-foreground hover:underline"
             >
               #{invoice.number}
-            </Typography>
+            </Link>
             <StatusChip status={invoice.status} />
             {invoice.appliedOfferCode ? (
               <StatusBadge tone="info" label={invoice.appliedOfferCode} icon={null} />
             ) : null}
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            {formatDateTime(invoice.createdAt)}
-          </Typography>
-        </Stack>
+          </div>
+          <p className="text-xs text-muted-foreground">{formatDateTime(invoice.createdAt)}</p>
+        </div>
       ),
     },
     {
       key: 'customer',
       header: 'مشتری',
       render: (invoice) => (
-        <Stack sx={{ gap: 0.25, minWidth: 0 }}>
-          <Typography variant="body2" sx={adminFullTextSx}>
-            {invoice.customerName || 'مشخص نشده'}
-          </Typography>
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            dir="ltr"
-            sx={{ ...adminReadoutSx, fontWeight: 500, textAlign: 'start' }}
-          >
+        <div className="min-w-0 space-y-1">
+          <p className="break-words text-sm">{invoice.customerName || 'مشخص نشده'}</p>
+          <p className="text-start text-xs tabular-nums text-muted-foreground" dir="ltr">
             {invoice.customerPhone || '—'}
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ),
     },
     {
       key: 'total',
       header: 'مبلغ',
       render: (invoice) => (
-        <Typography variant="body2" sx={{ ...adminReadoutSx, whiteSpace: 'nowrap' }}>
+        <span className="whitespace-nowrap text-sm font-extrabold tabular-nums">
           {faToman(invoice.grandTotal)}
-        </Typography>
+        </span>
       ),
     },
     {
@@ -110,10 +78,8 @@ function buildColumns(model: Model): DataColumn<OrdersTableInvoice>[] {
       render: (invoice) => {
         const paymentStatusLabel = getPaymentStatusLabel(invoice.paymentStatus);
         return (
-          <Stack sx={{ gap: 0.5, minWidth: 0, alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={adminFullTextSx}>
-              {getPaymentMethodLabel(invoice.paymentMethod)}
-            </Typography>
+          <div className="min-w-0 space-y-1">
+            <p className="break-words text-sm">{getPaymentMethodLabel(invoice.paymentMethod)}</p>
             {paymentStatusLabel ? (
               <StatusBadge
                 tone={getPaymentStatusTone(invoice.paymentStatus)}
@@ -123,7 +89,7 @@ function buildColumns(model: Model): DataColumn<OrdersTableInvoice>[] {
             {invoice.paymentMethod === 'torob' && invoice.paymentSettledAt ? (
               <StatusBadge tone="success" label="تسویه شد" />
             ) : null}
-          </Stack>
+          </div>
         );
       },
     },
@@ -142,25 +108,21 @@ function buildColumns(model: Model): DataColumn<OrdersTableInvoice>[] {
             ? `رهگیری: ${flow.trackingCode}`
             : (flow?.shippingServiceName ?? formatDateTime(getProgressDate(invoice))));
         return (
-          <Stack sx={{ gap: 0.5, minWidth: 0, alignItems: 'flex-start' }}>
+          <div className="min-w-0 space-y-1">
             <StatusBadge tone={getOrderFlowTone(flow?.issueLevel)} label={title} title={title} />
             {flow?.source === 'marketplace' ? (
-              <Typography variant="caption" color="text.secondary">
-                {flow.storefrontLabel} · مارکت‌پلیس
-              </Typography>
+              <p className="text-xs text-muted-foreground">{flow.storefrontLabel} · مارکت‌پلیس</p>
             ) : (
-              <Typography variant="caption" color="text.secondary">
+              <p className="text-xs text-muted-foreground">
                 {flow?.storefrontLabel ?? 'فروشگاه نامشخص'}
-              </Typography>
+              </p>
             )}
-            <Typography
-              variant="caption"
-              color={flow?.issue ? 'warning.main' : 'text.secondary'}
-              sx={adminFullTextSx}
+            <p
+              className={`break-words text-xs ${flow?.issue ? 'text-warning' : 'text-muted-foreground'}`}
             >
               {detail}
-            </Typography>
-          </Stack>
+            </p>
+          </div>
         );
       },
     },
@@ -169,9 +131,9 @@ function buildColumns(model: Model): DataColumn<OrdersTableInvoice>[] {
       header: 'آخرین به‌روزرسانی',
       role: 'meta',
       render: (invoice) => (
-        <Typography variant="caption" color="text.secondary">
+        <span className="text-xs text-muted-foreground">
           {formatDateTime(invoice.orderFlow?.lastUpdatedAt ?? invoice.updatedAt)}
-        </Typography>
+        </span>
       ),
     },
     {
@@ -181,72 +143,45 @@ function buildColumns(model: Model): DataColumn<OrdersTableInvoice>[] {
       align: 'end',
       width: 132,
       render: (invoice) => (
-        <Stack
-          direction="row"
-          alignItems="center"
-          sx={{ gap: 0.5, justifyContent: { xs: 'flex-start', md: 'flex-end' } }}
-        >
+        <div className="flex items-center justify-start gap-1 md:justify-end">
           {invoice.torobCanSettle ? (
             <TorobSettleButton invoiceId={invoice.id} onSettled={model.onRefresh} />
           ) : null}
-          <Tooltip title="کپی متن ارسال">
-            <IconButton
-              size="small"
-              onClick={(event) => model.handleCopy(invoice, event)}
-              aria-label={`کپی متن ارسال سفارش ${invoice.number}`}
-            >
-              <ContentCopyRoundedIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
           <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            LinkComponent={Link}
-            href={`/admin/orders/${invoice.id}`}
-            endIcon={<OpenInNewRoundedIcon fontSize="small" />}
-            sx={{ flex: { xs: 1, md: 'none' } }}
+            type="button"
+            size="icon"
+            variant="ghost"
+            onClick={(event) => model.handleCopy(invoice, event)}
+            aria-label={`کپی متن ارسال سفارش ${invoice.number}`}
           >
-            نمایش سفارش
+            <Copy />
           </Button>
-        </Stack>
+          <Button asChild size="sm" variant="outline" className="flex-1 md:flex-none">
+            <Link href={`/admin/orders/${invoice.id}`}>
+              نمایش سفارش
+              <ExternalLink />
+            </Link>
+          </Button>
+        </div>
       ),
     },
   ];
 }
 
 export function renderOrdersTable(model: Model, loading = false) {
-  const { invoices, page, pages, selectedIds, holooBusy, selectedVisibleCount } = model;
+  const { invoices, page, pages, selectedIds, selectedVisibleCount } = model;
   const selectableIds = invoices.map((invoice) => invoice.id);
 
   return (
-    <Stack sx={{ gap: 1.5, minWidth: 0 }}>
+    <div className="min-w-0 space-y-3">
       <AdminBulkBar
         count={selectedVisibleCount}
         noun="سفارش"
         onClear={() => model.setSelectedIds(new Set())}
       >
-        <Button
-          size="small"
-          variant="outlined"
-          color="inherit"
-          startIcon={<ContentCopyRoundedIcon />}
-          onClick={model.handleCopySelected}
-          disabled={holooBusy}
-        >
+        <Button type="button" size="sm" variant="outline" onClick={model.handleCopySelected}>
+          <Copy />
           کپی متن ارسال
-        </Button>
-        <Button
-          size="small"
-          variant="contained"
-          color="secondary"
-          onClick={model.handleSendSelectedToHoloo}
-          disabled={holooBusy}
-          startIcon={
-            holooBusy ? <CircularProgress size={14} color="inherit" /> : <ReceiptLongRoundedIcon />
-          }
-        >
-          ارسال به هلو
         </Button>
       </AdminBulkBar>
 
@@ -268,19 +203,19 @@ export function renderOrdersTable(model: Model, loading = false) {
         }}
         emptyState={
           <AdminEmptyState
-            icon={<ReceiptLongRoundedIcon fontSize="inherit" />}
+            icon={<ReceiptText />}
             title="سفارشی برای نمایش وجود ندارد"
             description="فیلتر وضعیت را بردارید یا عبارت جست‌وجو را کوتاه‌تر کنید."
           />
         }
         footer={
           pages > 1 ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
+            <div className="flex justify-center overflow-x-auto">
               <AppPagination page={page} pages={pages} />
-            </Box>
+            </div>
           ) : undefined
         }
       />
-    </Stack>
+    </div>
   );
 }

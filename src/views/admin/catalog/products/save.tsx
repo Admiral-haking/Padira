@@ -2,39 +2,13 @@
 import { useProductSaveFormController } from './save.product-save-form-controller';
 import { renderProductSaveForm } from './save.product-save-form-view';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import useRequestCache, { mutate } from '@/hooks/use-request-cache';
-import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  CardHeader,
-  CircularProgress,
-  Container,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-form';
-import { toast } from 'sonner';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useMemo } from 'react';
+import useRequestCache from '@/hooks/use-request-cache';
+import { useSearchParams } from 'next/navigation';
+import { Alert } from '@/components/ui/alert';
 
-import OfferBulkDialog from '@/components/admin/products/OfferBulkDialog';
-import { Form, Field } from '@/components/hook-form';
-import AuditHistory from '@/components/admin/audit-history';
-
-import AttributeFields from './components/attribute-fields';
-import AIProductChatDialog from './components/llm-text';
 import Splash from '@/components/splash';
-import Orderly from '@/components/orderly';
-import VariantFull from './components/variant-full';
-import VariantWizard from './components/wizard';
 import {
-  type AttributeRecord,
   type ProductTypeOption,
   type CategoryOption,
   type ProductApiResponse,
@@ -47,24 +21,7 @@ import {
   normalizeProductTypeResponse,
 } from './product-normalizers';
 import { fetchProductData } from './product-data-api';
-import { PRICE_MODEL_OPTIONS, STATUS_OPTIONS, UNIT_OPTIONS } from './save-constants';
-import type {
-  BulkPrice,
-  BulkVariant,
-  ProductFormValues,
-  ProductSaveFormProps,
-  VariantFormValue,
-} from './save-types';
-import { productSchema } from './save-schema';
-import { attributeDefaultValue } from './save-attribute-helpers';
-import { buildAttributePayload } from './save-attribute-payload';
-import {
-  buildDefaultValues,
-  createEmptyVariant,
-  formatDateObjectToInput,
-  parseDateInput,
-  trimmedOrUndefined,
-} from './save-form-helpers';
+import type { ProductSaveFormProps } from './save-types';
 
 function ProductSaveForm({
   defaultValues = null,
@@ -181,17 +138,17 @@ export default function ProductSave() {
 
   if (errorMessage) {
     return (
-      <Box sx={{ py: 4 }}>
-        <Alert severity="error">{errorMessage}</Alert>
-      </Box>
+      <Alert className="border-destructive/30 bg-destructive/5 text-destructive">
+        {errorMessage}
+      </Alert>
     );
   }
 
   if (productTypes.length === 0) {
     return (
-      <Box sx={{ py: 4 }}>
-        <Alert severity="warning">برای ایجاد محصول نیاز است ابتدا نوع محصول تعریف کنید.</Alert>
-      </Box>
+      <Alert className="border-warning/30 bg-warning/5 text-warning-foreground">
+        برای ایجاد محصول نیاز است ابتدا نوع محصول تعریف کنید.
+      </Alert>
     );
   }
 

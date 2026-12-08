@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, IconButton, NoSsr, Tooltip, useMediaQuery, type Theme } from '@mui/material';
+import { IconButton, NoSsr, Tooltip, useMediaQuery, type Theme } from '@mui/material';
 import LocalMallOutlinedIcon from '@mui/icons-material/LocalMallOutlined';
 import { useRouter } from 'next/navigation';
 import { useState, type MouseEvent } from 'react';
@@ -8,16 +8,19 @@ import { useState, type MouseEvent } from 'react';
 import { useCart } from '@/hooks/cart/useCart';
 import { SHELL_BREAKPOINT } from '@/theme/shell-tokens';
 import CartPreview from './cart-preview';
+import { Badge } from '@/components/ui/badge';
+import { Button as ShadcnButton } from '@/components/ui/button';
 
 function CartButtonShell() {
   return (
-    <IconButton
-      color="inherit"
+    <ShadcnButton
+      variant="ghost"
+      size="icon"
       aria-label="مشاهده سبد خرید"
-      sx={{ width: 44, height: 44, border: 0, bgcolor: 'transparent', boxShadow: 'none' }}
+      className="h-11 w-11 rounded-full text-foreground hover:bg-muted"
     >
       <LocalMallOutlinedIcon sx={{ fontSize: 25 }} />
-    </IconButton>
+    </ShadcnButton>
   );
 }
 
@@ -40,38 +43,26 @@ export default function CartButton() {
   return (
     <NoSsr fallback={<CartButtonShell />}>
       <Tooltip title="سبد خرید">
-        <IconButton
-          color="inherit"
+        <ShadcnButton
+          variant="ghost"
+          size="icon"
           onClick={handleClick}
           aria-label="مشاهده سبد خرید"
           aria-haspopup={isCompact ? undefined : 'dialog'}
           aria-expanded={anchorEl ? true : undefined}
-          sx={{
-            width: 44,
-            height: 44,
-            border: 0,
-            bgcolor: 'transparent',
-            boxShadow: 'none',
-            '&:hover': { bgcolor: 'action.hover' },
-          }}
+          className="relative h-11 w-11 rounded-full text-foreground hover:bg-muted"
         >
-          <Badge
-            color="primary"
-            badgeContent={itemsCount > 0 ? itemsCount : null}
-            overlap="circular"
-            aria-hidden="true"
-            sx={{
-              '& .MuiBadge-badge': {
-                minWidth: 18,
-                height: 18,
-                fontSize: 12,
-                fontWeight: 800,
-              },
-            }}
-          >
-            <LocalMallOutlinedIcon sx={{ fontSize: 25 }} />
-          </Badge>
-        </IconButton>
+          <LocalMallOutlinedIcon sx={{ fontSize: 25 }} />
+          {itemsCount > 0 ? (
+            <Badge
+              variant="destructive"
+              aria-hidden="true"
+              className="absolute -end-1 -top-1 min-w-5 rounded-full border-0 px-1 text-[11px] font-bold leading-4"
+            >
+              {itemsCount}
+            </Badge>
+          ) : null}
+        </ShadcnButton>
       </Tooltip>
 
       <CartPreview

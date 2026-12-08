@@ -1,33 +1,19 @@
-import * as React from 'react';
+import { Alert } from '@/components/ui/alert';
 import {
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  InputAdornment,
-  CircularProgress,
-  Stack,
-  Typography,
-  Divider,
-  Tooltip,
   Accordion,
-  AccordionSummary,
-  Chip,
-  AccordionDetails,
-  InputBase,
-} from '@mui/material';
-import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import { Loader2, Send, X } from 'lucide-react';
 import { ShinyText } from '@/components/react-bits/shiny';
-import { useFormContext } from 'react-hook-form';
-import { SYSTEM_PRODUCT_TYPE_PROMPT } from '../constants/product-type-prompt';
-import { useEasyLLM } from 'easy-llm-call/react';
-import { toast } from 'sonner';
 import { MessageBubble } from '../../products/components/llm-text';
 import { FuzzyText } from '@/components/react-bits';
-import z from 'zod';
-import { LlmResponse, AIProductChatDialogProps } from './llm-text';
 
 import type { useAIProductTypeChatDialogController } from './llm-text.aiproduct-type-chat-dialog-controller';
 
@@ -35,147 +21,109 @@ type Model = ReturnType<typeof useAIProductTypeChatDialogController>;
 
 export function renderAIProductTypeChatDialog(model: Model) {
   const {
-    props,
     open,
-    onClose,
     title,
-    append,
-    createEmptyAttribute,
-    remove,
-    schema,
-    productTypesData,
-    errors,
-    setValue,
-    getValues,
     messages,
     loading,
-    send,
     axiosErrors,
     easyLLMErrors,
     toolErrors,
-    llm,
     input,
     setInput,
     viewportRef,
     handleClose,
     handleSend,
-    onKeyDown,
   } = model;
+  const errorCount = easyLLMErrors.length + axiosErrors.length + toolErrors.length;
+
   return (
     <Dialog
       open={!!open}
-      fullWidth
-      maxWidth="md"
-      onClose={handleClose}
-      slotProps={{
-        paper: {
-          sx: {
-            backgroundImage: 'none',
-          },
-        },
+      onOpenChange={(next) => {
+        if (!next) handleClose();
       }}
     >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography variant="h6" component="div" sx={{ flex: 1 }}>
-          {title}
-        </Typography>
-        <Tooltip title="بستن">
-          <IconButton onClick={handleClose} aria-label="بستن" sx={{ width: 44, height: 44 }}>
-            <CloseRoundedIcon />
-          </IconButton>
-        </Tooltip>
-      </DialogTitle>
+      <DialogOverlay />
+      <DialogContent className="max-w-3xl overflow-hidden p-0">
+        <header className="flex items-center gap-3 border-b px-5 py-4">
+          <DialogTitle className="flex-1">{title}</DialogTitle>
+          <Button variant="ghost" size="icon" onClick={handleClose} aria-label="بستن">
+            <X />
+          </Button>
+        </header>
 
-      <DialogContent dividers sx={{ p: 0 }}>
-        {/* Messages viewport */}
-        <Box ref={viewportRef} sx={{ maxHeight: 480, overflow: 'auto', py: 2, px: 1.5 }}>
-          <Stack gap={1}>
+        <div ref={viewportRef} className="max-h-[480px] overflow-auto px-4 py-4">
+          <div className="space-y-3">
             {messages
-              .filter((x) => x.role !== 'system')
-              .map((m, i) => (
+              .filter((message) => message.role !== 'system')
+              .map((message, index) => (
                 <MessageBubble
-                  key={i}
-                  role={m.role}
-                  text={m.content || ''}
-                  tools={m.tool_calls as any}
+                  key={index}
+                  role={message.role}
+                  text={message.content || ''}
+                  tools={message.tool_calls as any}
                 />
               ))}
-            {loading && (
-              <Box sx={{ display: 'flex', justifyContent: 'flex-start', px: 1 }}>
+            {loading ? (
+              <div className="px-2 text-start">
                 <ShinyText text="در حال پردازش..." speed={1} />
-              </Box>
-            )}
-            {!!(easyLLMErrors.length + axiosErrors.length + toolErrors.length) && (
-              <Accordion>
-                <AccordionSummary>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" gap={2}>
-                    <Typography variant="caption">خطاهای سیستم</Typography>
-                    <Chip
-                      color="error"
-                      label={easyLLMErrors.length + axiosErrors.length + toolErrors.length}
-                    />
-                  </Stack>
-                </AccordionSummary>
-                <AccordionDetails>
-                  {easyLLMErrors.map((x) => (
-                    <Typography key={x.timestamp}>{x.message}</Typography>
-                  ))}
-                  {toolErrors.map((x) => (
-                    <Typography key={x.timestamp}>{x.message}</Typography>
-                  ))}
-                  {axiosErrors.map((x) => (
-                    <Typography key={x.timestamp}>{x.message}</Typography>
-                  ))}
-                </AccordionDetails>
+              </div>
+            ) : null}
+
+            {errorCount > 0 ? (
+              <Accordion type="single" collapsible className="rounded-lg border px-3">
+                <AccordionItem value="errors" className="border-0">
+                  <AccordionTrigger>
+                    <span className="flex items-center gap-2">
+                      <span className="text-sm font-medium">خطاهای سیستم</span>
+                      <Badge variant="destructive">{errorCount}</Badge>
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <Alert className="space-y-1 border-destructive/30 bg-destructive/5 text-destructive">
+                      {[...easyLLMErrors, ...toolErrors, ...axiosErrors].map((error) => (
+                        <p key={error.timestamp}>{error.message}</p>
+                      ))}
+                    </Alert>
+                  </AccordionContent>
+                </AccordionItem>
               </Accordion>
-            )}
-          </Stack>
+            ) : null}
+          </div>
 
-          {messages.length === 1 && (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              sx={{ width: '100%', height: '80%' }}
-            >
-              <FuzzyText children="Deepseek Assistant" fontSize={32} />
+          {messages.length === 1 ? (
+            <div className="flex min-h-56 w-full flex-col items-center justify-center gap-2">
+              <FuzzyText>Deepseek Assistant</FuzzyText>
               <ShinyText text="Waiting for orders master" speed={1} />
-            </Stack>
-          )}
-        </Box>
-        <Divider />
+            </div>
+          ) : null}
+        </div>
 
-        {/* Composer */}
-        <Box sx={{ p: 1.5 }}>
-          <InputBase
-            multiline
-            minRows={2}
-            maxRows={6}
-            fullWidth
+        <Separator />
+
+        <div className="flex items-end gap-2 p-4">
+          <Textarea
+            className="min-h-24 max-h-40 resize-y"
             placeholder="اینجا بنویسید یا جای‌گذاری کنید…"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            endAdornment={
-              <InputAdornment position="end">
-                <Tooltip title="ارسال">
-                  <span>
-                    <IconButton onClick={() => handleSend()} disabled={loading || !input.trim()}>
-                      {loading ? (
-                        <CircularProgress size={20} />
-                      ) : (
-                        <SendRoundedIcon
-                          sx={{
-                            rotate: '180deg',
-                          }}
-                        />
-                      )}
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              </InputAdornment>
-            }
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                void handleSend();
+              }
+            }}
           />
-        </Box>
+          <Button
+            type="button"
+            size="icon"
+            onClick={() => handleSend()}
+            disabled={loading || !input.trim()}
+            aria-label="ارسال"
+          >
+            {loading ? <Loader2 className="animate-spin" /> : <Send className="rotate-180" />}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

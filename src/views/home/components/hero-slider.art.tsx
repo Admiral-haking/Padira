@@ -45,10 +45,12 @@ export function heroArtSizes(kind: HeroArtKind): string {
 export default function HeroSlideArt({
   src,
   kind,
+  alt,
   onError,
 }: {
   src: string;
   kind: HeroArtKind;
+  alt?: string;
   onError?: () => void;
 }) {
   return (
@@ -57,7 +59,7 @@ export default function HeroSlideArt({
       src={heroArtSrc(src, kind)}
       srcSet={heroArtSrcSet(src, kind)}
       sizes={ART_SIZES[kind]}
-      alt=""
+      alt={alt ?? 'بنر لوازم قنادی پادیرا'}
       // Every frame is lazy, the first one included. The phone track and the
       // desktop track are both in the DOM with one of them `display: none`, and
       // an eager image downloads even inside a hidden box — so eagerness here

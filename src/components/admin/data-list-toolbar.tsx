@@ -1,21 +1,18 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  LinearProgress,
-  Menu,
-  MenuItem,
-  Stack,
-  Switch,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import ViewColumnRoundedIcon from '@mui/icons-material/ViewColumnRounded';
-import { useState, type ReactNode } from 'react';
+import { Columns3 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Switch } from '@/components/ui/switch';
 import type { DataColumn } from './data-list';
 import type { DataTableColumnVisibility, DataTableErrorState } from './data-table-types';
 
@@ -42,103 +39,81 @@ export function DataListToolbar<T>({
   hasRows: boolean;
   errorState?: DataTableErrorState;
 }) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const hasToolbar = Boolean(
     caption || searchSlot || filterSlot || bulkActions || onColumnVisibilityChange,
   );
   return (
     <>
       {hasToolbar ? (
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          sx={{ px: 1.5, py: 1 }}
-        >
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            gap={1}
-            alignItems={{ md: 'center' }}
-            sx={{ minWidth: 0, flex: 1 }}
-          >
-            {caption ? (
-              <Typography variant="caption" color="text.secondary">
-                {caption}
-              </Typography>
-            ) : null}
+        <div className="flex items-center justify-between gap-3 px-3 py-2">
+          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2 md:flex-row md:items-center">
+            {caption ? <span className="text-xs text-muted-foreground">{caption}</span> : null}
             {searchSlot}
             {filterSlot}
             {bulkActions}
-          </Stack>
+          </div>
           {onColumnVisibilityChange ? (
-            <>
-              <Tooltip title="نمایش ستون‌ها">
-                <IconButton
-                  size="small"
-                  aria-label="نمایش ستون‌ها"
-                  aria-haspopup="menu"
-                  aria-expanded={Boolean(anchor)}
-                  onClick={(event) => setAnchor(event.currentTarget)}
-                >
-                  <ViewColumnRoundedIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-              <Menu
-                anchorEl={anchor}
-                open={Boolean(anchor)}
-                onClose={() => setAnchor(null)}
-                slotProps={{ paper: { role: 'menu' } }}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className="inline-flex size-9 items-center justify-center rounded-md text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="نمایش ستون‌ها"
+                title="نمایش ستون‌ها"
               >
-                <Typography variant="caption" sx={{ display: 'block', px: 2, py: 0.75 }}>
-                  ستون‌های قابل نمایش
-                </Typography>
-                <Divider />
+                <Columns3 className="size-4" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <p className="px-3 py-2 text-xs text-muted-foreground">ستون‌های قابل نمایش</p>
+                <DropdownMenuSeparator />
                 {columns
                   .filter((column) => column.role !== 'actions')
                   .map((column) => {
                     const checked = columnVisibility?.[column.key] !== false;
                     return (
-                      <MenuItem
+                      <DropdownMenuItem
                         key={column.key}
-                        dense
                         onClick={() =>
                           onColumnVisibilityChange({
                             ...(columnVisibility ?? {}),
                             [column.key]: !checked,
                           })
                         }
+                        className="gap-2"
                       >
-                        <Switch size="small" checked={checked} tabIndex={-1} />
-                        <Typography variant="body2">{column.header}</Typography>
-                      </MenuItem>
+                        <Switch
+                          checked={checked}
+                          tabIndex={-1}
+                          aria-label={`نمایش ${String(column.header ?? column.key)}`}
+                        />
+                        <span className="min-w-0 truncate">{column.header}</span>
+                      </DropdownMenuItem>
                     );
                   })}
-              </Menu>
-            </>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : null}
-        </Stack>
+        </div>
       ) : null}
-      {loading && hasRows ? <LinearProgress sx={{ height: 2 }} /> : null}
+      {loading && hasRows ? <div className="h-0.5 w-full animate-pulse bg-primary/40" /> : null}
       {errorState && hasRows ? (
-        <Box role="alert" aria-live="polite" sx={{ px: 1.5, py: 1, bgcolor: 'error.50' }}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1}>
-            <Box sx={{ flex: 1 }}>
-              <Typography variant="body2" fontWeight={700}>
-                {errorState.title}
-              </Typography>
+        <Alert
+          role="alert"
+          aria-live="polite"
+          className="rounded-none border-x-0 border-b-0 border-destructive/30 bg-destructive/5"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold">{errorState.title}</p>
               {errorState.description ? (
-                <Typography variant="caption" color="text.secondary">
-                  {errorState.description}
-                </Typography>
+                <p className="text-xs text-muted-foreground">{errorState.description}</p>
               ) : null}
-            </Box>
+            </div>
             {errorState.retry ? (
-              <Button size="small" onClick={errorState.retry}>
+              <Button size="sm" variant="outline" onClick={errorState.retry}>
                 تلاش دوباره
               </Button>
             ) : null}
-          </Stack>
-        </Box>
+          </div>
+        </Alert>
       ) : null}
     </>
   );

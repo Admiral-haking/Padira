@@ -19,7 +19,8 @@ describe('inventory UI primitives', () => {
     const file = await source('src/components/admin/inventory/inventory-primitives.tsx');
     expect(file).toContain('role="alert"');
     expect(file).toContain('تأیید تغییر موجودی');
-    expect(file).toContain('aria-labelledby="inventory-change-title"');
+    expect(file).toContain('aria-labelledby={titleId}');
+    expect(file).toContain('aria-describedby={descriptionId}');
     expect(file).toContain('BulkSelectionToolbar');
     expect(file).toContain('MarketplaceStockSummary');
     expect(file).toContain('InventoryHistory');

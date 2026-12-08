@@ -1,8 +1,8 @@
 'use client';
 
-import { Box, Button, Checkbox } from '@mui/material';
-import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
-import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 
 import type { DataColumn, DataListSelection } from './data-list';
 import type { DataTableSort, DataTableSortDirection } from './data-table-types';
@@ -28,12 +28,11 @@ export function DataListHeader<T>({
     onSortChange({ key: column.sortKey, direction });
   };
   return (
-    <Box component="thead" className="admin-head">
-      <Box component="tr">
+    <thead className="admin-head">
+      <tr>
         {selection ? (
-          <Box component="th" sx={{ width: 44 }}>
+          <th style={{ width: 44 }}>
             <Checkbox
-              size="small"
               checked={
                 selection.selectableIds.length > 0 &&
                 selection.selectableIds.every((id) => selection.selectedIds.has(id))
@@ -44,17 +43,16 @@ export function DataListHeader<T>({
               }
               disabled={selection.selectableIds.length === 0}
               onChange={(event) => selection.onToggleAll(event.target.checked)}
-              inputProps={{ 'aria-label': 'انتخاب همه' }}
+              aria-label="انتخاب همه"
             />
-          </Box>
+          </th>
         ) : null}
         {visibleColumns.map((column) => (
-          <Box
-            component="th"
+          <th
             key={column.key}
             scope="col"
             data-role={column.role}
-            sx={{ width: columnWidth(column), textAlign: column.align ?? 'start' }}
+            style={{ width: columnWidth(column), textAlign: column.align ?? 'start' }}
             aria-sort={
               column.sortKey && sort?.key === column.sortKey
                 ? sort.direction === 'asc'
@@ -67,28 +65,27 @@ export function DataListHeader<T>({
           >
             {column.sortKey && onSortChange ? (
               <Button
-                size="small"
-                color="inherit"
+                type="button"
+                size="sm"
+                variant="ghost"
                 onClick={() => changeSort(column)}
-                endIcon={
-                  sort?.key === column.sortKey ? (
-                    sort.direction === 'asc' ? (
-                      <ArrowUpwardRoundedIcon fontSize="small" />
-                    ) : (
-                      <ArrowDownwardRoundedIcon fontSize="small" />
-                    )
-                  ) : undefined
-                }
-                sx={{ minHeight: 32, px: 0.5, fontWeight: 800, justifyContent: 'flex-start' }}
+                className="min-h-8 justify-start px-2 font-extrabold"
               >
-                {column.header}
+                <span>{column.header}</span>
+                {sort?.key === column.sortKey ? (
+                  sort.direction === 'asc' ? (
+                    <ArrowUp className="size-4" aria-hidden="true" />
+                  ) : (
+                    <ArrowDown className="size-4" aria-hidden="true" />
+                  )
+                ) : null}
               </Button>
             ) : (
               column.header
             )}
-          </Box>
+          </th>
         ))}
-      </Box>
-    </Box>
+      </tr>
+    </thead>
   );
 }

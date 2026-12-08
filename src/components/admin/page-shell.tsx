@@ -1,56 +1,32 @@
 'use client';
 
-import { Box, Container, Stack, Typography, IconButton, Tooltip } from '@mui/material';
-import { HelpOutlineRounded } from '@mui/icons-material';
 import type { ReactNode } from 'react';
+import { HelpCircle } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { adminClasses, adminShadcnClasses } from './admin-shadcn-bridge';
 
-import {
-  ADMIN_GAP,
-  ADMIN_PAGE_BLOCK_PADDING,
-  ADMIN_PAGE_PADDING,
-  adminCardPadding,
-  adminCardSx,
-} from './admin-tokens';
-
-/**
- * The frame every admin list page sits in.
- *
- * Before this, the four pages disagreed about their own container: products used
- * `maxWidth="xl"` nested inside a page-level `maxWidth="lg"` (so the inner
- * container was the one that actually clamped, and the outer one just added
- * padding), orders used `lg` with `py: 0` outside and `py: {xs:3,md:4}` inside,
- * tracking used `lg` with `my: 4`. Same product, four different content widths
- * and three different top margins.
- */
-
+/** Shared responsive frame for Padira's admin pages. */
 export interface AdminPageProps {
   children: ReactNode;
   maxWidth?: 'lg' | 'xl' | false;
 }
 
 export function AdminPage({ children, maxWidth = 'xl' }: AdminPageProps) {
+  const widthClass =
+    maxWidth === false ? 'max-w-none' : maxWidth === 'lg' ? 'max-w-6xl' : 'max-w-[1440px]';
   return (
-    <Container
-      maxWidth={maxWidth}
-      sx={{
-        px: maxWidth === false ? { xs: 1, sm: 1.25, md: 1.5 } : ADMIN_PAGE_PADDING,
-        py: ADMIN_PAGE_BLOCK_PADDING,
-      }}
-      disableGutters
-    >
-      <Stack sx={{ gap: ADMIN_GAP, minWidth: 0 }}>{children}</Stack>
-    </Container>
+    <div className={adminClasses('mx-auto w-full px-3 py-5 sm:px-4 md:px-6 md:py-7', widthClass)}>
+      <div className="min-w-0 space-y-4 md:space-y-5">{children}</div>
+    </div>
   );
 }
 
 export interface AdminPageHeaderProps {
   title: string;
   subtitle?: ReactNode;
-  /** Leading glyph. Kept to 24px — the tracking page had a raw 48px inline SVG. */
   icon?: ReactNode;
-  /** Primary/secondary buttons. Wrap to their own row below `sm`. */
   actions?: ReactNode;
-  /** Opens the contextual floating tour for this page. */
   helpLabel?: string;
 }
 
@@ -61,72 +37,39 @@ export function AdminPageHeader({
   actions,
   helpLabel,
 }: AdminPageHeaderProps) {
+  const resolvedHelpLabel = helpLabel || `راهنمای ${title}`;
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      alignItems={{ xs: 'stretch', sm: 'center' }}
-      justifyContent="space-between"
-      sx={{ gap: 1.5, minWidth: 0 }}
-    >
-      <Stack direction="row" alignItems="center" sx={{ gap: 1.25, minWidth: 0 }}>
+    <header className="flex min-w-0 flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 items-center gap-3">
         {icon ? (
-          <Box
+          <span
             aria-hidden
-            sx={{
-              display: 'flex',
-              flexShrink: 0,
-              width: 40,
-              height: 40,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 1,
-              color: 'text.primary',
-              bgcolor: 'rgba(var(--mui-palette-text-primaryChannel) / 0.06)',
-              '& > svg': { width: 22, height: 22 },
-            }}
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg]:size-5"
           >
             {icon}
-          </Box>
+          </span>
         ) : null}
-        <Stack sx={{ minWidth: 0 }}>
-          <Typography
-            component="h1"
-            sx={{
-              fontWeight: 800,
-              lineHeight: 1.35,
-              fontSize: { xs: '1.15rem', sm: '1.3rem', md: '1.45rem' },
-            }}
-          >
+        <div className="min-w-0">
+          <h1 className="text-[1.15rem] font-extrabold leading-snug sm:text-[1.3rem] md:text-[1.45rem]">
             {title}
-          </Typography>
+          </h1>
           {subtitle ? (
-            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-              {subtitle}
-            </Typography>
+            <p className="mt-1 text-sm leading-7 text-muted-foreground">{subtitle}</p>
           ) : null}
-        </Stack>
-        <Tooltip title={helpLabel || `راهنمای ${title}`}>
-          <IconButton
-            size="small"
-            aria-label={helpLabel || `راهنمای ${title}`}
-            onClick={() => window.dispatchEvent(new CustomEvent('site-help:open'))}
-            sx={{ flexShrink: 0 }}
-          >
-            <HelpOutlineRounded fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </Stack>
-      {actions ? (
-        <Stack
-          direction="row"
-          alignItems="center"
-          flexWrap="wrap"
-          sx={{ gap: 1, flexShrink: 0, justifyContent: { xs: 'stretch', sm: 'flex-end' } }}
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="shrink-0"
+          aria-label={resolvedHelpLabel}
+          onClick={() => window.dispatchEvent(new CustomEvent('site-help:open'))}
         >
-          {actions}
-        </Stack>
-      ) : null}
-    </Stack>
+          <HelpCircle />
+        </Button>
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    </header>
   );
 }
 
@@ -135,7 +78,6 @@ export interface AdminCardProps {
   title?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  /** Drops the inner padding — for cards whose child is a full-bleed list. */
   disablePadding?: boolean;
   tone?: 'default' | 'warning';
 }
@@ -149,69 +91,43 @@ export function AdminCard({
   tone = 'default',
 }: AdminCardProps) {
   const warned = tone === 'warning';
+  const helpLabel = `راهنمای ${typeof title === 'string' ? title : 'این بخش'}`;
   return (
-    <Box
-      sx={{
-        ...adminCardSx,
-        minWidth: 0,
-        overflow: 'hidden',
-        ...(warned
-          ? {
-              borderColor: 'rgba(var(--mui-palette-warning-mainChannel) / 0.4)',
-              bgcolor: 'rgba(var(--mui-palette-warning-mainChannel) / 0.06)',
-            }
-          : null),
-      }}
+    <Card
+      data-ui="admin-card"
+      className={adminClasses(
+        adminShadcnClasses.card,
+        'min-w-0 overflow-hidden rounded-xl p-0',
+        warned && 'border-warning/40 bg-warning/5',
+      )}
     >
       {title || actions ? (
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          justifyContent="space-between"
-          sx={{
-            gap: 1,
-            px: adminCardPadding,
-            py: 1.25,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Stack sx={{ minWidth: 0 }}>
-            <Stack direction="row" alignItems="center" sx={{ minWidth: 0, gap: 0.5 }}>
+        <div className="flex flex-col justify-between gap-2 border-b px-4 py-3 sm:flex-row sm:items-center md:px-5">
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-1">
+              {title ? <h2 className="font-bold">{title}</h2> : null}
               {title ? (
-                <>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-                    {title}
-                  </Typography>
-                  <Tooltip title={`راهنمای ${typeof title === 'string' ? title : 'این بخش'}`}>
-                    <IconButton
-                      size="small"
-                      aria-label={`راهنمای ${typeof title === 'string' ? title : 'این بخش'}`}
-                      onClick={() => window.dispatchEvent(new CustomEvent('site-help:open'))}
-                    >
-                      <HelpOutlineRounded sx={{ fontSize: 17 }} />
-                    </IconButton>
-                  </Tooltip>
-                </>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  aria-label={helpLabel}
+                  onClick={() => window.dispatchEvent(new CustomEvent('site-help:open'))}
+                >
+                  <HelpCircle />
+                </Button>
               ) : null}
-            </Stack>
+            </div>
             {description ? (
-              <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                {description}
-              </Typography>
+              <p className="mt-1 text-xs leading-6 text-muted-foreground">{description}</p>
             ) : null}
-          </Stack>
-          {actions ? (
-            <Stack direction="row" flexWrap="wrap" sx={{ gap: 1, flexShrink: 0 }}>
-              {actions}
-            </Stack>
-          ) : null}
-        </Stack>
+          </div>
+          {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+        </div>
       ) : null}
-      <Box sx={disablePadding ? { minWidth: 0 } : { p: adminCardPadding, minWidth: 0 }}>
-        {children}
-      </Box>
-    </Box>
+      <div className={disablePadding ? 'min-w-0' : 'min-w-0 p-4 md:p-5'}>{children}</div>
+    </Card>
   );
 }
 
@@ -224,24 +140,13 @@ export interface AdminEmptyStateProps {
 
 export function AdminEmptyState({ title, description, icon, action }: AdminEmptyStateProps) {
   return (
-    <Stack
-      alignItems="center"
-      sx={{ gap: 1, px: 2, py: { xs: 4, md: 6 }, textAlign: 'center', minWidth: 0 }}
-    >
-      {icon ? (
-        <Box aria-hidden sx={{ color: 'text.disabled', display: 'flex', fontSize: 40 }}>
-          {icon}
-        </Box>
-      ) : null}
-      <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-        {title}
-      </Typography>
+    <div className="flex min-w-0 flex-col items-center gap-2 px-4 py-10 text-center md:py-14">
+      {icon ? <span className="text-muted-foreground [&_svg]:size-10">{icon}</span> : null}
+      <h2 className="font-bold">{title}</h2>
       {description ? (
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 420, lineHeight: 1.8 }}>
-          {description}
-        </Typography>
+        <p className="max-w-[420px] text-sm leading-7 text-muted-foreground">{description}</p>
       ) : null}
-      {action ? <Box sx={{ mt: 1 }}>{action}</Box> : null}
-    </Stack>
+      {action ? <div className="mt-2">{action}</div> : null}
+    </div>
   );
 }

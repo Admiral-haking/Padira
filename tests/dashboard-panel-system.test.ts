@@ -20,19 +20,19 @@ describe('dashboard panel system', () => {
 
   it('keeps the shared panel responsive and theme-token based', async () => {
     const panel = await source('src/views/admin/dashboard/components/DashboardPanel.tsx');
-    expect(panel).toContain("direction={{ xs: 'column', sm: 'row' }}");
-    expect(panel).toContain("borderColor: 'divider'");
-    expect(panel).toContain('minWidth: 0');
+    expect(panel).toContain('@/components/ui/card');
+    expect(panel).toContain('border-border');
+    expect(panel).toContain('min-w-0');
     expect(panel).not.toContain('linear-gradient');
     expect(panel).not.toContain('radial-gradient');
   });
 
   it('announces panel state changes semantically', async () => {
     const panel = await source('src/views/admin/dashboard/components/DashboardPanel.tsx');
-    expect(panel).toContain('component="section"');
+    expect(panel).toContain('data-ui="dashboard-panel"');
     expect(panel).toContain("aria-busy={state === 'loading' || undefined}");
     expect(panel).toContain('role="alert"');
     expect(panel).toContain('role="status"');
-    expect(panel).toContain('width="38%"');
+    expect(panel).toContain('w-[38%]');
   });
 });

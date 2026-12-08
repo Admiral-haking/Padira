@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import type { DashboardData } from '../dashboard-helpers';
 
 type DashboardOperationalAlertsProps = {
@@ -8,6 +11,8 @@ type DashboardOperationalAlertsProps = {
   riskSweepRunning: boolean;
   onRunRiskSweep: () => void;
 };
+
+const fa = (value: number) => value.toLocaleString('fa-IR');
 
 export function DashboardOperationalAlerts({
   dashboard,
@@ -18,153 +23,74 @@ export function DashboardOperationalAlerts({
     <>
       {dashboard?.inventoryRisk && dashboard.inventoryRisk.total > 0 ? (
         <Alert
-          severity={dashboard.inventoryRisk.critical > 0 ? 'error' : 'warning'}
-          sx={{ mb: 3, borderRadius: 3, alignItems: 'center' }}
-          action={
-            <Stack direction="row" spacing={0.5} alignItems="center">
-              <Button
-                color="inherit"
-                size="small"
-                disabled={riskSweepRunning}
-                onClick={onRunRiskSweep}
-              >
-                {riskSweepRunning ? 'در حال بررسی…' : 'اجرای بررسی'}
-              </Button>
-              <Button component={Link} href="/admin/inventory-risk" color="inherit" size="small">
-                بررسی
-              </Button>
-            </Stack>
-          }
+          className={`mb-5 flex flex-wrap items-center justify-between gap-2 ${
+            dashboard.inventoryRisk.critical > 0
+              ? 'border-destructive/40 bg-destructive/5 text-destructive'
+              : 'border-warning/40 bg-warning/10 text-foreground'
+          }`}
         >
-          {dashboard.inventoryRisk.critical > 0
-            ? `${dashboard.inventoryRisk.critical.toLocaleString('fa-IR')} ریسک بحرانی موجودی فعال است.`
-            : `${dashboard.inventoryRisk.warning.toLocaleString('fa-IR')} هشدار موجودی فعال است.`}
+          <span>
+            {dashboard.inventoryRisk.critical > 0
+              ? `${fa(dashboard.inventoryRisk.critical)} ریسک بحرانی موجودی فعال است.`
+              : `${fa(dashboard.inventoryRisk.warning)} هشدار موجودی فعال است.`}
+          </span>
+          <span className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={riskSweepRunning}
+              onClick={onRunRiskSweep}
+            >
+              {riskSweepRunning ? 'در حال بررسی…' : 'اجرای بررسی'}
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/admin/inventory-risk">بررسی</Link>
+            </Button>
+          </span>
         </Alert>
       ) : null}
 
       {dashboard?.sla && dashboard.sla.breachedTotal > 0 ? (
-        <Paper
-          elevation={0}
-          sx={{
-            mb: 3,
-            p: { xs: 2, md: 2.5 },
-            borderRadius: 3,
-            border: '1px solid rgba(var(--mui-palette-error-mainChannel) / 0.25)',
-            bgcolor: 'rgba(var(--mui-palette-error-mainChannel) / 0.055)',
-          }}
+        <Card
+          data-ui="dashboard-sla-alert"
+          className="mb-5 gap-0 border-destructive/30 bg-destructive/5 p-4 shadow-none md:p-5"
         >
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            spacing={1.25}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            justifyContent="space-between"
-          >
-            <Box>
-              <Typography variant="subtitle1" fontWeight={900}>
-                هشدار SLA عملیات
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {dashboard.sla.breachedTotal.toLocaleString('fa-IR')} مورد از زمان مجاز عبور کرده و
-                نیاز به پیگیری دارد.
-              </Typography>
-            </Box>
-            <Stack direction="row" gap={1} flexWrap="wrap">
-              <Chip
-                color={dashboard.sla.paidNotStarted ? 'error' : 'default'}
-                label={'شروع‌نشده: ' + dashboard.sla.paidNotStarted.toLocaleString('fa-IR')}
-                sx={{ borderRadius: 1 }}
-              />
-              <Chip
-                color={dashboard.sla.preparationOverdue ? 'warning' : 'default'}
-                label={
-                  'آماده‌سازی دیرکرد: ' + dashboard.sla.preparationOverdue.toLocaleString('fa-IR')
-                }
-                sx={{ borderRadius: 1 }}
-              />
-              <Chip
-                color={dashboard.sla.shippingOverdue ? 'warning' : 'default'}
-                label={
-                  'ارسال/تحویل دیرکرد: ' + dashboard.sla.shippingOverdue.toLocaleString('fa-IR')
-                }
-                sx={{ borderRadius: 1 }}
-              />
-              <Chip
-                color={dashboard.sla.pendingPaymentOverdue ? 'info' : 'default'}
-                label={
-                  'پرداخت معلق قدیمی: ' +
-                  dashboard.sla.pendingPaymentOverdue.toLocaleString('fa-IR')
-                }
-                sx={{ borderRadius: 1 }}
-              />
-              <Button component={Link} href="/admin/orders" color="error" variant="outlined">
-                پیگیری سفارش‌ها
-              </Button>
-            </Stack>
-          </Stack>
-        </Paper>
-      ) : null}
-
-      {dashboard?.holoo && (dashboard.holoo.pendingTotal > 0 || !dashboard.holoo.enabled) ? (
-        <Paper
-          elevation={0}
-          sx={{
-            mb: 3,
-            p: { xs: 2, md: 2.5 },
-            borderRadius: 3,
-            border: '1px solid rgba(var(--mui-palette-warning-mainChannel) / 0.28)',
-            bgcolor: 'rgba(var(--mui-palette-warning-mainChannel) / 0.06)',
-          }}
-        >
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            spacing={1.25}
-            alignItems={{ xs: 'stretch', md: 'center' }}
-            justifyContent="space-between"
-          >
-            <Box>
-              <Typography variant="subtitle1" fontWeight={900}>
-                وضعیت ثبت فاکتور در هلو
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {dashboard.holoo.enabled
-                  ? dashboard.holoo.pendingTotal.toLocaleString('fa-IR') +
-                    ' سند قابل ارسال هنوز نشان ثبت هلو ندارد.'
-                  : 'ثبت خودکار فاکتور در هلو غیرفعال است.'}
-              </Typography>
-              {dashboard.holoo.enabled && dashboard.holoo.deferredTotal > 0 ? (
-                <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
-                  {dashboard.holoo.deferredTotal.toLocaleString('fa-IR')} سند هم فعلاً طبق سیاست
-                  retry هلو defer شده‌اند و بعداً دوباره بررسی می‌شوند.
-                </Typography>
-              ) : null}
-            </Box>
-            <Stack direction="row" gap={1} flexWrap="wrap">
-              <Chip
-                color={dashboard.holoo.pendingInvoices ? 'warning' : 'default'}
-                label={'فروش سایت: ' + dashboard.holoo.pendingInvoices.toLocaleString('fa-IR')}
-                sx={{ borderRadius: 1 }}
-              />
-              <Chip
-                color={dashboard.holoo.pendingTrackers ? 'warning' : 'default'}
-                label={'مارکت‌پلیس: ' + dashboard.holoo.pendingTrackers.toLocaleString('fa-IR')}
-                sx={{ borderRadius: 1 }}
-              />
-              <Chip
-                color={dashboard.holoo.pendingReturns ? 'warning' : 'default'}
-                label={'برگشتی: ' + dashboard.holoo.pendingReturns.toLocaleString('fa-IR')}
-                sx={{ borderRadius: 1 }}
-              />
-              <Button
-                component={Link}
-                href="/admin/holoo?tab=store-invoices"
-                color="warning"
-                variant="outlined"
+          <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-base font-black">هشدار SLA عملیات</h2>
+              <p className="mt-1 text-sm leading-7 text-muted-foreground">
+                {fa(dashboard.sla.breachedTotal)} مورد از زمان مجاز عبور کرده و نیاز به پیگیری دارد.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={dashboard.sla.paidNotStarted ? 'destructive' : 'outline'}>
+                شروع‌نشده: {fa(dashboard.sla.paidNotStarted)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={dashboard.sla.preparationOverdue ? 'border-warning/50' : undefined}
               >
-                بررسی هلو
+                آماده‌سازی دیرکرد: {fa(dashboard.sla.preparationOverdue)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={dashboard.sla.shippingOverdue ? 'border-warning/50' : undefined}
+              >
+                ارسال/تحویل دیرکرد: {fa(dashboard.sla.shippingOverdue)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={dashboard.sla.pendingPaymentOverdue ? 'border-accent/50' : undefined}
+              >
+                پرداخت معلق قدیمی: {fa(dashboard.sla.pendingPaymentOverdue)}
+              </Badge>
+              <Button asChild variant="outline">
+                <Link href="/admin/orders">پیگیری سفارش‌ها</Link>
               </Button>
-            </Stack>
-          </Stack>
-        </Paper>
+            </div>
+          </div>
+        </Card>
       ) : null}
     </>
   );

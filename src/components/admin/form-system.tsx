@@ -1,22 +1,22 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react';
+
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import {
-  Alert,
-  Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
+  DialogDescription,
+  DialogOverlay,
   DialogTitle,
-  Drawer,
-  IconButton,
-  Stack,
-  Typography,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+} from '@/components/ui/dialog';
+import { Drawer, DrawerContent, DrawerOverlay, DrawerTitle } from '@/components/ui/drawer';
+import { cn } from '@/lib/utils';
 
 const DEFAULT_DISCARD_MESSAGE = 'تغییرات ذخیره نشده‌اند. آیا می‌خواهید خارج شوید؟';
+
 export function AdminFormSection({
   title,
   description,
@@ -24,58 +24,58 @@ export function AdminFormSection({
 }: {
   title: string;
   description?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <Box component="section" aria-labelledby={`form-section-${title}`} sx={{ mb: 3 }}>
-      <Typography id={`form-section-${title}`} variant="h6" sx={{ mb: 0.5 }}>
+    <section aria-labelledby={`form-section-${title}`} className="mb-6">
+      <h2 id={`form-section-${title}`} className="mb-1 text-lg font-bold">
         {title}
-      </Typography>
-      {description ? (
-        <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
-          {description}
-        </Typography>
-      ) : null}
+      </h2>
+      {description ? <p className="mb-4 text-sm text-muted-foreground">{description}</p> : null}
       {children}
-    </Box>
+    </section>
   );
 }
-export function AdminFormFieldGroup({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+
+export function AdminFormFieldGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
-      <Typography component="legend" variant="subtitle2" sx={{ mb: 1 }}>
-        {label}
-      </Typography>
-      <Stack gap={2}>{children}</Stack>
-    </Box>
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="mb-2 text-sm font-semibold">{label}</legend>
+      <div className="space-y-4">{children}</div>
+    </fieldset>
   );
 }
+
 export function AdminFormErrorSummary({
   error,
   title = 'فرم با خطا روبه‌رو شد',
 }: {
-  error?: React.ReactNode;
+  error?: ReactNode;
   title?: string;
 }) {
   if (!error) return null;
   return (
-    <Alert severity="error" role="alert" aria-live="polite" sx={{ mb: 2 }}>
+    <Alert
+      role="alert"
+      aria-live="polite"
+      className="mb-4 border-destructive/30 bg-destructive/10 text-destructive"
+    >
       {title}: {error}
     </Alert>
   );
 }
+
 export function AdminSubmitButton({
   submitting = false,
   isSubmitting = false,
   children = 'ذخیره',
+  startIcon,
   ...props
-}: React.ComponentProps<typeof Button> & { submitting?: boolean; isSubmitting?: boolean }) {
+}: ComponentProps<typeof Button> & {
+  submitting?: boolean;
+  isSubmitting?: boolean;
+  startIcon?: ReactNode;
+}) {
   const pending = submitting || isSubmitting;
   return (
     <Button
@@ -83,12 +83,14 @@ export function AdminSubmitButton({
       type="submit"
       disabled={pending || props.disabled}
       aria-busy={pending || undefined}
-      sx={{ minHeight: 44, ...props.sx }}
+      className={cn('min-h-11', props.className)}
     >
+      {startIcon}
       {pending ? 'در حال ذخیره…' : children}
     </Button>
   );
 }
+
 export function AdminFormActions({
   submitting = false,
   dirty = false,
@@ -100,36 +102,26 @@ export function AdminFormActions({
   dirty?: boolean;
   onCancel?: () => void;
   cancelLabel?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }) {
   return (
-    <Stack
-      direction="row"
-      gap={1}
-      sx={{
-        mt: 3,
-        position: { md: 'sticky' },
-        bottom: { md: 0 },
-        py: 1,
-        bgcolor: 'background.paper',
-        zIndex: 1,
-      }}
-    >
+    <div className="sticky bottom-0 z-10 mt-6 flex flex-row gap-2 bg-background/95 py-2 backdrop-blur">
       <AdminSubmitButton submitting={submitting}>{children ?? 'ذخیره'}</AdminSubmitButton>
       {onCancel ? (
         <Button
           type="button"
-          variant="outlined"
+          variant="outline"
           disabled={submitting}
           onClick={onCancel}
-          sx={{ minHeight: 44 }}
+          className="min-h-11"
         >
           {dirty ? `${cancelLabel} (تغییرات ذخیره‌نشده)` : cancelLabel}
         </Button>
       ) : null}
-    </Stack>
+    </div>
   );
 }
+
 export function AdminConfirmDialog({
   open,
   title,
@@ -142,7 +134,7 @@ export function AdminConfirmDialog({
 }: {
   open: boolean;
   title: string;
-  description: React.ReactNode;
+  description: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
@@ -150,34 +142,37 @@ export function AdminConfirmDialog({
   destructive?: boolean;
 }) {
   const titleId = useId();
-  const descriptionId = useId();
+  const descriptionId = `${titleId}-description`;
   return (
-    <Dialog
-      open={open}
-      onClose={onCancel}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      fullWidth
-      maxWidth="xs"
-    >
-      <DialogTitle id={titleId}>{title}</DialogTitle>
-      <DialogContent id={descriptionId}>{description}</DialogContent>
-      <DialogActions>
-        <Button onClick={onCancel} sx={{ minHeight: 44 }}>
-          {cancelLabel}
-        </Button>
-        <Button
-          onClick={onConfirm}
-          color={destructive ? 'error' : 'primary'}
-          variant="contained"
-          sx={{ minHeight: 44 }}
-        >
-          {confirmLabel}
-        </Button>
-      </DialogActions>
+    <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
+      <DialogOverlay />
+      <DialogContent
+        className="max-w-sm"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+      >
+        <DialogTitle id={titleId}>{title}</DialogTitle>
+        <DialogDescription id={descriptionId} className="mt-2">
+          {description}
+        </DialogDescription>
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" onClick={onCancel} className="min-h-11">
+            {cancelLabel}
+          </Button>
+          <Button
+            type="button"
+            variant={destructive ? 'destructive' : 'default'}
+            onClick={onConfirm}
+            className="min-h-11"
+          >
+            {confirmLabel}
+          </Button>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 }
+
 export function AdminDrawer({
   open,
   title,
@@ -187,34 +182,38 @@ export function AdminDrawer({
   open: boolean;
   title: string;
   onClose: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (open) headingRef.current?.focus();
   }, [open]);
+
   return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={onClose}
-      PaperProps={{ component: 'section', 'aria-labelledby': titleId }}
-    >
-      <Stack sx={{ width: { xs: '100vw', sm: 480 }, maxWidth: '100vw', p: 2 }} gap={2}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Typography ref={headingRef} tabIndex={-1} id={titleId} variant="h6">
+    <Drawer open={open} onOpenChange={(next) => !next && onClose()}>
+      <DrawerOverlay />
+      <DrawerContent className="inset-y-0 end-0 top-0 bottom-0 left-auto h-full max-h-none max-w-[480px] translate-y-0 rounded-none p-5">
+        <div className="flex items-center justify-between gap-2">
+          <DrawerTitle ref={headingRef} tabIndex={-1}>
             {title}
-          </Typography>
-          <IconButton onClick={onClose} aria-label="بستن" sx={{ minWidth: 44, minHeight: 44 }}>
-            <CloseIcon />
-          </IconButton>
-        </Stack>
-        {children}
-      </Stack>
+          </DrawerTitle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label="بستن"
+            className="size-11"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </div>
+        <div className="mt-4 space-y-4">{children}</div>
+      </DrawerContent>
     </Drawer>
   );
 }
+
 export function useAdminUnsavedChangesGuard(isDirty: boolean, message = DEFAULT_DISCARD_MESSAGE) {
   useEffect(() => {
     if (!isDirty) return undefined;

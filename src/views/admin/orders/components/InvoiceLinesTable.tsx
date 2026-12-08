@@ -1,26 +1,18 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import { Card } from '@/components/ui/card';
 import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-
+} from '@/components/ui/table';
 import { formatToman } from '../constants';
 import { FilterText } from '@/utils/text';
-import MarketplacePresence, { type LinePresence } from './MarketplacePresence';
 
 export interface InvoiceLineView {
   id: string;
@@ -45,8 +37,8 @@ export interface InvoiceLineView {
 
 interface InvoiceLinesTableProps {
   lines: InvoiceLineView[];
-  /** marketplace presence keyed by site variant id. */
-  presence?: Record<string, LinePresence>;
+  /** Retained for the loader contract; external marketplace UI is disabled. */
+  presence?: Record<string, unknown>;
 }
 
 const FALLBACK_IMAGE =
@@ -63,147 +55,85 @@ function renderQuantity(line: InvoiceLineView): string {
   return '—';
 }
 
-export default function InvoiceLinesTable({ lines, presence }: InvoiceLinesTableProps) {
+export default function InvoiceLinesTable({ lines }: InvoiceLinesTableProps) {
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        borderRadius: 1,
-        overflow: 'hidden',
-        borderColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.16)',
-      }}
-    >
-      <CardContent sx={{ p: 0 }}>
-        <TableContainer>
-          <Table size="small" sx={{ minWidth: 700 }}>
-            <TableHead>
-              <TableRow
-                sx={{
-                  bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)',
-                  '& th': {
-                    bgcolor: 'transparent',
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                  },
-                }}
+    <Card className="overflow-hidden rounded-lg p-0">
+      <Table className="min-w-[700px]">
+        <TableHeader>
+          <TableRow className="bg-muted/40">
+            <TableHead className="w-[300px]">محصول</TableHead>
+            <TableHead>شناسه</TableHead>
+            <TableHead className="text-center">تعداد</TableHead>
+            <TableHead className="text-end">قیمت واحد</TableHead>
+            <TableHead className="text-end">تخفیف</TableHead>
+            <TableHead className="text-end">مبلغ نهایی</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {lines.map((line) => (
+            <TableRow key={line.id}>
+              <TableCell>
+                <div className="flex items-start gap-3">
+                  <Image
+                    src={line.mediaId ? `/api/media/${line.mediaId}` : FALLBACK_IMAGE}
+                    alt={line.title}
+                    width={72}
+                    height={72}
+                    unoptimized
+                    className="size-[72px] shrink-0 rounded-lg border object-cover"
+                  />
+                  <div className="min-w-0 space-y-1">
+                    {line.productSlug ? (
+                      <Link
+                        href={
+                          line.variantId
+                            ? `/product/${line.productSlug}?variantId=${line.variantId}`
+                            : `/product/${line.productSlug}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-bold text-foreground hover:underline"
+                      >
+                        {line.title}
+                      </Link>
+                    ) : (
+                      <p className="text-sm font-bold">{line.title}</p>
+                    )}
+                    {line.variantSummary ? (
+                      <p className="text-xs text-muted-foreground">
+                        {line.variantSummary.replace(/\/ weightGrams: [0-9]+/g, '')}
+                      </p>
+                    ) : null}
+                    <p className="text-xs text-muted-foreground">
+                      {line.priceModel === 'per_unit' ? 'بر اساس واحد' : 'قیمت ثابت'}
+                    </p>
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell>
+                <div className="space-y-1">
+                  <span className="text-sm tabular-nums">{FilterText(line.sku)}</span>
+                  {line.variantId ? (
+                    <p className="text-xs text-muted-foreground" dir="ltr">
+                      واریانت: {line.variantId.slice(-8)}
+                    </p>
+                  ) : null}
+                </div>
+              </TableCell>
+              <TableCell className="text-center">{renderQuantity(line)}</TableCell>
+              <TableCell className="text-end text-sm text-muted-foreground">
+                {formatToman(line.unitPriceBase)}
+              </TableCell>
+              <TableCell
+                className={`text-end text-sm ${line.offerAmount ? 'text-destructive' : 'text-muted-foreground'}`}
               >
-                <TableCell width={300}>محصول</TableCell>
-                <TableCell>شناسه</TableCell>
-                <TableCell>پنل‌ها</TableCell>
-                <TableCell align="center">تعداد</TableCell>
-                <TableCell align="right">قیمت واحد</TableCell>
-                <TableCell align="right">تخفیف</TableCell>
-                <TableCell align="right">مبلغ نهایی</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {lines.map((line) => (
-                <TableRow
-                  key={line.id}
-                  hover
-                  sx={{
-                    '&:last-of-type td': { borderBottom: 0 },
-                    '& td': { borderColor: 'rgba(var(--mui-palette-dividerChannel) / 0.7)' },
-                    '&:hover': { bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.035)' },
-                  }}
-                >
-                  <TableCell>
-                    <Stack direction="row" spacing={1.5} alignItems="flex-start">
-                      <Box
-                        component="img"
-                        src={line.mediaId ? `/api/media/${line.mediaId}` : FALLBACK_IMAGE}
-                        alt={line.title}
-                        sx={{
-                          width: 72,
-                          height: 72,
-                          borderRadius: 2,
-                          objectFit: 'cover',
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          flexShrink: 0,
-                        }}
-                      />
-                      <Stack spacing={0.5} minWidth={0}>
-                        {line.productSlug ? (
-                          <Typography
-                            variant="body2"
-                            component={Link}
-                            href={
-                              line.variantId
-                                ? `/product/${line.productSlug}?variantId=${line.variantId}`
-                                : `/product/${line.productSlug}`
-                            }
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            sx={{ fontWeight: 700, textDecoration: 'none', color: 'text.primary' }}
-                          >
-                            {line.title}
-                          </Typography>
-                        ) : (
-                          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                            {line.title}
-                          </Typography>
-                        )}
-
-                        {line.variantSummary ? (
-                          <Typography variant="caption" color="text.secondary">
-                            {line.variantSummary.replace(/\/ weightGrams: [0-9]+/g, '')}
-                          </Typography>
-                        ) : null}
-                        <Typography variant="caption">
-                          {line.priceModel === 'per_unit' ? 'بر اساس واحد' : 'قیمت ثابت'}
-                        </Typography>
-                      </Stack>
-                    </Stack>
-                  </TableCell>
-                  <TableCell>
-                    <Stack spacing={0.25} alignItems="flex-start">
-                      <Tooltip disableFocusListener title={`بارکد: ${line.sku}`}>
-                        <Button sx={{ minWidth: 0 }}>{FilterText(line.sku)}</Button>
-                      </Tooltip>
-                      {line.variantId ? (
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ direction: 'ltr', px: 1 }}
-                        >
-                          واریانت: {line.variantId.slice(-8)}
-                        </Typography>
-                      ) : null}
-                    </Stack>
-                  </TableCell>
-                  <TableCell>
-                    <MarketplacePresence
-                      presence={line.variantId ? presence?.[line.variantId] : undefined}
-                    />
-                  </TableCell>
-                  <TableCell align="center">
-                    <Typography variant="body2">{renderQuantity(line)}</Typography>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Typography variant="body2" color="text.secondary">
-                      {formatToman(line.unitPriceBase)}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Typography
-                      variant="body2"
-                      color={line.offerAmount ? 'error.main' : 'text.secondary'}
-                    >
-                      {line.offerAmount ? `-${formatToman(line.offerAmount)}` : '—'}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                      {formatToman(line.lineTotal)}
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </CardContent>
+                {line.offerAmount ? `-${formatToman(line.offerAmount)}` : '—'}
+              </TableCell>
+              <TableCell className="text-end font-bold">{formatToman(line.lineTotal)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </Card>
   );
 }

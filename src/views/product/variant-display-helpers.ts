@@ -8,7 +8,7 @@ type VariantAttributeDefinitionLike = {
 /**
  * Variant controls are assembled from both the product type and imported
  * variant data. Keep the map creation separate from the database loader so an
- * inferred attribute (for example, shoe size) is guaranteed to have a place to
+ * inferred attribute (for example, pack size) is guaranteed to have a place to
  * collect its options before variants are projected.
  */
 export function ensureVariantAttributeOptionMaps<T>(

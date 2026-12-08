@@ -2,7 +2,8 @@
 
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
-import { Box, IconButton, InputBase } from '@mui/material';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 type ProductQuantityStepperProps = {
   isPerUnit: boolean;
@@ -32,63 +33,45 @@ export default function ProductQuantityStepper({
   const step = isPerUnit ? 0.001 : 1;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        minHeight: 44,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 1,
-        bgcolor: 'background.paper',
-      }}
-    >
-      <IconButton
+    <div className="flex min-h-11 items-center justify-between overflow-hidden rounded-lg border border-input bg-card">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         aria-label="کاهش تعداد"
-        size="small"
         onClick={() => onChange(value - step)}
         disabled={disabled || value <= minimum}
-        sx={{ borderRadius: 1 }}
+        className="h-11 w-11 rounded-none"
       >
         <RemoveRoundedIcon fontSize="small" />
-      </IconButton>
-      <InputBase
+      </Button>
+      <Input
         value={value}
         type="number"
-        aria-label={isPerUnit ? 'مقدار سفارش' : 'تعداد محصول'}
         disabled={disabled}
-        slotProps={{
-          input: {
-            min: minimum,
-            max,
-            step,
-            inputMode: isPerUnit ? 'decimal' : 'numeric',
-            dir: 'ltr',
-            style: { textAlign: 'center' },
-          },
-        }}
+        aria-label={isPerUnit ? 'مقدار سفارش' : 'تعداد محصول'}
+        min={minimum}
+        max={max}
+        step={step}
+        inputMode={isPerUnit ? 'decimal' : 'numeric'}
+        dir="ltr"
         onChange={(event) => {
           if (event.target.value === '') return;
           onChange(Number(event.target.value));
         }}
-        sx={{
-          width: 56,
-          fontSize: 14,
-          '& input[type=number]': { MozAppearance: 'textfield', fontWeight: 700 },
-          '& input[type=number]::-webkit-outer-spin-button': { WebkitAppearance: 'none' },
-          '& input[type=number]::-webkit-inner-spin-button': { WebkitAppearance: 'none' },
-        }}
+        className="h-11 w-14 rounded-none border-x border-y-0 border-input px-1 text-center text-sm font-bold shadow-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      <IconButton
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
         aria-label="افزایش تعداد"
-        size="small"
         onClick={() => onChange(value + step)}
         disabled={disabled || (max !== undefined && value >= max)}
-        sx={{ borderRadius: 1 }}
+        className="h-11 w-11 rounded-none"
       >
         <AddRoundedIcon fontSize="small" />
-      </IconButton>
-    </Box>
+      </Button>
+    </div>
   );
 }

@@ -1,17 +1,17 @@
+import { useId, type ReactNode } from 'react';
+
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import {
-  Alert,
-  Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
+  DialogDescription,
+  DialogOverlay,
   DialogTitle,
-  Stack,
-  Typography,
-} from '@mui/material';
-import type { ReactNode } from 'react';
+} from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
 import StatusBadge from '@/components/admin/status-badge';
-import { adminReadoutSx, faNumber } from '@/components/admin/admin-tokens';
+import { faNumber } from '@/components/admin/admin-tokens';
 
 export function ProductThumbnail({
   src,
@@ -23,35 +23,20 @@ export function ProductThumbnail({
   size?: number;
 }) {
   return src ? (
-    <Box
-      component="img"
+    <img
       src={src}
       alt={alt}
       width={size}
       height={size}
       loading="lazy"
-      sx={{
-        flexShrink: 0,
-        borderRadius: 1,
-        objectFit: 'contain',
-        bgcolor: 'background.default',
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
+      className="shrink-0 rounded-md border border-border bg-background object-contain"
     />
   ) : (
-    <Box
+    <span
       role="img"
       aria-label={`${alt} — تصویر ثبت نشده`}
-      sx={{
-        width: size,
-        height: size,
-        flexShrink: 0,
-        borderRadius: 1,
-        bgcolor: 'action.hover',
-        border: '1px dashed',
-        borderColor: 'divider',
-      }}
+      style={{ width: size, height: size }}
+      className="block shrink-0 rounded-md border border-dashed border-border bg-muted"
     />
   );
 }
@@ -68,18 +53,13 @@ export function ProductIdentity({
   secondary?: ReactNode;
 }) {
   return (
-    <Stack sx={{ minWidth: 0 }} spacing={0.25}>
-      <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{title}</Typography>
-      <Typography
-        component="span"
-        variant="caption"
-        dir="ltr"
-        sx={{ ...adminReadoutSx, overflowWrap: 'anywhere' }}
-      >
+    <div className="min-w-0 space-y-0.5">
+      <p className="break-words font-bold">{title}</p>
+      <span dir="ltr" className="block break-words text-xs text-muted-foreground">
         SKU: {sku || 'ثبت نشده'} · بارکد: {barcode || 'ثبت نشده'}
-      </Typography>
+      </span>
       {secondary}
-    </Stack>
+    </div>
   );
 }
 
@@ -92,11 +72,13 @@ export function InventoryStatus({
   threshold?: number | null;
   unknown?: boolean;
 }) {
-  if (unknown || available == null || !Number.isFinite(available))
+  if (unknown || available == null || !Number.isFinite(available)) {
     return <StatusBadge tone="neutral" label="وضعیت نامشخص" />;
+  }
   if (available <= 0) return <StatusBadge tone="critical" label="ناموجود" />;
-  if (available <= Math.max(0, threshold ?? 0))
+  if (available <= Math.max(0, threshold ?? 0)) {
     return <StatusBadge tone="warning" label={`کم‌موجودی: ${faNumber(available)}`} />;
+  }
   return <StatusBadge tone="success" label={`قابل‌فروش: ${faNumber(available)}`} />;
 }
 
@@ -105,44 +87,27 @@ export function ReservationBreakdown({
 }: {
   reservations: { site?: number; digikala?: number; snapp?: number; basalaam?: number };
 }) {
-  const rows = [
-    ['سایت', reservations.site],
-    ['دیجی‌کالا', reservations.digikala],
-    ['باسلام', reservations.basalaam],
-  ].filter(([, value]) => Number(value ?? 0) > 0);
-  return (
-    <Stack direction="row" flexWrap="wrap" useFlexGap sx={{ gap: 0.5 }} aria-label="تفکیک رزروها">
-      {rows.length ? (
-        rows.map(([label, value]) => (
-          <StatusBadge
-            key={String(label)}
-            tone="neutral"
-            label={`${label}: ${faNumber(Number(value))}`}
-          />
-        ))
-      ) : (
-        <Typography variant="caption" color="text.secondary">
-          رزروی ثبت نشده است.
-        </Typography>
-      )}
-    </Stack>
+  const site = Number(reservations.site ?? 0);
+  return site > 0 ? (
+    <div className="flex flex-wrap gap-1" aria-label="تفکیک رزروها">
+      <StatusBadge tone="neutral" label={`سایت: ${faNumber(site)}`} />
+    </div>
+  ) : (
+    <span className="text-xs text-muted-foreground">رزروی ثبت نشده است.</span>
   );
 }
 
 export function ConflictState({ onRefresh }: { onRefresh?: () => void }) {
   return (
-    <Alert
-      severity="warning"
-      role="alert"
-      action={
-        onRefresh ? (
-          <Button size="small" onClick={onRefresh}>
+    <Alert className="border-warning/40 bg-warning/10 text-warning-foreground" role="alert">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span>این ردیف در زمان ویرایش تغییر کرده است؛ مقدار جدید را بررسی کنید.</span>
+        {onRefresh ? (
+          <Button size="sm" variant="outline" onClick={onRefresh}>
             بارگذاری مجدد
           </Button>
-        ) : undefined
-      }
-    >
-      این ردیف در زمان ویرایش تغییر کرده است؛ مقدار جدید را بررسی کنید.
+        ) : null}
+      </div>
     </Alert>
   );
 }
@@ -160,18 +125,27 @@ export function ConfirmInventoryChangeDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const titleId = useId();
+  const descriptionId = `${titleId}-description`;
   return (
-    <Dialog open={open} onClose={onCancel} aria-labelledby="inventory-change-title">
-      <DialogTitle id="inventory-change-title">{title}</DialogTitle>
-      <DialogContent dividers>
-        <Typography>{description}</Typography>
+    <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
+      <DialogOverlay />
+      <DialogContent
+        className="max-w-md"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+      >
+        <DialogTitle id={titleId}>{title}</DialogTitle>
+        <DialogDescription id={descriptionId} className="mt-2">
+          {description}
+        </DialogDescription>
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="outline" onClick={onCancel}>
+            انصراف
+          </Button>
+          <Button onClick={onConfirm}>تأیید تغییر</Button>
+        </div>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onCancel}>انصراف</Button>
-        <Button variant="contained" onClick={onConfirm}>
-          تأیید تغییر
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }
@@ -190,43 +164,26 @@ export function BulkSelectionToolbar({
   onSync: () => void;
 }) {
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      alignItems={{ xs: 'stretch', sm: 'center' }}
-      spacing={1}
+    <div
+      className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center"
       role="toolbar"
       aria-label="عملیات گروهی موجودی"
     >
-      <Button variant="contained" disabled={disabled || !selectedCount || syncing} onClick={onSync}>
+      <Button disabled={disabled || !selectedCount || syncing} onClick={onSync}>
         {syncing ? 'در حال ارسال…' : `همگام‌سازی گروهی (${faNumber(selectedCount)})`}
       </Button>
-      <StatusBadge tone="neutral" label={`${faNumber(resultCount)} نتیجه`} />
-    </Stack>
+      <Badge variant="outline">{faNumber(resultCount)} نتیجه</Badge>
+    </div>
   );
 }
 
+/** Kept as a compatibility surface; external marketplace stock panels are disabled in Padira. */
 export function MarketplaceStockSummary({
-  services,
+  services: _services,
 }: {
   services: Record<string, Array<{ quantity: number }>>;
 }) {
-  return (
-    <Stack
-      direction="row"
-      flexWrap="wrap"
-      useFlexGap
-      sx={{ gap: 0.5 }}
-      aria-label="موجودی مارکت‌پلیس‌ها"
-    >
-      {Object.entries(services).map(([name, rows]) => (
-        <StatusBadge
-          key={name}
-          tone="neutral"
-          label={`${name}: ${faNumber(rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0))}`}
-        />
-      ))}
-    </Stack>
-  );
+  return null;
 }
 
 export function InventoryHistory({
@@ -240,20 +197,12 @@ export function InventoryHistory({
 }) {
   if (version == null && !changedAt && !reason) return null;
   return (
-    <Stack spacing={0.25} aria-label="آخرین تغییر موجودی">
-      <Typography variant="caption" color="text.secondary">
+    <div className="space-y-0.5" aria-label="آخرین تغییر موجودی">
+      <p className="text-xs text-muted-foreground">
         {version != null ? `نسخه موجودی: ${faNumber(version)}` : 'نسخه موجودی نامشخص'}
-      </Typography>
-      {changedAt ? (
-        <Typography variant="caption" color="text.secondary">
-          زمان: {changedAt}
-        </Typography>
-      ) : null}
-      {reason ? (
-        <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-          دلیل: {reason}
-        </Typography>
-      ) : null}
-    </Stack>
+      </p>
+      {changedAt ? <p className="text-xs text-muted-foreground">زمان: {changedAt}</p> : null}
+      {reason ? <p className="break-words text-xs text-muted-foreground">دلیل: {reason}</p> : null}
+    </div>
   );
 }

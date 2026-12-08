@@ -7,6 +7,7 @@ import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
 export type ConfigurableBannerSlide = { id: string; src: string; href?: string };
 
@@ -24,7 +25,7 @@ type ConfigurableBannerProps = {
 
 // پوستر پیش‌فرض هماهنگ با پالت سایت؛ وقتی ادمین بنری تنظیم نکرده یا تصویرش
 // خراب است به‌جای حذف کل بخش نمایش داده می‌شود.
-const FALLBACK_POSTER = '/posters/home-promo.svg';
+const FALLBACK_POSTER = PADIRA_FALLBACK_ASSETS.promo;
 
 export default function ConfigurableBanner({
   imageUrl,

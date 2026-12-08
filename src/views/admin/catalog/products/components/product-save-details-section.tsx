@@ -1,5 +1,3 @@
-import { CardHeader, Grid, MenuItem, Typography } from '@mui/material';
-
 import { Field } from '@/components/hook-form';
 import Product3DModelField from './product-3d-model-field';
 import { STATUS_OPTIONS } from '../save-constants';
@@ -25,33 +23,36 @@ export function ProductSaveDetailsSection({
 }: ProductSaveDetailsSectionProps) {
   return (
     <>
-      <CardHeader
-        title="اطلاعات اصلی"
-        subheader="جزئیات عمومی محصول را تکمیل کنید"
-        action={<Field.Switch name="showInCart" label="نمایش در صفحه سبد خرید" />}
-      />
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Field.Select name="productTypeId" label="نوع محصول" required fullWidth>
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b px-6 py-5">
+        <div>
+          <h2 className="font-semibold">اطلاعات اصلی</h2>
+          <p className="mt-1 text-sm text-muted-foreground">جزئیات عمومی محصول را تکمیل کنید</p>
+        </div>
+        <Field.Switch name="showInCart" label="نمایش در صفحه سبد خرید" />
+      </header>
+      <div className="grid gap-4 px-6 pb-6 pt-5 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <Field.Select name="productTypeId" label="نوع محصول" required fullWidth native>
+            <option value="">انتخاب کنید</option>
             {productTypes.map((type) => (
-              <MenuItem key={type.id} value={type.id}>
+              <option key={type.id} value={type.id}>
                 {type.name}
-              </MenuItem>
+              </option>
             ))}
           </Field.Select>
-        </Grid>
+        </div>
 
-        <Grid size={{ xs: 12, md: 3 }}>
-          <Field.Select name="status" label="وضعیت" fullWidth>
+        <div className="md:col-span-3">
+          <Field.Select name="status" label="وضعیت" fullWidth native>
             {STATUS_OPTIONS.map((option) => (
-              <MenuItem key={option.value} value={option.value}>
+              <option key={option.value} value={option.value}>
                 {option.label}
-              </MenuItem>
+              </option>
             ))}
           </Field.Select>
-        </Grid>
+        </div>
 
-        <Grid size={{ xs: 12, md: 5 }}>
+        <div className="md:col-span-5">
           <Field.MultiSelect
             name="categories"
             label="دسته‌بندی‌ها"
@@ -63,9 +64,9 @@ export function ProductSaveDetailsSection({
             chip
             fullWidth
           />
-        </Grid>
+        </div>
 
-        <Grid size={{ xs: 12 }}>
+        <div className="md:col-span-12">
           <Field.MultiSelect
             name="bundleProductIds"
             label="باندل صریح / خرید مکمل"
@@ -75,22 +76,18 @@ export function ProductSaveDetailsSection({
             helperText="این کالاها در باکس خرید مکمل این محصول با اولویت نمایش داده می‌شوند."
           />
           {selectedBundleProductIds?.length ? (
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ mt: 0.75, display: 'block' }}
-            >
+            <p className="mt-1 text-xs text-muted-foreground">
               {selectedBundleProductIds.length.toLocaleString('fa-IR')} کالای مکمل به‌صورت صریح
               انتخاب شده است.
-            </Typography>
+            </p>
           ) : null}
-        </Grid>
+        </div>
 
-        <Grid size={{ xs: 12, md: 6 }}>
+        <div className="md:col-span-6">
           <Field.Text name="title" label="عنوان" required fullWidth />
-        </Grid>
+        </div>
 
-        <Grid size={{ xs: 12, md: 3 }}>
+        <div className="md:col-span-3">
           <Field.Text
             name="slug"
             label="شناسه یکتا"
@@ -98,18 +95,18 @@ export function ProductSaveDetailsSection({
             fullWidth
             helperText="برای استفاده در URL"
           />
-        </Grid>
+        </div>
 
-        <Grid size={{ xs: 12, md: 3 }}>
+        <div className="md:col-span-3">
           <Field.Text name="brand" label="برند" fullWidth />
-        </Grid>
-        <Grid size={{ xs: 12 }}>
+        </div>
+        <div className="md:col-span-12">
           <Field.Text name="description" label="توضیحات" fullWidth multiline minRows={3} />
-        </Grid>
-        <Grid size={{ xs: 12 }}>
+        </div>
+        <div className="md:col-span-12">
           <Product3DModelField />
-        </Grid>
-      </Grid>
+        </div>
+      </div>
     </>
   );
 }

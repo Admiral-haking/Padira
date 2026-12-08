@@ -1,6 +1,7 @@
 import { PATCH } from '@/services/http/client';
 import { toast } from 'sonner';
 import { normalizeStock } from '@/lib/stock';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED, padiraCatalogSyncMessage } from '@/config/padira';
 import { prepareVariantPatchPayload } from './variant-patch-policy';
 import type { VariantResponse } from './type';
 import type { WithPage } from './variants-types';
@@ -11,19 +12,13 @@ type Options = {
   sync: boolean;
   setVariants: Dispatch<SetStateAction<WithPage<VariantResponse>>>;
   handleLoadInventory: () => void;
-  resyncSelectedVariants: (ids: string[]) => Promise<boolean>;
 };
 
-export function useVariantPatch({
-  variants,
-  sync,
-  setVariants,
-  handleLoadInventory,
-  resyncSelectedVariants,
-}: Options) {
+export function useVariantPatch({ variants, sync, setVariants, handleLoadInventory }: Options) {
   function handlePatch(id: string, payload: any): Promise<boolean> {
     if (payload.syncStock === true && Object.keys(payload).length === 1) {
-      return resyncSelectedVariants([id]);
+      toast.warning(padiraCatalogSyncMessage());
+      return Promise.resolve(false);
     }
     // Callers share this helper. Never mutate their object in place: a barcode
     // field can await the result and restore its previous value on a rejected
@@ -33,11 +28,7 @@ export function useVariantPatch({
       variant?.inventory?.baseQuantity !== undefined
         ? normalizeStock(variant.inventory.baseQuantity)
         : normalizeStock(variant?.inventory?.quantity);
-    const prepared = prepareVariantPatchPayload(
-      payload,
-      currentBase,
-      variant?.holooStockLimit?.enabled ? variant.holooStockLimit.max : undefined,
-    );
+    const prepared = prepareVariantPatchPayload(payload, currentBase, undefined);
     payload = prepared.payload;
 
     if (prepared.error) {
@@ -55,7 +46,9 @@ export function useVariantPatch({
     }
     const toastId = toast.loading(`در حال به روز رسانی ${variant?.displayName || 'واریانت'}...`);
     const shouldSyncMarketplaces =
-      sync && (payload.quantity !== undefined || payload.syncStock === true);
+      !PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED &&
+      sync &&
+      (payload.quantity !== undefined || payload.syncStock === true);
     return PATCH(
       `/api/admin/catalog/variants/${id}`.concat(shouldSyncMarketplaces ? '?sync=true' : ''),
       payload,
@@ -85,16 +78,13 @@ export function useVariantPatch({
         }
         // Optimistic local update instead of re-fetching the whole page
         // (the full reload was what made each edit feel slow). Site price edits
-        // must stay local to the site. Marketplace rows are re-fetched after a
-        // stock/barcode sync because each service can succeed or fail independently.
-        // The edited quantity is the base (موجودی اصلی); available = base − reservations.
-        // Mirror the server so the local mismatch/marketplace view stays correct without
-        // a full refetch.
+        // must stay local to the site. Legacy external rows are retained in the
+        // response contract but are never mutated or refreshed by Padira.
+        // The edited quantity is the base (موجودی اصلی); available = base − site reservations.
         const res = variant?.inventory?.reservations as
           | { site?: number; digikala?: number; snapp?: number; basalaam?: number }
           | undefined;
-        const reservedTotal =
-          (res?.site ?? 0) + (res?.digikala ?? 0) + (res?.snapp ?? 0) + (res?.basalaam ?? 0);
+        const reservedTotal = res?.site ?? 0;
         const nextBase = payload.quantity !== undefined ? Number(payload.quantity) : undefined;
         const nextAvailable =
           nextBase !== undefined ? normalizeStock(nextBase - reservedTotal) : undefined;
@@ -139,9 +129,8 @@ export function useVariantPatch({
                           response?.variant?.attributeValues ?? payload.attributeValues,
                       }
                     : {}),
-                  // Keep cached marketplace rows untouched here. The server may
-                  // have a partial failure, and a reserved Digikala branch can
-                  // legitimately receive available + its own reservation.
+                  // Keep legacy external rows untouched; Padira only edits the
+                  // site's own catalog and inventory ledger.
                   dgk: v.dgk,
                   snp: v.snp,
                   bsl: v.bsl,

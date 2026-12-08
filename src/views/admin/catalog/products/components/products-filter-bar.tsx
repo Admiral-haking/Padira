@@ -1,12 +1,20 @@
 'use client';
 
+import { FilterX, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Box, Button, Chip, InputAdornment, MenuItem, Stack, TextField } from '@mui/material';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
 
-import { adminCardSx } from '@/components/admin/admin-tokens';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { fetchProductTypeOptions, type ProductTypeOption } from './products-filter-api';
 import { buildProductsFilterUrl, type ProductFilterUpdates } from './products-filter-state';
 
@@ -16,12 +24,7 @@ const STATUS_OPTIONS: { value: 'active' | 'draft' | 'archived'; label: string }[
   { value: 'archived', label: 'آرشیو' },
 ];
 
-/**
- * Complete, self-contained filter/search bar for the products list. Drives the
- * URL query (q, status[], productTypeId), which the page reads to build its API
- * request. Search submits on Enter or after a short debounce; status is a
- * multi-toggle; product type is a dropdown. Resetting clears everything.
- */
+/** Complete, URL-backed product search and filter bar. */
 export default function ProductsFilterBar({
   q,
   status,
@@ -36,12 +39,10 @@ export default function ProductsFilterBar({
   const [term, setTerm] = useState(q);
   const [types, setTypes] = useState<ProductTypeOption[]>([]);
 
-  // Keep the local search box in sync if the URL changes elsewhere.
   useEffect(() => {
     setTerm(q);
   }, [q]);
 
-  // Load product types once for the dropdown.
   useEffect(() => {
     let alive = true;
     fetchProductTypeOptions()
@@ -54,12 +55,10 @@ export default function ProductsFilterBar({
     };
   }, []);
 
-  /** Merge updates into the current query, always resetting to page 1. */
   function apply(updates: ProductFilterUpdates) {
     router.replace(buildProductsFilterUrl(searchParams?.entries() ?? [], updates));
   }
 
-  // Debounce free-text search so we don't hit the API on every keystroke.
   useEffect(() => {
     const handle = setTimeout(() => {
       if (term.trim() !== q.trim()) apply({ q: term });
@@ -78,88 +77,79 @@ export default function ProductsFilterBar({
   );
 
   return (
-    <Box sx={{ ...adminCardSx, p: { xs: 1.25, md: 1.5 } }}>
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        gap={1.25}
-        alignItems={{ xs: 'stretch', md: 'center' }}
-        flexWrap="wrap"
-        sx={{ minWidth: 0 }}
-      >
-        <TextField
-          size="small"
-          value={term}
-          onChange={(e) => setTerm(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') apply({ q: term });
-          }}
-          placeholder="جست‌وجو: عنوان، شناسه، SKU..."
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRoundedIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-          sx={{ flex: { md: '1 1 280px' }, minWidth: { md: 240 }, maxWidth: { md: 420 } }}
-        />
+    <Card
+      data-ui="admin-product-filters"
+      className="gap-0 border-border bg-card p-3 text-card-foreground shadow-none md:p-4"
+    >
+      <div className="flex min-w-0 flex-col items-stretch gap-3 md:flex-row md:flex-wrap md:items-center">
+        <div className="relative min-w-0 md:max-w-[420px] md:flex-[1_1_280px]">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            value={term}
+            onChange={(event) => setTerm(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') apply({ q: term });
+            }}
+            placeholder="جست‌وجو: عنوان، شناسه، SKU..."
+            aria-label="جست‌وجوی محصولات"
+            className="ps-10"
+          />
+        </div>
 
-        <TextField
-          select
-          size="small"
-          label="نوع محصول"
-          value={productTypeId}
-          onChange={(e) => apply({ productTypeId: e.target.value })}
-          sx={{ flex: { md: '0 1 200px' }, minWidth: { md: 180 } }}
-        >
-          <MenuItem value="">همه نوع‌ها</MenuItem>
-          {types.map((t) => (
-            <MenuItem key={t.id} value={t.id}>
-              {t.name}
-            </MenuItem>
-          ))}
-        </TextField>
+        <Select value={productTypeId} onValueChange={(value) => apply({ productTypeId: value })}>
+          <SelectTrigger className="md:w-52" aria-label="نوع محصول">
+            <SelectValue placeholder="همه نوع‌ها" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">همه نوع‌ها</SelectItem>
+            {types.map((type) => (
+              <SelectItem key={type.id} value={type.id}>
+                {type.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        {/* Status is a filter, not a state readout, so the chips stay neutral:
-            a green "فعال" chip beside a green "فعال" status badge in the rows
-            below read as the same signal twice. Selection is the only thing
-            these need to express. */}
-        <Stack direction="row" gap={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
-          {STATUS_OPTIONS.map((s) => {
-            const active = status.includes(s.value);
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="وضعیت محصول">
+          {STATUS_OPTIONS.map((option) => {
+            const active = status.includes(option.value);
             return (
-              <Chip
-                key={s.value}
-                label={s.label}
-                size="small"
-                color={active ? 'primary' : 'default'}
-                variant={active ? 'filled' : 'outlined'}
-                onClick={() => toggleStatus(s.value)}
-                clickable
-              />
+              <Button
+                key={option.value}
+                type="button"
+                size="sm"
+                variant={active ? 'secondary' : 'outline'}
+                aria-pressed={active}
+                className={cn(active && 'border-accent/40 bg-accent/10 text-accent')}
+                onClick={() => toggleStatus(option.value)}
+              >
+                {option.label}
+              </Button>
             );
           })}
-        </Stack>
+        </div>
 
-        <Box sx={{ flex: 1 }} />
+        <div className="flex-1" />
 
         {hasFilters ? (
           <Button
-            size="small"
-            color="inherit"
-            startIcon={<FilterAltOffRoundedIcon fontSize="small" />}
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="shrink-0"
             onClick={() => {
               setTerm('');
               router.replace('/admin/catalog/products');
             }}
-            sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
           >
+            <FilterX aria-hidden className="size-4" />
             پاک کردن فیلترها
           </Button>
         ) : null}
-      </Stack>
-    </Box>
+      </div>
+    </Card>
   );
 }

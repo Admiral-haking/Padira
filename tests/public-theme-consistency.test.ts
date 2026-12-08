@@ -47,8 +47,9 @@ describe('public theme consistency', () => {
 
     expect(colorControl).toContain('readableTextColor');
     expect(colorControl).toContain('--mui-palette-common-blackChannel');
-    expect(attributeControl).toContain("borderColor: isActive ? 'secondary.main' : 'divider'");
-    expect(attributeControl).not.toContain("borderColor: isActive ? 'secondary.main' : '#ededed'");
+    expect(attributeControl).toContain("from '@/components/ui/button'");
+    expect(attributeControl).toContain("'border-primary bg-primary/10 text-foreground'");
+    expect(attributeControl).toContain("'border-input bg-card text-foreground'");
     expect(attributeControl).not.toContain("color: '#53565a'");
   });
 
@@ -120,8 +121,10 @@ describe('public theme consistency', () => {
 
     expect(blogFilters).toContain('borderRadius: 1');
     expect(blogFilters).toContain("boxShadow: 'none'");
-    expect(storeFilters).toContain('borderRadius: 1');
-    expect(storeFilters).toContain("boxShadow: 'none'");
+    expect(storeFilters).toContain("from '@/components/ui/button'");
+    expect(storeFilters).toContain("from '@/components/ui/drawer'");
+    expect(storeFilters).toContain('min-h-11');
+    expect(storeFilters).toContain('shadow-none');
     expect(cartPreview).toContain("boxShadow: 'none'");
     expect(orders).toContain('borderRadius: 1');
     expect(stockNotify).toContain('borderRadius: 1');

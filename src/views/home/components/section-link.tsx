@@ -1,6 +1,7 @@
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import { Button } from '@mui/material';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /** The "see all" affordance shared by the homepage section cards. */
 export default function SectionLink({
@@ -14,39 +15,22 @@ export default function SectionLink({
 }) {
   return (
     <Button
-      component={Link}
-      href={href}
-      size="small"
-      // The store accent is used as text/border for secondary actions and as a
-      // filled surface only for the flash variant.
-      variant="text"
-      color={tone === 'light' || tone === 'flash' ? 'inherit' : 'secondary'}
-      // Chevron points to the inline-end side, which RTL mirrors for us.
-      endIcon={tone === 'flash' ? undefined : <ChevronLeftRoundedIcon sx={{ fontSize: 18 }} />}
-      sx={{
-        display: tone === 'flash' ? { xs: 'none', lg: 'inline-flex' } : 'inline-flex',
-        flexShrink: 0,
-        fontWeight: 600,
-        fontSize: tone === 'flash' ? { lg: 16 } : { xs: 14, lg: 18 },
-        whiteSpace: 'nowrap',
-        // String, not `999`: in `sx` a numeric borderRadius is multiplied by
-        // `shape.borderRadius` (8), which turns 999 into 7992px.
-        borderRadius: tone === 'flash' ? 0.75 : 1,
-        px: tone === 'flash' ? 2 : 0,
-        minWidth: 0,
-        width: tone === 'flash' ? 160 : 'auto',
-        height: tone === 'flash' ? 48 : { xs: 20, lg: 40 },
-        color: tone === 'light' || tone === 'flash' ? 'common.white' : 'secondary.main',
-        background:
-          tone === 'flash' ? 'linear-gradient(268deg, #B83232 0%, #8F1D1D 100%)' : undefined,
-        '&:hover': {
-          bgcolor: tone === 'flash' ? undefined : 'transparent',
-          filter: tone === 'flash' ? 'brightness(.96)' : undefined,
-          color: tone === 'light' || tone === 'flash' ? 'grey.200' : 'secondary.dark',
-        },
-      }}
+      asChild
+      variant={tone === 'flash' ? 'secondary' : tone === 'light' ? 'outline' : 'link'}
+      size={tone === 'flash' ? 'lg' : 'sm'}
+      className={cn(
+        'shrink-0 whitespace-nowrap rounded-lg font-semibold',
+        tone === 'flash' &&
+          'hidden min-h-12 w-40 bg-accent px-4 text-accent-foreground hover:bg-accent/90 lg:inline-flex',
+        tone === 'light' &&
+          'text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground',
+        tone === 'green' && 'px-0 text-accent hover:text-accent/80',
+      )}
     >
-      {label}
+      <Link href={href}>
+        {label}
+        {tone === 'flash' ? null : <ChevronLeftRoundedIcon className="size-[18px]" />}
+      </Link>
     </Button>
   );
 }

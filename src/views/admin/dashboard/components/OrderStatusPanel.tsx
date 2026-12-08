@@ -1,17 +1,12 @@
 'use client';
 
-import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
-import { Box, Divider, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { RefreshCw } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import type { AccentKey } from '../dashboard-helpers';
-import {
-  dashboardCardPadding,
-  dashboardCardSx,
-  faNumber,
-  faPercent,
-  faToman,
-  readoutSx,
-} from '../dashboard-tokens';
+import { faNumber, faPercent, faToman, readoutSx } from '../dashboard-tokens';
 import BarMeter from './BarMeter';
 
 /** Shape the controller's `fulfillmentStats` memo produces. */
@@ -33,15 +28,7 @@ type OrderStatusPanelProps = {
   onRefresh: () => void;
 };
 
-/**
- * Order distribution by status.
- *
- * Pulled out of the 656-line page view, where it was ~95 lines of inline JSX
- * with its own warning-tinted gradient surface and a hand-styled
- * `LinearProgress` per row. Each row is now a `BarMeter`, so the bar geometry
- * matches every other magnitude bar on the dashboard instead of being restyled
- * per call site.
- */
+/** Order distribution by status. */
 export default function OrderStatusPanel({
   stats,
   conversionRate,
@@ -51,51 +38,61 @@ export default function OrderStatusPanel({
   onRefresh,
 }: OrderStatusPanelProps) {
   return (
-    <Stack sx={{ ...dashboardCardSx, p: dashboardCardPadding, height: '100%' }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography component="h2" sx={{ fontSize: 14.5, fontWeight: 800 }}>
-            وضعیت سفارش‌ها
-          </Typography>
-          <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>
+    <Card
+      data-ui="dashboard-order-status"
+      className="h-full min-w-0 gap-0 border-border bg-card p-0 text-card-foreground shadow-none"
+    >
+      <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 pb-0 pt-4 md:px-5 md:pt-5">
+        <div className="min-w-0">
+          <h2 className="text-[0.906rem] font-extrabold leading-6">وضعیت سفارش‌ها</h2>
+          <p className="mt-0.5 text-xs leading-6 text-muted-foreground">
             توزیع سفارش‌ها بر اساس وضعیت جاری
-          </Typography>
-        </Box>
-        <Tooltip title="تازه‌سازی داده‌ها">
-          <IconButton size="small" onClick={onRefresh} sx={{ color: 'text.secondary' }}>
-            <RefreshOutlinedIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </Stack>
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label="تازه‌سازی داده‌های وضعیت سفارش"
+          title="تازه‌سازی داده‌ها"
+          onClick={onRefresh}
+        >
+          <RefreshCw aria-hidden className="size-4" />
+        </Button>
+      </CardHeader>
 
-      <Stack spacing={2} sx={{ mt: 2.5, flex: 1 }}>
-        {stats.length > 0 ? (
-          stats.map((item) => (
-            <BarMeter
-              key={item.id}
-              label={item.title}
-              value={item.progress}
-              valueLabel={item.caption}
-              color={`var(--mui-palette-${item.accentKey}-main)`}
-              hint={item.detail}
-            />
-          ))
-        ) : (
-          <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-            {isFetching ? 'در حال بارگذاری وضعیت سفارش‌ها…' : 'سفارشی برای نمایش وجود ندارد.'}
-          </Typography>
-        )}
-      </Stack>
+      <CardContent className="flex h-[calc(100%-5rem)] flex-col p-4 md:p-5">
+        <div className="flex-1 space-y-5">
+          {stats.length > 0 ? (
+            stats.map((item) => (
+              <BarMeter
+                key={item.id}
+                label={item.title}
+                value={item.progress}
+                valueLabel={item.caption}
+                color={`var(--mui-palette-${item.accentKey}-main)`}
+                hint={item.detail}
+              />
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {isFetching ? 'در حال بارگذاری وضعیت سفارش‌ها…' : 'سفارشی برای نمایش وجود ندارد.'}
+            </p>
+          )}
+        </div>
 
-      <Divider sx={{ my: 2 }} />
+        <Separator className="my-5" />
 
-      <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1}>
-        <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>میانگین نرخ تبدیل</Typography>
-        <Typography sx={{ ...readoutSx, fontSize: 15 }}>{faPercent(conversionRate)}</Typography>
-      </Stack>
-      <Typography sx={{ fontSize: 11.5, color: 'text.secondary', mt: 0.75, lineHeight: 1.9 }}>
-        {faNumber(paidCount)} سفارش به ارزش {faToman(salesToday)} تومان امروز پرداخت شده است.
-      </Typography>
-    </Stack>
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[0.781rem] text-muted-foreground">میانگین نرخ تبدیل</span>
+          <span className="text-[0.9375rem] font-extrabold tabular-nums" style={readoutSx}>
+            {faPercent(conversionRate)}
+          </span>
+        </div>
+        <p className="mt-2 text-[0.71875rem] leading-7 text-muted-foreground">
+          {faNumber(paidCount)} سفارش به ارزش {faToman(salesToday)} تومان امروز پرداخت شده است.
+        </p>
+      </CardContent>
+    </Card>
   );
 }

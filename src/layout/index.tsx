@@ -17,6 +17,7 @@ import {
   SHELL_HEADER_Z_INDEX,
 } from '@/theme/shell-tokens';
 import { StorefrontHeader } from '@/components/storefront/storefront-primitives';
+import { PadiraPublicShell } from '@/components/padira/public-shell';
 
 function readCustomData(source: unknown): Record<string, unknown> {
   return source && typeof source === 'object' ? (source as Record<string, unknown>) : {};
@@ -84,52 +85,57 @@ export default async function Layout({ children }: ChildrenProps) {
   };
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        // Default to zero and opt *in* when the strip is actually on screen. The
-        // old contract defaulted to 40px and subtracted when the strip reported
-        // itself hidden, which meant a dismissed strip had to successfully
-        // collapse its own box — and when it didn't, every page kept a 40px gap
-        // above the header. Now a dismissed strip simply unmounts.
-        '--top-promo-height': '0px',
-        '&:has(#top-promo-sticker[data-visible="true"])': {
-          '--top-promo-height': { xs: '32px', lg: '40px' },
-        },
-      }}
-    >
-      <TopPromoSticker config={topPromo} />
-      <StorefrontHeader>
+    <PadiraPublicShell
+      id="main-content"
+      header={
         <Box
           sx={{
-            minHeight: { xs: SHELL_HEADER_MOBILE, lg: SHELL_HEADER_DESKTOP_TOTAL },
-            position: 'relative',
-            zIndex: SHELL_HEADER_Z_INDEX,
+            width: '100%',
+            // Default to zero and opt *in* when the strip is actually on screen.
+            '--top-promo-height': '0px',
+            '&:has(#top-promo-sticker[data-visible="true"])': {
+              '--top-promo-height': { xs: '32px', lg: '40px' },
+            },
           }}
         >
-          <Suspense fallback={null}>
-            <HeaderDesktop />
-            <HeaderMobile />
-          </Suspense>
+          <TopPromoSticker config={topPromo} />
+          <StorefrontHeader>
+            <Box
+              sx={{
+                minHeight: { xs: SHELL_HEADER_MOBILE, lg: SHELL_HEADER_DESKTOP_TOTAL },
+                position: 'relative',
+                zIndex: SHELL_HEADER_Z_INDEX,
+              }}
+            >
+              <Suspense fallback={null}>
+                <HeaderDesktop />
+                <HeaderMobile />
+              </Suspense>
+            </Box>
+          </StorefrontHeader>
         </Box>
-      </StorefrontHeader>
+      }
+      footer={
+        <>
+          <Divider sx={{ mt: 5, mb: 0, borderColor: 'divider' }} />
+          <LazyMount minHeight={{ xs: 320, md: 280 }}>
+            <Footer />
+          </LazyMount>
+          {/* Layout-level so every long page gets it without opting in. */}
+          <BackToTop />
+          <MobileBottomNav />
+        </>
+      }
+    >
       <Box
         sx={{
           position: 'relative',
           display: 'block',
           pb: { xs: 'calc(56px + env(safe-area-inset-bottom))', lg: 0 },
         }}
-        component="main"
       >
         {children}
-        <Divider sx={{ mt: 5, mb: 0, borderColor: 'divider' }} />
-        <LazyMount minHeight={{ xs: 320, md: 280 }}>
-          <Footer />
-        </LazyMount>
-        {/* Layout-level so every long page gets it without opting in. */}
-        <BackToTop />
-        <MobileBottomNav />
       </Box>
-    </Box>
+    </PadiraPublicShell>
   );
 }
