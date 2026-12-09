@@ -68,6 +68,7 @@ fi
 if [[ "${NODE_ENV:-development}" != "production" ]]; then
   export PADIRA_DEV_LOGIN_FALLBACK="${PADIRA_DEV_LOGIN_FALLBACK:-true}"
   export PADIRA_DEV_LOGIN_PHONE="${PADIRA_DEV_LOGIN_PHONE:-09354395264}"
+  export DEVELOPER_PHONE="${DEVELOPER_PHONE:-$PADIRA_DEV_LOGIN_PHONE}"
   if [[ -z "${PADIRA_DEV_LOGIN_CODE:-}" ]]; then
     PADIRA_DEV_LOGIN_CODE="$(node -e "const { randomInt } = require('node:crypto'); console.log(String(randomInt(1000, 10000)))")"
     export PADIRA_DEV_LOGIN_CODE
