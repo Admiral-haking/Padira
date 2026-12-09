@@ -1,6 +1,14 @@
+import { PADIRA_BRAND } from '@/config/padira';
 import { siteLabel } from '@/catalog/site-labels';
 import { loadSiteInfo } from '@/lib/cache';
 import { currentSiteKey } from './siteScope';
+
+const LEGACY_STORE_NAME_PLACEHOLDERS = new Set([
+  'برند شما',
+  'قلب دوم',
+  'قلب دوم شاپ',
+  'ghalb-dovom',
+]);
 
 /**
  * The storefront's own display name.
@@ -17,12 +25,12 @@ import { currentSiteKey } from './siteScope';
 export async function resolveStoreName(): Promise<string> {
   const info = await loadSiteInfo();
   const configured = info?.appName?.trim();
-  if (configured) return configured;
+  if (configured && !LEGACY_STORE_NAME_PLACEHOLDERS.has(configured)) return configured;
 
   const fromKey = siteLabel(currentSiteKey()).trim();
   // `siteLabel` echoes the key back when it does not recognise it, which would
   // print "ghalb-dovom" at a customer. Only use it when it really mapped.
   if (fromKey && fromKey !== currentSiteKey()) return fromKey;
 
-  return 'فروشگاه';
+  return PADIRA_BRAND;
 }
