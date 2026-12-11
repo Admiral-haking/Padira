@@ -1,5 +1,4 @@
-import { Stack, Typography } from '@mui/material';
-
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import type { ProductVariantDetail } from '../data';
 import PdpSection from './PdpSection';
 import type { PublicProductSpecRow } from './product-spec-rows';
@@ -14,7 +13,7 @@ type ProductSpecsTableProps = {
   guarantee?: string;
 };
 
-/** Full public specification table, grouped by product, variant, and purchase data. */
+/** Full public specification table, grouped by product, variant and purchase data. */
 export default function ProductSpecsTable({
   variant,
   brand,
@@ -44,51 +43,33 @@ export default function ProductSpecsTable({
 
   return (
     <PdpSection id="product-specs" title="مشخصات">
-      <Stack gap={2}>
+      <div className="space-y-5">
         {groups.map((group) => (
-          <Stack key={group.key} component="dl" sx={{ m: 0 }}>
-            <Typography component="h3" sx={{ mb: 0.5, fontSize: 14, fontWeight: 800 }}>
-              {group.title}
-            </Typography>
-            {group.rows.map((row) => (
-              <Stack
-                key={`${group.key}-${row.key}-${row.value}`}
-                direction="row"
-                alignItems="center"
-                sx={{ borderBottom: '1px solid', borderColor: 'divider' }}
-              >
-                <Typography
-                  component="dt"
-                  sx={{
-                    width: { xs: '34%', lg: '18%' },
-                    maxWidth: { xs: '34%', lg: 220 },
-                    color: 'text.secondary',
-                    fontSize: 13,
-                    py: 1,
-                  }}
-                >
-                  {row.label}
-                </Typography>
-                <Typography
-                  component="dd"
-                  sx={{
-                    width: { xs: '66%', lg: '82%' },
-                    py: 1,
-                    color: 'text.primary',
-                    fontSize: 13,
-                    fontWeight: 400,
-                    m: 0,
-                    minWidth: 0,
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  {row.value}
-                </Typography>
-              </Stack>
-            ))}
-          </Stack>
+          <section key={group.key} aria-label={group.title}>
+            <h3 className="mb-2 text-sm font-extrabold">{group.title}</h3>
+            <Table className="table-fixed text-[13px]">
+              <TableBody>
+                {group.rows.map((row) => (
+                  <TableRow
+                    key={group.key + '-' + row.key + '-' + row.value}
+                    className="hover:bg-transparent"
+                  >
+                    <TableHead
+                      scope="row"
+                      className="h-auto w-[34%] max-w-[34%] px-0 py-2 text-start font-normal text-muted-foreground lg:w-[18%] lg:max-w-[220px]"
+                    >
+                      {row.label}
+                    </TableHead>
+                    <TableCell className="w-[66%] min-w-0 break-words px-0 py-2 font-normal text-foreground lg:w-[82%]">
+                      {row.value}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </section>
         ))}
-      </Stack>
+      </div>
     </PdpSection>
   );
 }

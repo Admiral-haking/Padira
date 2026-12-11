@@ -1,17 +1,15 @@
 'use client';
 
+import { TrendingDown } from 'lucide-react';
 import { useMemo } from 'react';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import TrendingDownRoundedIcon from '@mui/icons-material/TrendingDownRounded';
+
 import {
   Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Chip,
-  Stack,
-  Typography,
-} from '@mui/material';
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 import type { ProductPriceHistory as PriceHistory } from '@/services/catalog/priceHistoryService';
 import { formatPrice } from './view-client-helpers';
 
@@ -24,11 +22,7 @@ const WIDTH = 320;
 const HEIGHT = 72;
 const PAD = 6;
 
-/**
- * Compact price-trend view for the product page (backlog item 15): an inline
- * SVG sparkline of the recorded effective price plus the lowest price in the
- * trailing window. Renders only when there are at least two recorded points.
- */
+/** Compact inline trend of the recorded effective price. */
 export default function ProductPriceHistory({ history, currentPrice }: ProductPriceHistoryProps) {
   const points = history?.points ?? [];
 
@@ -43,79 +37,61 @@ export default function ProductPriceHistory({ history, currentPrice }: ProductPr
       .map((point, index) => {
         const x = PAD + index * step;
         const y = HEIGHT - PAD - ((point.price - min) / span) * (HEIGHT - PAD * 2);
-        return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+        return (index === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
       })
       .join(' ');
   }, [points]);
 
-  if (!history || points.length < 2) {
-    return null;
-  }
+  if (!history || points.length < 2) return null;
 
   const atLowest =
     typeof currentPrice === 'number' && currentPrice > 0 && currentPrice <= history.lowestInWindow;
 
   return (
-    <Accordion
-      disableGutters
-      elevation={0}
-      sx={{
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        '&::before': { display: 'none' },
-      }}
-    >
-      <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />} sx={{ px: 1.5, minHeight: 56 }}>
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          gap={1}
-          width="100%"
-        >
-          <Typography variant="subtitle2" fontWeight={800}>
-            روند قیمت ({history.windowDays.toLocaleString('fa-IR')} روز اخیر)
-          </Typography>
-          {atLowest ? (
-            <Chip
-              size="small"
-              color="success"
-              icon={<TrendingDownRoundedIcon />}
-              label="کمترین قیمت اخیر"
-              sx={{ fontWeight: 700 }}
+    <Accordion type="single" collapsible className="rounded-xl border border-border bg-card">
+      <AccordionItem value="product-price-history" className="border-0">
+        <AccordionTrigger className="min-h-14 px-3 py-3 text-start hover:no-underline">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-extrabold">
+              روند قیمت ({history.windowDays.toLocaleString('fa-IR')} روز اخیر)
+            </span>
+            {atLowest ? (
+              <Badge variant="secondary" className="inline-flex items-center gap-1 font-bold">
+                <TrendingDown aria-hidden="true" className="size-4 text-success" />
+                کمترین قیمت اخیر
+              </Badge>
+            ) : null}
+          </span>
+        </AccordionTrigger>
+        <AccordionContent className="px-3 pb-3">
+          <svg
+            viewBox={'0 0 ' + WIDTH + ' ' + HEIGHT}
+            role="img"
+            aria-label="نمودار تغییرات قیمت"
+            className="block h-auto w-full"
+          >
+            <path
+              d={path}
+              fill="none"
+              className="stroke-primary"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
             />
-          ) : null}
-        </Stack>
-      </AccordionSummary>
-      <AccordionDetails sx={{ px: 1.5, pt: 0, pb: 1.5 }}>
-        <Box
-          component="svg"
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          role="img"
-          aria-label="نمودار تغییرات قیمت"
-          sx={{ width: '100%', height: 'auto', display: 'block' }}
-        >
-          <path
-            d={path}
-            fill="none"
-            stroke="var(--mui-palette-primary-main)"
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </Box>
+          </svg>
 
-        <Stack direction="row" gap={2} flexWrap="wrap" sx={{ mt: 1 }}>
-          <Typography variant="caption" color="text.secondary">
-            کمترین: <strong>{formatPrice(history.lowestInWindow)}</strong>
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            بیشترین: <strong>{formatPrice(history.highestPrice)}</strong>
-          </Typography>
-        </Stack>
-      </AccordionDetails>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <p>
+              کمترین:{' '}
+              <strong className="text-foreground">{formatPrice(history.lowestInWindow)}</strong>
+            </p>
+            <p>
+              بیشترین:{' '}
+              <strong className="text-foreground">{formatPrice(history.highestPrice)}</strong>
+            </p>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
     </Accordion>
   );
 }

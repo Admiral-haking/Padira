@@ -1,9 +1,10 @@
 'use client';
 
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import { Box, Button, Typography } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import PdpSection from './PdpSection';
 
 /** Collapsed height, in px. Roughly six lines — enough to judge relevance. */
@@ -15,23 +16,10 @@ type ProductDescriptionProps = {
   descriptionHtml?: string;
 };
 
-const bodySx = {
-  color: 'text.secondary',
-  fontSize: 14,
-  lineHeight: 2.1,
-  '& h2, & h3': { color: 'text.primary', fontWeight: 800, lineHeight: 1.6, fontSize: 15 },
-  '& ul, & ol': { pr: 2.5 },
-  '& li + li': { mt: 0.65 },
-} as const;
+const bodyClassName =
+  'text-sm leading-[2.1] text-muted-foreground [&_h2]:text-[15px] [&_h2]:font-extrabold [&_h2]:leading-relaxed [&_h2]:text-foreground [&_h3]:text-[15px] [&_h3]:font-extrabold [&_h3]:leading-relaxed [&_h3]:text-foreground [&_ul]:pr-6 [&_ol]:pr-6 [&_li+li]:mt-2';
 
-/**
- * "معرفی" — expanded by default with a fade-out clamp, the way Digikala shows it.
- *
- * This used to be a collapsed accordion, which meant the description was one
- * click away from every shopper and invisible to a skim. A clamp keeps the page
- * short without hiding the opening lines, and the toggle only appears when the
- * content actually overflows.
- */
+/** Product description with a measured, expandable preview. */
 export default function ProductDescription({
   description,
   descriptionHtml,
@@ -40,8 +28,6 @@ export default function ProductDescription({
   const [overflows, setOverflows] = useState(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
 
-  // Measure after paint: a short description should not render a dead "بیشتر"
-  // button, and the height is only knowable once the text has laid out.
   useEffect(() => {
     const element = bodyRef.current;
     if (!element) return;
@@ -58,58 +44,44 @@ export default function ProductDescription({
 
   return (
     <PdpSection id="product-description" title="معرفی">
-      <Box sx={{ position: 'relative' }}>
-        <Box
+      <div className="relative">
+        <div
           ref={bodyRef}
-          sx={{
-            maxHeight: collapsed ? CLAMP_HEIGHT : 'none',
-            overflow: 'hidden',
-          }}
+          className={cn('overflow-hidden', bodyClassName)}
+          style={{ maxHeight: collapsed ? CLAMP_HEIGHT : undefined }}
         >
           {descriptionHtml ? (
-            <Typography
-              component="div"
-              sx={bodySx}
-              dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-            />
+            <div className={bodyClassName} dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
           ) : (
-            <Typography component="div" sx={{ ...bodySx, whiteSpace: 'pre-line' }}>
-              {description}
-            </Typography>
+            <div className={cn(bodyClassName, 'whitespace-pre-line')}>{description}</div>
           )}
-        </Box>
+        </div>
 
         {collapsed ? (
-          <Box
-            aria-hidden
-            sx={{
-              position: 'absolute',
-              insetInline: 0,
-              bottom: 0,
-              height: 72,
-              background:
-                'linear-gradient(to top, var(--mui-palette-background-paper), transparent)',
-            }}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[72px] bg-gradient-to-t from-card via-card/80 to-transparent"
           />
         ) : null}
-      </Box>
+      </div>
 
       {overflows ? (
         <Button
-          size="small"
-          color="secondary"
+          type="button"
+          size="sm"
+          variant="link"
+          aria-expanded={expanded}
           onClick={() => setExpanded((previous) => !previous)}
-          endIcon={
-            <ExpandMoreRoundedIcon
-              sx={{
-                transition: 'transform 180ms ease',
-                transform: expanded ? 'rotate(180deg)' : 'none',
-              }}
-            />
-          }
-          sx={{ mt: 1, fontWeight: 700, fontSize: 13 }}
+          className="mt-2 min-h-11 px-2 text-[13px] font-bold text-accent"
         >
           {expanded ? 'بستن' : 'مشاهده بیشتر'}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'size-4 transition-transform duration-200 motion-reduce:transition-none',
+              expanded && 'rotate-180',
+            )}
+          />
         </Button>
       ) : null}
     </PdpSection>
