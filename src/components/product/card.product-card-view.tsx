@@ -1,15 +1,16 @@
 'use client';
-import StarRoundedIcon from '@mui/icons-material/StarRounded';
-import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
+
+import { Clock3, GitCompareArrows, Star } from 'lucide-react';
 import Link from 'next/link';
+
 import OptimizedImage from '../image';
-import CurrencyMark from './currency-mark';
-import DigikalaOffer from './digikala-offer';
-import { FALLBACK_IMAGE, ACCENT, faNumber, formatPrice, resolveColorSwatch } from './card.shared';
-import { surfaceCardSx } from '@/theme/surface-tokens';
-import type { useProductCardController } from './card.product-card-controller';
-import { AvailabilityBadge } from '@/components/storefront/storefront-primitives';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import type { useProductCardController } from './card.product-card-controller';
+import { FALLBACK_IMAGE, faNumber, formatPrice, resolveColorSwatch } from './card.shared';
+import CurrencyMark from './currency-mark';
+import { ProductAvailabilityBadge } from './product-availability-badge';
 
 type Model = ReturnType<typeof useProductCardController>;
 
@@ -24,8 +25,6 @@ export function renderProductCard(model: Model) {
     stockCount,
     imageUrl,
     priorityImage,
-    digikalaOffer,
-    showDigikalaOffer,
     hasDiscount,
     lowStock,
     href,
@@ -39,57 +38,15 @@ export function renderProductCard(model: Model) {
 
   return (
     <Card
-      component="div"
       suppressHydrationWarning
-      sx={{
-        ...surfaceCardSx,
-        position: 'relative',
-        boxShadow: 'none',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        minWidth: 0,
-        maxWidth: '100%',
-        filter: inStock ? 'none' : 'grayscale(60%)',
-        transition: 'border-color .18s ease, box-shadow .18s ease, transform .18s ease',
-        '@media (hover: hover)': {
-          '&:hover': {
-            borderColor: 'secondary.main',
-            boxShadow: 'none',
-          },
-        },
-      }}
+      className={`group relative flex h-full min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-none transition-[border-color,box-shadow] duration-200 hover:border-accent/50 hover:shadow-[0_8px_24px_rgba(44,26,22,0.07)] ${!inStock ? 'grayscale-[.6]' : ''}`}
     >
       <Link
         href={href}
         aria-label={inStock ? 'مشاهده و خرید' : 'ناموجود'}
-        style={{ display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}
-        onFocus={(event) => {
-          event.currentTarget.style.outline = '3px solid var(--mui-palette-secondary-main)';
-          event.currentTarget.style.outlineOffset = '-3px';
-        }}
-        onBlur={(event) => {
-          event.currentTarget.style.outline = '';
-          event.currentTarget.style.outlineOffset = '';
-        }}
+        className="block min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <Box
-          sx={{
-            position: 'relative',
-            width: '100%',
-            aspectRatio: '1 / 1',
-            overflow: 'hidden',
-            // A restrained dark well keeps light-background product photography
-            // readable while preserving the storefront's black-red palette.
-            bgcolor: 'grey.100',
-            borderRadius: 1.25,
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            // Breathing room so a full-bleed photo never touches the border.
-            p: { xs: 0.75, md: 1 },
-          }}
-        >
+        <div className="relative aspect-square w-full overflow-hidden border-b border-border bg-muted/70 p-2 md:p-3">
           <OptimizedImage
             alt={title}
             src={imageUrl ?? FALLBACK_IMAGE}
@@ -99,396 +56,144 @@ export function renderProductCard(model: Model) {
             fetchPriority={priorityImage ? 'high' : 'auto'}
             loading={priorityImage ? undefined : 'lazy'}
             sizes="(max-width: 600px) 46vw, (max-width: 900px) 33vw, 25vw"
-            // `contain`, not `cover`. Cover filled the 5:6 well by cropping, so a
-            // wide or square product photos can lose their edges when a subject
-            // cut off, a bag with no handle. Contain shows the whole product and
-            // lets the grey well absorb the leftover space.
             style={{ objectFit: 'contain', transition: 'transform 300ms ease' }}
             containerStyle={{ backgroundColor: 'transparent' }}
           />
 
-          {hasDiscount && typeof discountPercent === 'number' && discountPercent > 0 && (
+          {hasDiscount && typeof discountPercent === 'number' && discountPercent > 0 ? (
             <Badge
               variant="destructive"
               className="absolute start-2 top-2 min-w-10 rounded-md border-0 px-2 py-1 text-xs font-extrabold leading-none md:min-w-11"
             >
               {faNumber(discountPercent)}٪
             </Badge>
-          )}
+          ) : null}
 
-          {!inStock && (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                bgcolor: 'rgba(var(--mui-palette-common-onBackgroundChannel) / 0.4)',
-                backdropFilter: 'blur(1.5px)',
-              }}
-            >
-              <Typography
-                sx={{
-                  px: 1.5,
-                  py: 0.5,
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  fontSize: 13,
-                  color: 'text.primary',
-                  bgcolor: 'background.paper',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                }}
-              >
+          {!inStock ? (
+            <div className="absolute inset-0 grid place-items-center bg-foreground/30 backdrop-blur-[1.5px]">
+              <span className="rounded-full border border-border bg-card px-3 py-1 text-sm font-bold text-foreground">
                 ناموجود
-              </Typography>
-            </Stack>
-          )}
+              </span>
+            </div>
+          ) : null}
 
-          {lowStock && (
-            <Box
-              sx={{
-                position: 'absolute',
-                bottom: 8,
-                left: '50%',
-                width: 'auto',
-                transform: 'translateX(-50%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 0.5,
-                bgcolor: 'error.main',
-                color: 'common.white',
-                borderRadius: '6px',
-                px: 0.75,
-                py: 0.35,
-                fontSize: { xs: 10, md: 11 },
-                fontWeight: 700,
-                lineHeight: 1.4,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <Box component="svg" viewBox="0 0 24 24" sx={{ width: '1em', height: '1em' }}>
-                <path
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                  d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0"
-                />
-              </Box>
+          {lowStock ? (
+            <div className="absolute bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-md bg-destructive px-2 py-1 text-[10px] font-bold leading-tight text-destructive-foreground md:text-[11px]">
+              <Clock3 aria-hidden="true" className="size-3.5" />
               باقی مانده {faNumber(stockCount as number)} عدد
-            </Box>
-          )}
-        </Box>
+            </div>
+          ) : null}
+        </div>
       </Link>
 
-      <CardContent
-        sx={{
-          p: { xs: '7px 8px 8px', md: '10px 11px 11px' },
-          pb: { xs: '8px !important', md: '11px !important' },
-          display: 'flex',
-          flexDirection: 'column',
-          gap: { xs: 0.625, md: 0.75 },
-          flex: 1,
-          minWidth: 0,
-          overflow: 'hidden',
-        }}
-      >
-        {/* Brand eyebrow. One muted line above the title is what gives the text
-            block a hierarchy instead of a single grey paragraph — reserved even
-            when absent so titles start at the same y across a row. */}
-        <Typography
-          component="span"
-          sx={{
-            height: 14,
-            fontSize: 11,
-            fontWeight: 600,
-            lineHeight: '14px',
-            color: 'text.secondary',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
-        >
+      <CardContent className="flex min-w-0 flex-1 flex-col gap-2 overflow-hidden px-2 py-2 sm:px-2.5 sm:py-2.5 md:px-3 md:py-3">
+        <span className="h-3.5 overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-medium leading-[14px] text-muted-foreground">
           {brand ?? ''}
-        </Typography>
+        </span>
 
-        <Typography
-          component={Link}
+        <Link
           href={href}
           title={title}
-          sx={{
-            color: 'text.primary',
-            fontSize: { xs: 13, md: 13.5 },
-            fontWeight: 400,
-            lineHeight: 1.55,
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-            minHeight: '3.1em',
-            width: '100%',
-            maxWidth: '100%',
-            textDecoration: 'none',
-            overflowWrap: 'anywhere',
-            wordBreak: 'break-word',
-            '&:hover': { color: ACCENT },
-          }}
+          className="line-clamp-2 min-h-[3.1em] w-full break-words text-[13px] leading-[1.55] text-foreground no-underline transition-colors hover:text-accent focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
         >
           {title}
-        </Typography>
+        </Link>
 
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          gap={0.75}
-          sx={{ minWidth: 0, height: 20, overflow: 'hidden', color: 'text.secondary' }}
-        >
-          <Stack direction="row" alignItems="center" gap={0.35} sx={{ minWidth: 34 }}>
+        <div className="flex h-5 min-w-0 items-center justify-between gap-2 overflow-hidden text-muted-foreground">
+          <div className="flex min-w-[34px] items-center gap-1">
             {rating > 0 ? (
               <>
-                <StarRoundedIcon sx={{ fontSize: 15, color: 'warning.main' }} />
-                <Typography sx={{ fontSize: 11.5, lineHeight: 1 }}>
+                <Star aria-hidden="true" className="size-3.5 fill-warning text-warning" />
+                <span className="text-[11px] leading-none">
                   {rating.toLocaleString('fa-IR', { maximumFractionDigits: 1 })}
                   {reviewCount ? ` (${faNumber(reviewCount)})` : ''}
-                </Typography>
+                </span>
               </>
             ) : null}
-          </Stack>
-          <Stack direction="row" alignItems="center" gap={0.35} sx={{ minWidth: 0 }}>
+          </div>
+
+          <div className="flex min-w-0 items-center gap-1">
             {displayColors.map((color, index) => (
-              <Box
+              <span
                 key={`${color}-${index}`}
                 aria-label={`رنگ ${index + 1}`}
-                sx={{
-                  width: 11,
-                  height: 11,
-                  flexShrink: 0,
-                  borderRadius: '50%',
-                  bgcolor: resolveColorSwatch(color),
-                  border: '1px solid',
-                  borderColor: 'grey.500',
-                }}
+                className="size-[11px] shrink-0 rounded-full border border-border"
+                style={{ backgroundColor: resolveColorSwatch(color) }}
               />
             ))}
             {sizeCount > 0 ? (
-              <Typography sx={{ ms: 0.25, fontSize: 11.5, whiteSpace: 'nowrap' }}>
+              <span className="ms-0.5 whitespace-nowrap text-[11px]">
                 {faNumber(sizeCount)} سایز
-              </Typography>
+              </span>
             ) : null}
-          </Stack>
-        </Stack>
+          </div>
+        </div>
 
-        <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-          {showDigikalaOffer && digikalaOffer && (
-            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-              <DigikalaOffer offer={digikalaOffer} fallbackImageUrl={imageUrl} size="compact" />
-            </Box>
-          )}
+        <div className="mt-auto flex min-w-0 flex-col gap-1.5">
+          <div className="flex w-full min-w-0 flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
+            <div className="flex w-full min-w-0 justify-start sm:w-auto">
+              <ProductAvailabilityBadge inStock={inStock} lowStock={lowStock} stockCount={stockCount} />
+            </div>
 
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'stretch', sm: 'flex-end' }}
-            justifyContent={{ xs: 'flex-start', sm: 'space-between' }}
-            gap={{ xs: 0.4, sm: 1 }}
-            sx={{ minWidth: 0, width: '100%' }}
-          >
-            <Box
-              sx={{
-                width: { xs: '100%', sm: 'auto' },
-                minWidth: 0,
-                display: 'flex',
-                justifyContent: { xs: 'flex-start', sm: 'initial' },
-              }}
-            >
-              <AvailabilityBadge inStock={inStock} lowStock={lowStock} stockCount={stockCount} />
-            </Box>
-            <Stack
-              spacing={0}
-              alignItems="flex-end"
-              sx={{
-                minWidth: 0,
-                width: { xs: '100%', sm: 'auto' },
-                maxWidth: '100%',
-                flex: { sm: '1 1 auto' },
-                flexShrink: 1,
-              }}
-            >
-              {/* Old price and the saving sit on one line. The row is reserved
-                  even without a discount so the final price never shifts up and
-                  leaves a ragged baseline across a row of cards. */}
-              <Stack
-                direction="row"
-                alignItems="center"
-                gap={0.75}
-                justifyContent="flex-end"
-                flexWrap={{ xs: 'wrap', sm: 'nowrap' }}
-                sx={{ minHeight: 16, minWidth: 0, maxWidth: '100%', rowGap: 0.25 }}
-              >
-                {hasDiscount && (
+            <div className="flex min-w-0 max-w-full flex-col items-end sm:flex-1">
+              <div className="flex min-h-4 min-w-0 max-w-full flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 sm:flex-nowrap">
+                {hasDiscount ? (
                   <>
-                    <Typography
-                      variant="priceStrike"
-                      sx={{
-                        color: 'text.secondary',
-                        fontSize: { xs: 11.5, md: 12 },
-                        fontWeight: 600,
-                        whiteSpace: 'nowrap',
-                        maxWidth: '100%',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
+                    <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-medium text-muted-foreground line-through md:text-xs">
                       {formatPrice(originalPrice as number)}
-                    </Typography>
+                    </span>
                     {typeof discountPercent === 'number' && discountPercent > 0 ? (
-                      <Typography
-                        component="span"
-                        sx={{
-                          flexShrink: 0,
-                          px: 0.5,
-                          py: 0.15,
-                          borderRadius: '6px',
-                          // Solid accent, not a 10% tint. A discount is the one
-                          // thing a deals row exists to shout about, and a pale
-                          // wash of the accent read as decoration rather than as
-                          // a price signal.
-                          bgcolor: 'secondary.main',
-                          color: 'secondary.contrastText',
-                          fontSize: { xs: 9, md: 10 },
-                          fontWeight: 800,
-                          lineHeight: 1.6,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
+                      <Badge className="shrink-0 rounded px-1 py-[0.15rem] text-[9px] font-extrabold leading-relaxed md:text-[10px]">
                         {faNumber(discountPercent)}٪ تخفیف
-                      </Typography>
+                      </Badge>
                     ) : null}
                   </>
-                )}
-              </Stack>
-              <Stack
-                direction="row"
-                alignItems="baseline"
-                justifyContent="flex-end"
-                gap={0.5}
-                sx={{ minWidth: 0, maxWidth: '100%' }}
-              >
-                <Typography
-                  variant="price"
-                  color="text.primary"
-                  sx={{
-                    // No `fontWeight` here on purpose: the `price` variant is
-                    // already 900, and a local 700 override was quietly making
-                    // the one number a shopper scans for lighter than the design
-                    // system intends. Size is nudged up on phones for the same
-                    // reason — at 12px it lost to the product title beside it.
-                    fontSize: { xs: 14, sm: 15, md: 18 },
-                    lineHeight: 1.3,
-                    whiteSpace: 'nowrap',
-                    minWidth: 0,
-                    maxWidth: '100%',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
+                ) : null}
+              </div>
+
+              <div className="flex min-w-0 max-w-full items-baseline justify-end gap-1">
+                <span className="min-w-0 max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-sm font-extrabold leading-[1.3] tabular-nums text-foreground sm:text-base md:text-lg">
                   {formatPrice(finalPrice)}
-                </Typography>
+                </span>
                 <CurrencyMark size={19} />
-              </Stack>
-            </Stack>
-          </Stack>
+              </div>
+            </div>
+          </div>
 
-          {/* Footer dock.
-              Actions live down here, never as overlays on the image: an icon
-              floating over the photo hides the product and is a coin-flip tap
-              target on a phone. The row is always rendered — even with no
-              urgency line — so every card in a grid ends at the same baseline. */}
-          <Stack direction="row" alignItems="center" gap={0.75} sx={{ mt: 0.75, minWidth: 0 }}>
-            <Box
-              component={inStock ? Link : 'div'}
-              href={inStock ? href : undefined}
-              aria-label={inStock ? 'مشاهده و انتخاب محصول' : 'ناموجود'}
-              sx={{
-                flex: 1,
-                minWidth: 0,
-                display: 'grid',
-                placeItems: 'center',
-                minHeight: { xs: 44, md: 40 },
-                px: 1,
-                borderRadius: 1,
-                textDecoration: 'none',
-                fontSize: { xs: 13, md: 13 },
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-                bgcolor: inStock ? 'secondary.main' : 'grey.100',
-                color: inStock ? 'secondary.contrastText' : 'text.disabled',
-                pointerEvents: inStock ? 'auto' : 'none',
-                transition: 'background-color .2s ease',
-                '&:hover': inStock ? { bgcolor: 'secondary.dark' } : undefined,
-                '&:focus-visible': {
-                  outline: '3px solid var(--mui-palette-secondary-main)',
-                  outlineOffset: 2,
-                },
-              }}
-            >
-              {inStock ? (
-                <>
-                  <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-                    مشاهده و خرید
-                  </Box>
-                  <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>
-                    خرید
-                  </Box>
-                </>
-              ) : (
-                'ناموجود'
-              )}
-            </Box>
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            {inStock ? (
+              <Button
+                asChild
+                className="h-10 min-w-0 flex-1 rounded-lg bg-accent px-2 text-[13px] font-bold text-accent-foreground hover:bg-accent/90"
+              >
+                <Link href={href} aria-label="مشاهده و انتخاب محصول">
+                  <span className="hidden min-[600px]:inline">مشاهده و خرید</span>
+                  <span className="min-[600px]:hidden">خرید</span>
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                disabled
+                className="h-10 min-w-0 flex-1 rounded-lg bg-muted px-2 text-[13px] font-bold text-muted-foreground"
+              >
+                ناموجود
+              </Button>
+            )}
 
-            <Box
-              component="button"
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               onClick={toggleCompare}
               aria-pressed={isCompared}
               aria-label={isCompared ? 'حذف از مقایسه' : 'افزودن به مقایسه'}
               title={isCompared ? 'حذف از مقایسه' : 'افزودن به مقایسه'}
-              sx={{
-                flexShrink: 0,
-                width: { xs: 44, md: 40 },
-                height: { xs: 44, md: 40 },
-                display: 'grid',
-                placeItems: 'center',
-                p: 0,
-                borderRadius: 1,
-                cursor: 'pointer',
-                border: '1px solid',
-                borderColor: isCompared ? 'secondary.main' : 'divider',
-                bgcolor: isCompared
-                  ? 'rgba(var(--mui-palette-secondary-mainChannel) / 0.08)'
-                  : 'background.paper',
-                color: isCompared ? 'secondary.main' : 'text.secondary',
-                transition: 'border-color .2s ease, color .2s ease, background-color .2s ease',
-                '&:hover': { borderColor: 'text.primary', color: 'text.primary' },
-                '&:focus-visible': {
-                  outline: '3px solid var(--mui-palette-secondary-main)',
-                  outlineOffset: 2,
-                },
-              }}
+              className={`size-10 shrink-0 rounded-lg ${isCompared ? 'border-accent bg-accent/10 text-accent hover:bg-accent/15' : 'border-border bg-card text-muted-foreground hover:border-foreground hover:text-foreground'}`}
             >
-              <Box component="svg" viewBox="0 0 24 24" sx={{ width: 17, height: 17 }}>
-                <path
-                  fill="currentColor"
-                  d="M4 5.75A.75.75 0 0 1 4.75 5h8.5a.75.75 0 0 1 0 1.5h-8.5A.75.75 0 0 1 4 5.75m0 6A.75.75 0 0 1 4.75 11h14.5a.75.75 0 0 1 0 1.5H4.75a.75.75 0 0 1-.75-.75m0 6A.75.75 0 0 1 4.75 17h8.5a.75.75 0 0 1 0 1.5h-8.5A.75.75 0 0 1 4 17.75"
-                />
-              </Box>
-            </Box>
-          </Stack>
-        </Box>
+              <GitCompareArrows aria-hidden="true" className="size-[17px]" />
+            </Button>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
