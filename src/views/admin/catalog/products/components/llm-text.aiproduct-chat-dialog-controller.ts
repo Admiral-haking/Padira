@@ -1,44 +1,12 @@
 import * as React from 'react';
-import {
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  InputAdornment,
-  CircularProgress,
-  Stack,
-  Typography,
-  Chip,
-  Button,
-  Tooltip,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  InputBase,
-  useTheme,
-  FormControlLabel,
-  Checkbox,
-} from '@mui/material';
-import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { SYSTEM_PRODUCT_PROMPT } from '../constants/product-propmt';
-import { ShinyText } from '@/components/react-bits/shiny';
 import { useFormContext } from 'react-hook-form';
 import { useEasyLLM } from 'easy-llm-call/react';
 import { toast } from 'sonner';
-import { FuzzyText } from '@/components/react-bits';
-import ProductLLMRender from './llm-product-render';
-import { ImageUploader } from '@/components/image-uploader';
 import useLocalStorage from '@/hooks/use-localStorage';
-import {
-  type AIProductChatDialogProps,
-  type LLMToolCall,
-  summarizeProductForm,
-} from './llm-text-helpers';
+import { type AIProductChatDialogProps, summarizeProductForm } from './llm-text-helpers';
 import { summarizeValidation } from '../../product-types/components/llm-text-helpers';
 import { compactCategoriesForPrompt, compactProductTypeForPrompt } from '@/ai/prompt-payloads';
-import { MessageBubble } from './message-bubble';
 import { readDigikalaParentProducts, readMarketplaceContext } from '../ai-product-data-api';
 import { buildSafeProductTypeValueUpdate } from '../product-type-safe-update';
 import { normalizeAIProductFormValue } from '../ai-form-value-normalizer';
@@ -65,7 +33,6 @@ export function useAIProductChatDialogController(props: AIProductChatDialogProps
     remove,
   } = props;
 
-  const theme = useTheme();
   const lastNoticeRef = React.useRef<string>('');
   const sendLockRef = React.useRef(false);
   const [url] = useLocalStorage('llm');
@@ -363,7 +330,7 @@ export function useAIProductChatDialogController(props: AIProductChatDialogProps
   }
 
   // Enter to send, Shift+Enter for newline
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -396,7 +363,6 @@ export function useAIProductChatDialogController(props: AIProductChatDialogProps
     schema,
     append,
     remove,
-    theme,
     url,
     includeVariantImagesForAi,
     setIncludeVariantImagesForAi,

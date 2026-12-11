@@ -1,59 +1,31 @@
-import * as React from 'react';
-import {
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  InputAdornment,
-  CircularProgress,
-  Stack,
-  Typography,
-  Chip,
-  Button,
-  Tooltip,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  InputBase,
-  useTheme,
-  FormControlLabel,
-  Checkbox,
-} from '@mui/material';
-import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { SYSTEM_PRODUCT_PROMPT } from '../constants/product-propmt';
-import { ShinyText } from '@/components/react-bits/shiny';
-import { useFormContext } from 'react-hook-form';
-import { useEasyLLM } from 'easy-llm-call/react';
-import { toast } from 'sonner';
-import { FuzzyText } from '@/components/react-bits';
-import ProductLLMRender from './llm-product-render';
-import { ImageUploader } from '@/components/image-uploader';
-import useLocalStorage from '@/hooks/use-localStorage';
-import { type AIProductChatDialogProps, type LLMToolCall, getMediaIds } from './llm-text-helpers';
-import { MessageBubble } from './message-bubble';
+import { LoaderCircle, Send, X } from 'lucide-react';
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { FuzzyText } from '@/components/react-bits';
+import { ShinyText } from '@/components/react-bits/shiny';
+import ProductLLMRender from './llm-product-render';
+import { MessageBubble } from './message-bubble';
 import type { useAIProductChatDialogController } from './llm-text.aiproduct-chat-dialog-controller';
 
 type Model = ReturnType<typeof useAIProductChatDialogController>;
 
 export function renderAIProductChatDialog(model: Model) {
   const {
-    props,
     categories,
     productTypes,
-    onTypeUpdate,
-    createEmptyVariant,
     open,
-    onClose,
     title,
-    formError,
-    schema,
-    append,
-    remove,
-    theme,
-    url,
     includeVariantImagesForAi,
     setIncludeVariantImagesForAi,
     variantImageAsPrimary,
@@ -64,12 +36,6 @@ export function renderAIProductChatDialog(model: Model) {
     axiosErrors,
     easyLLMErrors,
     toolErrors,
-    llm,
-    setMessages,
-    setValue,
-    getValues,
-    errors,
-    buildAiImageContext,
     input,
     setInput,
     viewportRef,
@@ -77,266 +43,192 @@ export function renderAIProductChatDialog(model: Model) {
     handleSend,
     onKeyDown,
   } = model;
+  const errorCount = easyLLMErrors.length + axiosErrors.length + toolErrors.length;
+
   return (
-    <Dialog
-      open={!!open}
-      fullScreen
-      onClose={handleClose}
-      slotProps={{
-        paper: {
-          sx: {
-            bgcolor: 'background.default',
-            backgroundImage: 'none',
-            backdropFilter: 'blur(5px)',
-          },
-        },
-      }}
-    >
+    <Dialog open={Boolean(open)} onOpenChange={(nextOpen) => !nextOpen && handleClose()}>
+      <DialogOverlay className="bg-background/70 backdrop-blur-sm" />
       <DialogContent
-        sx={{
-          p: 0,
-          maxHeight: '99vh',
-          height: '100%',
-          py: 8,
-          pb: 16,
-          display: 'flex',
-          gap: 2,
-        }}
+        aria-labelledby="product-ai-dialog-title"
+        className="fixed inset-0 z-50 h-dvh max-h-dvh w-screen max-w-none translate-y-0 overflow-hidden rounded-none border-0 bg-background p-0 text-foreground shadow-none"
       >
-        <Box
-          ref={viewportRef}
-          sx={{
-            maxHeight: '100%',
-            overflowY: 'auto',
-            flex: '1 1 auto',
-            height: '100%',
-          }}
-        >
-          {/* Context header */}
-          <Box sx={{ px: 2.5, pt: 2, pb: 1.5 }}>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={1.5}
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
+        <div className="flex h-full min-h-0 flex-col">
+          <header className="z-10 flex shrink-0 items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
+            <DialogTitle id="product-ai-dialog-title" className="min-w-0 flex-1 truncate text-base">
+              {title}
+            </DialogTitle>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handleClose}
+              aria-label="بستن"
+              title="بستن"
             >
-              <Chip label={`انواع محصول: ${productTypes?.length ?? 0}`} size="small" />
-              <Chip label={`نوع محصول ارائه‌شده`} size="small" color="primary" />
-              <Chip label={`دسته‌ها: ${categories?.length ?? 0}`} size="small" />
-            </Stack>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 0, sm: 2 }}
-              sx={{ mt: 1 }}
+              <X aria-hidden="true" />
+            </Button>
+          </header>
+
+          <div className="flex min-h-0 flex-1 gap-4 overflow-hidden p-3 pb-4 sm:p-5">
+            <section
+              ref={viewportRef}
+              aria-label="گفت‌وگو با دستیار محصول"
+              className="min-h-0 min-w-0 flex-1 overflow-y-auto"
             >
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={includeVariantImagesForAi}
-                    onChange={(event) => setIncludeVariantImagesForAi(event.target.checked)}
-                    size="small"
-                  />
-                }
-                label={<Typography variant="caption">استفاده از تصاویر فعلی واریانت‌ها</Typography>}
-              />
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={variantImageAsPrimary}
-                    onChange={(event) => setVariantImageAsPrimary(event.target.checked)}
-                    size="small"
-                  />
-                }
-                label={
-                  <Typography variant="caption">اولین تصویر، تصویر اصلی واریانت باشد</Typography>
-                }
-              />
-            </Stack>
-          </Box>
+              <div className="grid gap-3 border-b px-1 pb-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline">انواع محصول: {productTypes?.length ?? 0}</Badge>
+                  <Badge>نوع محصول ارائه‌شده</Badge>
+                  <Badge variant="outline">دسته‌ها: {categories?.length ?? 0}</Badge>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="product-ai-include-images"
+                      checked={includeVariantImagesForAi}
+                      onChange={(event) => setIncludeVariantImagesForAi(event.target.checked)}
+                    />
+                    <Label htmlFor="product-ai-include-images" className="text-xs">
+                      استفاده از تصاویر فعلی واریانت‌ها
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="product-ai-primary-image"
+                      checked={variantImageAsPrimary}
+                      onChange={(event) => setVariantImageAsPrimary(event.target.checked)}
+                    />
+                    <Label htmlFor="product-ai-primary-image" className="text-xs">
+                      اولین تصویر، تصویر اصلی واریانت باشد
+                    </Label>
+                  </div>
+                </div>
+              </div>
 
-          {/* Messages viewport */}
-          <Box sx={{ py: 2, px: 1.5 }}>
-            <Stack gap={2}>
-              {messages
-                .filter((x) => x.role !== 'system')
-                .map((m, i) => (
-                  <MessageBubble
-                    key={i}
-                    role={m.role}
-                    text={m.content || ''}
-                    tools={m.tool_calls as any}
-                    send={send}
-                  />
-                ))}
-              {loading && (
-                <Box sx={{ display: 'flex', justifyContent: 'flex-start', px: 1 }}>
-                  <ShinyText text="در حال پردازش..." speed={1} />
-                </Box>
-              )}
-              {!!(easyLLMErrors.length + axiosErrors.length + toolErrors.length) && (
-                <Accordion>
-                  <AccordionSummary>
-                    <Stack
-                      direction="row"
-                      justifyContent="space-between"
-                      alignItems="center"
-                      gap={2}
-                    >
-                      <Typography variant="caption">خطاهای سیستم</Typography>
-                      <Chip
-                        color="error"
-                        label={easyLLMErrors.length + axiosErrors.length + toolErrors.length}
-                      />
-                    </Stack>
-                  </AccordionSummary>
-                  <AccordionDetails>
-                    {easyLLMErrors.map((x) => (
-                      <Typography key={x.timestamp}>{x.message}</Typography>
-                    ))}
-                    {toolErrors.map((x) => (
-                      <Typography key={x.timestamp}>{x.message}</Typography>
-                    ))}
-                    {axiosErrors.map((x) => (
-                      <Typography key={x.timestamp}>{x.message}</Typography>
-                    ))}
-                  </AccordionDetails>
-                </Accordion>
-              )}
-            </Stack>
-          </Box>
+              <div className="grid gap-4 py-4">
+                {messages
+                  .filter((message) => message.role !== 'system')
+                  .map((message, index) => (
+                    <MessageBubble
+                      key={index}
+                      role={message.role}
+                      text={message.content || ''}
+                      tools={message.tool_calls as any}
+                      send={send}
+                    />
+                  ))}
 
-          {messages.length === 1 && (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              sx={{ width: '100%', height: '80%' }}
-            >
-              <FuzzyText children="Deepseek Assistant" fontSize={32} />
-              <ShinyText text="Waiting for orders master" speed={1} />
-            </Stack>
-          )}
-        </Box>
-        <Box
-          sx={{
-            maxHeight: '100%',
-            height: '100%',
-            overflowY: 'auto',
-            minWidth: 400,
-            display: { xs: 'none', md: 'block' },
-            backdropFilter: 'blur(3px)',
-            borderRadius: '1rem',
-            p: 2,
+                {loading ? (
+                  <div className="px-2">
+                    <ShinyText text="در حال پردازش..." speed={1} />
+                  </div>
+                ) : null}
 
-            maxWidth: 400,
-          }}
-        >
-          <Typography variant="subtitle1">اطلاعات محصول</Typography>
+                {errorCount > 0 ? (
+                  <Accordion type="single" collapsible className="rounded-lg border px-4">
+                    <AccordionItem value="system-errors" className="border-0">
+                      <AccordionTrigger className="py-3 hover:no-underline">
+                        <span className="flex items-center gap-2 text-xs">
+                          خطاهای سیستم
+                          <Badge variant="destructive">{errorCount}</Badge>
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent className="grid gap-2 text-sm text-muted-foreground">
+                        {easyLLMErrors.map((error) => (
+                          <p key={error.timestamp}>{error.message}</p>
+                        ))}
+                        {toolErrors.map((error) => (
+                          <p key={error.timestamp}>{error.message}</p>
+                        ))}
+                        {axiosErrors.map((error) => (
+                          <p key={error.timestamp}>{error.message}</p>
+                        ))}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                ) : null}
+              </div>
 
-          {React.useMemo(
-            () => (
+              {messages.length === 1 ? (
+                <div className="flex min-h-[35vh] flex-col items-center justify-center gap-3 text-center">
+                  <FuzzyText children="Deepseek Assistant" fontSize={32} />
+                  <ShinyText text="برای شروع، توضیحات محصول را بنویسید" speed={1} />
+                </div>
+              ) : null}
+            </section>
+
+            <aside className="hidden max-h-full w-[400px] shrink-0 overflow-y-auto rounded-xl border bg-card p-4 md:block">
+              <h2 className="mb-4 text-sm font-semibold">اطلاعات محصول</h2>
               <ProductLLMRender categories={categories} productTypes={productTypes} />
-            ),
-            [],
-          )}
-        </Box>
+            </aside>
+          </div>
+
+          <footer className="z-10 shrink-0 border-t bg-background/95 p-3 backdrop-blur sm:px-5">
+            <div className="mx-auto flex max-w-5xl items-end gap-2">
+              <Textarea
+                rows={2}
+                className="max-h-36 min-h-16 flex-1 resize-y"
+                placeholder="اینجا بنویسید یا جای‌گذاری کنید…"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={onKeyDown}
+              />
+              <Button
+                type="button"
+                size="icon"
+                title="ارسال"
+                aria-label="ارسال"
+                onClick={() => handleSend()}
+                disabled={loading || !input.trim()}
+              >
+                {loading ? (
+                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                ) : (
+                  <Send aria-hidden="true" className="size-4 rotate-180" />
+                )}
+              </Button>
+            </div>
+            <div className="mx-auto mt-2 flex max-w-5xl flex-wrap gap-1">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setInput((value) => (value ? value + '\n' : '') + 'عنوان: ')}
+              >
+                عنوان
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  setInput((value) => (value ? value + '\n' : '') + 'قیمت پایه (تومان): ')
+                }
+              >
+                قیمت
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setInput((value) => (value ? value + '\n' : '') + 'واریانت‌ها: ')}
+              >
+                واریانت‌ها
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  setInput((value) => (value ? value + '\n' : '') + 'تخفیف: ٪ و تاریخ‌ها: ')
+                }
+              >
+                تخفیف
+              </Button>
+            </div>
+          </footer>
+        </div>
       </DialogContent>
-
-      <DialogTitle
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          left: 0,
-
-          backgroundColor: theme.vars?.palette.background.defaultChannel,
-          backgroundImage: 'none',
-          backdropFilter: 'blur(5px)',
-        }}
-      >
-        <Typography variant="h6" component="div" sx={{ flex: 1 }}>
-          {title}
-        </Typography>
-        <Tooltip title="بستن">
-          <IconButton onClick={handleClose} aria-label="بستن" sx={{ width: 44, height: 44 }}>
-            <CloseRoundedIcon />
-          </IconButton>
-        </Tooltip>
-      </DialogTitle>
-      <Box
-        sx={{
-          p: 1.5,
-          position: 'absolute',
-          bottom: 0,
-          right: 0,
-          left: 0,
-          backgroundColor: theme.vars?.palette.background.defaultChannel,
-          backgroundImage: 'none',
-          backdropFilter: 'blur(5px)',
-        }}
-      >
-        <InputBase
-          multiline
-          minRows={2}
-          maxRows={6}
-          fullWidth
-          placeholder="اینجا بنویسید یا جای‌گذاری کنید…"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={onKeyDown}
-          endAdornment={
-            <InputAdornment position="end">
-              <Tooltip title="ارسال">
-                <span>
-                  <IconButton onClick={() => handleSend()} disabled={loading || !input.trim()}>
-                    {loading ? (
-                      <CircularProgress size={20} />
-                    ) : (
-                      <SendRoundedIcon
-                        sx={{
-                          rotate: '180deg',
-                        }}
-                      />
-                    )}
-                  </IconButton>
-                </span>
-              </Tooltip>
-            </InputAdornment>
-          }
-        />
-        {/* Quick helper row */}
-        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-          <Button
-            size="small"
-            variant="text"
-            onClick={() => setInput((i) => (i ? i + '\n' : '') + 'عنوان: ')}
-          >
-            عنوان
-          </Button>
-          <Button
-            size="small"
-            variant="text"
-            onClick={() => setInput((i) => (i ? i + '\n' : '') + 'قیمت پایه (تومان): ')}
-          >
-            قیمت
-          </Button>
-          <Button
-            size="small"
-            variant="text"
-            onClick={() => setInput((i) => (i ? i + '\n' : '') + 'واریانت‌ها: ')}
-          >
-            واریانت‌ها
-          </Button>
-          <Button
-            size="small"
-            variant="text"
-            onClick={() => setInput((i) => (i ? i + '\n' : '') + 'تخفیف: ٪ و تاریخ‌ها: ')}
-          >
-            تخفیف
-          </Button>
-        </Stack>
-      </Box>
     </Dialog>
   );
 }

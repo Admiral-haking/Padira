@@ -2,8 +2,10 @@ import { CategoryDocument } from '@/business/model-access/catalog/Category';
 import { VariantSchema } from '@/business/model-access/catalog/Product';
 import { AttributeDef, ProductTypeDocument } from '@/business/model-access/catalog/ProductType';
 import { ImageUploader } from '@/components/image-uploader';
-import { Card, CardContent, Divider, Stack, Typography } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import { useFormContext } from 'react-hook-form';
+import type { ReactNode } from 'react';
 
 type AttributeRecord = Record<string, unknown>;
 type VariantFormValue = {
@@ -56,7 +58,7 @@ export default function ProductLLMRender({
   const type = productTypes.find((x) => x.id === product.productTypeId);
 
   return (
-    <Stack gap={2} sx={{ my: 4 }}>
+    <div className="my-8 grid gap-4">
       <Text label="نوع محصول" value={type?.name || '-'} />
       <Text label="عنوان محصول" value={product.title} />
       <Text label="اسلاگ" value={product.slug} />
@@ -72,11 +74,11 @@ export default function ProductLLMRender({
         }
       />
 
-      <Divider sx={{ mx: 4, my: 2 }} />
+      <Separator className="mx-4 my-2 w-auto" />
 
       {product.variants.map((item: VariantFormValue, i: number) => (
         <Card key={item.sku || i.toString()}>
-          <CardContent>
+          <CardContent className="grid gap-3 p-4">
             <Text label="کد" value={item.sku} />
             <Text
               label="مدل قیمت"
@@ -100,7 +102,7 @@ export default function ProductLLMRender({
               value={Intl.NumberFormat('en-US').format(item.offerAmount || 0)}
             />
 
-            <Divider sx={{ m: 2 }} />
+            <Separator className="my-1" />
 
             {type?.attributes.map((attr) => (
               <Text
@@ -110,7 +112,7 @@ export default function ProductLLMRender({
               />
             ))}
 
-            <Divider sx={{ m: 2 }} />
+            <Separator className="my-1" />
 
             <ImageUploader
               multiple
@@ -123,24 +125,16 @@ export default function ProductLLMRender({
           </CardContent>
         </Card>
       ))}
-    </Stack>
+    </div>
   );
 }
 
-function Text({ label, value }: { label: string; value: string }) {
+function Text({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      gap={2}
-      flexWrap="wrap"
-    >
-      <Typography variant="body2" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="body1">{value}</Typography>
-    </Stack>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="min-w-0 max-w-full break-words text-end text-sm">{value}</span>
+    </div>
   );
 }
 
