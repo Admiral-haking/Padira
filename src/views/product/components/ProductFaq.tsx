@@ -1,15 +1,11 @@
-'use client';
+import { HelpCircle } from 'lucide-react';
 
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
 import {
   Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Stack,
-  Typography,
-} from '@mui/material';
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 export type ProductFaqEntry = { question: string; answer: string };
 
@@ -24,55 +20,36 @@ type ProductFaqProps = {
  */
 export default function ProductFaq({ entries }: ProductFaqProps) {
   const items = (entries ?? []).filter((entry) => entry.question?.trim() && entry.answer?.trim());
-  if (items.length === 0) {
-    return null;
-  }
+  if (items.length === 0) return null;
 
   return (
-    <Box
-      component="section"
+    <section
       aria-labelledby="product-faq-title"
-      sx={{
-        mt: { xs: 1.5, md: 2 },
-        borderRadius: 1.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        p: { xs: 1.25, md: 1.5 },
-        bgcolor: 'background.paper',
-      }}
+      className="mt-3 rounded-2xl border bg-card p-3 md:mt-4 md:p-4"
     >
-      <Stack direction="row" alignItems="center" gap={0.75} mb={0.75}>
-        <HelpOutlineRoundedIcon color="primary" />
-        <Typography id="product-faq-title" component="h2" variant="h6" fontWeight={700}>
+      <div className="mb-3 flex items-center gap-2">
+        <HelpCircle aria-hidden="true" className="size-5 shrink-0 text-primary" />
+        <h2 id="product-faq-title" className="text-base font-bold md:text-lg">
           پرسش‌های پرتکرار درباره این کالا
-        </Typography>
-      </Stack>
+        </h2>
+      </div>
 
-      {items.map((item, index) => (
-        <Accordion
-          key={`${item.question}-${index}`}
-          disableGutters
-          elevation={0}
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 1,
-            mb: 0.5,
-            '&:before': { display: 'none' },
-          }}
-        >
-          <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />} sx={{ minHeight: 44 }}>
-            <Typography fontWeight={700} variant="body2">
+      <Accordion type="multiple" className="flex flex-col gap-2">
+        {items.map((item, index) => (
+          <AccordionItem
+            key={item.question + '-' + index}
+            value={'faq-' + index}
+            className="rounded-xl border px-3 last:border sm:px-4"
+          >
+            <AccordionTrigger className="min-h-11 py-3 text-start font-bold hover:no-underline">
               {item.question}
-            </Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ pt: 0, pb: 1 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+            </AccordionTrigger>
+            <AccordionContent className="pb-3 text-sm leading-7 text-muted-foreground">
               {item.answer}
-            </Typography>
-          </AccordionDetails>
-        </Accordion>
-      ))}
-    </Box>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </section>
   );
 }
