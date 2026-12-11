@@ -2,25 +2,25 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
-import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
-import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
+import {
+  BadgeCheck,
+  CircleCheck,
+  Image as ImageIcon,
+  ListFilter,
+  Sparkles,
+  Star,
+  TriangleAlert,
+} from 'lucide-react';
+
 import {
   Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Chip,
-  Rating,
-  Stack,
-  Typography,
-} from '@mui/material';
-
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import type { ProductDetailData, ProductReview, ProductReviewStats } from '../data';
 import { formatReviewDate } from './view-client-helpers';
 import ProductRatingSummary from './ProductRatingSummary';
@@ -37,6 +37,53 @@ type ReviewSort = 'helpful' | 'newest' | 'highest';
 
 const REVIEWS_PER_PAGE = 5;
 const COLLAPSED_COMMENT_LENGTH = 260;
+const faNumber = (value: number) => value.toLocaleString('fa-IR');
+
+function normalizedRating(rating: number | string | null | undefined): number {
+  const parsed = typeof rating === 'number' ? rating : Number.parseFloat(String(rating ?? '0'));
+  return Number.isFinite(parsed) ? Math.min(5, Math.max(0, parsed)) : 0;
+}
+
+function ReviewStars({
+  rating,
+  size = 'size-4',
+}: {
+  rating: number | string | null | undefined;
+  size?: 'size-4' | 'size-5';
+}) {
+  const score = Math.round(normalizedRating(rating) * 2) / 2;
+  const accessibleRating = normalizedRating(rating).toLocaleString('fa-IR', {
+    maximumFractionDigits: 1,
+  });
+
+  return (
+    <span
+      role="img"
+      aria-label={'امتیاز ' + accessibleRating + ' از ۵'}
+      className="inline-flex shrink-0 items-center gap-0.5"
+      dir="ltr"
+    >
+      {Array.from({ length: 5 }, (_, index) => {
+        const filled = score >= index + 1;
+        const halfFilled = !filled && score >= index + 0.5;
+
+        return (
+          <span key={index} className="relative inline-flex">
+            <Star
+              aria-hidden="true"
+              className={size + ' ' + (filled ? 'fill-warning text-warning' : 'text-border')}
+            />
+            {halfFilled ? (
+              <span className="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+                <Star aria-hidden="true" className={size + ' fill-warning text-warning'} />
+              </span>
+            ) : null}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 function ReviewSummaryCard({
   summary,
@@ -44,106 +91,62 @@ function ReviewSummaryCard({
   summary: NonNullable<ProductDetailData['reviewSummary']>;
 }) {
   return (
-    <Box
-      sx={{
-        mb: 2,
-        p: { xs: 2, sm: 2.5 },
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'primary.light',
-        background:
-          'linear-gradient(135deg, rgba(var(--mui-palette-primary-mainChannel) / 0.10), rgba(var(--mui-palette-secondary-mainChannel) / 0.08))',
-      }}
-    >
-      <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" sx={{ mb: 1.25 }}>
-        <Box
-          aria-hidden
-          sx={{
-            width: 34,
-            height: 34,
-            borderRadius: '50%',
-            display: 'grid',
-            placeItems: 'center',
-            color: 'primary.contrastText',
-            bgcolor: 'primary.main',
-          }}
-        >
-          <AutoAwesomeRoundedIcon fontSize="small" />
-        </Box>
-        <Box>
-          <Typography variant="subtitle1" fontWeight={800}>
-            خلاصه دیدگاه‌های خریدارها
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            تولید شده با هوش مصنوعی
-          </Typography>
-        </Box>
-      </Stack>
+    <Card className="mb-1 gap-0 rounded-2xl border-primary/20 bg-gradient-to-br from-primary/[0.08] via-card to-secondary/[0.08] py-0 shadow-none">
+      <CardContent className="p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center gap-2.5">
+          <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground">
+            <Sparkles aria-hidden="true" className="size-[18px]" />
+          </span>
+          <div>
+            <h3 className="text-sm font-extrabold">خلاصه دیدگاه‌های خریدارها</h3>
+            <p className="text-xs text-muted-foreground">تولید شده با هوش مصنوعی</p>
+          </div>
+        </div>
 
-      <Typography variant="body2" sx={{ lineHeight: 1.9 }}>
-        {summary.text}
-      </Typography>
+        <p className="text-sm leading-8 text-foreground">{summary.text}</p>
 
-      {summary.positives.length || summary.concerns.length ? (
-        <Stack direction="row" gap={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
-          {summary.positives.map((item) => (
-            <Chip
-              key={`positive-${item}`}
-              size="small"
-              color="success"
-              variant="outlined"
-              icon={<CheckCircleRoundedIcon />}
-              label={item}
-            />
-          ))}
-          {summary.concerns.map((item) => (
-            <Chip
-              key={`concern-${item}`}
-              size="small"
-              color="warning"
-              variant="outlined"
-              icon={<ReportProblemRoundedIcon />}
-              label={item}
-            />
-          ))}
-        </Stack>
-      ) : null}
-    </Box>
+        {summary.positives.length || summary.concerns.length ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {summary.positives.map((item) => (
+              <Badge
+                key={'positive-' + item}
+                variant="outline"
+                className="gap-1.5 border-success/30 bg-success/[0.06] text-success"
+              >
+                <CircleCheck aria-hidden="true" />
+                {item}
+              </Badge>
+            ))}
+            {summary.concerns.map((item) => (
+              <Badge
+                key={'concern-' + item}
+                variant="outline"
+                className="gap-1.5 border-warning/40 bg-warning/[0.08] text-warning-foreground"
+              >
+                <TriangleAlert aria-hidden="true" />
+                {item}
+              </Badge>
+            ))}
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 
 function AddReviewCard() {
   return (
-    <Stack
-      alignItems="center"
-      justifyContent="space-between"
-      gap={2}
-      sx={{
-        width: { xs: '100%', lg: 512 },
-        minHeight: 160,
-        p: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 1.5,
-        bgcolor: { xs: 'background.paper', lg: 'grey.100' },
-        textAlign: 'center',
-      }}
-    >
-      <Box>
-        <Typography sx={{ fontSize: 15, fontWeight: 600 }}>شما هم تجربه‌تان را بنویسید</Typography>
-        <Typography sx={{ mt: 0.5, fontSize: 13, color: 'text.secondary' }}>
+    <Card className="min-h-40 w-full max-w-lg items-center justify-between gap-4 rounded-2xl bg-muted/40 p-4 text-center shadow-none">
+      <div>
+        <h3 className="text-[15px] font-semibold">شما هم تجربه‌تان را بنویسید</h3>
+        <p className="mt-1 text-[13px] leading-6 text-muted-foreground">
           پس از تحویل سفارش، فرم ثبت نظر از بخش سفارش‌ها در دسترس است.
-        </Typography>
-      </Box>
-      <Button
-        component={Link}
-        href="/orders"
-        variant="contained"
-        sx={{ width: '100%', height: 48 }}
-      >
-        ثبت نظر برای خریدها
+        </p>
+      </div>
+      <Button asChild className="min-h-11 w-full font-bold">
+        <Link href="/orders">ثبت نظر برای خریدها</Link>
       </Button>
-    </Stack>
+    </Card>
   );
 }
 
@@ -154,31 +157,29 @@ function ReviewSortChips({
   sort: ReviewSort;
   onSort: (sort: ReviewSort) => void;
 }) {
+  const options: { value: ReviewSort; label: string }[] = [
+    { value: 'helpful', label: 'مفیدترین' },
+    { value: 'newest', label: 'جدیدترین' },
+    { value: 'highest', label: 'بالاترین امتیاز' },
+  ];
+
   return (
-    <Stack direction="row" gap={1} flexWrap="wrap">
-      <Chip
-        size="small"
-        variant={sort === 'helpful' ? 'filled' : 'outlined'}
-        icon={<FilterListRoundedIcon />}
-        label="مفیدترین"
-        onClick={() => onSort('helpful')}
-        clickable
-      />
-      <Chip
-        size="small"
-        variant={sort === 'newest' ? 'filled' : 'outlined'}
-        label="جدیدترین"
-        onClick={() => onSort('newest')}
-        clickable
-      />
-      <Chip
-        size="small"
-        variant={sort === 'highest' ? 'filled' : 'outlined'}
-        label="بالاترین امتیاز"
-        onClick={() => onSort('highest')}
-        clickable
-      />
-    </Stack>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="مرتب‌سازی دیدگاه‌ها">
+      {options.map((option) => (
+        <Button
+          key={option.value}
+          type="button"
+          size="sm"
+          variant={sort === option.value ? 'secondary' : 'outline'}
+          aria-pressed={sort === option.value}
+          onClick={() => onSort(option.value)}
+          className="min-h-11 rounded-full px-3"
+        >
+          {option.value === 'helpful' ? <ListFilter aria-hidden="true" className="size-4" /> : null}
+          {option.label}
+        </Button>
+      ))}
+    </div>
   );
 }
 
@@ -204,45 +205,48 @@ function ReviewFilterChips({
     return null;
   }
 
+  const options: { value: ReviewFilter; label: string; icon?: React.ReactNode }[] = [
+    { value: 'all', label: 'همه ' + faNumber(reviews.length) },
+    ...(usefulFilter(verifiedCount)
+      ? [
+          {
+            value: 'verified' as const,
+            label: 'خریدار تاییدشده ' + faNumber(verifiedCount),
+            icon: <BadgeCheck aria-hidden="true" className="size-4" />,
+          },
+        ]
+      : []),
+    ...(usefulFilter(withCommentCount)
+      ? [{ value: 'with-comment' as const, label: 'دارای متن ' + faNumber(withCommentCount) }]
+      : []),
+    ...(usefulFilter(withMediaCount)
+      ? [
+          {
+            value: 'with-media' as const,
+            label: 'دارای عکس ' + faNumber(withMediaCount),
+            icon: <ImageIcon aria-hidden="true" className="size-4" />,
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <Stack direction="row" gap={1} flexWrap="wrap">
-      <Chip
-        size="small"
-        variant={filter === 'all' ? 'filled' : 'outlined'}
-        label={`همه ${reviews.length.toLocaleString('fa-IR')}`}
-        onClick={() => onFilter('all')}
-        clickable
-      />
-      {usefulFilter(verifiedCount) ? (
-        <Chip
-          size="small"
-          variant={filter === 'verified' ? 'filled' : 'outlined'}
-          icon={<VerifiedRoundedIcon />}
-          label={`خریدار تاییدشده ${verifiedCount.toLocaleString('fa-IR')}`}
-          onClick={() => onFilter('verified')}
-          clickable
-        />
-      ) : null}
-      {usefulFilter(withCommentCount) ? (
-        <Chip
-          size="small"
-          variant={filter === 'with-comment' ? 'filled' : 'outlined'}
-          label={`دارای متن ${withCommentCount.toLocaleString('fa-IR')}`}
-          onClick={() => onFilter('with-comment')}
-          clickable
-        />
-      ) : null}
-      {usefulFilter(withMediaCount) ? (
-        <Chip
-          size="small"
-          variant={filter === 'with-media' ? 'filled' : 'outlined'}
-          icon={<ImageOutlinedIcon />}
-          label={`دارای عکس ${withMediaCount.toLocaleString('fa-IR')}`}
-          onClick={() => onFilter('with-media')}
-          clickable
-        />
-      ) : null}
-    </Stack>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="فیلتر دیدگاه‌ها">
+      {options.map((option) => (
+        <Button
+          key={option.value}
+          type="button"
+          size="sm"
+          variant={filter === option.value ? 'secondary' : 'outline'}
+          aria-pressed={filter === option.value}
+          onClick={() => onFilter(option.value)}
+          className="min-h-11 rounded-full px-3"
+        >
+          {option.icon}
+          {option.label}
+        </Button>
+      ))}
+    </div>
   );
 }
 
@@ -258,70 +262,63 @@ function ReviewCard({
   const comment = review.comment?.trim() ?? '';
   const isLong = comment.length > COLLAPSED_COMMENT_LENGTH;
   const displayComment =
-    isLong && !expanded ? `${comment.slice(0, COLLAPSED_COMMENT_LENGTH).trim()}...` : comment;
+    isLong && !expanded ? comment.slice(0, COLLAPSED_COMMENT_LENGTH).trim() + '...' : comment;
 
   return (
-    <Box
-      sx={{
-        p: 2,
-        borderRadius: 2.5,
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: '0 12px 30px rgba(15, 23, 42, 0.04)',
-      }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        flexWrap="wrap"
-      >
-        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-          <Typography fontWeight={700}>{review.author ?? 'خریدار تایید شده'}</Typography>
-          {review.variantSummary ? (
-            <Chip size="small" variant="outlined" label={review.variantSummary} />
-          ) : null}
-          {review.verifiedPurchase ? (
-            <Chip size="small" color="success" variant="outlined" label="خریدار تاییدشده" />
-          ) : null}
-        </Stack>
-        <Typography variant="caption" color="text.secondary">
-          {formatReviewDate(review.createdAt)}
-        </Typography>
-      </Stack>
+    <Card className="gap-0 rounded-2xl border-border/80 py-0 shadow-[0_12px_30px_rgba(15,23,42,0.04)]">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="text-sm font-bold">{review.author ?? 'خریدار تایید شده'}</strong>
+            {review.variantSummary ? (
+              <Badge variant="outline" className="font-normal">
+                {review.variantSummary}
+              </Badge>
+            ) : null}
+            {review.verifiedPurchase ? (
+              <Badge
+                variant="outline"
+                className="gap-1 border-success/30 bg-success/[0.06] text-success"
+              >
+                <BadgeCheck aria-hidden="true" />
+                خریدار تاییدشده
+              </Badge>
+            ) : null}
+          </div>
+          <time className="text-xs text-muted-foreground">
+            {formatReviewDate(review.createdAt)}
+          </time>
+        </div>
 
-      <Stack direction="row" alignItems="center" gap={1} sx={{ mt: 1 }} flexWrap="wrap">
-        <Rating value={review.rating ?? 0} precision={0.5} readOnly size="small" />
-        <Typography variant="body2" color="text.secondary">
-          {typeof review.rating === 'number' ? review.rating.toFixed(1) : review.rating}
-        </Typography>
-      </Stack>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <ReviewStars rating={review.rating} />
+          <span className="text-sm text-muted-foreground">
+            {typeof review.rating === 'number' ? review.rating.toFixed(1) : review.rating}
+          </span>
+        </div>
 
-      {comment ? (
-        <>
-          <Typography variant="body2" sx={{ mt: 1.5, lineHeight: 1.9 }}>
-            {displayComment}
-          </Typography>
-          {isLong ? (
-            <Button
-              size="small"
-              sx={{ mt: 0.75, px: 0 }}
-              onClick={() => onToggleComment(review.id)}
-            >
-              {expanded ? 'بستن متن' : 'ادامه نظر'}
-            </Button>
-          ) : null}
-        </>
-      ) : (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          این خریدار فقط امتیاز ثبت کرده است.
-        </Typography>
-      )}
+        {comment ? (
+          <>
+            <p className="mt-3 text-sm leading-8 text-foreground">{displayComment}</p>
+            {isLong ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="link"
+                onClick={() => onToggleComment(review.id)}
+                className="mt-1 min-h-11 px-0 font-semibold"
+              >
+                {expanded ? 'بستن متن' : 'ادامه نظر'}
+              </Button>
+            ) : null}
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-muted-foreground">این خریدار فقط امتیاز ثبت کرده است.</p>
+        )}
 
-      <ReviewHelpfulButton reviewId={review.id} initialCount={review.helpfulCount ?? 0} />
-    </Box>
+        <ReviewHelpfulButton reviewId={review.id} initialCount={review.helpfulCount ?? 0} />
+      </CardContent>
+    </Card>
   );
 }
 
@@ -377,132 +374,110 @@ export default function ProductReviews({
   if (!hasReviews) {
     return (
       <Accordion
-        disableGutters
-        elevation={0}
+        type="single"
+        collapsible
         id="product-reviews"
-        sx={{
-          mt: { xs: 1.5, md: 2 },
-          borderRadius: 1.5,
-          border: '1px dashed',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          '&::before': { display: 'none' },
-        }}
+        className="mt-3 rounded-2xl border border-dashed bg-card md:mt-4"
       >
-        <AccordionSummary
-          expandIcon={<ExpandMoreRoundedIcon />}
-          sx={{ px: { xs: 1.5, sm: 2 }, minHeight: 48 }}
-        >
-          <Typography id="product-reviews-title" component="h2" variant="h6" fontWeight={700}>
-            نظر خریداران
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails sx={{ px: { xs: 1.5, sm: 2 }, pt: 0, pb: 1.5 }}>
-          <Stack spacing={2} alignItems="center">
-            <Typography color="text.secondary">
-              هنوز نظری ثبت نشده است. اولین تجربه خرید این محصول را شما ثبت کنید.
-            </Typography>
-            <AddReviewCard />
-          </Stack>
-        </AccordionDetails>
+        <AccordionItem value="reviews" className="border-0">
+          <AccordionTrigger className="min-h-12 px-4 py-3 text-start hover:no-underline sm:px-5">
+            <h2 id="product-reviews-title" className="text-base font-bold">
+              نظر خریداران
+            </h2>
+          </AccordionTrigger>
+          <AccordionContent className="px-4 sm:px-5">
+            <div className="flex flex-col items-center gap-4">
+              <p className="text-center text-sm text-muted-foreground">
+                هنوز نظری ثبت نشده است. اولین تجربه خرید این محصول را شما ثبت کنید.
+              </p>
+              <AddReviewCard />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
       </Accordion>
     );
   }
 
   return (
     <Accordion
-      disableGutters
-      elevation={0}
+      type="single"
+      collapsible
       id="product-reviews"
-      sx={{
-        mt: { xs: 1.5, md: 2 },
-        borderRadius: 1.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        '&::before': { display: 'none' },
-      }}
+      className="mt-3 rounded-2xl border bg-card md:mt-4"
     >
-      <AccordionSummary
-        expandIcon={<ExpandMoreRoundedIcon />}
-        sx={{ px: { xs: 1.5, md: 2 }, minHeight: 48 }}
-      >
-        <Stack spacing={0.5}>
-          <Typography id="product-reviews-title" component="h2" variant="h6" fontWeight={700}>
-            نظر خریداران
-          </Typography>
-          {reviewStats ? (
-            <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-              <Rating value={reviewStats.averageRating} precision={0.5} readOnly />
-              <Typography variant="body2" color="text.secondary">
-                {reviewStats.averageRating.toFixed(1)} از {reviewStats.total} نظر
-              </Typography>
-            </Stack>
-          ) : null}
-        </Stack>
-      </AccordionSummary>
-      <AccordionDetails sx={{ px: { xs: 1.5, md: 2 }, pt: 0, pb: 1.5 }}>
-        <Stack spacing={1}>
-          {/* Star histogram first — Digikala leads the reviews block with the
-              distribution, so a shopper sees the shape of the ratings before
-              reading any individual one. */}
-          <ProductRatingSummary reviewStats={reviewStats} />
+      <AccordionItem value="reviews" className="border-0">
+        <AccordionTrigger className="min-h-12 px-4 py-3 text-start hover:no-underline md:px-5">
+          <span className="flex min-w-0 flex-col gap-1">
+            <h2 id="product-reviews-title" className="text-base font-bold">
+              نظر خریداران
+            </h2>
+            {reviewStats ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <ReviewStars rating={reviewStats.averageRating} size="size-5" />
+                <span className="text-sm font-normal text-muted-foreground">
+                  {reviewStats.averageRating.toFixed(1)} از {faNumber(reviewStats.total)} نظر
+                </span>
+              </span>
+            ) : null}
+          </span>
+        </AccordionTrigger>
+        <AccordionContent className="px-4 md:px-5">
+          <div className="flex flex-col gap-3">
+            {/* Rating distribution comes before individual reviews, as in the
+                existing storefront flow. */}
+            <ProductRatingSummary reviewStats={reviewStats} />
 
-          {reviews.length > 2 ? <ReviewSortChips sort={sort} onSort={setSort} /> : null}
+            {reviews.length > 2 ? <ReviewSortChips sort={sort} onSort={setSort} /> : null}
 
-          {reviewSummary ? <ReviewSummaryCard summary={reviewSummary} /> : null}
+            {reviewSummary ? <ReviewSummaryCard summary={reviewSummary} /> : null}
 
-          <ReviewFilterChips
-            filter={filter}
-            reviews={reviews}
-            reviewStats={reviewStats}
-            onFilter={setFilter}
-          />
-
-          {visibleReviews.length === 0 ? (
-            <Box
-              sx={{
-                p: 2,
-                borderRadius: 2,
-                border: '1px dashed',
-                borderColor: 'divider',
-                bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.03)',
-              }}
-            >
-              <Typography variant="body2" color="text.secondary">
-                برای این فیلتر نظری پیدا نشد. فیلتر دیگری را انتخاب کنید.
-              </Typography>
-            </Box>
-          ) : null}
-
-          {visibleReviews.map((review) => (
-            <ReviewCard
-              key={review.id}
-              review={review}
-              expanded={expandedComments.has(review.id)}
-              onToggleComment={toggleComment}
+            <ReviewFilterChips
+              filter={filter}
+              reviews={reviews}
+              reviewStats={reviewStats}
+              onFilter={setFilter}
             />
-          ))}
 
-          {pageCount > 1 ? (
-            <Stack direction="row" justifyContent="center" gap={1} sx={{ mt: 2 }}>
-              {Array.from({ length: pageCount }, (_, index) => index + 1).map((item) => (
-                <Button
-                  key={item}
-                  variant={item === page ? 'contained' : 'outlined'}
-                  onClick={() => setPage(item)}
-                  aria-current={item === page ? 'page' : undefined}
-                  sx={{ minWidth: 48, width: 48, height: 48, p: 0, borderRadius: 1 }}
-                >
-                  {item.toLocaleString('fa-IR')}
-                </Button>
-              ))}
-            </Stack>
-          ) : null}
+            {visibleReviews.length === 0 ? (
+              <div className="rounded-xl border border-dashed bg-primary/[0.03] p-4">
+                <p className="text-sm text-muted-foreground">
+                  برای این فیلتر نظری پیدا نشد. فیلتر دیگری را انتخاب کنید.
+                </p>
+              </div>
+            ) : null}
 
-          <AddReviewCard />
-        </Stack>
-      </AccordionDetails>
+            {visibleReviews.map((review) => (
+              <ReviewCard
+                key={review.id}
+                review={review}
+                expanded={expandedComments.has(review.id)}
+                onToggleComment={toggleComment}
+              />
+            ))}
+
+            {pageCount > 1 ? (
+              <nav className="mt-1 flex justify-center gap-2" aria-label="صفحه‌بندی دیدگاه‌ها">
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map((item) => (
+                  <Button
+                    key={item}
+                    type="button"
+                    size="icon"
+                    variant={item === page ? 'default' : 'outline'}
+                    onClick={() => setPage(item)}
+                    aria-current={item === page ? 'page' : undefined}
+                    aria-label={'صفحه ' + faNumber(item)}
+                    className="size-11 rounded-xl"
+                  >
+                    {faNumber(item)}
+                  </Button>
+                ))}
+              </nav>
+            ) : null}
+
+            <AddReviewCard />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
     </Accordion>
   );
 }
