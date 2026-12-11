@@ -1,4 +1,3 @@
-import { Box, Container } from '@mui/material';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import ProductDetailView from './components/view';
@@ -345,13 +344,7 @@ export default async function ProductView({
 
   return (
     <>
-      <Container
-        maxWidth="xl"
-        sx={{
-          py: { xs: 1.25, sm: 1.5, md: 2.5 },
-          px: { xs: 1.5, sm: 2 },
-        }}
-      >
+      <main className="mx-auto w-full max-w-[1536px] px-3 py-2.5 sm:px-4 sm:py-3 md:py-5">
         <ProductDetailView
           product={product}
           initialVariantId={initialVariantId}
@@ -366,15 +359,14 @@ export default async function ProductView({
             // Reserve the section's vertical space while it streams in so the
             // similar-products block doesn't push the page down (CLS) on arrival.
             // Roughly heading + one card row; collapses if there are no matches.
-            <Box aria-hidden sx={{ mt: { xs: 1.5, md: 2 }, minHeight: { xs: 280, md: 320 } }} />
+            <div aria-hidden="true" className="mt-3 min-h-[280px] md:mt-4 md:min-h-[320px]" />
           }
         >
           <SimilarProducts product={product} searchParams={searchParams} />
         </Suspense>
-      </Container>
+      </main>
       {serializedProductJsonLd && (
-        <Box
-          component="script"
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializedProductJsonLd }}
         />
