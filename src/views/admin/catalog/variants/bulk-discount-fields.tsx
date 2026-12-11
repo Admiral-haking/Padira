@@ -1,5 +1,8 @@
-import { Button, Stack, TextField } from '@mui/material';
+import { useId } from 'react';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import JalaliDateField from '@/components/jalali-date-field';
 
 type BulkDiscountFieldsProps = {
@@ -35,73 +38,87 @@ export function BulkDiscountFields({
   onEndsAtChange,
   onClearSiteDiscount,
 }: BulkDiscountFieldsProps) {
+  const fieldsId = useId();
+
   return (
-    <Stack gap={1}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-        <TextField
-          label="درصد تخفیف"
-          value={percent}
-          onChange={(event) => onPercentChange(event.target.value)}
-          disabled={disabled || Boolean(finalPrice.trim())}
-          helperText="برای هر واریانت از قیمت خودش حساب می‌شود"
-          inputProps={{ inputMode: 'decimal' }}
-          fullWidth
-        />
-        <TextField
-          label="قیمت نهایی ثابت"
-          value={finalPrice}
-          onChange={(event) => onFinalPriceChange(event.target.value)}
-          disabled={disabled || Boolean(percent.trim())}
-          helperText="اگر پر شود، درصد نادیده گرفته می‌شود"
-          inputProps={{ inputMode: 'numeric' }}
-          fullWidth
-        />
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <div className="space-y-1">
+          <Label htmlFor={`${fieldsId}-percent`}>درصد تخفیف</Label>
+          <Input
+            id={`${fieldsId}-percent`}
+            inputMode="decimal"
+            value={percent}
+            onChange={(event) => onPercentChange(event.target.value)}
+            disabled={disabled || Boolean(finalPrice.trim())}
+          />
+          <p className="text-xs text-muted-foreground">برای هر واریانت از قیمت خودش حساب می‌شود</p>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`${fieldsId}-final-price`}>قیمت نهایی ثابت</Label>
+          <Input
+            id={`${fieldsId}-final-price`}
+            inputMode="numeric"
+            value={finalPrice}
+            onChange={(event) => onFinalPriceChange(event.target.value)}
+            disabled={disabled || Boolean(percent.trim())}
+          />
+          <p className="text-xs text-muted-foreground">اگر پر شود، درصد نادیده گرفته می‌شود</p>
+        </div>
         <Button
-          variant="outlined"
-          color="warning"
+          type="button"
+          variant="outline"
           onClick={onClearSiteDiscount}
           disabled={disabled}
-          sx={{ minWidth: { sm: 170 } }}
+          className="border-warning/40 text-warning-foreground hover:bg-warning/10 sm:min-w-[170px]"
         >
           حذف تخفیف سایت
         </Button>
-      </Stack>
-      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-        <TextField
-          label="رند کردن مبلغ تخفیف"
-          value={roundTo}
-          onChange={(event) => onRoundToChange(event.target.value)}
-          disabled={disabled || Boolean(finalPrice.trim())}
-          helperText="مثلا ۱۰۰۰ تومان"
-          inputProps={{ inputMode: 'numeric' }}
-          fullWidth
-        />
-        <TextField
-          label="برچسب تخفیف سایت"
-          value={label}
-          onChange={(event) => onLabelChange(event.target.value)}
-          disabled={disabled}
-          fullWidth
-        />
-      </Stack>
-      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-        <JalaliDateField
-          label="شروع تخفیف"
-          withTime
-          value={startsAt}
-          onChange={onStartsAtChange}
-          disabled={disabled}
-          fullWidth
-        />
-        <JalaliDateField
-          label="پایان تخفیف"
-          withTime
-          value={endsAt}
-          onChange={onEndsAtChange}
-          disabled={disabled}
-          fullWidth
-        />
-      </Stack>
-    </Stack>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="space-y-1">
+          <Label htmlFor={`${fieldsId}-round`}>رند کردن مبلغ تخفیف</Label>
+          <Input
+            id={`${fieldsId}-round`}
+            inputMode="numeric"
+            value={roundTo}
+            onChange={(event) => onRoundToChange(event.target.value)}
+            disabled={disabled || Boolean(finalPrice.trim())}
+          />
+          <p className="text-xs text-muted-foreground">مثلا ۱۰۰۰ تومان</p>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`${fieldsId}-label`}>برچسب تخفیف سایت</Label>
+          <Input
+            id={`${fieldsId}-label`}
+            value={label}
+            onChange={(event) => onLabelChange(event.target.value)}
+            disabled={disabled}
+          />
+        </div>
+      </div>
+      <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+        <div className="min-w-0">
+          <JalaliDateField
+            label="شروع تخفیف"
+            withTime
+            value={startsAt}
+            onChange={onStartsAtChange}
+            disabled={disabled}
+            fullWidth
+          />
+        </div>
+        <div className="min-w-0">
+          <JalaliDateField
+            label="پایان تخفیف"
+            withTime
+            value={endsAt}
+            onChange={onEndsAtChange}
+            disabled={disabled}
+            fullWidth
+          />
+        </div>
+      </div>
+    </div>
   );
 }
