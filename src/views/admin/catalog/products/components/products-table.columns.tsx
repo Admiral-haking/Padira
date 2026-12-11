@@ -1,11 +1,10 @@
 'use client';
 
-import { Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 
 import type { DataColumn } from '@/components/admin/data-list';
 import StatusBadge from '@/components/admin/status-badge';
-import { adminFullTextSx, adminReadoutSx, faNumber } from '@/components/admin/admin-tokens';
+import { faNumber } from '@/components/admin/admin-tokens';
 
 import type { ProductListItem } from '..';
 import { STATUS_LABEL, STATUS_TONE } from './products-table';
@@ -30,49 +29,34 @@ export function buildProductColumns(model: Model): DataColumn<ProductListItem>[]
       header: 'عنوان',
       role: 'title',
       render: (product, index) => (
-        <Stack sx={{ gap: 0.5, minWidth: 0 }}>
-          <Stack direction="row" alignItems="center" sx={{ gap: 0.75, minWidth: 0 }}>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ ...adminReadoutSx, fontWeight: 700, flexShrink: 0 }}
-            >
+        <div className="min-w-0 space-y-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-xs font-bold tabular-nums text-muted-foreground">
               {faNumber(model.rowOffset + index + 1)}
-            </Typography>
-            <Typography
-              component={Link}
+            </span>
+            <Link
               href={`/admin/catalog/products/save?id=${product.id}`}
-              sx={{
-                ...adminFullTextSx,
-                fontWeight: 700,
-                fontSize: 14,
-                lineHeight: 1.6,
-                color: 'text.primary',
-                textDecoration: 'none',
-                '&:hover': { textDecoration: 'underline' },
-              }}
+              className="min-w-0 break-words text-sm font-bold leading-relaxed text-foreground hover:underline [overflow-wrap:anywhere]"
             >
               {product.title}
-            </Typography>
-          </Stack>
-          <Typography
-            variant="caption"
-            color="text.secondary"
+            </Link>
+          </div>
+          <p
             dir="ltr"
-            sx={{ ...adminFullTextSx, textAlign: 'start' }}
+            className="min-w-0 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]"
           >
             {product.slug || '—'}
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ),
     },
     {
       key: 'type',
       header: 'نوع محصول',
       render: (product) => (
-        <Typography variant="body2" sx={adminFullTextSx}>
+        <p className="min-w-0 break-words text-sm [overflow-wrap:anywhere]">
           {product.productTypeName}
-        </Typography>
+        </p>
       ),
     },
     {
@@ -86,18 +70,16 @@ export function buildProductColumns(model: Model): DataColumn<ProductListItem>[]
       key: 'price',
       header: 'بازه قیمت (تومان)',
       render: (product) => (
-        <Typography variant="body2" sx={adminReadoutSx}>
-          {priceRange(product)}
-        </Typography>
+        <p className="text-sm font-extrabold tracking-tight tabular-nums">{priceRange(product)}</p>
       ),
     },
     {
       key: 'inventory',
       header: 'موجودی',
       render: (product) => (
-        <Typography variant="body2" sx={adminReadoutSx}>
+        <p className="text-sm font-extrabold tracking-tight tabular-nums">
           {product.inventoryTotal == null ? 'نامشخص' : faNumber(product.inventoryTotal)}
-        </Typography>
+        </p>
       ),
     },
     {
@@ -106,11 +88,11 @@ export function buildProductColumns(model: Model): DataColumn<ProductListItem>[]
       render: (product) => {
         const inactive = product.inactiveOrOutOfStockVariantCount;
         return (
-          <Stack sx={{ gap: 0.5, minWidth: 0, alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={adminReadoutSx}>
+          <div className="flex min-w-0 flex-col items-start gap-1">
+            <p className="text-sm font-extrabold tracking-tight tabular-nums">
               {faNumber(product.activeInStockVariantCount)} از {faNumber(product.variantCount)} فعال
               و موجود
-            </Typography>
+            </p>
             {inactive > 0 ? (
               <StatusBadge
                 tone="warning"
@@ -118,7 +100,7 @@ export function buildProductColumns(model: Model): DataColumn<ProductListItem>[]
                 title={`${faNumber(inactive)} واریانت غیرفعال یا ناموجود`}
               />
             ) : null}
-          </Stack>
+          </div>
         );
       },
     },
