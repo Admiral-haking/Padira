@@ -1,24 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import { ExternalLink, LoaderCircle, MessageCircleQuestion } from 'lucide-react';
+import Link from 'next/link';
+import { toast } from 'sonner';
+
 import { axiosRequest } from '@/utils/axios-request';
 import useRequestCache from '@/hooks/use-request-cache';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { toast } from 'sonner';
-import Link from 'next/link';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 
 type QuestionItem = {
   id: string;
@@ -43,6 +37,12 @@ const STATUS_LABEL: Record<QuestionItem['status'], string> = {
   pending: 'در انتظار',
   answered: 'پاسخ‌داده‌شده',
   rejected: 'رد شده',
+};
+
+const STATUS_VARIANT: Record<QuestionItem['status'], 'secondary' | 'default' | 'outline'> = {
+  pending: 'secondary',
+  answered: 'default',
+  rejected: 'outline',
 };
 
 export default function ProductQuestionsAdminView() {
@@ -82,90 +82,133 @@ export default function ProductQuestionsAdminView() {
   const items = data?.data ?? [];
 
   return (
-    <Box sx={{ py: 3 }}>
-      <Typography variant="h5" fontWeight={800} gutterBottom>
-        مدیریت پرسش و پاسخ محصولات
-      </Typography>
+    <main className="mx-auto w-full max-w-[1440px] px-4 py-4 sm:px-6 sm:py-6">
+      <div className="space-y-5">
+        <header className="flex items-center gap-3">
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary/10 text-secondary">
+            <MessageCircleQuestion aria-hidden="true" className="size-5" />
+          </div>
+          <div>
+            <h1 className="text-lg font-extrabold sm:text-xl">مدیریت پرسش و پاسخ محصولات</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              پرسش مشتریان را بررسی کنید و پاسخ‌های منتشرشده را مدیریت کنید.
+            </p>
+          </div>
+        </header>
 
-      <Tabs value={status} onChange={(_e, val) => setStatus(val)} sx={{ mb: 2 }}>
-        <Tab value="pending" label="در انتظار" />
-        <Tab value="answered" label="پاسخ‌داده‌شده" />
-        <Tab value="rejected" label="رد شده" />
-      </Tabs>
+        <Tabs value={status} onValueChange={(value) => setStatus(value as typeof status)}>
+          <TabsList aria-label="فیلتر وضعیت پرسش‌ها" className="w-full justify-start sm:w-fit">
+            <TabsTrigger value="pending">در انتظار</TabsTrigger>
+            <TabsTrigger value="answered">پاسخ‌داده‌شده</TabsTrigger>
+            <TabsTrigger value="rejected">رد شده</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-      {error ? <Alert severity="error">دریافت پرسش‌ها با خطا مواجه شد.</Alert> : null}
-      {isLoading ? (
-        <Stack alignItems="center" py={6}>
-          <CircularProgress />
-        </Stack>
-      ) : items.length === 0 ? (
-        <Typography color="text.secondary" py={4}>
-          موردی در این وضعیت وجود ندارد.
-        </Typography>
-      ) : (
-        <Stack spacing={2}>
-          {items.map((item) => (
-            <Card key={item.id} variant="outlined">
-              <CardContent>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  gap={1}
-                  flexWrap="wrap"
-                  mb={1}
-                >
-                  <Chip size="small" label={STATUS_LABEL[item.status]} />
-                  <Link href={`/product/${item.productSlug}`} target="_blank">
-                    <Typography variant="caption" color="primary">
-                      {item.productTitle ?? item.productSlug}
-                    </Typography>
-                  </Link>
-                </Stack>
-                <Typography variant="body2" fontWeight={700}>
-                  {item.askerName ? `${item.askerName}: ` : ''}
-                  {item.question}
-                </Typography>
-                {item.answer ? (
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                    پاسخ: {item.answer}
-                  </Typography>
-                ) : null}
+        {error ? (
+          <Alert className="border-destructive/30 bg-destructive/10 text-destructive">
+            دریافت پرسش‌ها با خطا مواجه شد.
+          </Alert>
+        ) : null}
 
-                {item.status !== 'answered' ? (
-                  <TextField
-                    fullWidth
-                    size="small"
-                    multiline
-                    minRows={2}
-                    placeholder="پاسخ کارشناس..."
-                    value={drafts[item.id] ?? ''}
-                    onChange={(e) => setDrafts((d) => ({ ...d, [item.id]: e.target.value }))}
-                    sx={{ mt: 1.5 }}
-                  />
-                ) : null}
+        {isLoading ? (
+          <Card className="rounded-xl border-border bg-card shadow-none">
+            <CardContent className="flex min-h-56 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
+              <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-secondary" />
+              <span role="status">در حال دریافت پرسش‌ها…</span>
+            </CardContent>
+          </Card>
+        ) : items.length === 0 ? (
+          <Card className="rounded-xl border-border bg-card shadow-none">
+            <CardContent className="flex min-h-56 flex-col items-center justify-center gap-2 text-center">
+              <MessageCircleQuestion
+                aria-hidden="true"
+                className="size-8 text-muted-foreground/60"
+              />
+              <p className="font-semibold">موردی در این وضعیت وجود ندارد.</p>
+              <p className="text-sm text-muted-foreground">
+                با تغییر فیلتر، وضعیت‌های دیگر را ببینید.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {items.map((item) => (
+              <Card key={item.id} className="rounded-xl border-border bg-card shadow-none">
+                <CardContent className="space-y-4 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant={STATUS_VARIANT[item.status]}>{STATUS_LABEL[item.status]}</Badge>
+                    <Button asChild size="sm" variant="link" className="h-auto max-w-full p-0">
+                      <Link
+                        href={`/product/${item.productSlug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="max-w-full"
+                      >
+                        <span className="truncate">{item.productTitle ?? item.productSlug}</span>
+                        <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+                      </Link>
+                    </Button>
+                  </div>
 
-                <Stack direction="row" spacing={1} sx={{ mt: 1.5 }} flexWrap="wrap">
+                  <p className="whitespace-pre-wrap text-sm font-semibold leading-7">
+                    {item.askerName ? (
+                      <span className="text-muted-foreground">{item.askerName}: </span>
+                    ) : null}
+                    {item.question}
+                  </p>
+
+                  {item.answer ? (
+                    <div className="rounded-lg bg-muted/50 p-3 text-sm leading-7">
+                      <span className="font-semibold">پاسخ: </span>
+                      <span className="text-muted-foreground">{item.answer}</span>
+                    </div>
+                  ) : null}
+
                   {item.status !== 'answered' ? (
-                    <Button size="small" variant="contained" onClick={() => act(item.id, 'answer')}>
-                      ثبت پاسخ و انتشار
-                    </Button>
+                    <Textarea
+                      aria-label={`پاسخ به پرسش ${item.askerName || item.productTitle || ''}`}
+                      placeholder="پاسخ کارشناس..."
+                      rows={3}
+                      value={drafts[item.id] ?? ''}
+                      onChange={(event) =>
+                        setDrafts((current) => ({ ...current, [item.id]: event.target.value }))
+                      }
+                    />
                   ) : null}
-                  {item.status !== 'rejected' ? (
-                    <Button size="small" color="error" onClick={() => act(item.id, 'reject')}>
-                      رد
-                    </Button>
-                  ) : null}
-                  {item.status !== 'pending' ? (
-                    <Button size="small" color="inherit" onClick={() => act(item.id, 'pending')}>
-                      بازگردانی به در انتظار
-                    </Button>
-                  ) : null}
-                </Stack>
-              </CardContent>
-            </Card>
-          ))}
-        </Stack>
-      )}
-    </Box>
+
+                  <div className="flex flex-wrap gap-2">
+                    {item.status !== 'answered' ? (
+                      <Button type="button" size="sm" onClick={() => act(item.id, 'answer')}>
+                        ثبت پاسخ و انتشار
+                      </Button>
+                    ) : null}
+                    {item.status !== 'rejected' ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => act(item.id, 'reject')}
+                      >
+                        رد پرسش
+                      </Button>
+                    ) : null}
+                    {item.status !== 'pending' ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => act(item.id, 'pending')}
+                      >
+                        بازگردانی به انتظار
+                      </Button>
+                    ) : null}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
