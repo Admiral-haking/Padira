@@ -12,7 +12,6 @@ import {
   type DigikalaOfferMap,
 } from '@/views/store/components/product-loader';
 import { coPurchasedProductIds } from '@/services/catalog/recommendationService';
-import { Stack } from '@mui/material';
 import { Types } from 'mongoose';
 import { scopedToSite } from '@/services/settings/siteScope';
 import {
@@ -21,7 +20,6 @@ import {
   getInventoryReservations,
 } from '@/lib/inventory-state';
 import type { ProductDetailData } from '../data';
-import { PDP_SECTION_GAP } from '../pdp-tokens';
 import ProductSuggestionGrid from './ProductSuggestionGrid';
 
 /** Cards per row at the widest breakpoint — the grid is `md: 3` (12/3). */
@@ -352,7 +350,7 @@ export default async function SimilarProducts({
   const showCheaperTitle = cheaperProducts.length > 0;
 
   return (
-    <Stack gap={PDP_SECTION_GAP} sx={{ mt: { xs: 3, md: 4 } }}>
+    <div className="mt-6 flex flex-col gap-2 md:mt-8">
       <ProductSuggestionGrid
         id="featured-products"
         title={
@@ -363,6 +361,6 @@ export default async function SimilarProducts({
         items={featuredProducts}
         keyPrefix="featured"
       />
-    </Stack>
+    </div>
   );
 }
