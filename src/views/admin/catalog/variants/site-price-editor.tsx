@@ -1,11 +1,12 @@
 'use client';
 
-import { Stack, TextField, Tooltip, Typography } from '@mui/material';
-
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { PRICEABLE_SITES } from '@/catalog/site-labels';
+import { formatJalali } from '@/lib/jalali';
+
 import GroupedNumberField from './grouped-number-field';
 import type { SitePrice } from './type';
-import { formatJalali } from '@/lib/jalali';
 
 /** The value shown for a site: its own entry, else the shared base value. */
 function valueForSite(
@@ -41,10 +42,8 @@ function valueForSite(
 /**
  * One input per storefront, stacked inside a single table cell.
  *
- * پادیرا and پادیرا share this catalog but price it independently, so every
- * variant needs both numbers. A site with no entry of its own shows the shared base
- * price greyed out — typing there creates its entry, which is exactly the "start
- * from the current price, then diverge" flow operators expect.
+ * Each storefront can keep an independent price. A site with no entry of its
+ * own shows the shared base price; typing there creates its own price entry.
  */
 export default function SitePriceEditor({
   sitePrices,
@@ -61,7 +60,7 @@ export default function SitePriceEditor({
   onCommit: (siteKey: string, value: number) => void;
 }) {
   return (
-    <Stack spacing={0.5} sx={{ minWidth: 0, width: '100%' }}>
+    <div className="min-w-0 w-full space-y-1.5">
       {PRICEABLE_SITES.map((site) => {
         const entry = sitePrices?.find((item) => item?.site === site.key);
         const { value, inherited } = valueForSite(
@@ -83,52 +82,23 @@ export default function SitePriceEditor({
           baseAmount > 0 && discountAmount > 0
             ? Math.round((discountAmount / baseAmount) * 100)
             : 0;
+        const siteTone = site.key.includes('saraye') ? 'border-success/40' : 'border-secondary/40';
+        const hint = inherited
+          ? `${site.label}: قیمت اختصاصی ندارد و از قیمت پایه استفاده می‌کند`
+          : `${site.label}: قیمت اختصاصی`;
+
         return (
-          <Stack
+          <div
             key={site.key}
-            direction="column"
-            alignItems="stretch"
-            spacing={0.5}
-            sx={{
-              minWidth: 0,
-              px: 0.75,
-              py: 0.35,
-              border: '1px solid',
-              borderColor: inherited
-                ? 'divider'
-                : site.key.includes('saraye')
-                  ? 'success.light'
-                  : 'secondary.light',
-              borderRadius: 1.25,
-              bgcolor: inherited ? 'action.hover' : 'background.paper',
-            }}
+            className={`min-w-0 space-y-1.5 rounded-lg border px-3 py-1.5 ${inherited ? 'border-border bg-muted/40' : `${siteTone} bg-card`}`}
           >
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={0.75}
-              flexWrap="wrap"
-              sx={{ minWidth: 0 }}
-            >
-              <Tooltip
-                title={
-                  inherited
-                    ? `${site.label}: قیمت اختصاصی ندارد و از قیمت پایه استفاده می‌کند`
-                    : `${site.label}: قیمت اختصاصی`
-                }
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <span
+                title={hint}
+                className={`min-w-16 shrink-0 text-[11px] ${inherited ? 'text-muted-foreground/70' : 'text-muted-foreground'}`}
               >
-                <Typography
-                  variant="caption"
-                  sx={{
-                    minWidth: 64,
-                    flexShrink: 0,
-                    fontSize: 11,
-                    color: inherited ? 'text.disabled' : 'text.secondary',
-                  }}
-                >
-                  {site.label}
-                </Typography>
-              </Tooltip>
+                {site.label}
+              </span>
               <GroupedNumberField
                 key={`${field}-${site.key}-${value}`}
                 defaultValue={value}
@@ -145,81 +115,73 @@ export default function SitePriceEditor({
               />
               {field === 'offer' ? (
                 <>
-                  <TextField
-                    key={`amount-${site.key}-${discountAmount}`}
-                    size="small"
-                    type="number"
-                    label="مبلغ تخفیف"
-                    defaultValue={discountAmount || ''}
-                    inputProps={{ min: 0, max: baseAmount, step: 1 }}
-                    sx={{ width: 118 }}
-                    onBlur={(event) => {
-                      const amount = Math.min(
-                        baseAmount,
-                        Math.max(0, Number(event.target.value) || 0),
-                      );
-                      onCommit(site.key, Math.round(amount));
-                    }}
-                  />
-                  <TextField
-                    key={`percent-${site.key}-${discountPercent}`}
-                    size="small"
-                    type="number"
-                    label="درصد"
-                    defaultValue={discountPercent || ''}
-                    inputProps={{ min: 0, max: 99, step: 1 }}
-                    sx={{ width: 78 }}
-                    onBlur={(event) => {
-                      const percent = Math.min(99, Math.max(0, Number(event.target.value) || 0));
-                      onCommit(site.key, Math.round((baseAmount * percent) / 100));
-                    }}
-                  />
+                  <div className="w-[118px] shrink-0 space-y-0.5">
+                    <Label htmlFor={`discount-amount-${site.key}`} className="text-[10px]">
+                      مبلغ تخفیف
+                    </Label>
+                    <Input
+                      id={`discount-amount-${site.key}`}
+                      key={`amount-${site.key}-${discountAmount}`}
+                      type="number"
+                      aria-label={`مبلغ تخفیف ${site.label}`}
+                      defaultValue={discountAmount || ''}
+                      min={0}
+                      max={baseAmount}
+                      step={1}
+                      inputMode="numeric"
+                      className="h-9 text-xs"
+                      onBlur={(event) => {
+                        const amount = Math.min(
+                          baseAmount,
+                          Math.max(0, Number(event.target.value) || 0),
+                        );
+                        onCommit(site.key, Math.round(amount));
+                      }}
+                    />
+                  </div>
+                  <div className="w-[78px] shrink-0 space-y-0.5">
+                    <Label htmlFor={`discount-percent-${site.key}`} className="text-[10px]">
+                      درصد
+                    </Label>
+                    <Input
+                      id={`discount-percent-${site.key}`}
+                      key={`percent-${site.key}-${discountPercent}`}
+                      type="number"
+                      aria-label={`درصد تخفیف ${site.label}`}
+                      defaultValue={discountPercent || ''}
+                      min={0}
+                      max={99}
+                      step={1}
+                      inputMode="numeric"
+                      className="h-9 text-xs"
+                      onBlur={(event) => {
+                        const percent = Math.min(99, Math.max(0, Number(event.target.value) || 0));
+                        onCommit(site.key, Math.round((baseAmount * percent) / 100));
+                      }}
+                    />
+                  </div>
                 </>
               ) : null}
-            </Stack>
+            </div>
             {field === 'offer' && discountAmount > 0 ? (
-              <Typography
-                variant="body2"
-                color="warning.main"
-                sx={{
-                  width: '100%',
-                  fontSize: 12,
-                  lineHeight: 1.8,
-                  fontWeight: 700,
-                  whiteSpace: 'normal',
-                  direction: 'rtl',
-                  textAlign: 'right',
-                }}
-              >
+              <p className="w-full text-right text-xs font-bold leading-relaxed text-warning">
                 {displayDiscount ? 'مبلغ تخفیف' : 'قیمت اصلی'}:{' '}
                 {displayDiscount
                   ? discountAmount.toLocaleString('fa-IR')
                   : baseAmount.toLocaleString('fa-IR')}{' '}
                 تومان، قیمت نهایی: {finalAmount.toLocaleString('fa-IR')} تومان ({discountPercent}٪)
-              </Typography>
+              </p>
             ) : null}
             {field === 'offer' && entry?.offer && (entry.offer.startsAt || entry.offer.endsAt) ? (
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{
-                  width: '100%',
-                  fontSize: 11,
-                  lineHeight: 1.7,
-                  whiteSpace: 'normal',
-                  direction: 'rtl',
-                  textAlign: 'right',
-                }}
-              >
-                بازه: {formatJalali(entry.offer.startsAt, { time: true }) || '—'}
-                {' تا '}
+              <p className="w-full text-right text-[11px] leading-relaxed text-muted-foreground">
+                بازه: {formatJalali(entry.offer.startsAt, { time: true }) || '—'} تا{' '}
                 {formatJalali(entry.offer.endsAt, { time: true }) || '—'}
-              </Typography>
+              </p>
             ) : null}
-          </Stack>
+          </div>
         );
       })}
-    </Stack>
+    </div>
   );
 }
 
@@ -233,7 +195,7 @@ export function SiteFinalPriceView({
 }) {
   const now = Date.now();
   return (
-    <Stack spacing={0.5} sx={{ minWidth: 0, width: '100%' }}>
+    <div className="min-w-0 w-full space-y-1.5">
       {PRICEABLE_SITES.map((site) => {
         const entry = sitePrices?.find((item) => item?.site === site.key);
         const base = Number(entry?.amount ?? fallback) || 0;
@@ -245,33 +207,20 @@ export function SiteFinalPriceView({
         const active = offer > 0 && offer < base && now >= starts && now <= ends;
         const final = active ? base - offer : base;
         return (
-          <Stack
+          <div
             key={site.key}
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{
-              px: 0.75,
-              py: 0.55,
-              border: '1px solid',
-              borderColor: active ? 'warning.light' : 'divider',
-              borderRadius: 1.25,
-            }}
+            className={`flex items-center justify-between rounded-lg border px-3 py-2 ${active ? 'border-warning/40' : 'border-border'}`}
           >
-            <Typography variant="caption" color="text.secondary">
-              {site.label}
-            </Typography>
-            <Typography
-              variant="body2"
-              fontWeight={800}
-              color={active ? 'warning.dark' : 'text.primary'}
+            <span className="text-xs text-muted-foreground">{site.label}</span>
+            <span
+              className={`text-sm font-extrabold ${active ? 'text-warning' : 'text-foreground'}`}
             >
               {final.toLocaleString('fa-IR')} تومان
-            </Typography>
-          </Stack>
+            </span>
+          </div>
         );
       })}
-    </Stack>
+    </div>
   );
 }
 
@@ -284,37 +233,24 @@ export function SiteDiscountAmountView({
   fallback: number;
 }) {
   return (
-    <Stack spacing={0.5} sx={{ minWidth: 0, width: '100%' }}>
+    <div className="min-w-0 w-full space-y-1.5">
       {PRICEABLE_SITES.map((site) => {
         const entry = sitePrices?.find((item) => item?.site === site.key);
         const amount = Number(entry?.offer?.amount ?? (entry ? 0 : fallback)) || 0;
         return (
-          <Stack
+          <div
             key={site.key}
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            sx={{
-              px: 0.75,
-              py: 0.55,
-              border: '1px solid',
-              borderColor: amount > 0 ? 'warning.light' : 'divider',
-              borderRadius: 1.25,
-            }}
+            className={`flex items-center justify-between rounded-lg border px-3 py-2 ${amount > 0 ? 'border-warning/40' : 'border-border'}`}
           >
-            <Typography variant="caption" color="text.secondary">
-              {site.label}
-            </Typography>
-            <Typography
-              variant="body2"
-              fontWeight={800}
-              color={amount > 0 ? 'warning.dark' : 'text.secondary'}
+            <span className="text-xs text-muted-foreground">{site.label}</span>
+            <span
+              className={`text-sm font-extrabold ${amount > 0 ? 'text-warning' : 'text-muted-foreground'}`}
             >
               {amount.toLocaleString('fa-IR')} تومان
-            </Typography>
-          </Stack>
+            </span>
+          </div>
         );
       })}
-    </Stack>
+    </div>
   );
 }
