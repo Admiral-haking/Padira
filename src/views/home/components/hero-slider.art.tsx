@@ -1,7 +1,5 @@
 'use client';
 
-import { Box } from '@mui/material';
-
 /**
  * Hero artwork, sized by the browser instead of by us.
  *
@@ -54,8 +52,7 @@ export default function HeroSlideArt({
   onError?: () => void;
 }) {
   return (
-    <Box
-      component="img"
+    <img
       src={heroArtSrc(src, kind)}
       srcSet={heroArtSrcSet(src, kind)}
       sizes={ART_SIZES[kind]}
@@ -69,14 +66,7 @@ export default function HeroSlideArt({
       loading="lazy"
       decoding="async"
       onError={onError}
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        display: 'block',
-        width: '100%',
-        height: '100%',
-        objectFit: 'contain',
-      }}
+      className="absolute inset-0 block h-full w-full object-contain"
     />
   );
 }

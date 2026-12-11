@@ -1,10 +1,8 @@
 'use client';
 
-import { Box, Stack } from '@mui/material';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { SURFACE_CARD_RADIUS } from '@/theme/surface-tokens';
 import { SLIDE_PLACEMENTS } from '@/content/slide-placements';
 import HeroSlideArt, {
   heroArtSizes,
@@ -111,57 +109,29 @@ function HeroCarousel({ slides, variant }: { slides: HeroSlide[]; variant: Carou
   if (usableSlides.length === 0) return null;
 
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        minWidth: 0,
-        overflow: 'hidden',
-        borderRadius: SURFACE_CARD_RADIUS + 0.5,
-      }}
+    <div
+      className="relative min-w-0 overflow-hidden rounded-2xl"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <Box
+      <div
         ref={trackRef}
         role="region"
         aria-roledescription="carousel"
         aria-label={label}
-        sx={{
-          display: 'grid',
-          gridAutoFlow: 'column',
-          gridAutoColumns: '100%',
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          overscrollBehaviorInline: 'contain',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-          // Taking the side track out of flow is what keeps the two desktop
-          // columns the same height: it then contributes no intrinsic height,
-          // the grid row is sized by the main column alone, and the side
-          // stretches into it. Its old `1 / 1` made it ~180px taller than the
-          // main column and left that much empty space under the main slider.
-          ...(isSide ? { position: 'absolute', inset: 0 } : null),
-        }}
+        className={`grid auto-cols-[100%] grid-flow-col snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${isSide ? 'absolute inset-0' : ''}`}
       >
         {usableSlides.map((slide, index) => (
-          <Box
+          <Link
             key={`${variant}-${slide.id}`}
-            component={Link}
             href={slide.href || '#'}
             tabIndex={index === active ? 0 : -1}
             aria-hidden={index !== active}
             aria-label={`${label}، اسلاید ${index + 1} از ${usableSlides.length}`}
-            sx={{
-              scrollSnapAlign: 'start',
-              position: 'relative',
-              display: 'block',
-              width: '100%',
-              ...(ratio ? { aspectRatio: ratio } : { height: '100%' }),
-              overflow: 'hidden',
-              bgcolor: 'grey.100',
-            }}
+            className="relative block w-full snap-start overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            style={ratio ? { aspectRatio: ratio } : { height: '100%' }}
           >
             <HeroSlideArt
               src={variant === 'main' ? slide.desktopSrc : slide.mobileSrc}
@@ -171,41 +141,25 @@ function HeroCarousel({ slides, variant }: { slides: HeroSlide[]; variant: Carou
                 setFailedIds((current) => new Set(current).add(slide.id));
               }}
             />
-          </Box>
+          </Link>
         ))}
-      </Box>
+      </div>
 
       {usableSlides.length > 1 ? (
-        <Stack
-          direction="row"
-          gap={0.75}
-          justifyContent="center"
-          sx={{ position: 'absolute', insetInline: 0, bottom: { xs: 6, md: 10 } }}
-        >
+        <div className="absolute inset-x-0 bottom-1.5 z-10 flex justify-center gap-1.5 min-[900px]:bottom-2.5">
           {usableSlides.map((slide, index) => (
-            <Box
+            <button
               key={`${variant}-dot-${slide.id}`}
-              component="button"
               type="button"
               aria-label={`رفتن به اسلاید ${index + 1} در ${label}`}
               aria-current={index === active}
               onClick={() => goTo(index)}
-              sx={{
-                width: index === active ? { xs: 16, md: 22 } : { xs: 6, md: 8 },
-                height: { xs: 6, md: 8 },
-                p: 0,
-                border: 0,
-                borderRadius: '999px',
-                cursor: 'pointer',
-                transition: 'width .2s ease, background-color .2s ease',
-                bgcolor: index === active ? 'common.white' : 'rgba(255,255,255,.55)',
-                boxShadow: '0 1px 3px rgba(0,0,0,.18)',
-              }}
+              className={`h-1.5 rounded-full border-0 p-0 shadow-[0_1px_3px_rgba(0,0,0,.18)] transition-[width,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${index === active ? 'w-4 bg-white min-[900px]:w-[22px]' : 'w-1.5 bg-white/55 min-[900px]:w-2 min-[900px]:h-2'}`}
             />
           ))}
-        </Stack>
+        </div>
       ) : null}
-    </Box>
+    </div>
   );
 }
 
@@ -259,28 +213,23 @@ export default function HeroSliderClient({
   const sideSlides = hasSideRail ? [...desktopSlides.slice(1), desktopSlides[0]] : [];
 
   return (
-    <Box sx={{ width: '100%' }}>
+    <div className="w-full">
       <HeroPreload desktop={desktopSlides[0]} mobile={mobileSlides[0]} />
 
       {mobileSlides.length ? (
-        <Box sx={{ display: { xs: 'block', md: 'none' } }}>
+        <div className="min-[900px]:hidden">
           <HeroCarousel slides={mobileSlides} variant="phone" />
-        </Box>
+        </div>
       ) : null}
 
       {desktopSlides.length ? (
-        <Box
-          sx={{
-            display: { xs: 'none', md: 'grid' },
-            gridTemplateColumns: hasSideRail ? 'minmax(0, 67fr) minmax(0, 33fr)' : 'minmax(0, 1fr)',
-            gap: { md: 2.5, lg: 3 },
-            alignItems: 'stretch',
-          }}
+        <div
+          className={`hidden items-stretch min-[900px]:grid min-[900px]:gap-5 min-[1200px]:gap-6 ${hasSideRail ? 'min-[900px]:grid-cols-[minmax(0,67fr)_minmax(0,33fr)]' : 'min-[900px]:grid-cols-1'}`}
         >
           <HeroCarousel slides={desktopSlides} variant="main" />
           {hasSideRail ? <HeroCarousel slides={sideSlides} variant="side" /> : null}
-        </Box>
+        </div>
       ) : null}
-    </Box>
+    </div>
   );
 }

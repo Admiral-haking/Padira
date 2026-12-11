@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Box, IconButton, Stack, Tooltip } from '@mui/material';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
 export type ConfigurableBannerSlide = { id: string; src: string; href?: string };
@@ -132,33 +130,20 @@ export default function ConfigurableBanner({
   const imageAlt = alt?.trim() || 'بنر فروشگاه';
 
   return (
-    <Box
+    <div
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <Box
-        sx={{
-          position: 'relative',
-          overflow: 'hidden',
-          width: '100%',
-          aspectRatio: { xs: '2 / 1', md: '4 / 1' },
-          borderRadius: 1.5,
-          bgcolor: 'grey.100',
-          border: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Box
-          component={Link}
+      <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-muted min-[900px]:aspect-[4/1]">
+        <Link
           href={cleanMobileHref}
           aria-label={imageAlt}
-          sx={{ position: 'absolute', inset: 0, display: { xs: 'block', md: 'none' } }}
+          className="absolute inset-0 block min-[900px]:hidden"
         >
-          <Box
+          <img
             key={`mobile-${activeMobileSlide?.id ?? mobileSrc}`}
-            component="img"
             src={mobileSrc}
             alt={imageAlt}
             onError={() => {
@@ -170,18 +155,16 @@ export default function ConfigurableBanner({
             }}
             loading="lazy"
             decoding="async"
-            sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
+            className="block h-full w-full object-contain"
           />
-        </Box>
-        <Box
-          component={Link}
+        </Link>
+        <Link
           href={cleanDesktopHref}
           aria-label={imageAlt}
-          sx={{ position: 'absolute', inset: 0, display: { xs: 'none', md: 'block' } }}
+          className="absolute inset-0 hidden min-[900px]:block"
         >
-          <Box
+          <img
             key={`desktop-${activeDesktopSlide?.id ?? desktopSrc}`}
-            component="img"
             src={desktopSrc}
             alt={imageAlt}
             onError={() => {
@@ -193,118 +176,90 @@ export default function ConfigurableBanner({
             }}
             loading="lazy"
             decoding="async"
-            sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
+            className="block h-full w-full object-contain"
           />
-        </Box>
+        </Link>
 
         {usableMobileSlides.length > 1 ? (
-          <Box sx={{ ...dotsSx, display: { xs: 'flex', md: 'none' } }}>
+          <div className="absolute inset-x-0 bottom-1.5 z-20 flex justify-center gap-2 min-[900px]:hidden">
             {usableMobileSlides.map((slide, index) => (
-              <Box
+              <Button
                 key={`mobile-dot-${slide.id}`}
-                component="button"
                 type="button"
                 aria-label={`نمایش بنر ${index + 1}`}
                 aria-current={index === mobileIndex}
                 onClick={() => setMobileIndex(index)}
-                sx={dotSx(index === mobileIndex)}
+                variant="ghost"
+                size="icon"
+                className={bannerDotClass(index === mobileIndex)}
               />
             ))}
-          </Box>
+          </div>
         ) : null}
         {usableDesktopSlides.length > 1 ? (
-          <Box sx={{ ...dotsSx, display: { xs: 'none', md: 'flex' } }}>
+          <div className="absolute inset-x-0 bottom-1.5 z-20 hidden justify-center gap-2 min-[900px]:flex">
             {usableDesktopSlides.map((slide, index) => (
-              <Box
+              <Button
                 key={`desktop-dot-${slide.id}`}
-                component="button"
                 type="button"
                 aria-label={`نمایش بنر ${index + 1}`}
                 aria-current={index === desktopIndex}
                 onClick={() => setDesktopIndex(index)}
-                sx={dotSx(index === desktopIndex)}
+                variant="ghost"
+                size="icon"
+                className={bannerDotClass(index === desktopIndex)}
               />
             ))}
-          </Box>
+          </div>
         ) : null}
         {usableMobileSlides.length > 1 || usableDesktopSlides.length > 1 ? (
-          <Stack
-            direction="row"
-            spacing={0.5}
-            sx={{
-              position: 'absolute',
-              insetInlineEnd: { xs: 8, md: 12 },
-              bottom: { xs: 8, md: 12 },
-              zIndex: 3,
-              bgcolor: 'rgba(0,0,0,.28)',
-              borderRadius: 99,
-              p: 0.25,
-            }}
-          >
-            <Tooltip title="اسلاید قبلی">
-              <IconButton
-                size="small"
-                aria-label="اسلاید قبلی"
-                onClick={() => {
-                  moveSlide(-1, false);
-                  moveSlide(-1, true);
-                }}
-                sx={{ color: 'common.white', width: 30, height: 30 }}
-              >
-                <ArrowForwardRoundedIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={paused ? 'ادامهٔ پخش خودکار' : 'توقف پخش خودکار'}>
-              <IconButton
-                size="small"
-                aria-label={paused ? 'ادامهٔ پخش خودکار' : 'توقف پخش خودکار'}
-                onClick={() => setPaused((current) => !current)}
-                sx={{ color: 'common.white', width: 30, height: 30 }}
-              >
-                {paused ? (
-                  <PlayArrowRoundedIcon fontSize="small" />
-                ) : (
-                  <PauseRoundedIcon fontSize="small" />
-                )}
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="اسلاید بعدی">
-              <IconButton
-                size="small"
-                aria-label="اسلاید بعدی"
-                onClick={() => {
-                  moveSlide(1, false);
-                  moveSlide(1, true);
-                }}
-                sx={{ color: 'common.white', width: 30, height: 30 }}
-              >
-                <ArrowBackRoundedIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </Stack>
+          <div className="absolute end-2 bottom-2 z-30 flex items-center gap-1 rounded-full bg-black/30 p-1 min-[900px]:end-3 min-[900px]:bottom-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              title="اسلاید قبلی"
+              aria-label="اسلاید قبلی"
+              onClick={() => {
+                moveSlide(-1, false);
+                moveSlide(-1, true);
+              }}
+              className="size-[30px] rounded-full text-white hover:bg-white/15 hover:text-white"
+            >
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              title={paused ? 'ادامهٔ پخش خودکار' : 'توقف پخش خودکار'}
+              aria-label={paused ? 'ادامهٔ پخش خودکار' : 'توقف پخش خودکار'}
+              onClick={() => setPaused((current) => !current)}
+              className="size-[30px] rounded-full text-white hover:bg-white/15 hover:text-white"
+            >
+              {paused ? (
+                <Play aria-hidden="true" className="size-4" />
+              ) : (
+                <Pause aria-hidden="true" className="size-4" />
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              title="اسلاید بعدی"
+              aria-label="اسلاید بعدی"
+              onClick={() => {
+                moveSlide(1, false);
+                moveSlide(1, true);
+              }}
+              className="size-[30px] rounded-full text-white hover:bg-white/15 hover:text-white"
+            >
+              <ArrowLeft aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
         ) : null}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
-const dotsSx = {
-  position: 'absolute',
-  insetInline: 0,
-  bottom: 6,
-  justifyContent: 'center',
-  gap: 0.5,
-  zIndex: 2,
-} as const;
-
-const dotSx = (active: boolean) => ({
-  width: active ? 16 : 6,
-  height: 6,
-  p: 0,
-  border: 0,
-  borderRadius: 99,
-  bgcolor: active ? 'secondary.main' : 'rgba(255,255,255,.72)',
-  boxShadow: '0 1px 3px rgba(0,0,0,.22)',
-  cursor: 'pointer',
-  transition: 'width .2s ease',
-});
+const bannerDotClass = (active: boolean) =>
+  `h-1.5 min-w-0 rounded-full border-0 p-0 shadow-[0_1px_3px_rgba(0,0,0,.22)] transition-[width,background-color] duration-200 ${active ? 'w-4 bg-accent hover:bg-accent' : 'w-1.5 bg-white/70 hover:bg-white'}`;
