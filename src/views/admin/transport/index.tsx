@@ -95,7 +95,7 @@ export default function TransportAdminView({ q }: { q?: string }) {
       </Stack>
 
       <Box sx={{ mb: 3 }}>
-        <SearchBox onSearchUrl="/admin/transport" value={q ?? ''} alwaysShowSearch />
+        <SearchBox onSearchUrl="/admin/transport" value={q ?? ''} />
       </Box>
 
       <TransportTable items={items} />

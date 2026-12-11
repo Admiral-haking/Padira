@@ -165,7 +165,6 @@ export default function BlogPostsAdminView({
               >
                 <SearchBox
                   onSearchUrl="/admin/blog/posts"
-                  alwaysShowSearch
                   placeholder="جست‌وجوی عنوان یا محتوا..."
                   value={q ?? ''}
                 />

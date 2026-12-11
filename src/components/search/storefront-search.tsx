@@ -127,17 +127,8 @@ export default function StorefrontSearch({
             <SearchBox
               onSearch={search}
               suggest
-              alwaysShowSearch
-              boxSx={{
-                maxWidth: 'none',
-                '& form > .MuiStack-root': {
-                  height: 44,
-                  minHeight: 44,
-                  py: 0,
-                  '&:focus-within': { bgcolor: 'grey.200', boxShadow: 'none' },
-                },
-                '& .MuiInputBase-root': { p: 0 },
-              }}
+              containerClassName="max-w-none flex-1"
+              className="h-11"
               autoFocus
               placeholder={placeholder || 'جست‌وجوی کالا، برند یا دسته‌بندی...'}
             />

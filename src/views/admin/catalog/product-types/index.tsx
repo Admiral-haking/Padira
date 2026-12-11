@@ -137,7 +137,7 @@ export default function ProductTypesAdminView(): JSX.Element {
       </header>
 
       <div>
-        <SearchBox onSearchUrl="/admin/catalog/product-types" alwaysShowSearch initialQuery={q} />
+        <SearchBox onSearchUrl="/admin/catalog/product-types" initialQuery={q} />
       </div>
 
       <ProductTypesTable

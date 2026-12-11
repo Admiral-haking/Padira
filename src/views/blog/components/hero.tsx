@@ -78,23 +78,11 @@ export default function BlogHero({
         >
           <SearchBox
             onSearchUrl="/blog"
-            alwaysShowSearch
             initialQuery={searchTerm}
             preserveQueryParams
             placeholder="دنبال چه محتوایی می‌گردید؟"
-            boxSx={{
-              maxWidth: { xs: '100%', md: 420 },
-              borderRadius: 1,
-              border: '1px solid var(--mui-palette-divider)',
-              background: 'var(--mui-palette-background-paper)',
-            }}
-            sx={{
-              color: 'text.primary',
-              '& input': { color: 'inherit' },
-              '& input::placeholder': {
-                color: 'var(--mui-palette-text-secondary)',
-              },
-            }}
+            containerClassName="max-w-none md:max-w-[420px]"
+            className="border border-border bg-background text-foreground placeholder:text-muted-foreground hover:bg-background focus-visible:bg-background"
           />
           <Stack direction="row" spacing={0.75} alignItems="center">
             <Chip

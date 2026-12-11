@@ -1,43 +1,61 @@
 'use client';
 
-import { Box, InputBase, InputProps, Stack, SxProps } from '@mui/material';
+import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import type { ChangeEvent, ComponentProps, FocusEvent, FormEvent, KeyboardEvent } from 'react';
+
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import type { SearchSuggestion } from '@/services/search/search-suggestion-types';
 import SuggestionsDropdown from './suggestions-dropdown';
 import { useSearchSuggestions } from './use-search-suggestions';
 
-type Props = InputProps & {
-  boxSx?: SxProps;
+type Props = Omit<
+  ComponentProps<typeof Input>,
+  'value' | 'onChange' | 'onFocus' | 'onKeyDown' | 'className'
+> & {
+  /** Previous admin call sites used this as the initial input value. */
+  value?: string;
+  className?: string;
+  containerClassName?: string;
   onSearchUrl?: string;
-  alwaysShowSearch?: boolean;
   initialQuery?: string;
   preserveQueryParams?: boolean;
-  onSearch?: (str: string) => any;
+  onSearch?: (str: string) => unknown;
   /** Opt-in live autocomplete dropdown (storefront only). */
   suggest?: boolean;
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
 };
 
 export default function SearchBox({
-  boxSx = {},
+  value,
+  className,
+  containerClassName,
   onSearchUrl: url,
-  alwaysShowSearch,
   initialQuery,
   preserveQueryParams,
   onSearch,
   suggest = false,
-  sx: inputSx,
-  ...props
+  onChange,
+  onFocus,
+  onKeyDown: onInputKeyDown,
+  placeholder = 'جست‌وجو...',
+  ...inputProps
 }: Props) {
   const router = useRouter();
-  const [query, setQuery] = useState(initialQuery ?? '');
+  const initialValue = initialQuery ?? value ?? '';
+  const [query, setQuery] = useState(initialValue);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const listId = useId();
   const { suggestions, open, activeIndex, setOpen, setActiveIndex, moveActive } =
     useSearchSuggestions(query, suggest, containerRef);
 
   useEffect(() => {
-    setQuery(initialQuery ?? '');
-  }, [initialQuery]);
+    setQuery(initialQuery ?? value ?? '');
+  }, [initialQuery, value]);
 
   const navigateToQuery = useCallback(
     (rawValue: string) => {
@@ -55,7 +73,6 @@ export default function SearchBox({
         return;
       }
 
-      let targetPath = onSearchUrl;
       let params = new URLSearchParams();
       if (preserveQueryParams) {
         params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
@@ -65,27 +82,16 @@ export default function SearchBox({
       } else {
         params.delete('q');
       }
-      search?.split('&').forEach((x) => {
-        const [k, v] = x.split('=');
-        if (k) params.set(k, v);
+      search?.split('&').forEach((item) => {
+        const [key, entryValue] = item.split('=');
+        if (key) params.set(key, entryValue);
       });
       const queryString = params.toString();
-      if (queryString) {
-        targetPath = `${onSearchUrl}?${queryString}`;
-      }
+      const targetPath = queryString ? `${onSearchUrl}?${queryString}` : onSearchUrl;
       router.push(targetPath, { scroll: true });
     },
-    [onSearch, preserveQueryParams, router, url],
+    [onSearch, preserveQueryParams, router, setOpen, url],
   );
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (open && activeIndex >= 0 && suggestions[activeIndex]) {
-      selectSuggestion(suggestions[activeIndex]);
-      return;
-    }
-    navigateToQuery(query);
-  }
 
   function selectSuggestion(suggestion: SearchSuggestion) {
     setOpen(false);
@@ -98,105 +104,76 @@ export default function SearchBox({
     navigateToQuery(suggestion.text);
   }
 
-  function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (!suggest || !open || suggestions.length === 0) return;
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      moveActive(1);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      moveActive(-1);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (open && activeIndex >= 0 && suggestions[activeIndex]) {
+      selectSuggestion(suggestions[activeIndex]);
+      return;
     }
+    navigateToQuery(query);
   }
 
-  const inputBaseSx = {
-    p: 1,
-    '& input::placeholder': {
-      color: 'var(--mui-palette-text-secondary)',
-      opacity: 1,
-    },
-  };
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (suggest && open && suggestions.length > 0) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        moveActive(1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        moveActive(-1);
+      } else if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    }
+    onInputKeyDown?.(event);
+  }
 
   return (
-    <Box
-      ref={containerRef}
-      sx={{
-        position: 'relative',
-        maxWidth: 400,
-        width: '100%',
-        ...boxSx,
-      }}
-    >
-      <form onSubmit={onSubmit} noValidate autoComplete="off">
-        <Stack
-          direction="row"
-          alignItems="center"
-          gap={2}
-          sx={{
-            p: 0,
-            overflow: 'hidden',
-            transition: 'all .2s ease',
-            px: 2,
-            py: 1,
-            // فیلد جست‌وجو یک «چاه» خاکستری است، نه یک کارت شناور: پرِ خنثی،
-            // گوشهٔ ۸، بدون مرز و بدون سایه. کادر سفیدِ سایه‌دار قبلی روی هدرِ
-            // سفید معلق به نظر می‌رسید و تنها عنصر برجستهٔ نوار بالا بود.
-            borderRadius: 1,
-            bgcolor: 'grey.200',
-            border: 0,
-            boxShadow: 'none',
-            '&:hover': { bgcolor: 'grey.100' },
-            '&:focus-within': {
-              bgcolor: 'background.paper',
-              boxShadow: 'inset 0 0 0 1px var(--mui-palette-secondary-main)',
-            },
-          }}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width={24}
-            height={24}
-            viewBox="0 0 24 24"
-            style={{ flexShrink: 0, color: 'var(--mui-palette-text-secondary)' }}
-          >
-            <path
-              fill="currentColor"
-              d="M20.313 11.157a9.157 9.157 0 1 1-18.313 0a9.157 9.157 0 0 1 18.313 0"
-              opacity={0.5}
-            ></path>
-            <path
-              fill="currentColor"
-              d="m17.1 18.122l3.666 3.666a.723.723 0 0 0 1.023-1.022L18.122 17.1a9 9 0 0 1-1.022 1.022"
-            ></path>
-          </svg>
-
-          <InputBase
-            {...props}
-            placeholder="جست‌وجو..."
-            sx={
-              inputSx
-                ? [inputBaseSx, ...(Array.isArray(inputSx) ? inputSx : [inputSx])]
-                : inputBaseSx
-            }
-            fullWidth
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onFocus={() => suggest && suggestions.length > 0 && setOpen(true)}
-            onKeyDown={onKeyDown}
+    <div ref={containerRef} className={cn('relative w-full max-w-[400px]', containerClassName)}>
+      <form onSubmit={onSubmit} noValidate autoComplete="off" className="w-full">
+        <div className="relative w-full">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
           />
-        </Stack>
+          <Input
+            {...inputProps}
+            className={cn(
+              'h-11 rounded-lg border-0 bg-muted px-4 pe-10 text-right shadow-none transition-colors placeholder:text-muted-foreground hover:bg-muted/70 focus-visible:border-ring focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-ring/40',
+              className,
+            )}
+            placeholder={placeholder}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              onChange?.(event);
+            }}
+            onFocus={(event) => {
+              if (suggest && suggestions.length > 0) setOpen(true);
+              onFocus?.(event);
+            }}
+            onKeyDown={handleKeyDown}
+            role={suggest ? 'combobox' : undefined}
+            aria-haspopup={suggest ? 'listbox' : undefined}
+            aria-autocomplete={suggest ? 'list' : undefined}
+            aria-expanded={suggest ? open : undefined}
+            aria-controls={suggest && open && suggestions.length > 0 ? listId : undefined}
+            aria-activedescendant={
+              suggest && open && activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+            }
+          />
+        </div>
       </form>
 
       {suggest && open && suggestions.length > 0 && (
         <SuggestionsDropdown
+          id={listId}
           suggestions={suggestions}
           activeIndex={activeIndex}
           onHover={setActiveIndex}
           onSelect={selectSuggestion}
         />
       )}
-    </Box>
+    </div>
   );
 }

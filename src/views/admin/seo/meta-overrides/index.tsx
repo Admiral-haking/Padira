@@ -92,7 +92,7 @@ export default function MetaOverridesAdminView({ q }: { q?: string }) {
       </Stack>
 
       <Box sx={{ mb: 3 }}>
-        <SearchBox onSearchUrl="/admin/seo/meta-overrides" value={q ?? ''} alwaysShowSearch />
+        <SearchBox onSearchUrl="/admin/seo/meta-overrides" value={q ?? ''} />
       </Box>
 
       <MetaOverridesTable items={items} />

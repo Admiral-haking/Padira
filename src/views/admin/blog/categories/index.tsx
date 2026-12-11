@@ -93,7 +93,6 @@ export default function BlogCategoriesAdminView({ q }: { q?: string }) {
         <Box>
           <SearchBox
             onSearchUrl="/admin/blog/categories"
-            alwaysShowSearch
             placeholder="جست‌وجوی عنوان، اسلاگ یا مسیر..."
             value={q ?? ''}
           />

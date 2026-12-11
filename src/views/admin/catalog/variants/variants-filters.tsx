@@ -40,7 +40,7 @@ export function renderVariantsFilters(model: Model) {
         justifyContent="space-between"
         sx={{ gap: 1, minWidth: 0 }}
       >
-        <SearchBox onSearch={setQ} alwaysShowSearch initialQuery={q} />
+        <SearchBox onSearch={setQ} initialQuery={q} />
         <RefreshButton onClick={() => handleLoadInventory()} />
       </Stack>
     );

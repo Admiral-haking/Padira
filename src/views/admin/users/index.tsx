@@ -75,7 +75,7 @@ export default function UsersAdminView({ page, q }: { page: number; q?: string }
       </header>
 
       <div>
-        <SearchBox onSearchUrl="/admin/users" alwaysShowSearch value={q ?? ''} />
+        <SearchBox onSearchUrl="/admin/users" value={q ?? ''} />
       </div>
 
       <UsersTable users={users as any} page={safePage} pageSize={data?.limit ?? 50} />

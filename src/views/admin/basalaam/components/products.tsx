@@ -72,7 +72,6 @@ export default function BslProducts({ vendorId }: { vendorId: string }) {
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
         <SearchBox
           onSearchUrl={`/admin/basalaam/${vendorId}?tab=2`}
-          alwaysShowSearch
           initialQuery={q}
           preserveQueryParams
         />

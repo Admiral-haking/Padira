@@ -79,10 +79,9 @@ function StoreIntro() {
       <div className="w-full md:max-w-[620px]">
         <SearchBox
           onSearchUrl="/search"
-          alwaysShowSearch
           suggest
           placeholder={PADIRA_DEMO_COPY.store.searchPlaceholder}
-          boxSx={{ maxWidth: 'none', width: '100%' }}
+          containerClassName="max-w-none"
         />
       </div>
     </section>
