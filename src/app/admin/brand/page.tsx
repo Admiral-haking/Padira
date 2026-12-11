@@ -1,5 +1,3 @@
-import { Container } from '@mui/material';
-
 import BrandAdminView from '@/views/admin/brand';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -10,9 +8,5 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
-  return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
-      <BrandAdminView />
-    </Container>
-  );
+  return <BrandAdminView />;
 }
