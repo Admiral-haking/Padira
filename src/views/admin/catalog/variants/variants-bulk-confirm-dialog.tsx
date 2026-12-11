@@ -1,16 +1,11 @@
 'use client';
 
-import {
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from '@mui/material';
+import { useEffect, useId } from 'react';
+import { LoaderCircle } from 'lucide-react';
 
 import { faNumber } from '@/components/admin/admin-tokens';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
 
 export function VariantsBulkConfirmDialog({
   open,
@@ -27,29 +22,36 @@ export function VariantsBulkConfirmDialog({
   onConfirm: () => void;
   onLoadPresets: () => void | Promise<void>;
 }) {
+  const titleId = useId();
+
+  useEffect(() => {
+    if (open) void onLoadPresets();
+  }, [open, onLoadPresets]);
+
   return (
     <Dialog
       open={open}
-      onClose={() => !busy && onClose()}
-      maxWidth="xs"
-      fullWidth
-      onTransitionEnter={() => void onLoadPresets()}
+      onOpenChange={(next) => {
+        if (!busy && !next) onClose();
+      }}
     >
-      <DialogTitle>غیرفعال‌سازی گروهی</DialogTitle>
-      <DialogContent>
-        <Typography variant="body2">
+      <DialogOverlay />
+      <DialogContent aria-labelledby={titleId} className="max-w-sm space-y-4">
+        <DialogTitle id={titleId}>غیرفعال‌سازی گروهی</DialogTitle>
+        <p className="text-sm leading-6">
           {faNumber(selectedCount)} واریانت غیرفعال می‌شوند و در سایت نمایش داده نخواهند شد. ادامه
           می‌دهید؟
-        </Typography>
+        </p>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            انصراف
+          </Button>
+          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+            {busy ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : null}
+            تأیید غیرفعال‌سازی
+          </Button>
+        </div>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose} disabled={busy}>
-          انصراف
-        </Button>
-        <Button variant="contained" color="error" disabled={busy} onClick={onConfirm}>
-          {busy ? <CircularProgress size={16} color="inherit" /> : 'تأیید غیرفعال‌سازی'}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }
