@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 
-import { Box, Button, Container, Stack, Typography } from '@mui/material';
-import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
+import { Store } from 'lucide-react';
 import Link from 'next/link';
 
 import ProductCard from '@/components/product';
 import SectionCard from '@/components/section-card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { generatePageMetadata } from '@/services/seo/metadataGenerator';
-import { surfaceCardPadding, surfaceCardSx } from '@/theme/surface-tokens';
 import SectionLink from '@/views/home/components/section-link';
 import { loadDiscount } from '@/views/home/components/loaders';
 
@@ -27,18 +27,14 @@ export default async function Page() {
   const products = await loadDiscount().catch(() => []);
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 }, px: { xs: 1.5, sm: 2 } }}>
-      <Stack spacing={{ xs: 1.5, md: 2 }}>
-        <Box sx={{ ...surfaceCardSx, p: surfaceCardPadding }}>
-          <Typography component="h1" sx={{ fontSize: { xs: 19, md: 23 }, fontWeight: 800 }}>
-            پیشنهادهای ویژه قنادی
-          </Typography>
-          <Typography
-            sx={{ fontSize: { xs: 13, md: 13.5 }, color: 'text.secondary', mt: 0.5, maxWidth: 720 }}
-          >
+    <main className="mx-auto w-full max-w-[1440px] px-4 py-4 sm:px-6 sm:py-6">
+      <div className="space-y-4">
+        <header className="rounded-xl border border-border bg-card p-4 sm:p-5">
+          <h1 className="text-xl font-extrabold md:text-2xl">پیشنهادهای ویژه قنادی</h1>
+          <p className="mt-1 max-w-[720px] text-sm leading-7 text-muted-foreground">
             مواد اولیه و ابزارهای قنادی که امروز با قیمت بهتر عرضه می‌شوند، یک‌جا.
-          </Typography>
-        </Box>
+          </p>
+        </header>
 
         {products.length > 0 ? (
           <SectionCard
@@ -49,49 +45,31 @@ export default async function Page() {
             // rather than reimplementing pagination over the same query.
             action={<SectionLink href="/store?sort=discount" label="همهٔ تخفیف‌ها" />}
           >
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: 'repeat(2, minmax(0, 1fr))',
-                  sm: 'repeat(3, minmax(0, 1fr))',
-                  md: 'repeat(4, minmax(0, 1fr))',
-                },
-                gap: { xs: 1.1, sm: 1.35, md: 1.5 },
-                alignItems: 'stretch',
-              }}
-            >
+            <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4">
               {products.map((product, index) => (
-                <Box key={product.id} sx={{ minWidth: 0, '& .MuiCard-root': { height: '100%' } }}>
+                <div key={product.id} className="min-w-0">
                   <ProductCard {...product} priorityImage={index < 2} />
-                </Box>
+                </div>
               ))}
-            </Box>
+            </div>
           </SectionCard>
         ) : (
-          <Stack
-            alignItems="center"
-            gap={1}
-            sx={{ ...surfaceCardSx, py: 6, px: 2, textAlign: 'center' }}
-          >
-            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
-              فعلاً کالای تخفیف‌داری موجود نیست.
-            </Typography>
-            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-              به‌زودی سر بزنید — تخفیف‌ها همین‌جا نمایش داده می‌شوند.
-            </Typography>
-            <Button
-              component={Link}
-              href="/store"
-              variant="contained"
-              startIcon={<StorefrontRoundedIcon />}
-              sx={{ mt: 1, borderRadius: 1.5 }}
-            >
-              مشاهده همه محصولات
-            </Button>
-          </Stack>
+          <Card className="rounded-xl border-border bg-card shadow-none">
+            <CardContent className="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <h2 className="text-base font-bold">فعلاً کالای تخفیف‌داری موجود نیست.</h2>
+              <p className="text-sm text-muted-foreground">
+                به‌زودی سر بزنید — تخفیف‌ها همین‌جا نمایش داده می‌شوند.
+              </p>
+              <Button asChild size="lg" className="mt-2 rounded-xl">
+                <Link href="/store">
+                  <Store aria-hidden="true" className="size-4" />
+                  مشاهده همه محصولات
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         )}
-      </Stack>
-    </Container>
+      </div>
+    </main>
   );
 }
