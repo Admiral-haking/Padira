@@ -1,11 +1,11 @@
 'use client';
 
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
-import { Box, Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { Button as ShadcnButton } from '@/components/ui/button';
+import { Bell } from 'lucide-react';
 
 import CurrencyMark from '@/components/product/currency-mark';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { FORMATTER } from './view-client-helpers';
 
 type MobilePurchaseBarProps = {
@@ -67,87 +67,63 @@ export default function MobilePurchaseBar({
 
   return (
     <>
-      <Box
+      <div
         id="mobile-purchase-bar"
         role="region"
         aria-label="خرید سریع"
-        sx={{
-          display: isPrimaryActionVisible ? 'none' : 'block',
-          position: 'fixed',
-          insetInline: { xs: 0, md: 'auto' },
-          left: { md: '50%' },
-          transform: { md: 'translateX(-50%)' },
-          width: { md: 'min(520px, calc(100vw - 48px))' },
-          bottom: { xs: 'calc(56px + env(safe-area-inset-bottom, 0px))', lg: 24 },
-          zIndex: 1090,
-          minHeight: { xs: 64, md: 'auto' },
-          px: { xs: 1.25, sm: 2 },
-          py: 0.75,
-          bgcolor: 'background.paper',
-          borderTop: '1px solid',
-          border: { md: '1px solid' },
-          borderColor: 'divider',
-          borderRadius: { md: 2 },
-          boxShadow: {
-            xs: '0 -8px 24px rgba(16,16,16,.1)',
-            md: '0 16px 44px rgba(16,16,16,.18)',
-          },
-        }}
+        className={cn(
+          'fixed z-[1090] items-center border-t border-border bg-card px-3 py-2 shadow-[0_-8px_24px_rgba(16,16,16,.1)] sm:px-4',
+          'inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom,0px))] min-h-16',
+          'min-[900px]:bottom-6 min-[900px]:left-1/2 min-[900px]:right-auto min-[900px]:w-[min(520px,calc(100vw-48px))] min-[900px]:-translate-x-1/2 min-[900px]:rounded-2xl min-[900px]:border min-[900px]:shadow-[0_16px_44px_rgba(16,16,16,.18)]',
+          isPrimaryActionVisible ? 'hidden' : 'flex',
+        )}
       >
-        <Stack direction="row" alignItems="center" gap={{ xs: 1, sm: 1.5 }}>
-          <Stack spacing={0.1} sx={{ minWidth: 0, flex: '0 0 auto' }}>
+        <div className="flex w-full items-center gap-2 sm:gap-3">
+          <div className="min-w-0 flex-none">
             {inStock ? (
               <>
-                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2 }}>
-                  {isPerUnit && unitOfMeasure ? `هر ${unitOfMeasure}` : 'قیمت'}
-                </Typography>
-                <Stack direction="row" alignItems="center" gap={0.4}>
-                  <Typography
-                    variant="subtitle1"
-                    fontWeight={800}
-                    sx={{ lineHeight: 1.2, fontSize: { xs: 14, sm: 16 }, whiteSpace: 'nowrap' }}
-                  >
-                    {FORMATTER.format(Math.max(0, Math.floor(price ?? 0)))}
-                  </Typography>
+                <p className="text-xs leading-tight text-muted-foreground">
+                  {isPerUnit && unitOfMeasure ? 'هر ' + unitOfMeasure : 'قیمت'}
+                </p>
+                <p className="mt-1 flex items-center gap-1 whitespace-nowrap text-sm font-extrabold leading-tight sm:text-base">
+                  {FORMATTER.format(Math.max(0, Math.floor(price ?? 0)))}
                   <CurrencyMark size={18} />
-                </Stack>
+                </p>
               </>
             ) : (
-              <Typography variant="body2" fontWeight={700} color="text.secondary">
-                فعلاً ناموجود
-              </Typography>
+              <p className="text-sm font-bold text-muted-foreground">فعلاً ناموجود</p>
             )}
-          </Stack>
+          </div>
 
           {inStock ? (
-            <ShadcnButton
+            <Button
+              type="button"
               size="lg"
-              variant="default"
               onClick={onAddToCart}
               className="min-h-12 min-w-0 flex-1 rounded-lg text-[13px] font-bold shadow-none sm:text-sm"
             >
               افزودن به سبد خرید
-            </ShadcnButton>
+            </Button>
           ) : (
-            <ShadcnButton
+            <Button
+              type="button"
               size="lg"
-              variant="default"
               onClick={onNotify}
               className="min-h-12 min-w-0 flex-1 rounded-lg text-[13px] font-bold sm:text-sm"
             >
-              <NotificationsActiveOutlinedIcon />
+              <Bell aria-hidden="true" className="size-4" />
               خبرم کن
-            </ShadcnButton>
+            </Button>
           )}
-        </Stack>
-      </Box>
-      <Box
+        </div>
+      </div>
+      <div
         id="mobile-purchase-bar-spacer"
-        aria-hidden
-        sx={{
-          display: { xs: isPrimaryActionVisible ? 'none' : 'block', md: 'none' },
-          height: 'var(--mobile-purchase-bar-height, 68px)',
-        }}
+        aria-hidden="true"
+        className={cn(
+          'h-[var(--mobile-purchase-bar-height,68px)] min-[900px]:hidden',
+          isPrimaryActionVisible ? 'hidden' : 'block',
+        )}
       />
     </>
   );

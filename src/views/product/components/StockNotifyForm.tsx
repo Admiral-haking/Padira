@@ -1,9 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import axios from 'axios';
-import { Alert, Box, Button, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import { BellRing, CircleCheck } from 'lucide-react';
+
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { normalizeIranMobile } from '@/utils/iran-mobile';
 
 type StockNotifyFormProps = {
@@ -39,10 +43,9 @@ export default function StockNotifyForm({
   const isValidPhone = normalizeIranMobile(phone) !== null;
   const parsedTargetPrice = Math.max(0, Math.floor(Number(targetPrice) || 0));
   const isValidTargetPrice = kind === 'stock' || parsedTargetPrice > 0;
-  // Show the format hint only once the user has typed something invalid.
   const showFormatHint = touched && !isValidPhone && status !== 'error';
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === 'submitting' || !isValidPhone || !isValidTargetPrice) return;
     setStatus('submitting');
@@ -81,90 +84,127 @@ export default function StockNotifyForm({
 
   if (status === 'success') {
     return (
-      <Alert severity="success" sx={{ borderRadius: 1 }}>
-        {kind === 'price_drop'
-          ? 'ثبت شد. به‌محض رسیدن قیمت به محدوده درخواستی، با پیامک به شما اطلاع می‌دهیم.'
-          : 'ثبت شد. به‌محض موجود شدن این محصول، با پیامک به شما اطلاع می‌دهیم.'}
+      <Alert className="border-success/30 bg-success/[0.06] text-foreground">
+        <CircleCheck aria-hidden="true" className="text-success" />
+        <AlertTitle>درخواست ثبت شد</AlertTitle>
+        <AlertDescription>
+          {kind === 'price_drop'
+            ? 'ثبت شد. به‌محض رسیدن قیمت به محدوده درخواستی، با پیامک به شما اطلاع می‌دهیم.'
+            : 'ثبت شد. به‌محض موجود شدن این محصول، با پیامک به شما اطلاع می‌دهیم.'}
+        </AlertDescription>
       </Alert>
     );
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ width: '100%', maxWidth: 360 }}>
-      <Stack spacing={1.25}>
-        {enablePriceDrop && (
-          <Tabs
-            value={kind}
-            onChange={(_, value) => {
-              setKind(value);
-              setStatus('idle');
-              setMessage('');
-            }}
-            variant="fullWidth"
-            sx={{ minHeight: 40 }}
-          >
-            <Tab value="price_drop" label="اطلاع کاهش قیمت" />
-            <Tab value="stock" label="اطلاع موجودی" />
-          </Tabs>
-        )}
-        <Typography variant="body2" color="text.secondary">
+    <form onSubmit={handleSubmit} className="w-full max-w-[360px]">
+      <div className="flex flex-col gap-3">
+        {enablePriceDrop ? (
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="نوع اطلاع‌رسانی">
+            <Button
+              type="button"
+              variant={kind === 'price_drop' ? 'secondary' : 'outline'}
+              aria-pressed={kind === 'price_drop'}
+              onClick={() => {
+                setKind('price_drop');
+                setStatus('idle');
+                setMessage('');
+              }}
+              className="min-h-11 px-2 text-xs sm:text-sm"
+            >
+              اطلاع کاهش قیمت
+            </Button>
+            <Button
+              type="button"
+              variant={kind === 'stock' ? 'secondary' : 'outline'}
+              aria-pressed={kind === 'stock'}
+              onClick={() => {
+                setKind('stock');
+                setStatus('idle');
+                setMessage('');
+              }}
+              className="min-h-11 px-2 text-xs sm:text-sm"
+            >
+              اطلاع موجودی
+            </Button>
+          </div>
+        ) : null}
+
+        <p className="text-sm leading-7 text-muted-foreground">
           {kind === 'price_drop'
             ? 'شمارهٔ موبایل و قیمت هدف را وارد کنید تا اگر قیمت کمتر شد خبرتان کنیم.'
             : 'شمارهٔ موبایلتان را وارد کنید تا هنگام موجود شدن خبرتان کنیم.'}
-        </Typography>
-        {kind === 'price_drop' && (
-          <TextField
-            value={targetPrice}
-            onChange={(event) => setTargetPrice(event.target.value)}
-            placeholder="مثلاً ۳۹۹۰۰۰"
-            size="small"
-            fullWidth
-            inputMode="numeric"
+        </p>
+
+        {kind === 'price_drop' ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="stock-notify-target-price">قیمت هدف به تومان</Label>
+            <Input
+              id="stock-notify-target-price"
+              value={targetPrice}
+              onChange={(event) => setTargetPrice(event.target.value)}
+              placeholder="مثلاً ۳۹۹۰۰۰"
+              inputMode="numeric"
+              dir="ltr"
+              aria-describedby="stock-notify-target-help"
+            />
+            <p id="stock-notify-target-help" className="text-xs text-muted-foreground">
+              {currentPrice && currentPrice > 0
+                ? 'قیمت فعلی: ' +
+                  new Intl.NumberFormat('fa-IR').format(Math.floor(currentPrice)) +
+                  ' تومان'
+                : 'قیمت هدف را به تومان وارد کنید.'}
+            </p>
+          </div>
+        ) : null}
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="stock-notify-phone">شمارهٔ موبایل</Label>
+          <Input
+            id="stock-notify-phone"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              if (status === 'error') setStatus('idle');
+            }}
+            placeholder="۰۹۱۲۱۲۳۴۵۶۷"
+            inputMode="tel"
+            autoComplete="tel"
             dir="ltr"
-            helperText={
-              currentPrice && currentPrice > 0
-                ? `قیمت فعلی: ${new Intl.NumberFormat('fa-IR').format(Math.floor(currentPrice))} تومان`
-                : 'قیمت هدف را به تومان وارد کنید.'
-            }
+            className="text-center"
+            aria-invalid={status === 'error' || showFormatHint}
+            aria-describedby="stock-notify-phone-help"
           />
-        )}
-        <TextField
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value);
-            if (status === 'error') setStatus('idle');
-          }}
-          placeholder="۰۹۱۲۱۲۳۴۵۶۷"
-          size="small"
-          fullWidth
-          inputMode="tel"
-          autoComplete="tel"
-          dir="ltr"
-          error={status === 'error' || showFormatHint}
-          helperText={
-            status === 'error'
+          <p
+            id="stock-notify-phone-help"
+            aria-live="polite"
+            className={
+              status === 'error' || showFormatHint
+                ? 'text-xs text-destructive'
+                : 'min-h-4 text-xs text-muted-foreground'
+            }
+          >
+            {status === 'error'
               ? message
               : showFormatHint
                 ? 'شمارهٔ موبایل معتبر نیست. نمونه: ۰۹۱۲۱۲۳۴۵۶۷'
-                : ' '
-          }
-          slotProps={{ htmlInput: { style: { textAlign: 'center' } } }}
-        />
+                : ' '}
+          </p>
+        </div>
+
         <Button
           type="submit"
-          variant="contained"
-          color="secondary"
-          startIcon={<NotificationsActiveOutlinedIcon />}
           disabled={status === 'submitting' || !isValidPhone || !isValidTargetPrice}
-          sx={{ borderRadius: 1, fontWeight: 700 }}
+          className="min-h-11 font-bold"
         >
+          <BellRing aria-hidden="true" className="size-4" />
           {status === 'submitting'
             ? 'در حال ثبت…'
             : kind === 'price_drop'
               ? 'اطلاع کاهش قیمت'
               : 'اطلاع موجود شد'}
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </form>
   );
 }
