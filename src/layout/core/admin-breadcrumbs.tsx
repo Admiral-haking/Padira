@@ -1,8 +1,9 @@
 'use client';
 
-import { Breadcrumbs, Link as MuiLink, Typography } from '@mui/material';
+import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+
 import { visibleAdminMenu } from '../components/admin-menu';
 import {
   adminNavigationSectionForPath,
@@ -17,28 +18,31 @@ export default function AdminBreadcrumbs() {
   const section = adminNavigationSectionForPath(pathname);
 
   return (
-    <Breadcrumbs
+    <nav
       aria-label="مسیر فعلی"
-      sx={{
-        px: { xs: 1.5, md: 3 },
-        py: 1.25,
-        fontSize: 13,
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        color: 'text.secondary',
-      }}
+      className="border-b border-border px-3 py-3 text-[13px] text-muted-foreground md:px-6"
     >
-      <MuiLink component={Link} href="/admin" underline="hover" color="inherit">
-        پنل مدیریت
-      </MuiLink>
-      {section !== 'نمای کلی' && section !== 'سایر' ? (
-        <Typography color="text.secondary" fontSize="inherit">
-          {section}
-        </Typography>
-      ) : null}
-      <Typography color="text.primary" fontSize="inherit">
-        {current?.title ?? 'صفحه فعلی'}
-      </Typography>
-    </Breadcrumbs>
+      <ol className="flex flex-wrap items-center gap-1.5">
+        <li>
+          <Link href="/admin" className="rounded-sm hover:text-foreground hover:underline">
+            پنل مدیریت
+          </Link>
+        </li>
+        {section !== 'نمای کلی' && section !== 'سایر' ? (
+          <>
+            <li aria-hidden="true">
+              <ChevronLeft className="size-3.5" />
+            </li>
+            <li>{section}</li>
+          </>
+        ) : null}
+        <li aria-hidden="true">
+          <ChevronLeft className="size-3.5" />
+        </li>
+        <li aria-current="page" className="font-medium text-foreground">
+          {current?.title ?? 'صفحه فعلی'}
+        </li>
+      </ol>
+    </nav>
   );
 }

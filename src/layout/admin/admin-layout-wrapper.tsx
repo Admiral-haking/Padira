@@ -1,11 +1,11 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Box, CircularProgress, Typography } from '@mui/material';
 import { AuthGuard } from '@/auth';
 import { useAuth } from '@/auth/auth-context';
 import { LayoutAdmin } from '@/layout/admin';
 import { userHasAdminAccess } from '@/auth/permissions';
+import { Skeleton } from '@/components/ui/skeleton';
 import AdminTheme from './admin-theme';
 
 interface AdminLayoutWrapperProps {
@@ -14,22 +14,12 @@ interface AdminLayoutWrapperProps {
 
 function UnauthorizedNotice() {
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      justifyContent="center"
-      minHeight="60vh"
-      gap={2}
-      sx={{ px: 3 }}
-    >
-      <Typography variant="h5" fontWeight={600} textAlign="center">
-        دسترسی غیرمجاز
-      </Typography>
-      <Typography variant="body1" color="text.secondary" textAlign="center" maxWidth={420}>
+    <section className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center">
+      <h1 className="text-xl font-bold">دسترسی غیرمجاز</h1>
+      <p className="max-w-[420px] text-sm leading-7 text-muted-foreground">
         برای مشاهده این بخش به سطح دسترسی بالاتری نیاز دارید. در صورت نیاز با مدیر سایت تماس بگیرید.
-      </Typography>
-    </Box>
+      </p>
+    </section>
   );
 }
 
@@ -51,9 +41,18 @@ function GuardedContent({ children }: AdminLayoutWrapperProps) {
 
 function LoadingFallback() {
   return (
-    <Box display="flex" alignItems="center" justifyContent="center" minHeight="60vh">
-      <CircularProgress size={32} />
-    </Box>
+    <div
+      role="status"
+      aria-label="در حال بررسی دسترسی"
+      className="flex min-h-[60vh] items-center justify-center px-6"
+    >
+      <div className="w-full max-w-sm space-y-3">
+        <Skeleton className="mx-auto h-8 w-40" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="mx-auto h-4 w-3/4" />
+      </div>
+      <span className="sr-only">در حال بررسی دسترسی</span>
+    </div>
   );
 }
 

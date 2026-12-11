@@ -1,8 +1,6 @@
 'use client';
 
-import { Stack, Tooltip } from '@mui/material';
-import MenuOpenRounded from '@mui/icons-material/MenuOpenRounded';
-import CloseRounded from '@mui/icons-material/CloseRounded';
+import { PanelLeftClose, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Drawer, DrawerContent, DrawerOverlay, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -41,26 +39,25 @@ export default function AdminDrawer() {
             <DrawerTitle className="text-base font-extrabold">منوی مدیریت</DrawerTitle>
           ) : null}
 
-          <Stack direction="row" spacing={0.5}>
-            <Tooltip title={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}
-                onClick={() => setCollapsed((value) => !value)}
-              >
-                <MenuOpenRounded />
-              </Button>
-            </Tooltip>
+          <div className="flex gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              title={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}
+              aria-label={collapsed ? 'نمایش منوی کامل' : 'حالت فشرده'}
+              onClick={() => setCollapsed((value) => !value)}
+            >
+              <PanelLeftClose aria-hidden="true" />
+            </Button>
             <Button
               variant="ghost"
               size="icon"
               aria-label="بستن منو"
               onClick={() => setOpen(false)}
             >
-              <CloseRounded />
+              <X aria-hidden="true" />
             </Button>
-          </Stack>
+          </div>
         </div>
       </DrawerContent>
     </Drawer>

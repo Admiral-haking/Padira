@@ -1,13 +1,12 @@
 'use client';
 
-import { Box, Stack, Tooltip } from '@mui/material';
-import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
-import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
-import { visibleAdminMenu } from '../components/admin-menu';
+import { Home, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { forwardRef, type ComponentProps } from 'react';
-import { Button as ShadcnButton } from '@/components/ui/button';
+
+import { Button } from '@/components/ui/button';
+import { visibleAdminMenu } from '../components/admin-menu';
 import BarcodeFinder from '../components/barcode';
 import AdminBackButton from '../components/admin-back-button';
 import {
@@ -35,87 +34,68 @@ const AdminNavLink = forwardRef<HTMLAnchorElement, ComponentProps<typeof Link>>(
 
 export default function AdminHeaderMobile() {
   const pathname = usePathname();
-
-  function isActive(href: string) {
-    return isAdminNavigationRouteActive(pathname, href);
-  }
+  const isActive = (href: string) => isAdminNavigationRouteActive(pathname, href);
 
   return (
-    <Stack
-      component="header"
-      direction="row"
-      spacing={0.25}
-      alignItems="center"
-      justifyContent="space-between"
-      sx={{
-        p: 1,
-        zIndex: 1100,
-        position: 'fixed',
-        bottom: 0,
-        right: 0,
-        left: 0,
-        display: { xs: 'flex', md: 'none' },
-        bgcolor: 'background.paper',
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        minHeight: 'calc(56px + env(safe-area-inset-bottom))',
-        pb: 'calc(8px + env(safe-area-inset-bottom))',
-        boxSizing: 'border-box',
-        overflow: 'hidden',
-        '& > [data-slot="button"]': { flex: '1 1 40px', minWidth: 40 },
-      }}
-    >
-      {mobileQuickMenu.slice(0, 2).map((x) => (
-        <ShadcnButton
-          key={x.title}
+    <header className="fixed inset-x-0 bottom-0 z-[1100] flex min-h-[calc(56px+env(safe-area-inset-bottom))] items-center justify-between gap-1 overflow-hidden border-t border-border bg-card p-2 pb-[calc(8px+env(safe-area-inset-bottom))] min-[900px]:hidden">
+      {mobileQuickMenu.slice(0, 2).map((item) => (
+        <Button
+          key={item.title}
           asChild
-          variant={isActive(x.href) ? 'secondary' : 'ghost'}
+          variant={isActive(item.href) ? 'secondary' : 'ghost'}
           size="icon"
-          aria-label={x.title}
+          aria-label={item.title}
+          className="min-w-10 flex-[1_1_40px]"
         >
-          <AdminNavLink href={x.href} aria-current={isActive(x.href) ? 'page' : undefined}>
-            {x.icon}
+          <AdminNavLink href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.icon}
           </AdminNavLink>
-        </ShadcnButton>
+        </Button>
       ))}
 
       <BarcodeFinder globalListener={false} />
 
-      <Box sx={{ minWidth: 56, display: 'flex', justifyContent: 'center' }}>
+      <div className="flex min-w-[56px] justify-center">
         <AdminBackButton compact />
-      </Box>
-      <Tooltip title="رفتن به سایت">
-        <ShadcnButton asChild variant="ghost" size="icon" aria-label="رفتن به سایت">
-          <Link href="/">
-            <HomeRoundedIcon fontSize="small" />
-          </Link>
-        </ShadcnButton>
-      </Tooltip>
-      <ShadcnButton
+      </div>
+      <Button
+        asChild
+        variant="ghost"
+        size="icon"
+        aria-label="رفتن به سایت"
+        title="رفتن به سایت"
+        className="min-w-10 flex-[1_1_40px]"
+      >
+        <Link href="/">
+          <Home aria-hidden="true" className="size-4" />
+        </Link>
+      </Button>
+      <Button
         id="menu-admin-button-xs"
         variant="default"
         size="icon"
-        aria-label="toggle admin menu"
+        aria-label="باز و بسته کردن منوی مدیریت"
         aria-controls="admin-navigation-drawer"
         aria-haspopup="dialog"
         className="absolute left-1/2 top-0 mx-auto size-12 -translate-x-1/2 -translate-y-1/2 shadow-md"
       >
-        <MenuRoundedIcon className="size-7" />
-      </ShadcnButton>
+        <Menu aria-hidden="true" className="size-7" />
+      </Button>
 
-      {mobileQuickMenu.slice(2).map((x) => (
-        <ShadcnButton
-          key={x.title}
+      {mobileQuickMenu.slice(2).map((item) => (
+        <Button
+          key={item.title}
           asChild
-          variant={isActive(x.href) ? 'secondary' : 'ghost'}
+          variant={isActive(item.href) ? 'secondary' : 'ghost'}
           size="icon"
-          aria-label={x.title}
+          aria-label={item.title}
+          className="min-w-10 flex-[1_1_40px]"
         >
-          <AdminNavLink href={x.href} aria-current={isActive(x.href) ? 'page' : undefined}>
-            {x.icon}
+          <AdminNavLink href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.icon}
           </AdminNavLink>
-        </ShadcnButton>
+        </Button>
       ))}
-    </Stack>
+    </header>
   );
 }
