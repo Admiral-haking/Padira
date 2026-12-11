@@ -1,20 +1,18 @@
 'use client';
 
+import { MessageCircle, MessageSquareReply } from 'lucide-react';
 import { useState } from 'react';
 import axios from 'axios';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
-import QuestionAnswerRoundedIcon from '@mui/icons-material/QuestionAnswerRounded';
+
 import {
   Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import type { PublicQuestion } from '@/services/reviews/questionService';
 import { formatReviewDate } from './view-client-helpers';
 
@@ -59,120 +57,91 @@ export default function ProductQuestions({
 
   return (
     <Accordion
-      disableGutters
-      elevation={0}
+      type="single"
+      collapsible
       id="product-questions"
-      sx={{
-        mt: { xs: 1.5, md: 2 },
-        borderRadius: 1,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        '&::before': { display: 'none' },
-      }}
+      className="mt-3 rounded-xl border border-border bg-card md:mt-4"
     >
-      <AccordionSummary
-        expandIcon={<ExpandMoreRoundedIcon />}
-        aria-controls="product-questions-content"
-        id="product-questions-title"
-        sx={{ px: { xs: 1.5, md: 2 }, minHeight: 48 }}
-      >
-        <Stack direction="row" alignItems="center" gap={1}>
-          <ForumOutlinedIcon color="primary" />
-          <Typography component="h2" variant="h6" fontWeight={700}>
-            پرسش و پاسخ
-          </Typography>
-        </Stack>
-      </AccordionSummary>
-      <AccordionDetails sx={{ px: { xs: 1.5, md: 2 }, pt: 0, pb: 1.5 }}>
-        {items.length > 0 ? (
-          <Stack spacing={0.75} sx={{ mb: 1.5 }}>
-            {items.map((item) => (
-              <Box
-                key={item.id}
-                sx={{
-                  p: 1,
-                  borderRadius: 1,
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  bgcolor: 'background.paper',
-                }}
-              >
-                <Stack direction="row" justifyContent="space-between" gap={1} flexWrap="wrap">
-                  <Typography variant="body2" fontWeight={700}>
-                    {item.askerName ? `${item.askerName}: ` : 'پرسش: '}
-                    {item.question}
-                  </Typography>
-                  {item.answeredAt ? (
-                    <Typography variant="caption" color="text.secondary">
-                      {formatReviewDate(item.answeredAt)}
-                    </Typography>
-                  ) : null}
-                </Stack>
-                <Stack direction="row" spacing={1} sx={{ mt: 1 }} alignItems="flex-start">
-                  <QuestionAnswerRoundedIcon fontSize="small" color="success" sx={{ mt: 0.25 }} />
-                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.9 }}>
-                    {item.answer}
-                  </Typography>
-                </Stack>
-              </Box>
-            ))}
-          </Stack>
-        ) : (
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            هنوز پرسشی برای این کالا ثبت نشده است. اولین پرسش را شما بپرسید.
-          </Typography>
-        )}
+      <AccordionItem value="questions" className="border-0">
+        <AccordionTrigger className="min-h-12 px-3 py-3 text-start hover:no-underline md:px-4">
+          <span className="flex items-center gap-2">
+            <MessageCircle aria-hidden="true" className="size-5 text-primary" />
+            <span className="text-base font-bold">پرسش و پاسخ</span>
+          </span>
+        </AccordionTrigger>
+        <AccordionContent className="px-3 pb-3 md:px-4">
+          {items.length > 0 ? (
+            <div className="mb-3 flex flex-col gap-2">
+              {items.map((item) => (
+                <article key={item.id} className="rounded-lg border border-border bg-card p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="text-sm font-bold text-foreground">
+                      {item.askerName ? item.askerName + ': ' : 'پرسش: '}
+                      {item.question}
+                    </p>
+                    {item.answeredAt ? (
+                      <time className="shrink-0 text-xs text-muted-foreground">
+                        {formatReviewDate(item.answeredAt)}
+                      </time>
+                    ) : null}
+                  </div>
+                  <div className="mt-2 flex items-start gap-2">
+                    <MessageSquareReply
+                      aria-hidden="true"
+                      className="mt-1 size-4 shrink-0 text-success"
+                    />
+                    <p className="text-sm leading-[1.9] text-muted-foreground">{item.answer}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="mb-3 text-sm text-muted-foreground">
+              هنوز پرسشی برای این کالا ثبت نشده است. اولین پرسش را شما بپرسید.
+            </p>
+          )}
 
-        {status === 'sent' ? (
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 1,
-              bgcolor: 'rgba(var(--mui-palette-success-mainChannel) / 0.1)',
-              border: '1px solid rgba(var(--mui-palette-success-mainChannel) / 0.16)',
-            }}
-          >
-            <Typography variant="body2" color="success.main">
-              پرسش شما ثبت شد و پس از بررسی و پاسخ کارشناسان نمایش داده می‌شود.
-            </Typography>
-          </Box>
-        ) : (
-          <Stack spacing={0.75}>
-            <Typography variant="subtitle2" fontWeight={700}>
-              پرسش خود را بپرسید
-            </Typography>
-            <TextField
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="نام (اختیاری)"
-              size="small"
-              fullWidth
-            />
-            <TextField
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              placeholder="سوال خود درباره این کالا را بنویسید..."
-              multiline
-              minRows={2}
-              size="small"
-              fullWidth
-              error={status === 'error'}
-              helperText={
-                status === 'error' ? 'ثبت پرسش با خطا مواجه شد. دوباره تلاش کنید.' : undefined
-              }
-            />
-            <Button
-              variant="contained"
-              onClick={submit}
-              disabled={question.trim().length < 5 || status === 'sending'}
-              sx={{ alignSelf: 'flex-start', borderRadius: 1, px: 2, fontWeight: 700 }}
+          {status === 'sent' ? (
+            <div
+              role="status"
+              className="rounded-lg border border-success/20 bg-success/10 p-4 text-sm text-success"
             >
-              {status === 'sending' ? 'در حال ارسال...' : 'ثبت پرسش'}
-            </Button>
-          </Stack>
-        )}
-      </AccordionDetails>
+              پرسش شما ثبت شد و پس از بررسی و پاسخ کارشناسان نمایش داده می‌شود.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-sm font-bold">پرسش خود را بپرسید</h3>
+              <Input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="نام (اختیاری)"
+                aria-label="نام (اختیاری)"
+              />
+              <Textarea
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                placeholder="سوال خود درباره این کالا را بنویسید..."
+                aria-label="سوال خود درباره این کالا را بنویسید"
+                aria-invalid={status === 'error'}
+                className="min-h-24"
+              />
+              {status === 'error' ? (
+                <p role="alert" className="text-sm text-destructive">
+                  ثبت پرسش با خطا مواجه شد. دوباره تلاش کنید.
+                </p>
+              ) : null}
+              <Button
+                type="button"
+                onClick={submit}
+                disabled={question.trim().length < 5 || status === 'sending'}
+                className="min-h-11 self-start px-5 font-bold"
+              >
+                {status === 'sending' ? 'در حال ارسال...' : 'ثبت پرسش'}
+              </Button>
+            </div>
+          )}
+        </AccordionContent>
+      </AccordionItem>
     </Accordion>
   );
 }

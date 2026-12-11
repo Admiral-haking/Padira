@@ -1,10 +1,11 @@
 'use client';
 
+import { ThumbsUp } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import ThumbUpAltOutlinedIcon from '@mui/icons-material/ThumbUpAltOutlined';
-import ThumbUpAltRoundedIcon from '@mui/icons-material/ThumbUpAltRounded';
-import { Button, Typography } from '@mui/material';
+
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type ReviewHelpfulButtonProps = {
   reviewId: string;
@@ -49,7 +50,7 @@ export default function ReviewHelpfulButton({ reviewId, initialCount }: ReviewHe
     setCount((current) => current + 1);
     try {
       const res = await axios.post<{ data?: { helpfulCount?: number } }>(
-        `/api/reviews/${reviewId}/helpful`,
+        '/api/reviews/' + reviewId + '/helpful',
       );
       if (typeof res.data?.data?.helpfulCount === 'number') {
         setCount(res.data.data.helpfulCount);
@@ -67,18 +68,19 @@ export default function ReviewHelpfulButton({ reviewId, initialCount }: ReviewHe
 
   return (
     <Button
-      size="small"
-      variant="text"
-      color={voted ? 'primary' : 'inherit'}
+      type="button"
+      size="sm"
+      variant="ghost"
+      aria-pressed={voted}
       disabled={pending}
       onClick={handleVote}
-      startIcon={voted ? <ThumbUpAltRoundedIcon /> : <ThumbUpAltOutlinedIcon />}
-      sx={{ mt: 1, px: 0.5 }}
+      className={cn('mt-2 min-h-11 px-2 text-xs', voted ? 'text-primary' : 'text-muted-foreground')}
     >
-      <Typography variant="caption" fontWeight={600}>
+      <ThumbsUp aria-hidden="true" className="size-4" fill={voted ? 'currentColor' : 'none'} />
+      <span>
         {voted ? 'مفید بود' : 'این نظر مفید بود؟'}
-        {count > 0 ? ` (${count.toLocaleString('fa-IR')})` : ''}
-      </Typography>
+        {count > 0 ? ' (' + count.toLocaleString('fa-IR') + ')' : ''}
+      </span>
     </Button>
   );
 }
