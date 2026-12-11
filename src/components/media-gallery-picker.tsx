@@ -1,27 +1,6 @@
 'use client';
 import { useMediaGalleryPickerController } from './media-gallery-picker.media-gallery-picker-controller';
-import { renderMediaGalleryPicker } from './media-gallery-picker.media-gallery-picker-view';
-
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  InputAdornment,
-  Pagination,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import { MediaGalleryPickerView } from './media-gallery-picker.media-gallery-picker-view';
 
 export type MediaItem = {
   id: string;
@@ -29,15 +8,6 @@ export type MediaItem = {
   thumbId?: string;
   originalId?: string;
   createdAt?: string;
-};
-
-export const faDate = (iso?: string) => {
-  if (!iso) return '';
-  try {
-    return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short' }).format(new Date(iso));
-  } catch {
-    return '';
-  }
 };
 
 /**
@@ -60,5 +30,5 @@ export default function MediaGalleryPicker({
   maxFiles?: number;
 }) {
   const model = useMediaGalleryPickerController({ open, onClose, multiple, onSelect, maxFiles });
-  return renderMediaGalleryPicker(model);
+  return <MediaGalleryPickerView model={model} />;
 }

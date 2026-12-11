@@ -2,19 +2,9 @@
 import { useRHFUploadImageController } from './rhf-upload-image.rhfupload-image-controller';
 import { renderRHFUploadImage } from './rhf-upload-image.rhfupload-image-view';
 
-import { useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import FormHelperText from '@mui/material/FormHelperText';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import { Controller, useFormContext } from 'react-hook-form';
 import type { MediaScope } from '@/types';
-import { uploadMedia, type MediaUploadResult } from '@/media/client/uploadMedia';
-import AiImageDialog from '../ai-image';
-import MediaGalleryPicker from '../media-gallery-picker';
+import type { MediaUploadResult } from '@/media/client/uploadMedia';
 
 export interface RHFUploadImageProps {
   name: string;
