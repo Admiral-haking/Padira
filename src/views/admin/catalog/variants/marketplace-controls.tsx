@@ -3,25 +3,18 @@ import { useServiceRowController } from './marketplace-controls.service-row-cont
 import { renderServiceRow } from './marketplace-controls.service-row-view';
 
 import { useState } from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  MenuItem,
-  FormControlLabel,
-  LinearProgress,
-  Paper,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
 import Image from 'next/image';
 import { toast } from 'sonner';
-import { PATCH } from '@/services/http/client';
-import JalaliDateField from '@/components/jalali-date-field';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { toEnglishDigits } from '@/lib/jalali';
 import { toMarketplaceStockQuantity } from '@/lib/inventory-state';
 import { getServiceStockState } from '@/lib/inventory-comparison-state';
@@ -72,11 +65,15 @@ const CONNECTION_STATUS_LABELS: Record<MarketplaceConnectionStatus, string> = {
   unknown: 'وضعیت نامشخص',
 };
 
-function connectionChipColor(status: MarketplaceConnectionStatus) {
-  if (status === 'connected') return 'success' as const;
-  if (status === 'stale' || status === 'partial') return 'warning' as const;
-  if (status === 'needs_review') return 'error' as const;
-  return 'default' as const;
+function connectionBadgeClasses(status: MarketplaceConnectionStatus) {
+  if (status === 'connected') return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-800';
+  if (status === 'stale' || status === 'partial') {
+    return 'border-amber-500/35 bg-amber-500/10 text-amber-800';
+  }
+  if (status === 'needs_review') {
+    return 'border-destructive/30 bg-destructive/5 text-destructive';
+  }
+  return 'border-border text-muted-foreground';
 }
 
 function formatSnapshotTime(value?: string) {
@@ -211,115 +208,93 @@ function MarketplaceBadgeRow({
     : reservationExplained
       ? `رزرو ${fa(reserved)} — دو مقدار قابل قبول: ${fa(siteStock)} (کسر شده) یا ${fa(listedStock)} (هنوز لحاظ شده)`
       : 'برابر با سایت';
+  const accentTone =
+    row.color === 'error'
+      ? 'border-destructive/30 bg-destructive/5 text-destructive'
+      : row.color === 'warning'
+        ? 'border-amber-500/30 bg-amber-500/5 text-amber-800'
+        : 'border-emerald-500/30 bg-emerald-500/5 text-emerald-800';
+  const driftTone = 'border-amber-500/40 bg-amber-500/10 text-amber-800';
+  const stockTone = stockDrift
+    ? driftTone
+    : reservationExplained
+      ? 'border-sky-500/35 bg-sky-500/10 text-sky-800'
+      : effectiveQuantity > 0
+        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800'
+        : 'border-border text-muted-foreground';
 
   return (
-    <Stack
+    <div
       key={row.key}
       role="listitem"
       aria-label={`${row.label} شعبه ${row.vendorId}: قیمت ${fa(row.price)} تومان، موجودی ${fa(effectiveQuantity)}${inactive ? '، غیرفعال' : priceDrift || stockDrift ? '، مغایرت با سایت' : ''}`}
-      direction="row"
-      alignItems="center"
-      gap={0.5}
-      sx={{
-        px: 0.75,
-        py: 0.4,
-        borderRadius: 1,
-        border: 1,
-        borderColor: priceDrift || stockDrift ? 'warning.main' : `${row.color}.light`,
-        bgcolor: 'background.paper',
-        flexWrap: 'wrap',
-        minWidth: 0,
-        width: '100%',
-      }}
+      className={cn(
+        'flex w-full min-w-0 flex-wrap items-center gap-2 rounded-md border bg-card px-2 py-1.5',
+        priceDrift || stockDrift ? driftTone : accentTone,
+      )}
     >
-      <Box
-        component={Image}
-        src={row.icon}
-        width={18}
-        height={18}
-        alt={row.label}
-        style={{ borderRadius: 4, flexShrink: 0 }}
-      />
-      <Tooltip title={`${row.label} — شعبه ${row.vendorId}`}>
-        <Typography
-          variant="caption"
-          fontWeight={700}
-          sx={{ minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'normal' }}
-        >
-          {row.vendorId}
-        </Typography>
-      </Tooltip>
-      <Box sx={{ flexBasis: '100%', height: 0 }} aria-hidden />
-      <Tooltip title={priceDrift ? `قیمت سایت: ${fa(sitePrice)} ت — مغایرت` : 'قیمت اصلی'}>
-        <Chip
-          size="small"
-          variant="outlined"
-          color={priceDrift ? 'warning' : 'primary'}
-          sx={{ height: 'auto', minHeight: 20, '& .MuiChip-label': { whiteSpace: 'normal' } }}
-          label={`${fa(row.price)} ت`}
-        />
-      </Tooltip>
+      <Image src={row.icon} width={18} height={18} alt={row.label} className="shrink-0 rounded" />
+      <span
+        title={`${row.label} — شعبه ${row.vendorId}`}
+        className="min-w-0 break-all text-xs font-bold"
+      >
+        {row.vendorId}
+      </span>
+      <span className="basis-full" aria-hidden="true" />
+      <Badge
+        variant="outline"
+        title={priceDrift ? `قیمت سایت: ${fa(sitePrice)} ت — مغایرت` : 'قیمت اصلی'}
+        className={cn(
+          'max-w-full whitespace-normal',
+          priceDrift ? driftTone : 'border-primary/30 text-foreground',
+        )}
+      >
+        {fa(row.price)} ت
+      </Badge>
       {row.specialPrice && row.specialPrice > 0 && row.specialPrice < Number(row.price) ? (
-        <Tooltip title="قیمت با تخفیف فعلی این پلتفرم">
-          <Chip
-            size="small"
-            color="secondary"
-            sx={{ height: 'auto', minHeight: 20, '& .MuiChip-label': { whiteSpace: 'normal' } }}
-            label={`با تخفیف ${fa(row.specialPrice)} ت`}
-          />
-        </Tooltip>
-      ) : null}
-      {referencePrice !== undefined && discountPercent > 0 && (
-        <Tooltip title="قیمت مرجع پیش از تخفیف این پنل">
-          <Chip
-            size="small"
-            variant="outlined"
-            color="info"
-            sx={{ height: 'auto', minHeight: 20, '& .MuiChip-label': { whiteSpace: 'normal' } }}
-            label={`مرجع ${fa(referencePrice)} ت`}
-          />
-        </Tooltip>
-      )}
-      {discountPercent > 0 && (
-        <Tooltip title="درصد تخفیف فعلی دیجی‌کالا نسبت به قیمت مرجع">
-          <Chip
-            size="small"
-            color="secondary"
-            sx={{ height: 'auto', minHeight: 20, '& .MuiChip-label': { whiteSpace: 'normal' } }}
-            label={`${fa(discountPercent)}٪ تخفیف`}
-          />
-        </Tooltip>
-      )}
-      <Tooltip title={stockTitle}>
-        <Chip
-          size="small"
-          color={
-            stockDrift
-              ? 'warning'
-              : reservationExplained
-                ? 'info'
-                : effectiveQuantity > 0
-                  ? 'success'
-                  : 'default'
-          }
-          sx={{ height: 'auto', minHeight: 20, '& .MuiChip-label': { whiteSpace: 'normal' } }}
-          label={reservedLabel}
-        />
-      </Tooltip>
-      {row.digikalaReservation || row.sellerReservation ? (
-        <Tooltip
-          title={`رزرو دیجی‌کالا: ${fa(row.digikalaReservation || 0)} — رزرو فروشنده: ${fa(row.sellerReservation || 0)} (فقط نمایش)`}
+        <Badge
+          title="قیمت با تخفیف فعلی این پلتفرم"
+          variant="secondary"
+          className="max-w-full whitespace-normal"
         >
-          <Chip
-            size="small"
-            variant="outlined"
-            color="info"
-            sx={{ height: 'auto', minHeight: 20, '& .MuiChip-label': { whiteSpace: 'normal' } }}
-            label={`رزرو ${fa(reserved)} | باقی‌مانده قابل‌فروش ${fa(remainingAfterReservation)}`}
-          />
-        </Tooltip>
+          با تخفیف {fa(row.specialPrice)} ت
+        </Badge>
       ) : null}
-    </Stack>
+      {referencePrice !== undefined && discountPercent > 0 ? (
+        <Badge
+          variant="outline"
+          title="قیمت مرجع پیش از تخفیف این پنل"
+          className="max-w-full whitespace-normal border-sky-500/35 bg-sky-500/5 text-sky-800"
+        >
+          مرجع {fa(referencePrice)} ت
+        </Badge>
+      ) : null}
+      {discountPercent > 0 ? (
+        <Badge
+          variant="secondary"
+          title="درصد تخفیف فعلی دیجی‌کالا نسبت به قیمت مرجع"
+          className="max-w-full whitespace-normal"
+        >
+          {fa(discountPercent)}٪ تخفیف
+        </Badge>
+      ) : null}
+      <Badge
+        variant="outline"
+        title={stockTitle}
+        className={cn('max-w-full whitespace-normal', stockTone)}
+      >
+        {reservedLabel}
+      </Badge>
+      {row.digikalaReservation || row.sellerReservation ? (
+        <Badge
+          variant="outline"
+          title={`رزرو دیجی‌کالا: ${fa(row.digikalaReservation || 0)} — رزرو فروشنده: ${fa(row.sellerReservation || 0)} (فقط نمایش)`}
+          className="max-w-full whitespace-normal border-sky-500/35 bg-sky-500/5 text-sky-800"
+        >
+          رزرو {fa(reserved)} | باقی‌مانده قابل‌فروش {fa(remainingAfterReservation)}
+        </Badge>
+      ) : null}
+    </div>
   );
 }
 
@@ -335,33 +310,30 @@ export function MarketplaceBadges({ variant }: { variant: VariantResponse }) {
 
   if (!rows.length) {
     return (
-      <Stack direction="row" gap={0.5} flexWrap="wrap">
-        <Chip
-          size="small"
-          variant="outlined"
-          label="بدون اتصال ثبت‌شده در دیتابیس"
-          color="default"
+      <div className="flex flex-wrap gap-2">
+        <Badge
+          variant="outline"
           aria-label="به هیچ مارکت‌پلیسی در دیتابیس متصل نیست"
-        />
+          className="whitespace-normal"
+        >
+          بدون اتصال ثبت‌شده در دیتابیس
+        </Badge>
         {connectionStates
           ? PANELS.map((panel) => {
               const state = connectionStates[panel.service];
               return (
-                <Tooltip
+                <Badge
                   key={panel.service}
+                  variant="outline"
                   title={`${CONNECTION_STATUS_LABELS[state.status]} — ${formatSnapshotTime(state.lastSyncedAt)}`}
+                  className={cn('whitespace-normal', connectionBadgeClasses(state.status))}
                 >
-                  <Chip
-                    size="small"
-                    color={connectionChipColor(state.status)}
-                    variant="outlined"
-                    label={`${panel.label}: ${CONNECTION_STATUS_LABELS[state.status]}`}
-                  />
-                </Tooltip>
+                  {panel.label}: {CONNECTION_STATUS_LABELS[state.status]}
+                </Badge>
               );
             })
           : null}
-      </Stack>
+      </div>
     );
   }
 
@@ -370,36 +342,32 @@ export function MarketplaceBadges({ variant }: { variant: VariantResponse }) {
   const siteStock = toMarketplaceStockQuantity(variant.inventory?.quantity);
 
   return (
-    <Stack
-      gap={0.5}
-      sx={{ minWidth: 0, width: '100%' }}
+    <div
       role="list"
       aria-label="وضعیت مارکت‌پلیس‌ها"
+      className="flex w-full min-w-0 flex-col gap-2"
     >
       {connectionStates ? (
-        <Stack direction="row" gap={0.5} flexWrap="wrap" aria-label="وضعیت snapshot دیتابیس">
+        <div className="flex flex-wrap gap-2" aria-label="وضعیت snapshot دیتابیس" role="group">
           {PANELS.map((panel) => {
             const state = connectionStates[panel.service];
             return (
-              <Tooltip
+              <Badge
                 key={panel.service}
+                variant="outline"
                 title={`${CONNECTION_STATUS_LABELS[state.status]} — ${formatSnapshotTime(state.lastSyncedAt)}`}
+                className={cn('whitespace-normal', connectionBadgeClasses(state.status))}
               >
-                <Chip
-                  size="small"
-                  color={connectionChipColor(state.status)}
-                  variant="outlined"
-                  label={`${panel.label}: ${CONNECTION_STATUS_LABELS[state.status]}`}
-                />
-              </Tooltip>
+                {panel.label}: {CONNECTION_STATUS_LABELS[state.status]}
+              </Badge>
             );
           })}
-        </Stack>
+        </div>
       ) : null}
       {rows.map((row) => (
         <MarketplaceBadgeRow key={row.key} row={row} sitePrice={sitePrice} siteStock={siteStock} />
       ))}
-    </Stack>
+    </div>
   );
 }
 
@@ -571,71 +539,65 @@ export default function MarketplaceControls({
   const hasAny = groups.some((g) => g.items.length > 0);
   if (!hasAny) {
     return (
-      <Typography variant="caption" color="text.secondary">
+      <p className="text-xs leading-5 text-muted-foreground">
         این واریانت به هیچ مارکت‌پلیسی متصل نیست.
-      </Typography>
+      </p>
     );
   }
 
   return (
-    <Stack sx={{ gap: 1, minWidth: 0 }}>
-      <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+    <div className="flex min-w-0 flex-col gap-3">
+      <p className="break-words text-xs leading-5 text-muted-foreground">
         کنترل جداگانهٔ قیمت / موجودی / وضعیت برای هر مارکت‌پلیس (مستقل از قیمت سایت)
-      </Typography>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', xl: 'repeat(2, minmax(0, 1fr))' },
-          gap: 1,
-          minWidth: 0,
-          alignItems: 'start',
-        }}
-      >
+      </p>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-2">
         {groups.map((g) => {
           const vendors = Array.from(new Set(g.items.map((it) => it.vendorId)));
           const selectedVendor = selectedVendors[g.service] ?? vendors[0];
           const visibleItems = g.items.filter((it) => it.vendorId === selectedVendor);
           return (
-            <Box key={g.service} sx={{ minWidth: 0, display: 'grid', gap: 0.75 }}>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                alignItems={{ xs: 'stretch', sm: 'center' }}
-                justifyContent="space-between"
-                gap={0.75}
-                sx={{ px: 0.25 }}
-              >
-                <Stack direction="row" alignItems="center" gap={0.5} sx={{ minWidth: 0 }}>
-                  <Box
-                    component={Image}
-                    src={g.icon}
-                    width={22}
-                    height={22}
-                    alt=""
-                    style={{ borderRadius: 5 }}
-                  />
-                  <Typography variant="subtitle2" fontWeight={800}>
-                    {g.label}
-                  </Typography>
-                  <Chip size="small" variant="outlined" label={`${fa(vendors.length)} غرفه`} />
-                </Stack>
-                <TextField
-                  select
-                  size="small"
-                  label="غرفه"
-                  value={selectedVendor ?? ''}
-                  onChange={(event) =>
-                    setSelectedVendors((prev) => ({ ...prev, [g.service]: event.target.value }))
-                  }
-                  sx={{ minWidth: { xs: '100%', sm: 190 }, maxWidth: { sm: 250 } }}
-                  SelectProps={{ displayEmpty: true }}
-                >
-                  {vendors.map((vendor) => (
-                    <MenuItem key={vendor} value={vendor}>
-                      {vendor}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Stack>
+            <section key={g.service} className="grid min-w-0 gap-3 rounded-lg border p-3">
+              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Image src={g.icon} width={22} height={22} alt="" className="shrink-0 rounded" />
+                  <h3 className="min-w-0 text-sm font-extrabold">{g.label}</h3>
+                  <Badge variant="outline" className="shrink-0">
+                    {fa(vendors.length)} غرفه
+                  </Badge>
+                </div>
+                <div className="flex w-full flex-col gap-1 sm:w-[190px] sm:max-w-[250px]">
+                  <Label
+                    htmlFor={`marketplace-vendor-${g.service}`}
+                    className="text-xs text-muted-foreground"
+                  >
+                    غرفه
+                  </Label>
+                  <Select
+                    value={selectedVendor ?? ''}
+                    onValueChange={(value) =>
+                      setSelectedVendors((prev) => ({ ...prev, [g.service]: value }))
+                    }
+                    className="w-full"
+                  >
+                    <SelectTrigger
+                      id={`marketplace-vendor-${g.service}`}
+                      aria-label="غرفه"
+                      className="h-9"
+                    >
+                      <SelectValue placeholder="انتخاب غرفه">
+                        {selectedVendor || 'انتخاب غرفه'}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {vendors.map((vendor) => (
+                        <SelectItem key={vendor} value={vendor}>
+                          {vendor}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               {visibleItems.map((it) => {
                 const usedBarcode = it.barcode || variant.barcode;
                 const stableKey = `${g.service}-${it.vendorId}-${it.stableId}`;
@@ -661,16 +623,16 @@ export default function MarketplaceControls({
                   />
                 );
               })}
-            </Box>
+            </section>
           );
         })}
-      </Box>
+      </div>
       {(variant.dgk?.length ?? 0) > 0 && (
-        <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+        <p className="break-words text-xs leading-5 text-muted-foreground">
           تخفیف دیجی‌کالا با Smart Discount ثبت می‌شود؛ اگر شناسه تنوع دیجی‌کالا در اتصال موجود
           نباشد، سیستم به کاهش قیمت فروش برمی‌گردد.
-        </Typography>
+        </p>
       )}
-    </Stack>
+    </div>
   );
 }
