@@ -1,18 +1,12 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import FormHelperText from '@mui/material/FormHelperText';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import { ImagePlus, LoaderCircle, Sparkles, Trash2, Upload } from 'lucide-react';
 import { Controller, useFormContext } from 'react-hook-form';
-import type { MediaScope } from '@/types';
-import { uploadMedia, type MediaUploadResult } from '@/media/client/uploadMedia';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { uploadMedia } from '@/media/client/uploadMedia';
 import AiImageDialog from '../ai-image';
 import MediaGalleryPicker from '../media-gallery-picker';
-import { RHFUploadImageProps, PreviewMap } from './rhf-upload-image';
 
 import type { useRHFUploadImageController } from './rhf-upload-image.rhfupload-image-controller';
 
@@ -209,112 +203,103 @@ export function renderRHFUploadImage(model: Model) {
         };
 
         return (
-          <Stack gap={1.5}>
-            {label && (
-              <Typography variant="subtitle2" color={error ? 'error' : undefined}>
-                {label}
-              </Typography>
-            )}
+          <div className="space-y-3">
+            {label ? (
+              <p className={cn('text-sm font-semibold', error && 'text-destructive')}>{label}</p>
+            ) : null}
 
-            <Stack direction="row" alignItems="center" gap={1}>
+            <div className="flex flex-wrap items-center gap-2">
               <Button
-                size="small"
-                variant="outlined"
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-10"
                 disabled={disabled || uploading || reachedLimit}
                 onClick={() => inputRef.current?.click()}
               >
-                {multiple ? 'اضافه کردن تصویر' : 'اپلود تصویر'}
+                <Upload aria-hidden="true" /> {multiple ? 'افزودن تصویر' : 'بارگذاری تصویر'}
               </Button>
               <Button
-                size="small"
-                variant="outlined"
-                color="secondary"
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-10"
                 disabled={disabled || uploading || reachedLimit}
                 onClick={() => setGalleryOpen(true)}
               >
-                انتخاب از گالری
+                <ImagePlus aria-hidden="true" /> انتخاب از گالری
               </Button>
               <Button
-                size="small"
-                variant="contained"
+                type="button"
+                size="sm"
+                className="min-h-10"
                 disabled={disabled || uploading || reachedLimit}
                 onClick={() => setLlm(true)}
               >
-                ساخت تصویر با هوش مصنوعی
+                <Sparkles aria-hidden="true" /> ساخت تصویر با هوش مصنوعی
               </Button>
-              {uploading && <CircularProgress size={24} sx={{ ml: 2, verticalAlign: 'middle' }} />}
-            </Stack>
+              {uploading ? (
+                <LoaderCircle
+                  className="size-5 animate-spin text-muted-foreground"
+                  aria-label="در حال بارگذاری"
+                />
+              ) : null}
+            </div>
 
-            <Stack direction="row" gap={1} flexWrap="wrap">
-              {currentIds.map((id) => {
-                const previewUrl = previews.get(id);
-                return (
-                  <Stack key={id} alignItems="center" gap={0.5} sx={{ width: 140 }}>
-                    <Box
-                      sx={{
-                        width: '100%',
-                        // Product uploads remain square. Banner fields pass
-                        // their placement ratio so wide artwork is inspectable.
-                        aspectRatio: previewAspectRatio ? String(previewAspectRatio) : '1 / 1',
-                        borderRadius: 1,
-                        border: 1,
-                        borderColor: 'divider',
-                        overflow: 'hidden',
-                        bgcolor: 'background.default',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        p: 0.5,
-                      }}
-                    >
-                      {previewUrl ? (
-                        <Box
-                          component="img"
-                          src={previewUrl}
-                          alt="Uploaded preview"
-                          sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            {currentIds.length ? (
+              <div className="flex flex-wrap gap-3">
+                {currentIds.map((id) => {
+                  const previewUrl = previews.get(id);
+                  const details = imageDetails.get(id);
+                  return (
+                    <div key={id} className="w-36 space-y-1.5">
+                      <div
+                        className="flex w-full items-center justify-center overflow-hidden rounded-lg border bg-muted/30 p-1"
+                        style={{
+                          aspectRatio: previewAspectRatio ? String(previewAspectRatio) : '1 / 1',
+                        }}
+                      >
+                        <img
+                          src={previewUrl ?? `/api/media/${id}?type=original&w=240`}
+                          alt="پیش‌نمایش تصویر بارگذاری‌شده"
+                          className="size-full object-contain"
                         />
-                      ) : (
-                        <Box
-                          component="img"
-                          // This branch is what an *already saved* value renders
-                          // through — e.g. reopening a slide to edit it. A bare
-                          // `/api/media/<id>` resolves to `thumbId`, a 320x320
-                          // `fit: 'cover'` crop, so a wide banner previewed here
-                          // as a square with its sides cut off. Ask for the
-                          // original at preview width instead.
-                          src={`/api/media/${id}?type=original&w=240`}
-                          alt="Uploaded preview"
-                          sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                        />
-                      )}
-                    </Box>
-                    {imageDetails.get(id) ? (
-                      <Typography variant="caption" color="text.secondary" dir="ltr">
-                        {imageDetails.get(id)!.width}×{imageDetails.get(id)!.height} ·{' '}
-                        {imageDetails.get(id)!.ratio.toFixed(2)}:1 ·{' '}
-                        {imageDetails.get(id)!.bytes
-                          ? `${(imageDetails.get(id)!.bytes! / (1024 * 1024)).toFixed(2)} MB`
-                          : ''}
-                      </Typography>
-                    ) : null}
-                    <Button
-                      size="small"
-                      variant="text"
-                      color="secondary"
-                      onClick={() => removeId(id)}
-                      disabled={disabled || uploading}
-                    >
-                      حذف
-                    </Button>
-                  </Stack>
-                );
-              })}
-            </Stack>
+                      </div>
+                      {details ? (
+                        <p className="text-center text-[11px] text-muted-foreground" dir="ltr">
+                          {details.width}×{details.height} · {details.ratio.toFixed(2)}:1
+                          {details.bytes
+                            ? ` · ${(details.bytes / (1024 * 1024)).toFixed(2)} MB`
+                            : ''}
+                        </p>
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-9 w-full text-destructive"
+                        onClick={() => removeId(id)}
+                        disabled={disabled || uploading}
+                      >
+                        <Trash2 aria-hidden="true" /> حذف تصویر
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
 
-            {(effectiveHelper || error) && (
-              <FormHelperText error={!!(error || uploadError)}>{effectiveHelper}</FormHelperText>
-            )}
+            {effectiveHelper || error ? (
+              <p
+                className={cn(
+                  'text-xs leading-relaxed',
+                  error || uploadError ? 'text-destructive' : 'text-muted-foreground',
+                )}
+                role={error || uploadError ? 'alert' : undefined}
+              >
+                {effectiveHelper}
+              </p>
+            ) : null}
 
             <input
               ref={inputRef}
@@ -336,7 +321,7 @@ export function renderRHFUploadImage(model: Model) {
               maxFiles={maxFiles}
               onSelect={handleGallerySelect}
             />
-          </Stack>
+          </div>
         );
       }}
     />

@@ -1,9 +1,12 @@
 'use client';
 
-import { Button, Grid, IconButton, Paper, Stack, Typography } from '@mui/material';
+import { Plus, Trash2 } from 'lucide-react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
-import { RHFTextField } from '@/components/hook-form';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import type { SiteInfoFormValues } from '../site-info-form';
+import { SiteInfoTextField } from './site-info-control';
 
 interface AddressesFieldProps {
   disabled?: boolean;
@@ -14,73 +17,65 @@ export default function AddressesField({ disabled }: AddressesFieldProps) {
   const { fields, append, remove } = useFieldArray({ control, name: 'addresses' });
 
   return (
-    <Stack spacing={1.5}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Typography variant="h6" fontWeight={600}>
-          آدرس‌ها
-        </Typography>
+    <section aria-labelledby="site-info-addresses-title" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="site-info-addresses-title" className="text-base font-bold">
+            نشانی‌های فروشگاه
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">نشانی شعبه یا محل تحویل حضوری</p>
+        </div>
         <Button
-          variant="outlined"
-          size="small"
+          type="button"
+          variant="outline"
           onClick={() => append({ label: '', address: '' })}
           disabled={disabled}
         >
-          افزودن آدرس
+          <Plus aria-hidden="true" /> افزودن نشانی
         </Button>
-      </Stack>
+      </div>
 
-      <Stack spacing={2}>
-        {fields.length === 0 ? (
-          <Paper variant="outlined" sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
-            هیچ آدرسی ثبت نشده است.
-          </Paper>
-        ) : (
-          fields.map((field, index) => (
-            <Paper key={field.id} variant="outlined" sx={{ p: 2 }}>
-              <Grid container spacing={2} alignItems="flex-start">
-                <Grid size={{ xs: 12, md: 4 }}>
-                  <RHFTextField
-                    name={`addresses.${index}.label`}
-                    label="عنوان"
-                    fullWidth
-                    placeholder="مثال: دفتر مرکزی"
-                    disabled={disabled}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 7 }}>
-                  <RHFTextField
-                    name={`addresses.${index}.address`}
-                    label="آدرس کامل"
-                    multiline
-                    fullWidth
-                    minRows={2}
-                    disabled={disabled}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, md: 1 }} display="flex" justifyContent="flex-end">
-                  <IconButton
-                    aria-label="حذف آدرس"
-                    onClick={() => remove(index)}
-                    disabled={disabled}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width={20}
-                      height={20}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        fill="currentColor"
-                        d="M8 4V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1h4v2H4V4zm1 4h2v10H9zm4 0h2v10h-2z"
-                      />
-                    </svg>
-                  </IconButton>
-                </Grid>
-              </Grid>
-            </Paper>
-          ))
-        )}
-      </Stack>
-    </Stack>
+      {fields.length === 0 ? (
+        <div className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          هنوز نشانی‌ای ثبت نشده است.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {fields.map((field, index) => (
+            <Card
+              key={field.id}
+              className="grid min-w-0 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]"
+            >
+              <SiteInfoTextField
+                name={`addresses.${index}.label`}
+                label="عنوان"
+                placeholder="مثال: فروشگاه مرکزی"
+                disabled={disabled}
+              />
+              <SiteInfoTextField
+                name={`addresses.${index}.address`}
+                label="نشانی کامل"
+                multiline
+                minRows={2}
+                disabled={disabled}
+              />
+              <div className="flex items-end justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-11 text-destructive"
+                  aria-label="حذف نشانی"
+                  onClick={() => remove(index)}
+                  disabled={disabled}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

@@ -2,24 +2,15 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Divider,
-  MenuItem,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { LoaderCircle, RotateCcw, Save } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFormContext } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Form, RHFSwitch, RHFTextField } from '@/components/hook-form';
+import { Form } from '@/components/hook-form';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useSiteInfo } from '@/hooks/admin/site-settings/hooks';
 import { useAuth } from '@/auth/auth-context';
 import { userHasPermission } from '@/auth/permissions';
@@ -28,6 +19,7 @@ import PhonesField from './components/phones-field';
 import SocialsField from './components/socials-field';
 import HotLinksField from './components/hot-links-field';
 import LogoField from './components/logo-field';
+import { SiteInfoSwitch, SiteInfoTextField } from './components/site-info-control';
 import { formSchema, type SiteInfoFormValues } from './site-info-form-schema';
 
 export type { SiteInfoFormValues } from './site-info-form-schema';
@@ -330,87 +322,122 @@ function buildPayload(
 
 function BasicInfoFields({ disabled }: { disabled: boolean }) {
   return (
-    <Stack spacing={2}>
-      <RHFTextField name="appName" label="نام سایت" disabled={disabled} />
-      <RHFTextField
-        name="description"
-        label="توضیحات کوتاه"
-        multiline
-        minRows={2}
-        disabled={disabled}
-      />
-      <RHFTextField name="bio" label="متن معرفی" multiline minRows={3} disabled={disabled} />
-      <RHFTextField name="enamad" label="کد اعتبار سنجی اینماد" disabled={disabled} />
-      <RHFTextField name="enamadLink" label="لینک اینماد" disabled={disabled} />
-      <RHFTextField name="enamadLogoUrl" label="لینک تصویر رسمی اینماد" disabled={disabled} />
-      <RHFTextField name="zarinLink" label="زرین پال لینک" disabled={disabled} />
-    </Stack>
+    <section aria-labelledby="site-info-basic-title" className="space-y-4">
+      <div>
+        <h2 id="site-info-basic-title" className="text-base font-bold">
+          هویت و اطلاعات فروشگاه
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          اطلاعاتی که در عنوان و بخش‌های معرفی پادیرا نمایش داده می‌شود.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <SiteInfoTextField
+          name="appName"
+          label="نام فروشگاه"
+          placeholder="پادیرا"
+          disabled={disabled}
+        />
+        <SiteInfoTextField
+          name="description"
+          label="معرفی کوتاه"
+          multiline
+          minRows={2}
+          disabled={disabled}
+        />
+        <div className="md:col-span-2">
+          <SiteInfoTextField
+            name="bio"
+            label="دربارهٔ پادیرا"
+            multiline
+            minRows={3}
+            disabled={disabled}
+          />
+        </div>
+        <SiteInfoTextField name="enamad" label="کد اعتبارسنجی اینماد" disabled={disabled} />
+        <SiteInfoTextField name="enamadLink" label="پیوند اینماد" dir="ltr" disabled={disabled} />
+        <SiteInfoTextField
+          name="enamadLogoUrl"
+          label="نشانی تصویر اینماد"
+          dir="ltr"
+          disabled={disabled}
+        />
+        <SiteInfoTextField name="zarinLink" label="پیوند زرین‌پال" dir="ltr" disabled={disabled} />
+      </div>
+    </section>
   );
 }
 
 function BlogSettingsFields({ disabled }: { disabled: boolean }) {
   return (
-    <Stack spacing={1.5}>
-      <Typography variant="subtitle1" fontWeight={700}>
-        تنظیمات صفحه وبلاگ
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        عنوان و زیرعنوان نمایش داده‌شده در بالای صفحه وبلاگ را در این بخش تنظیم کنید.
-      </Typography>
-      <RHFTextField
+    <section aria-labelledby="site-info-blog-title" className="space-y-4">
+      <div>
+        <h2 id="site-info-blog-title" className="text-base font-bold">
+          معرفی مجلهٔ قنادی
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          عنوان و زیرعنوان بالای بخش آموزش و راهنمای خرید.
+        </p>
+      </div>
+      <SiteInfoTextField
         name="blogTitle"
-        label="عنوان وبلاگ"
-        placeholder="الهام، دانش و تجربه برای مسیر ورزشی شما"
+        label="عنوان مجله"
+        placeholder="راهنمای شیرین دنیای قنادی"
         disabled={disabled}
       />
-      <RHFTextField
+      <SiteInfoTextField
         name="blogSubtitle"
-        label="زیرعنوان وبلاگ"
+        label="زیرعنوان مجله"
         multiline
         minRows={2}
-        placeholder="تازه‌ترین مطالب آموزشی، الهام‌بخش و داستان‌های موفقیت ورزشکاران را کشف کنید."
-        helperText="در صورت خالی بودن، متن پیش‌فرض نمایش داده می‌شود."
+        placeholder="نکته‌ها و راهنماهایی برای انتخاب مواد اولیه و ابزارهای شیرینی‌پزی."
+        helperText="اگر این فیلد خالی باشد، متن پیش‌فرض سایت نمایش داده می‌شود."
         disabled={disabled}
       />
-    </Stack>
+    </section>
   );
 }
 
 function HomeBannerFields({ disabled }: { disabled: boolean }) {
   return (
-    <Stack spacing={1.5}>
-      <Typography variant="subtitle1" fontWeight={700}>
-        بنر صفحه اصلی
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        بنری که در صفحه اصلی، زیر بخش «پرفروش‌ها» نمایش داده می‌شود. برای نمایش، تصویر را مشخص کنید.
-      </Typography>
-      <Alert severity="info" sx={{ borderRadius: 1 }}>
-        اگر در بخش «اسلایدها» اسلایدی با جایگاه «بنر میانی صفحه خانه» ثبت کرده باشید، همان نمایش
-        داده می‌شود و تصویر این بخش نادیده گرفته می‌شود.
+    <section aria-labelledby="site-info-home-banner-title" className="space-y-4">
+      <div>
+        <h2 id="site-info-home-banner-title" className="text-base font-bold">
+          بنر صفحهٔ اصلی
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          برای معرفی ابزارها، مواد اولیه یا پیشنهادهای مناسبتی.
+        </p>
+      </div>
+      <Alert className="border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
+        اگر در بخش «اسلایدها» بنری با جایگاه «بنر میانی صفحهٔ خانه» ثبت شود، همان بنر نمایش داده
+        می‌شود.
       </Alert>
-      <RHFSwitch name="homeBannerEnabled" label="نمایش بنر صفحه اصلی" disabled={disabled} />
-      <RHFTextField
+      <SiteInfoSwitch name="homeBannerEnabled" label="نمایش بنر صفحهٔ اصلی" disabled={disabled} />
+      <SiteInfoTextField
         name="homeBannerImageUrl"
         label="تصویر بنر"
-        placeholder="https://example.com/banner.jpg یا شناسه تصویر"
-        helperText="آدرس کامل تصویر یا شناسه ۲۴ کاراکتری رسانه. در صورت خالی بودن، بنر نمایش داده نمی‌شود."
+        placeholder="نشانی تصویر یا شناسهٔ رسانه"
+        helperText="نشانی کامل تصویر یا شناسهٔ ۲۴ کاراکتری رسانه را وارد کنید."
+        dir="ltr"
         disabled={disabled}
       />
-      <RHFTextField
-        name="homeBannerHref"
-        label="لینک بنر"
-        placeholder="/store"
-        helperText="مقصد کلیک روی بنر. در صورت خالی بودن، به فروشگاه می‌رود."
-        disabled={disabled}
-      />
-      <RHFTextField
-        name="homeBannerAlt"
-        label="متن جایگزین تصویر (alt)"
-        placeholder="توضیح کوتاه تصویر بنر"
-        disabled={disabled}
-      />
-    </Stack>
+      <div className="grid gap-4 md:grid-cols-2">
+        <SiteInfoTextField
+          name="homeBannerHref"
+          label="پیوند بنر"
+          placeholder="/store"
+          dir="ltr"
+          disabled={disabled}
+        />
+        <SiteInfoTextField
+          name="homeBannerAlt"
+          label="متن جایگزین تصویر"
+          placeholder="توضیح کوتاه تصویر بنر"
+          disabled={disabled}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -427,7 +454,7 @@ function TopPromoFields({ disabled }: { disabled: boolean }) {
     Boolean(message?.trim()),
   );
   const previewText =
-    textStyle === 'ticker' ? messages.join('   •   ') : (messages[0] ?? 'پیام نوار تبلیغاتی');
+    textStyle === 'ticker' ? messages.join('   •   ') : (messages[0] ?? 'پیام نوار اطلاع‌رسانی');
   const safeBackground =
     background &&
     !/url\s*\(|[;{}]/i.test(background) &&
@@ -436,109 +463,94 @@ function TopPromoFields({ disabled }: { disabled: boolean }) {
       : 'linear-gradient(90deg, #8F1D1D, #B83232)';
 
   return (
-    <Stack spacing={1.5}>
-      <Typography variant="subtitle1" fontWeight={700}>
-        نوار تبلیغاتی بالای سایت
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        نواری تمام‌عرض به ارتفاع ۴۰ پیکسل در موبایل و ۶۰ پیکسل در دسکتاپ که بالای هدر دیده می‌شود.
-        اگر تصویری وارد نکنید، پیام‌های پیش‌فرض متنی نمایش داده می‌شود. کاربر می‌تواند نوار را ببندد
-        و تا پایان همان بازدید بسته می‌ماند.
-      </Typography>
-      <Alert severity="info" sx={{ borderRadius: 1 }}>
-        اگر در بخش «اسلایدها» اسلایدی با جایگاه «نوار تبلیغاتی بالای سایت» ثبت کرده باشید، همان
-        نمایش داده می‌شود و تصویرهای این بخش نادیده گرفته می‌شوند. این فیلدها فقط برای سازگاری با
-        تنظیمات قبلی نگه داشته شده‌اند.
+    <section aria-labelledby="site-info-promo-title" className="space-y-4">
+      <div>
+        <h2 id="site-info-promo-title" className="text-base font-bold">
+          نوار اطلاع‌رسانی بالای سایت
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          پیام‌های کوتاه برای ارسال، ضمانت کالا و پیشنهادهای روزانه یا مناسبتی.
+        </p>
+      </div>
+      <Alert className="border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-100">
+        اگر در بخش «اسلایدها» نوار تصویری ثبت شود، تصویرهای این قسمت نادیده گرفته می‌شوند. این
+        تنظیمات برای حفظ سازگاری داده‌های موجود نگه داشته شده‌اند.
       </Alert>
-      <Stack spacing={0.75}>
-        <Typography variant="caption" color="text.secondary">
-          پیش‌نمایش حالت متنی
-        </Typography>
-        <Box
-          aria-label="پیش‌نمایش نوار تبلیغاتی"
-          sx={{
-            height: { xs: 40, md: 60 },
-            px: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden',
-            borderRadius: 1,
-            background: safeBackground,
-            color: 'common.white',
-          }}
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-muted-foreground">پیش‌نمایش پیام</p>
+        <div
+          aria-label="پیش‌نمایش نوار اطلاع‌رسانی"
+          className="flex h-10 items-center justify-center overflow-hidden rounded-lg px-4 text-white md:h-[60px]"
+          style={{ background: safeBackground }}
         >
-          <Typography
+          <span
             title={previewText}
-            sx={{
-              maxWidth: '100%',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              fontSize: { xs: 11.5, sm: 13 },
-              fontWeight: 700,
-            }}
+            className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs font-bold sm:text-sm"
           >
             {previewText}
-          </Typography>
-        </Box>
-      </Stack>
-      <RHFSwitch name="topPromoEnabled" label="نمایش نوار تبلیغاتی" disabled={disabled} />
-      <RHFTextField
-        name="topPromoImageUrl"
-        label="تصویر نوار (دسکتاپ)"
-        placeholder="https://example.com/promo.jpg یا شناسه تصویر"
-        // The desktop strip is 60px tall and full viewport width; a 2x export
-        // stays crisp on dense screens without relying on a cropped thumbnail.
-        helperText="ابعاد پیشنهادی: ۲۸۸۰ × ۱۲۰ پیکسل. تصویر تمام‌عرض و شبیه نوار بالای دیجی‌کالا نمایش داده می‌شود؛ متن را در مرکز امن نگه دارید."
-        disabled={disabled}
-      />
-      <RHFTextField
-        name="topPromoMobileImageUrl"
-        label="تصویر نوار (موبایل)"
-        placeholder="اختیاری"
-        helperText="ابعاد پیشنهادی: ۱۰۸۰ × ۱۰۰ پیکسل. در نسخه موبایل متن را کوتاه، درشت و در مرکز امن نگه دارید."
-        disabled={disabled}
-      />
-      <RHFTextField
-        name="topPromoHref"
-        label="لینک نوار"
-        placeholder="/outlet"
-        helperText="مقصد کلیک. در صورت خالی بودن، نوار قابل کلیک نیست."
-        disabled={disabled}
-      />
-      <RHFTextField
-        name="topPromoAlt"
-        label="متن جایگزین تصویر (alt)"
-        placeholder="توضیح کوتاه کمپین"
-        disabled={disabled}
-      />
-      <Divider />
-      <Typography variant="subtitle2" fontWeight={700}>
-        حالت متنی پیش‌فرض (وقتی اسلاید تصویری وجود ندارد)
-      </Typography>
-      <RHFTextField name="topPromoText1" label="پیام اول" disabled={disabled} />
-      <RHFTextField name="topPromoText2" label="پیام دوم" disabled={disabled} />
-      <RHFTextField name="topPromoText3" label="پیام سوم" disabled={disabled} />
-      <RHFTextField
-        select
-        name="topPromoTextStyle"
-        label="مدل نمایش پیام‌ها"
-        helperText="محو: تعویض نرم، اسلاید: حرکت عمودی، نواری: حرکت پیوسته افقی"
-        disabled={disabled}
-      >
-        <MenuItem value="fade">محو نرم</MenuItem>
-        <MenuItem value="slide">اسلاید عمودی</MenuItem>
-        <MenuItem value="ticker">نوار متحرک</MenuItem>
-      </RHFTextField>
-      <RHFTextField
-        name="topPromoBackground"
-        label="پس‌زمینه بنر پیش‌فرض"
-        placeholder="#101010 یا linear-gradient(90deg, #8F1D1D, #B83232)"
-        helperText="رنگ HEX، RGB یا گرادیان CSS وارد کنید."
-        disabled={disabled}
-      />
-    </Stack>
+          </span>
+        </div>
+      </div>
+      <SiteInfoSwitch name="topPromoEnabled" label="نمایش نوار اطلاع‌رسانی" disabled={disabled} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <SiteInfoTextField
+          name="topPromoImageUrl"
+          label="تصویر نوار (رایانه)"
+          placeholder="نشانی تصویر یا شناسهٔ رسانه"
+          helperText="ابعاد پیشنهادی: ۲۸۸۰ × ۱۲۰ پیکسل."
+          dir="ltr"
+          disabled={disabled}
+        />
+        <SiteInfoTextField
+          name="topPromoMobileImageUrl"
+          label="تصویر نوار (موبایل)"
+          placeholder="اختیاری"
+          helperText="ابعاد پیشنهادی: ۱۰۸۰ × ۱۰۰ پیکسل."
+          dir="ltr"
+          disabled={disabled}
+        />
+        <SiteInfoTextField
+          name="topPromoHref"
+          label="پیوند نوار"
+          placeholder="/store"
+          dir="ltr"
+          disabled={disabled}
+        />
+        <SiteInfoTextField
+          name="topPromoAlt"
+          label="متن جایگزین تصویر"
+          placeholder="توضیح کوتاه کمپین"
+          disabled={disabled}
+        />
+      </div>
+      <div className="space-y-4 border-t pt-4">
+        <h3 className="text-sm font-bold">پیام‌های متنی پیش‌فرض</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+          <SiteInfoTextField name="topPromoText1" label="پیام اول" disabled={disabled} />
+          <SiteInfoTextField name="topPromoText2" label="پیام دوم" disabled={disabled} />
+          <SiteInfoTextField name="topPromoText3" label="پیام سوم" disabled={disabled} />
+          <SiteInfoTextField
+            name="topPromoTextStyle"
+            label="شیوهٔ نمایش پیام‌ها"
+            helperText="محو: تعویض نرم؛ اسلاید: حرکت عمودی؛ نواری: حرکت افقی."
+            options={[
+              { value: 'fade', label: 'محو نرم' },
+              { value: 'slide', label: 'اسلاید عمودی' },
+              { value: 'ticker', label: 'نوار متحرک' },
+            ]}
+            disabled={disabled}
+          />
+        </div>
+        <SiteInfoTextField
+          name="topPromoBackground"
+          label="پس‌زمینهٔ نوار"
+          placeholder="#8F1D1D یا linear-gradient(90deg, #8F1D1D, #B83232)"
+          helperText="رنگ HEX، RGB یا گرادیان CSS وارد کنید."
+          dir="ltr"
+          disabled={disabled}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -601,75 +613,93 @@ export default function SiteInfoForm() {
 
   if (loading && !hasDataLoadedRef.current) {
     return (
-      <Card>
-        <CardContent>
-          <Box display="flex" alignItems="center" justifyContent="center" minHeight={240}>
-            <CircularProgress size={28} />
-          </Box>
+      <Card className="rounded-2xl">
+        <CardHeader>
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-64" />
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-2/3" />
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card variant="outlined">
-      <CardHeader title="مشخصات عمومی" subheader="اطلاعات تماس و برند را در این بخش مدیریت کنید." />
-      <Divider />
-      <CardContent>
-        <Stack spacing={3}>
-          {error ? (
-            <Alert
-              severity="error"
-              action={
-                <Button color="inherit" size="small" onClick={() => refresh()}>
-                  تلاش مجدد
-                </Button>
-              }
+    <Card className="overflow-hidden rounded-2xl">
+      <CardHeader className="border-b bg-muted/20 px-5 py-5 sm:px-6">
+        <CardTitle className="text-lg">تنظیمات فروشگاه</CardTitle>
+        <CardDescription>اطلاعات برند و محتوای نمایشی فروشگاه قنادی پادیرا</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+        {error ? (
+          <Alert
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 border-destructive/30 bg-destructive/10 text-destructive"
+          >
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => refresh()}>
+              تلاش دوباره
+            </Button>
+          </Alert>
+        ) : null}
+
+        {!canEdit ? (
+          <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            دسترسی شما فقط برای مشاهده است. برای ویرایش با مدیر سیستم هماهنگ شوید.
+          </Alert>
+        ) : null}
+
+        <Form methods={methods as any} onSubmit={handleSubmit} className="space-y-8">
+          <LogoField disabled={fieldsDisabled} />
+          <BasicInfoFields disabled={fieldsDisabled} />
+          <BlogSettingsFields disabled={fieldsDisabled} />
+          <AddressesField disabled={fieldsDisabled} />
+          <PhonesField disabled={fieldsDisabled} />
+          <SocialsField disabled={fieldsDisabled} />
+          <HotLinksField disabled={fieldsDisabled} />
+          <section aria-labelledby="site-info-video-title" className="space-y-4">
+            <div>
+              <h2 id="site-info-video-title" className="text-base font-bold">
+                پس‌زمینهٔ ویدئویی
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                در صورت استفاده، نشانی فایل ویدئو را وارد کنید.
+              </p>
+            </div>
+            <SiteInfoTextField
+              name="videoBackground"
+              label="نشانی ویدئو"
+              placeholder="https://example.com/background-video.mp4"
+              dir="ltr"
+              disabled={fieldsDisabled}
+            />
+          </section>
+          <HomeBannerFields disabled={fieldsDisabled} />
+          <TopPromoFields disabled={fieldsDisabled} />
+
+          <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap gap-2 border-t bg-background/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
+            <Button type="submit" disabled={saving || !canEdit} className="min-h-11">
+              {saving ? (
+                <LoaderCircle className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Save aria-hidden="true" />
+              )}
+              {saving ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleReset}
+              disabled={saving}
+              className="min-h-11"
             >
-              {error}
-            </Alert>
-          ) : null}
-
-          {!canEdit ? (
-            <Alert severity="info">
-              سطح دسترسی شما فقط برای مشاهده است. برای اعمال تغییرات با مدیر سیستم هماهنگ شوید.
-            </Alert>
-          ) : null}
-
-          <Form methods={methods as any} onSubmit={handleSubmit}>
-            <Stack spacing={3}>
-              <LogoField disabled={fieldsDisabled} />
-              <BasicInfoFields disabled={fieldsDisabled} />
-              <BlogSettingsFields disabled={fieldsDisabled} />
-              <AddressesField disabled={fieldsDisabled} />
-              <PhonesField disabled={fieldsDisabled} />
-              <SocialsField disabled={fieldsDisabled} />
-              <HotLinksField disabled={fieldsDisabled} />
-              <RHFTextField
-                name="videoBackground"
-                label="ویدئو پس‌زمینه"
-                placeholder="https://example.com/background-video.mp4"
-                disabled={fieldsDisabled}
-              />
-              <HomeBannerFields disabled={fieldsDisabled} />
-              <TopPromoFields disabled={fieldsDisabled} />
-
-              <CardActions sx={{ px: 0 }}>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={saving || !canEdit}
-                  startIcon={saving ? <CircularProgress size={18} color="inherit" /> : null}
-                >
-                  ذخیره تغییرات
-                </Button>
-                <Button variant="text" onClick={handleReset} disabled={saving}>
-                  بازنشانی
-                </Button>
-              </CardActions>
-            </Stack>
-          </Form>
-        </Stack>
+              <RotateCcw aria-hidden="true" /> بازنشانی
+            </Button>
+          </div>
+        </Form>
       </CardContent>
     </Card>
   );
