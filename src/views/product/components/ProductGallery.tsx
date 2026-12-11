@@ -1,11 +1,11 @@
 'use client';
 
-import { Box, Button, Stack, Typography } from '@mui/material';
-import { ThreeDRotationRounded } from '@mui/icons-material';
-import Image from 'next/image';
+import { RotateCw } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import type { ProductVariantMedia } from '../data';
 import ProductGalleryActions from './ProductGalleryActions';
 import ProductGalleryLightbox from './ProductGalleryLightbox';
@@ -13,12 +13,10 @@ import ProductGalleryPager from './ProductGalleryPager';
 import type { Product3DConfig } from './Product3DViewer';
 import { getThumbnailSource } from './view-client-helpers';
 
-// Three.js is only needed after the shopper explicitly chooses the 3D view.
-// Keeping it out of the initial product bundle improves first interaction for
-// the much larger set of products that only have regular images.
+// Three.js is only loaded after the shopper selects the 3D view.
 const Product3DViewer = dynamic(() => import('./Product3DViewer'), {
   ssr: false,
-  loading: () => <Box sx={{ width: '100%', height: '100%', bgcolor: 'grey.100' }} />,
+  loading: () => <div className="h-full w-full animate-pulse bg-muted" />,
 });
 
 type ProductGalleryProps = {
@@ -30,15 +28,7 @@ type ProductGalleryProps = {
   model3d?: Product3DConfig;
 };
 
-/**
- * Product gallery — Digikala's layout: a vertical thumbnail rail beside the main
- * image on desktop, a swipe pager on mobile, and a fullscreen viewer on click.
- *
- * The rail is first in DOM order so RTL places it against the page edge, with the
- * main image inline-end of it. The old layout ran thumbnails as a horizontal strip
- * *under* the image, which cost a row of vertical space in the one column that
- * competes with the buy box for above-the-fold real estate.
- */
+/** Product images with responsive thumbnails, 3D view and fullscreen zoom. */
 export default function ProductGallery({
   title,
   productId,
@@ -57,11 +47,6 @@ export default function ProductGallery({
     0,
     thumbnails.findIndex((media) => (media.fullUrl ?? getThumbnailSource(media)) === activeImage),
   );
-
-  // A variant can have no media rows at all, in which case the parent resolves
-  // `activeImage` to the placeholder. The desktop branch renders that directly,
-  // but the pager and the lightbox iterate `thumbnails` — without this they would
-  // render an empty box and an empty viewer respectively.
   const slides: ProductVariantMedia[] = thumbnails.length
     ? thumbnails
     : [{ id: 'placeholder', fullUrl: activeImage, previewUrl: activeImage }];
@@ -70,30 +55,28 @@ export default function ProductGallery({
 
   return (
     <>
-      {/* Mobile: swipe pager. */}
-      <Box sx={{ display: { xs: 'block', md: 'none' }, position: 'relative' }}>
+      <div className="relative block md:hidden">
         <ProductGalleryActions productId={productId} title={title} />
         {model3d ? (
           <Button
-            variant={mode === '3d' ? 'contained' : 'outlined'}
-            startIcon={<ThreeDRotationRounded />}
+            variant={mode === '3d' ? 'default' : 'outline'}
             onClick={() => setMode((current) => (current === '3d' ? 'images' : '3d'))}
-            sx={{ position: 'absolute', zIndex: 3, top: 10, insetInlineStart: 10, minHeight: 44 }}
+            className="absolute start-2.5 top-2.5 z-30 min-h-11 shadow-sm"
           >
+            <RotateCw aria-hidden="true" className="size-4" />
             {mode === '3d' ? 'نمایش تصاویر' : 'نمایش سه‌بعدی'}
           </Button>
         ) : null}
         {mode === '3d' && model3d ? (
-          <Box sx={{ height: 'min(100vw, 500px)', minHeight: 320, overflow: 'hidden' }}>
+          <div className="h-[min(100vw,500px)] min-h-[320px] overflow-hidden">
             <Product3DViewer title={title} config={model3d} />
-          </Box>
+          </div>
         ) : (
           <ProductGalleryPager title={title} media={slides} onOpen={openLightbox} />
         )}
-      </Box>
+      </div>
 
-      {/* Desktop: rail + main image. */}
-      <Stack direction="row" gap={1.25} sx={{ display: { xs: 'none', md: 'flex' }, minWidth: 0 }}>
+      <div className="hidden min-w-0 flex-row gap-3 md:flex">
         {thumbnails.length > 1 || model3d ? (
           <GalleryThumbnailRail
             thumbnails={thumbnails}
@@ -108,53 +91,18 @@ export default function ProductGallery({
           />
         ) : null}
 
-        {/*
-          The actions are a SIBLING of the zoom button, not a child. Nesting them
-          inside it would be invalid HTML (interactive content inside a button)
-          and every click on share or wishlist would also open the lightbox.
-        */}
-        <Box sx={{ position: 'relative', flex: 1, minWidth: 0 }}>
+        <div className="relative min-w-0 flex-1">
           <ProductGalleryActions productId={productId} title={title} />
           {mode === '3d' && model3d ? (
-            <Box
-              sx={{
-                width: '100%',
-                aspectRatio: '5 / 6',
-                maxWidth: 600,
-                maxHeight: 720,
-                mx: 'auto',
-                overflow: 'hidden',
-              }}
-            >
+            <div className="mx-auto aspect-[5/6] max-h-[720px] w-full max-w-[600px] overflow-hidden">
               <Product3DViewer title={title} config={model3d} />
-            </Box>
+            </div>
           ) : (
-            <Box
-              component="button"
+            <button
               type="button"
               onClick={() => openLightbox(activeIndex)}
               aria-label="بزرگ‌نمایی تصویر محصول"
-              sx={{
-                position: 'relative',
-                display: 'block',
-                width: '100%',
-                aspectRatio: '5 / 6',
-                maxWidth: 600,
-                maxHeight: 720,
-                mx: 'auto',
-                border: 0,
-                borderRadius: 0,
-                overflow: 'hidden',
-                bgcolor: 'grey.50',
-                cursor: 'zoom-in',
-                p: 0,
-                '& img': { transition: 'transform 320ms ease' },
-                '@media (hover: hover)': { '&:hover img': { transform: 'scale(1.08)' } },
-                '@media (prefers-reduced-motion: reduce)': {
-                  '& img': { transition: 'none' },
-                  '&:hover img': { transform: 'none' },
-                },
-              }}
+              className="group relative mx-auto block aspect-[5/6] max-h-[720px] w-full max-w-[600px] cursor-zoom-in overflow-hidden border-0 bg-muted/50 p-0"
             >
               <Image
                 key={activeImage}
@@ -163,12 +111,13 @@ export default function ProductGallery({
                 fill
                 priority
                 sizes="(max-width: 899px) 100vw, (max-width: 1535px) 40vw, 600px"
-                style={{ objectFit: 'contain', padding: 'clamp(2px, 0.8vw, 10px)' }}
+                className="object-contain transition-transform duration-300 motion-reduce:transition-none group-hover:scale-[1.08] motion-reduce:group-hover:scale-100"
+                style={{ padding: 'clamp(2px, 0.8vw, 10px)' }}
               />
-            </Box>
+            </button>
           )}
-        </Box>
-      </Stack>
+        </div>
+      </div>
 
       <ProductGalleryLightbox
         open={lightbox.open}
@@ -197,90 +146,49 @@ function GalleryThumbnailRail({
   onShow3D: () => void;
 }) {
   return (
-    <Stack
+    <div
       role="list"
       aria-label="تصاویر محصول"
-      gap={1}
-      sx={{
-        flex: '0 0 auto',
-        maxHeight: 460,
-        overflowY: 'auto',
-        pl: 0.25,
-        scrollbarWidth: 'thin',
-      }}
+      className="flex max-h-[460px] shrink-0 flex-col gap-2 overflow-y-auto pe-1 [scrollbar-width:thin]"
     >
       {thumbnails.map((media, index) => {
         const thumbSrc = getThumbnailSource(media);
         const isActive = index === activeIndex;
         return (
-          <Box
-            component="button"
+          <button
             type="button"
             role="listitem"
             key={`${media.id}-${index}`}
-            onClick={() => {
-              onSelect(media);
-            }}
-            onMouseEnter={() => {
-              onSelect(media);
-            }}
+            onClick={() => onSelect(media)}
+            onMouseEnter={() => onSelect(media)}
             aria-label={`نمایش تصویر ${index + 1} از ${thumbnails.length}`}
             aria-current={isActive ? 'true' : undefined}
-            sx={{
-              position: 'relative',
-              width: 62,
-              height: 62,
-              flex: '0 0 auto',
-              p: 0.5,
-              borderRadius: 1,
-              overflow: 'hidden',
-              bgcolor: 'grey.50',
-              border: '2px solid',
-              borderColor: isActive ? 'secondary.main' : 'divider',
-              cursor: 'pointer',
-              transition: 'border-color 160ms ease',
-              '&:hover': { borderColor: 'text.primary' },
-              '&:focus-visible': { outline: '3px solid', outlineColor: 'info.main' },
-            }}
+            className={`relative size-[62px] shrink-0 overflow-hidden rounded-lg border-2 bg-muted/50 p-1 transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isActive ? 'border-accent' : 'border-border'
+            }`}
           >
-            <Image
-              alt=""
-              src={thumbSrc}
-              fill
-              sizes="62px"
-              style={{ objectFit: 'contain', padding: 2 }}
-            />
-          </Box>
+            <Image alt="" src={thumbSrc} fill sizes="62px" className="object-contain p-0.5" />
+          </button>
         );
       })}
       {show3D ? (
-        <Box
-          component="button"
+        <button
           type="button"
           onClick={onShow3D}
           aria-label="نمایش سه‌بعدی کالا"
           aria-current={mode === '3d' ? 'true' : undefined}
-          sx={{
-            width: 62,
-            height: 62,
-            flex: '0 0 auto',
-            display: 'grid',
-            placeItems: 'center',
-            p: 0.5,
-            borderRadius: 1,
-            bgcolor: mode === '3d' ? 'secondary.main' : 'background.paper',
-            color: mode === '3d' ? 'secondary.contrastText' : 'text.primary',
-            border: '2px solid',
-            borderColor: mode === '3d' ? 'secondary.main' : 'divider',
-            cursor: 'pointer',
-          }}
+          className={`grid size-[62px] shrink-0 place-items-center rounded-lg border-2 p-1 text-foreground ${
+            mode === '3d'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-border bg-card'
+          }`}
         >
-          <Stack spacing={0} alignItems="center">
-            <ThreeDRotationRounded fontSize="small" />
-            <Typography sx={{ fontSize: 12, fontWeight: 900 }}>۳۶۰°</Typography>
-          </Stack>
-        </Box>
+          <span className="flex flex-col items-center">
+            <RotateCw aria-hidden="true" className="size-4" />
+            <span className="text-xs font-black">۳۶۰°</span>
+          </span>
+        </button>
       ) : null}
-    </Stack>
+    </div>
   );
 }

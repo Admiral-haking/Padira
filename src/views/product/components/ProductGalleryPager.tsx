@@ -1,6 +1,5 @@
 'use client';
 
-import { Box, Stack } from '@mui/material';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,20 +12,11 @@ type ProductGalleryPagerProps = {
   onOpen: (index: number) => void;
 };
 
-/**
- * Mobile gallery: a swipeable, scroll-snapped strip with a dot pager.
- *
- * Replaces the thumbnail row the desktop layout used to share with mobile, where
- * 54px thumbs under a full-width image were both a small tap target and a second
- * thing to scroll. Paging is CSS scroll-snap rather than a JS carousel, so it
- * keeps native momentum and costs no library.
- */
+/** Mobile image strip with native swipe scrolling and a compact dot pager. */
 export default function ProductGalleryPager({ title, media, onOpen }: ProductGalleryPagerProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState(0);
 
-  // Derive the dot from real scroll position instead of tracking swipe events —
-  // this stays correct for momentum scrolling and programmatic jumps alike.
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -46,42 +36,20 @@ export default function ProductGalleryPager({ title, media, onOpen }: ProductGal
   }, [media.length]);
 
   return (
-    <Stack spacing={1.25}>
-      <Box
+    <div className="flex flex-col gap-2.5">
+      <div
         ref={trackRef}
         role="group"
         aria-label={`تصاویر ${title}`}
-        sx={{
-          display: 'flex',
-          width: '100%',
-          aspectRatio: '5 / 6',
-          maxWidth: 600,
-          mx: 'auto',
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          borderRadius: 0,
-          border: 0,
-          bgcolor: 'grey.50',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-        }}
+        className="mx-auto flex aspect-[5/6] w-full max-w-[600px] snap-x snap-mandatory overflow-x-auto bg-muted/50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {media.map((item, index) => (
-          <Box
+          <button
             key={`${item.id}-${index}`}
-            component="button"
             type="button"
             onClick={() => onOpen(index)}
             aria-label={`بزرگ‌نمایی تصویر ${index + 1} از ${media.length}`}
-            sx={{
-              position: 'relative',
-              flex: '0 0 100%',
-              scrollSnapAlign: 'center',
-              border: 0,
-              p: 0,
-              bgcolor: 'transparent',
-              cursor: 'zoom-in',
-            }}
+            className="relative w-full shrink-0 snap-center cursor-zoom-in border-0 bg-transparent p-0"
           >
             <Image
               alt={index === 0 ? title : ''}
@@ -89,28 +57,25 @@ export default function ProductGalleryPager({ title, media, onOpen }: ProductGal
               fill
               priority={index === 0}
               sizes="100vw"
-              style={{ objectFit: 'contain', padding: 'clamp(2px, 1vw, 8px)' }}
+              className="object-contain"
+              style={{ padding: 'clamp(2px, 1vw, 8px)' }}
             />
-          </Box>
+          </button>
         ))}
-      </Box>
+      </div>
 
       {media.length > 1 ? (
-        <Stack direction="row" gap={0.75} justifyContent="center" aria-hidden>
+        <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
           {media.map((item, index) => (
-            <Box
+            <span
               key={`dot-${item.id}-${index}`}
-              sx={{
-                width: index === active ? 18 : 6,
-                height: 6,
-                borderRadius: 3,
-                bgcolor: index === active ? 'secondary.main' : 'divider',
-                transition: 'width 180ms ease, background-color 180ms ease',
-              }}
+              className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                index === active ? 'w-[18px] bg-accent' : 'w-1.5 bg-border'
+              }`}
             />
           ))}
-        </Stack>
+        </div>
       ) : null}
-    </Stack>
+    </div>
   );
 }

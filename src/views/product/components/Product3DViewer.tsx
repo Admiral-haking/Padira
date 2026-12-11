@@ -1,19 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { FullscreenRounded, RestartAltRounded, ThreeDRotationRounded } from '@mui/icons-material';
+import { LoaderCircle, Maximize, RotateCcw, RotateCw } from 'lucide-react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+import { Button } from '@/components/ui/button';
 
 export type Product3DConfig = {
   url: string;
@@ -50,104 +43,60 @@ export default function Product3DViewer({ title, config }: Props) {
     config,
   });
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        minHeight: 320,
-        bgcolor: config.backgroundColor,
-      }}
+    <div
+      className="relative h-full min-h-[320px] w-full"
+      style={{ backgroundColor: config.backgroundColor }}
     >
-      <Box
-        ref={hostRef}
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          touchAction: 'none',
-          '& canvas': { display: 'block' },
-        }}
-      />
-      <Stack
-        direction="row"
-        spacing={0.75}
-        sx={{ position: 'absolute', top: 10, insetInlineEnd: 10 }}
-      >
-        <Tooltip title="بازنشانی نما">
-          <IconButton
-            aria-label="بازنشانی نمای سه‌بعدی"
-            onClick={() => resetRef.current()}
-            sx={{
-              width: 44,
-              height: 44,
-              bgcolor: 'rgba(255,255,255,.88)',
-              backdropFilter: 'blur(8px)',
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
-          >
-            <RestartAltRounded />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="تمام‌صفحه">
-          <IconButton
-            aria-label="نمایش سه‌بعدی تمام‌صفحه"
-            onClick={() => void enterFullscreen()}
-            sx={{
-              width: 44,
-              height: 44,
-              bgcolor: 'rgba(255,255,255,.88)',
-              backdropFilter: 'blur(8px)',
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
-          >
-            <FullscreenRounded />
-          </IconButton>
-        </Tooltip>
-      </Stack>
-      {loading ? (
-        <Stack
-          alignItems="center"
-          justifyContent="center"
-          spacing={1.5}
-          sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      <div ref={hostRef} className="absolute inset-0 touch-none [&_canvas]:block" />
+      <div className="absolute end-2.5 top-2.5 flex gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title="بازنشانی نما"
+          aria-label="بازنشانی نمای سه‌بعدی"
+          onClick={() => resetRef.current()}
+          className="size-11 rounded-full border border-border bg-white/90 text-foreground shadow-sm backdrop-blur-md hover:bg-white"
         >
-          <CircularProgress />
-          <Typography fontWeight={800}>
-            در حال آماده‌سازی مدل {progress ? `${progress}٪` : ''}
-          </Typography>
-        </Stack>
+          <RotateCcw aria-hidden="true" className="size-5" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title="تمام‌صفحه"
+          aria-label="نمایش سه‌بعدی تمام‌صفحه"
+          onClick={() => void enterFullscreen()}
+          className="size-11 rounded-full border border-border bg-white/90 text-foreground shadow-sm backdrop-blur-md hover:bg-white"
+        >
+          <Maximize aria-hidden="true" className="size-5" />
+        </Button>
+      </div>
+      {loading ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3"
+        >
+          <LoaderCircle aria-hidden="true" className="size-8 animate-spin" />
+          <p className="font-extrabold">در حال آماده‌سازی مدل {progress ? `${progress}٪` : ''}</p>
+        </div>
       ) : null}
       {error ? (
-        <Alert severity="warning" sx={{ position: 'absolute', insetInline: 12, bottom: 12 }}>
+        <div
+          role="alert"
+          className="absolute inset-x-3 bottom-3 rounded-lg border border-warning/30 bg-warning/90 p-3 text-sm text-foreground shadow-sm"
+        >
           {error}
-        </Alert>
+        </div>
       ) : null}
       {!loading && !error ? (
-        <Stack
-          direction="row"
-          spacing={0.75}
-          alignItems="center"
-          sx={{
-            position: 'absolute',
-            insetInlineStart: 12,
-            bottom: 12,
-            px: 1.25,
-            py: 0.75,
-            borderRadius: 1.5,
-            bgcolor: 'rgba(255,255,255,.82)',
-            backdropFilter: 'blur(8px)',
-            pointerEvents: 'none',
-          }}
-        >
-          <ThreeDRotationRounded fontSize="small" />
-          <Typography variant="caption" fontWeight={800}>
-            برای بازبینی، کالا را بچرخانید
-          </Typography>
-        </Stack>
+        <div className="pointer-events-none absolute start-3 bottom-3 flex items-center gap-2 rounded-xl bg-white/85 px-3 py-2 text-foreground shadow-sm backdrop-blur-md">
+          <RotateCw aria-hidden="true" className="size-4" />
+          <p className="text-xs font-extrabold">برای بازبینی، کالا را بچرخانید</p>
+        </div>
       ) : null}
-    </Box>
+    </div>
   );
 }
 

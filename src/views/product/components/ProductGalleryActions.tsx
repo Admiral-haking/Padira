@@ -1,11 +1,9 @@
 'use client';
 
-import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
-import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
-import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
-import { IconButton, Stack, Tooltip } from '@mui/material';
+import { Heart, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { useWishlist } from '@/hooks/useWishlist';
 
 type ProductGalleryActionsProps = {
@@ -13,23 +11,7 @@ type ProductGalleryActionsProps = {
   title: string;
 };
 
-const buttonSx = {
-  width: 40,
-  height: 40,
-  bgcolor: 'background.paper',
-  border: 0,
-  boxShadow: '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)',
-  color: 'text.secondary',
-  '&:hover': { bgcolor: 'background.paper', color: 'text.primary' },
-} as const;
-
-/**
- * Share and wishlist buttons floating over the gallery, where Digikala puts them.
- *
- * Share moved here from `ProductHeader`, which the redesign retired — the old
- * header row put a labelled "اشتراک‌گذاری" button next to the h1 and pushed the
- * title off its own line on narrow screens.
- */
+/** Share and wishlist actions floating over the product gallery. */
 export default function ProductGalleryActions({ productId, title }: ProductGalleryActionsProps) {
   const { idSet, toggle } = useWishlist();
   const [shareStatus, setShareStatus] = useState('');
@@ -58,53 +40,48 @@ export default function ProductGalleryActions({ productId, title }: ProductGalle
       await navigator.clipboard.writeText(window.location.href);
       showShareStatus('لینک محصول کپی شد');
     } catch (error) {
-      // Dismissing the native share sheet rejects with AbortError — not a failure.
       if (error instanceof DOMException && error.name === 'AbortError') return;
       showShareStatus('امکان اشتراک‌گذاری فعلاً وجود ندارد');
     }
   };
 
+  const actionClass =
+    'size-10 rounded-full bg-card text-muted-foreground shadow-md hover:bg-card hover:text-foreground';
+
   return (
-    <Stack spacing={1.5} sx={{ position: 'absolute', insetInlineStart: 24, top: 40, zIndex: 1 }}>
-      <Tooltip title={shareStatus || 'اشتراک‌گذاری'} placement="left" arrow>
-        <IconButton aria-label="اشتراک‌گذاری محصول" onClick={handleShare} sx={buttonSx}>
-          <ShareOutlinedIcon sx={{ fontSize: 19 }} />
-        </IconButton>
-      </Tooltip>
+    <div className="absolute start-6 top-10 z-20 flex flex-col gap-3">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="اشتراک‌گذاری محصول"
+        title={shareStatus || 'اشتراک‌گذاری'}
+        onClick={handleShare}
+        className={actionClass}
+      >
+        <Share2 aria-hidden="true" className="size-[19px]" />
+      </Button>
 
-      <Tooltip
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={isSaved ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
         title={isSaved ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
-        placement="left"
-        arrow
+        aria-pressed={isSaved}
+        onClick={() => void toggle(productId)}
+        className={`${actionClass} ${isSaved ? 'text-destructive hover:text-destructive' : ''}`}
       >
-        <IconButton
-          aria-label={isSaved ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'}
-          aria-pressed={isSaved}
-          onClick={() => void toggle(productId)}
-          sx={{ ...buttonSx, color: isSaved ? 'error.main' : buttonSx.color }}
-        >
-          {isSaved ? (
-            <FavoriteRoundedIcon sx={{ fontSize: 19 }} />
-          ) : (
-            <FavoriteBorderRoundedIcon sx={{ fontSize: 19 }} />
-          )}
-        </IconButton>
-      </Tooltip>
+        <Heart
+          aria-hidden="true"
+          className="size-[19px]"
+          fill={isSaved ? 'currentColor' : 'none'}
+        />
+      </Button>
 
-      {/* Screen-reader channel for the clipboard fallback — the tooltip alone is
-          not announced when the click came from a pointer. */}
-      <output
-        aria-live="polite"
-        style={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-        }}
-      >
+      <output aria-live="polite" className="sr-only">
         {shareStatus}
       </output>
-    </Stack>
+    </div>
   );
 }
