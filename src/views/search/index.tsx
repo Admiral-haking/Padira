@@ -1,21 +1,23 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Divider,
-  Pagination,
-  Stack,
-  Tabs,
-  Tab,
-  Typography,
-} from '@mui/material';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import {
   loadSearchResults,
   type SearchEntityType,
@@ -51,24 +53,7 @@ function parseScope(value: string | null): SearchScope {
 }
 
 function SearchHeading() {
-  return (
-    <Typography
-      component="h1"
-      sx={{
-        position: 'absolute',
-        width: 1,
-        height: 1,
-        p: 0,
-        m: -1,
-        overflow: 'hidden',
-        clip: 'rect(0 0 0 0)',
-        whiteSpace: 'nowrap',
-        border: 0,
-      }}
-    >
-      جست‌وجو در فروشگاه
-    </Typography>
-  );
+  return <h1 className="sr-only">جست‌وجو در فروشگاه</h1>;
 }
 
 function SearchToolbar({
@@ -83,29 +68,26 @@ function SearchToolbar({
   onScopeChange: (scope: SearchScope) => void;
 }) {
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      alignItems={{ sm: 'center' }}
-      justifyContent="space-between"
-      gap={1}
-      sx={{ mb: 1 }}
-    >
+    <div className="mb-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
       <Tabs
         value={scope}
-        variant="scrollable"
-        scrollButtons="auto"
-        onChange={(_, value) => onScopeChange(value)}
+        onValueChange={(value) => onScopeChange(value as SearchScope)}
+        className="min-w-0"
       >
-        {tabs.map((tab) => (
-          <Tab
-            key={tab.value}
-            value={tab.value}
-            label={`${tab.label}${q ? ` (${new Intl.NumberFormat('fa-IR').format(tab.count)})` : ''}`}
-          />
-        ))}
+        <TabsList
+          aria-label="نوع نتایج جست‌وجو"
+          className="h-auto w-full justify-start overflow-x-auto sm:w-fit"
+        >
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value} className="h-9 shrink-0 px-3">
+              {tab.label}
+              {q ? ` (${new Intl.NumberFormat('fa-IR').format(tab.count)})` : ''}
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </Tabs>
       {scope === 'product' && q ? <SearchSort /> : null}
-    </Stack>
+    </div>
   );
 }
 
@@ -113,11 +95,11 @@ function ResultsSummary({ loading, q, total }: { loading: boolean; q: string; to
   if (!q || loading) return null;
 
   return (
-    <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
+    <p className="mb-2 text-xs text-muted-foreground">
       {total > 0
         ? `${new Intl.NumberFormat('fa-IR').format(total)} نتیجه برای «${q}»`
         : `نتیجه‌ای برای «${q}» یافت نشد`}
-    </Typography>
+    </p>
   );
 }
 
@@ -134,23 +116,15 @@ function SearchResultsGrid({
 }) {
   const showEmpty = !loading && items.length === 0 && !!q;
   const showInitial = !loading && items.length === 0 && !q;
-  const resultColumns =
-    scope === 'product'
-      ? {
-          xs: 'repeat(2, minmax(0, 1fr))',
-          md: 'repeat(3, minmax(0, 1fr))',
-          xl: 'repeat(4, minmax(0, 1fr))',
-        }
-      : { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' };
 
   return (
-    <Box
-      sx={{
-        my: 2,
-        display: 'grid',
-        gridTemplateColumns: resultColumns,
-        gap: { xs: 1.2, md: 1.5 },
-      }}
+    <div
+      className={cn(
+        'my-4 grid gap-3 md:gap-4',
+        scope === 'product'
+          ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4'
+          : 'grid-cols-1 md:grid-cols-2',
+      )}
     >
       {loading && items.length === 0 ? <LoadingResults /> : null}
       {!loading || items.length > 0
@@ -158,7 +132,7 @@ function SearchResultsGrid({
         : null}
       {showEmpty ? <EmptySearch q={q} /> : null}
       {showInitial ? <InitialSearchState /> : null}
-    </Box>
+    </div>
   );
 }
 
@@ -168,42 +142,64 @@ function ResultGridItem({ item }: { item: SiteSearchItem }) {
   // made a page of results read as broken rather than as a comparison grid —
   // the same uniformity rule the store and homepage grids follow.
   return (
-    <Box sx={{ minWidth: 0, height: '100%' }}>
+    <div className="h-full min-w-0">
       <SearchResultCard item={item} />
-    </Box>
+    </div>
   );
 }
 
 function LoadingResults() {
   return (
-    <Box sx={{ py: 8, textAlign: 'center' }}>
-      <CircularProgress />
-    </Box>
+    <div
+      className="col-span-full flex justify-center py-16"
+      role="status"
+      aria-label="در حال جست‌وجو"
+    >
+      <LoaderCircle aria-hidden="true" className="size-8 animate-spin text-primary" />
+    </div>
   );
 }
 
 function EmptySearch({ q }: { q: string }) {
   return (
-    <Stack spacing={2} alignItems="center" sx={{ py: 8, textAlign: 'center' }}>
-      <Typography color="text.secondary">نتیجه‌ای برای «{q}» یافت نشد</Typography>
-      <Typography variant="body2" color="text.secondary">
+    <div className="col-span-full flex flex-col items-center gap-3 py-16 text-center">
+      <p className="text-muted-foreground">نتیجه‌ای برای «{q}» یافت نشد</p>
+      <p className="text-sm text-muted-foreground">
         می‌توانید عبارت دیگری را امتحان کنید یا همه کالاها را ببینید.
-      </Typography>
-      <Button component={Link} href="/store" variant="outlined" sx={{ borderRadius: 1 }}>
-        مشاهده همه کالاها
+      </p>
+      <Button asChild variant="outline">
+        <Link href="/store">مشاهده همه کالاها</Link>
       </Button>
-    </Stack>
+    </div>
   );
 }
 
 function InitialSearchState() {
   return (
-    <Box sx={{ py: 8, textAlign: 'center' }}>
-      <Typography color="text.secondary">
+    <div className="col-span-full py-16 text-center">
+      <p className="text-muted-foreground">
         نام کالا، دسته‌بندی، مقاله یا صفحه مورد نظر را جست‌وجو کنید
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
+}
+
+function visiblePageItems(
+  page: number,
+  pages: number,
+): Array<number | 'ellipsis-start' | 'ellipsis-end'> {
+  if (pages <= 7) return Array.from({ length: pages }, (_, index) => index + 1);
+  const numbers = [...new Set([1, page - 1, page, page + 1, pages])]
+    .filter((item) => item >= 1 && item <= pages)
+    .sort((left, right) => left - right);
+  const items: Array<number | 'ellipsis-start' | 'ellipsis-end'> = [];
+  numbers.forEach((number, index) => {
+    if (index > 0 && number - numbers[index - 1] > 1) {
+      items.push(index === 1 ? 'ellipsis-start' : 'ellipsis-end');
+    }
+    items.push(number);
+  });
+  return items;
 }
 
 function SearchPagination({
@@ -220,12 +216,55 @@ function SearchPagination({
   if (pages <= 1 || loading) return null;
 
   return (
-    <>
-      <Divider />
-      <Stack alignItems="center" justifyContent="center" sx={{ mt: 2 }}>
-        <Pagination page={page} count={pages} onChange={(_, nextPage) => onPageChange(nextPage)} />
-      </Stack>
-    </>
+    <div className="mt-4 border-t pt-4">
+      <Pagination aria-label="صفحه‌های نتایج جست‌وجو" dir="ltr">
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              href="#search-results-start"
+              aria-disabled={page <= 1}
+              className={page <= 1 ? 'pointer-events-none opacity-50' : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                if (page > 1) onPageChange(page - 1);
+              }}
+            />
+          </PaginationItem>
+          {visiblePageItems(page, pages).map((item) =>
+            typeof item === 'number' ? (
+              <PaginationItem key={item}>
+                <PaginationLink
+                  href="#search-results-start"
+                  isActive={item === page}
+                  aria-label={`صفحه ${item.toLocaleString('fa-IR')}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onPageChange(item);
+                  }}
+                >
+                  {item.toLocaleString('fa-IR')}
+                </PaginationLink>
+              </PaginationItem>
+            ) : (
+              <PaginationItem key={item}>
+                <PaginationEllipsis />
+              </PaginationItem>
+            ),
+          )}
+          <PaginationItem>
+            <PaginationNext
+              href="#search-results-start"
+              aria-disabled={page >= pages}
+              className={page >= pages ? 'pointer-events-none opacity-50' : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                if (page < pages) onPageChange(page + 1);
+              }}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    </div>
   );
 }
 
@@ -400,7 +439,7 @@ export default function SearchView() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 3, px: { xs: 1.5, sm: 2 } }}>
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
       <SearchHeading />
       <SearchInputBar inputValue={inputValue} loading={loading} onInput={handleInput} />
       <SearchSuggestions
@@ -415,10 +454,10 @@ export default function SearchView() {
         onSearch={pushSearch}
       />
       <SearchToolbar q={q} scope={scope} tabs={visibleTabs} onScopeChange={handleScopeChange} />
-      <Box id="search-results-start" sx={{ scrollMarginTop: 96 }}>
+      <div id="search-results-start" className="scroll-mt-24">
         <ResultsSummary loading={loading} q={q} total={total} />
-      </Box>
-      <Divider sx={{ my: 1 }} />
+      </div>
+      <Separator className="my-2" />
       <SearchResultsGrid items={items} loading={loading} q={q} scope={scope} />
       <SearchPagination
         loading={loading}
@@ -426,6 +465,6 @@ export default function SearchView() {
         pages={pages}
         onPageChange={handlePageChange}
       />
-    </Container>
+    </main>
   );
 }

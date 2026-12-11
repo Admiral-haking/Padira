@@ -1,19 +1,11 @@
 'use client';
 
-import SearchRounded from '@mui/icons-material/SearchRounded';
-import {
-  Box,
-  Chip,
-  CircularProgress,
-  InputBase,
-  List,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
 import Link from 'next/link';
+import { LoaderCircle, Search } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import type { SearchScope, SiteSearchItem } from '../loaders';
 import { TYPE_LABELS } from './search-result-card';
 
@@ -27,35 +19,25 @@ export function SearchInputBar({
   onInput: (value: string) => void;
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'grey.100',
-        borderRadius: 1.5,
-        p: 0.75,
-        mb: 2,
-        boxShadow: 'none',
-      }}
-    >
-      <Stack direction="row" alignItems="center" gap={1}>
-        {loading ? (
-          <CircularProgress size={20} sx={{ mx: 1, flexShrink: 0, color: 'text.secondary' }} />
-        ) : (
-          <SearchRounded sx={{ color: 'text.secondary', mx: 1 }} />
-        )}
-        <InputBase
-          fullWidth
-          placeholder="جست‌وجو در کالاها، دسته‌بندی‌ها و محتوا..."
-          value={inputValue}
-          onChange={(event) => onInput(event.target.value)}
-          sx={{ py: 0.75, fontSize: '1rem' }}
-          autoFocus
-          inputProps={{ autoComplete: 'off' }}
+    <div className="mb-4 flex items-center gap-2 rounded-xl border bg-muted/60 p-2">
+      {loading ? (
+        <LoaderCircle
+          aria-label="در حال جست‌وجو"
+          className="mx-2 size-5 shrink-0 animate-spin text-muted-foreground"
         />
-      </Stack>
-    </Paper>
+      ) : (
+        <Search aria-hidden="true" className="mx-2 size-5 shrink-0 text-muted-foreground" />
+      )}
+      <Input
+        aria-label="جست‌وجو در کالاها، دسته‌بندی‌ها و محتوا"
+        autoComplete="off"
+        autoFocus
+        placeholder="جست‌وجو در کالاها، دسته‌بندی‌ها و محتوا..."
+        value={inputValue}
+        onChange={(event) => onInput(event.target.value)}
+        className="border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
+      />
+    </div>
   );
 }
 
@@ -69,53 +51,34 @@ export function SearchSuggestions({
   onSearch: (value: string) => void;
 }) {
   if (!quickSuggestions.length && !recentSearches.length) return null;
+
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        mt: -0.5,
-        mb: 2,
-        p: 1.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        borderRadius: 1,
-      }}
-    >
-      <Stack spacing={1.5}>
-        {quickSuggestions.length ? <QuickSuggestions items={quickSuggestions} /> : null}
-        {recentSearches.length ? (
-          <RecentSearches items={recentSearches} onSearch={onSearch} />
-        ) : null}
-      </Stack>
-    </Paper>
+    <Card className="mb-4 grid gap-4 p-4">
+      {quickSuggestions.length ? <QuickSuggestions items={quickSuggestions} /> : null}
+      {recentSearches.length ? <RecentSearches items={recentSearches} onSearch={onSearch} /> : null}
+    </Card>
   );
 }
 
 function QuickSuggestions({ items }: { items: SiteSearchItem[] }) {
   return (
-    <Box>
-      <Typography variant="body2" fontWeight={700} sx={{ mb: 1 }}>
-        پیشنهادهای سریع
-      </Typography>
-      <List disablePadding>
+    <section className="grid gap-2">
+      <h2 className="text-sm font-bold">پیشنهادهای سریع</h2>
+      <div className="grid gap-1">
         {items.map((item) => (
-          <ListItemButton
+          <Link
             key={`suggestion-${item.id}`}
-            component={Link}
             href={item.url}
-            sx={{ borderRadius: 1 }}
+            className="rounded-lg px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <ListItemText
-              primary={item.title}
-              secondary={TYPE_LABELS[item.entityType]}
-              primaryTypographyProps={{ sx: { fontWeight: 600 } }}
-              secondaryTypographyProps={{ sx: { fontSize: 12 } }}
-            />
-          </ListItemButton>
+            <span className="block text-sm font-semibold">{item.title}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              {TYPE_LABELS[item.entityType]}
+            </span>
+          </Link>
         ))}
-      </List>
-    </Box>
+      </div>
+    </section>
   );
 }
 
@@ -127,21 +90,21 @@ function RecentSearches({
   onSearch: (value: string) => void;
 }) {
   return (
-    <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-      <Typography variant="body2" fontWeight={700}>
-        جست‌وجوهای اخیر
-      </Typography>
+    <section className="flex flex-wrap items-center gap-2">
+      <h2 className="me-1 text-sm font-bold">جست‌وجوهای اخیر</h2>
       {items.map((item) => (
-        <Chip
+        <Button
           key={`recent-${item}`}
-          label={item}
-          size="small"
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-8 rounded-full"
           onClick={() => onSearch(item)}
-          clickable
-          variant="outlined"
-        />
+        >
+          {item}
+        </Button>
       ))}
-    </Stack>
+    </section>
   );
 }
 
@@ -157,29 +120,21 @@ export function FallbackSuggestion({
   onSearch: (value: string, scope: SearchScope) => void;
 }) {
   if (!fallbackSuggestion || fallbackSuggestion === q) return null;
+
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        mb: 2,
-        p: 1.5,
-        border: '1px solid rgba(var(--mui-palette-warning-mainChannel) / 0.22)',
-        bgcolor: 'rgba(var(--mui-palette-warning-mainChannel) / 0.1)',
-        borderRadius: 2.5,
-      }}
-    >
-      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} alignItems={{ sm: 'center' }}>
-        <Typography variant="body2" color="text.secondary">
-          نتیجه با عبارت نزدیک‌تر پیدا شد:
-        </Typography>
-        <Chip
-          clickable
-          color="warning"
-          variant="outlined"
-          label={fallbackSuggestion}
+    <Card className="mb-4 border-amber-500/30 bg-amber-500/5 p-4">
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+        <span className="text-sm text-muted-foreground">نتیجه با عبارت نزدیک‌تر پیدا شد:</span>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="border-amber-500/40 bg-background"
           onClick={() => onSearch(fallbackSuggestion, scope)}
-        />
-      </Stack>
-    </Paper>
+        >
+          {fallbackSuggestion}
+        </Button>
+      </div>
+    </Card>
   );
 }
