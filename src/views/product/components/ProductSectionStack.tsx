@@ -1,8 +1,5 @@
 'use client';
 
-import { Box, Stack } from '@mui/material';
-
-import { PDP_SECTION_GAP } from '../pdp-tokens';
 import ProductBundle from './ProductBundle';
 import ProductDescription from './ProductDescription';
 import ProductMarketplaceAvailabilityPanel from './ProductMarketplaceAvailability';
@@ -17,11 +14,6 @@ import type { useProductDetailClientController } from './view.client.product-det
 
 type Model = ReturnType<typeof useProductDetailClientController>;
 
-/**
- * Candidate tabs for the sticky nav, in page order. `ProductSectionNav` drops the
- * ones whose target never rendered, so a product without questions simply gets a
- * shorter bar.
- */
 const SECTION_LINKS: ProductSectionLink[] = [
   { id: 'product-specs', label: 'مشخصات' },
   { id: 'product-description', label: 'معرفی' },
@@ -29,15 +21,15 @@ const SECTION_LINKS: ProductSectionLink[] = [
   { id: 'product-questions', label: 'پرسش و پاسخ' },
 ];
 
-/** Everything below the main grid, in Digikala's section order. */
+/** Content sections below the main product grid. */
 export default function ProductSectionStack({ model }: { model: Model }) {
   const { product, isAdmin, reviews, reviewStats, effectiveVariant, variantAttributes } = model;
 
   return (
-    <Box sx={{ mt: { xs: 1.5, md: 2 } }}>
+    <div className="mt-3 md:mt-4">
       <ProductSectionNav sections={SECTION_LINKS} />
 
-      <Stack gap={PDP_SECTION_GAP} sx={{ mt: PDP_SECTION_GAP }}>
+      <div className="mt-2 flex flex-col gap-2">
         <ProductSpecsTable
           variant={effectiveVariant}
           brand={product.brand}
@@ -81,7 +73,7 @@ export default function ProductSectionStack({ model }: { model: Model }) {
         {isAdmin ? (
           <ProductVariantMatrix variants={product.variants} variantAttributes={variantAttributes} />
         ) : null}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }
