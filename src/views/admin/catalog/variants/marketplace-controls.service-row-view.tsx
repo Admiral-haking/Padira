@@ -1,40 +1,127 @@
 'use client';
-import { useState } from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  FormControlLabel,
-  LinearProgress,
-  Paper,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+
+import { useId } from 'react';
 import Image from 'next/image';
 import { toast } from 'sonner';
-import { PATCH } from '@/services/http/client';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import JalaliDateField from '@/components/jalali-date-field';
-import { toEnglishDigits } from '@/lib/jalali';
-import digikala from '@/layout/assets/digikala.jpeg';
-import snapp from '@/layout/assets/snapp.jpg';
-import basalaam from '@/layout/assets/basalaam.png';
-import type { VariantResponse } from './type';
-import {
-  Service,
-  fa,
-  parseLocalizedNumber,
-  PanelMeta,
-  PANELS,
-  MarketplaceBadges,
-} from './marketplace-controls';
+import { fa, parseLocalizedNumber } from './marketplace-controls';
+import type { PanelMeta, Service } from './marketplace-controls';
 
 import type { useServiceRowController } from './marketplace-controls.service-row-controller';
 
 type Model = ReturnType<typeof useServiceRowController>;
+
+const ACCENT_CLASSES: Record<
+  PanelMeta['color'],
+  { panel: string; icon: string; button: string; heading: string; progress: string }
+> = {
+  error: {
+    panel: 'border-destructive/35 bg-destructive/5',
+    icon: 'bg-destructive/10 text-destructive',
+    button: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+    heading: 'border-destructive/30 border-s-destructive bg-destructive/5',
+    progress: 'bg-destructive',
+  },
+  warning: {
+    panel: 'border-amber-500/35 bg-amber-500/5',
+    icon: 'bg-amber-500/10 text-amber-800',
+    button: 'bg-amber-600 text-white hover:bg-amber-700',
+    heading: 'border-amber-500/30 border-s-amber-500 bg-amber-500/5',
+    progress: 'bg-amber-500',
+  },
+  success: {
+    panel: 'border-emerald-500/35 bg-emerald-500/5',
+    icon: 'bg-emerald-500/10 text-emerald-800',
+    button: 'bg-emerald-600 text-white hover:bg-emerald-700',
+    heading: 'border-emerald-500/30 border-s-emerald-500 bg-emerald-500/5',
+    progress: 'bg-emerald-500',
+  },
+};
+
+function EditableInput({
+  label,
+  value,
+  onValueChange,
+  onBlur,
+  disabled,
+  inputMode = 'numeric',
+  min,
+  max,
+  step,
+  helperText,
+  title,
+  className,
+}: {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  onBlur?: () => void;
+  disabled?: boolean;
+  inputMode?: 'numeric' | 'decimal';
+  min?: number;
+  max?: number;
+  step?: number;
+  helperText?: string;
+  title?: string;
+  className?: string;
+}) {
+  const id = useId();
+
+  return (
+    <div className={cn('flex min-w-0 flex-1 flex-col gap-1', className)} title={title}>
+      <Label htmlFor={id} className="text-xs font-medium text-muted-foreground">
+        {label}
+      </Label>
+      <Input
+        id={id}
+        type="text"
+        dir="ltr"
+        inputMode={inputMode}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onValueChange(event.target.value)}
+        onBlur={onBlur}
+        disabled={disabled}
+        className="h-9 text-left tabular-nums"
+      />
+      {helperText ? (
+        <span className="text-[11px] leading-4 text-muted-foreground">{helperText}</span>
+      ) : null}
+    </div>
+  );
+}
+
+function SectionHeading({
+  children,
+  color,
+  className,
+}: {
+  children: string;
+  color: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'inline-flex w-full items-center rounded-md border-s-[3px] px-3 py-1.5 text-xs font-extrabold text-muted-foreground',
+        color,
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function renderServiceRow(model: Model) {
   const {
@@ -43,15 +130,10 @@ export function renderServiceRow(model: Model) {
     icon,
     color,
     vendorId,
-    barcode,
-    dgkVariantId,
-    price,
-    quantity,
     supportsActive,
     supportsDiscount,
     supportsDiscountTime,
     stockLimitMax,
-    onUpdated,
     priceVal,
     setPriceVal,
     stockVal,
@@ -65,23 +147,13 @@ export function renderServiceRow(model: Model) {
     endVal,
     setEndVal,
     busy,
-    setBusy,
     savedPrice,
-    setSavedPrice,
     savedStock,
-    setSavedStock,
     active,
-    setActive,
     toggleActive,
     send,
-    accent,
   } = model;
-  // warning | error | success — the brand tone of this panel
-  const numericInputProps = {
-    inputMode: 'numeric' as const,
-    dir: 'ltr',
-    style: { direction: 'ltr' as const, textAlign: 'left' as const },
-  };
+  const accentClasses = ACCENT_CLASSES[color];
   const discountBasePrice = parseLocalizedNumber(priceVal, savedPrice) || savedPrice || 0;
   const formatPlainNumber = (value: unknown) => {
     const parsed = parseLocalizedNumber(value, NaN);
@@ -112,303 +184,182 @@ export function renderServiceRow(model: Model) {
     }
   }
 
+  const discountPrice = parseLocalizedNumber(discountVal, 0);
+  const discountPercent = parseLocalizedNumber(discountPercentVal, 0);
+  const activeId = `marketplace-active-${service}-${vendorId}`;
+
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        position: 'relative',
-        p: { xs: 1.5, md: 2 },
-        borderRadius: 1,
-        borderColor: `rgba(var(--mui-palette-${accent}-mainChannel) / 0.35)`,
-        background: `linear-gradient(160deg, rgba(var(--mui-palette-${accent}-mainChannel) / 0.06) 0%, rgba(var(--mui-palette-background-paperChannel) / 0.9) 60%)`,
-        opacity: supportsActive && !active ? 0.72 : 1,
-        transition: 'opacity .2s',
-        minWidth: 0,
-      }}
-    >
-      {busy && (
-        <LinearProgress
-          color={accent}
-          sx={{
-            position: 'absolute',
-            insetInline: 0,
-            top: 0,
-            height: 3,
-            borderTopLeftRadius: 10,
-            borderTopRightRadius: 10,
-          }}
-        />
+    <section
+      className={cn(
+        'relative min-w-0 rounded-xl border p-4 transition-opacity md:p-5',
+        accentClasses.panel,
+        supportsActive && !active && 'opacity-70',
       )}
-
-      {/* ── Header: brand + branch + live saved values + active ── */}
-      <Stack direction="row" alignItems="center" gap={1.25} flexWrap="wrap">
-        <Box
-          sx={{
-            width: 36,
-            height: 36,
-            borderRadius: 1.5,
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0,
-            bgcolor: `rgba(var(--mui-palette-${accent}-mainChannel) / 0.12)`,
-          }}
+    >
+      {busy ? (
+        <div
+          role="progressbar"
+          aria-label="در حال ذخیره"
+          className="absolute inset-x-0 top-0 h-[3px] overflow-hidden rounded-t-xl bg-muted"
         >
-          <Box
-            component={Image}
-            src={icon}
-            width={22}
-            height={22}
-            alt={label}
-            style={{ borderRadius: 4 }}
-          />
-        </Box>
-        <Stack sx={{ minWidth: 120, flex: '1 1 160px' }}>
-          <Typography variant="body2" fontWeight={800}>
-            {label}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            شعبه {vendorId}
-          </Typography>
-        </Stack>
+          <div className={cn('h-full w-1/3 animate-pulse', accentClasses.progress)} />
+        </div>
+      ) : null}
 
-        <Stack
-          direction="row"
-          gap={0.75}
-          alignItems="center"
-          flexWrap="wrap"
-          sx={{
-            justifyContent: { xs: 'flex-start', md: 'flex-end' },
-            flex: '1 1 260px',
-            minWidth: 0,
-            '& .MuiChip-root': { maxWidth: '100%' },
-            '& .MuiChip-label': { whiteSpace: 'normal' },
-          }}
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          className={cn('grid size-9 shrink-0 place-items-center rounded-lg', accentClasses.icon)}
         >
-          <Chip size="small" variant="outlined" color="primary" label={`${fa(savedPrice)} تومان`} />
-          <Chip
-            size="small"
-            color={savedStock > 0 ? 'success' : 'default'}
-            label={`${fa(savedStock)} عدد`}
-          />
-          {service === 'dgk' && discountVal && parseLocalizedNumber(discountVal, 0) > 0 && (
-            <Chip
-              size="small"
-              color="secondary"
-              label={`تخفیف ${fa(parseLocalizedNumber(discountVal, 0))} ت${discountPercentVal ? ` (${fa(parseLocalizedNumber(discountPercentVal, 0))}٪)` : ''}`}
-            />
-          )}
-          {supportsActive && (
-            <Chip
-              size="small"
-              color={active ? 'success' : 'default'}
-              variant={active ? 'filled' : 'outlined'}
-              label={active ? 'فعال' : 'غیرفعال'}
-            />
-          )}
-        </Stack>
-      </Stack>
+          <Image src={icon} width={22} height={22} alt={label} className="rounded" />
+        </div>
+        <div className="min-w-[120px] flex-[1_1_160px]">
+          <p className="text-sm font-extrabold">{label}</p>
+          <p className="text-xs text-muted-foreground">شعبه {vendorId}</p>
+        </div>
 
-      <Divider
-        sx={{ my: 1.5, borderColor: `rgba(var(--mui-palette-${accent}-mainChannel) / 0.2)` }}
-      />
+        <div className="flex min-w-0 flex-[1_1_260px] flex-wrap items-center gap-2 md:justify-end">
+          <Badge
+            variant="outline"
+            className="max-w-full whitespace-normal border-primary/30 text-foreground"
+          >
+            {fa(savedPrice)} تومان
+          </Badge>
+          <Badge
+            variant={savedStock > 0 ? 'secondary' : 'outline'}
+            className={cn(
+              'max-w-full whitespace-normal',
+              savedStock > 0 && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800',
+            )}
+          >
+            {fa(savedStock)} عدد
+          </Badge>
+          {service === 'dgk' && discountVal && discountPrice > 0 ? (
+            <Badge variant="secondary" className="max-w-full whitespace-normal">
+              تخفیف {fa(discountPrice)} ت{discountPercentVal ? ` (${fa(discountPercent)}٪)` : ''}
+            </Badge>
+          ) : null}
+          {supportsActive ? (
+            <Badge
+              variant={active ? 'secondary' : 'outline'}
+              className={cn(
+                'max-w-full whitespace-normal',
+                active && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800',
+              )}
+            >
+              {active ? 'فعال' : 'غیرفعال'}
+            </Badge>
+          ) : null}
+        </div>
+      </div>
 
-      {/* ── Editable controls ── */}
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.75,
-          mb: 0.75,
-          px: 1,
-          py: 0.5,
-          borderRadius: 0.75,
-          backgroundColor: `rgba(var(--mui-palette-${accent}-mainChannel) / 0.08)`,
-          borderInlineStart: 3,
-          borderColor: `var(--mui-palette-${accent}-main)`,
-          fontWeight: 800,
-        }}
-      >
+      <Separator className="my-4" />
+
+      <SectionHeading color={accentClasses.heading} className="mb-3">
         اطلاعات پایهٔ پلتفرم
-      </Typography>
-      <Stack
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, minmax(240px, 1fr))',
-            xl: 'repeat(3, minmax(240px, 1fr))',
-          },
-          gap: 1,
-          alignItems: 'end',
-        }}
-      >
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          gap={0.75}
-          alignItems={{ md: 'flex-end' }}
-          sx={{ minWidth: 0 }}
-        >
-          <Tooltip title="قیمت اصلی / خط‌خوردهٔ این مارکت‌پلیس (قبل از تخفیف)">
-            <TextField
-              size="small"
-              label="قیمت اصلی (تومان)"
-              value={priceVal}
-              inputProps={numericInputProps}
-              onChange={(e) => setPriceVal(e.target.value)}
-              onBlur={() => setPriceVal(formatPlainNumber(priceVal))}
-              disabled={busy}
-              sx={{ width: { xs: '100%', md: 180 }, minWidth: 0 }}
-            />
-          </Tooltip>
+      </SectionHeading>
+      <div className="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-end">
+          <EditableInput
+            label="قیمت اصلی (تومان)"
+            title="قیمت اصلی / خط‌خوردهٔ این مارکت‌پلیس (قبل از تخفیف)"
+            value={priceVal}
+            onValueChange={setPriceVal}
+            onBlur={() => setPriceVal(formatPlainNumber(priceVal))}
+            disabled={busy}
+            className="w-full md:w-[180px]"
+          />
           <Button
-            size="small"
-            variant="contained"
-            color={accent}
-            disableElevation
+            type="button"
+            size="sm"
+            className={cn('h-9 shrink-0 whitespace-nowrap px-3', accentClasses.button)}
             disabled={busy}
             onClick={() => send({ price: parseFormNumber(priceVal) })}
-            sx={{ minHeight: 36, px: 1, whiteSpace: 'nowrap', flexShrink: 0, fontSize: 12 }}
           >
             ذخیره قیمت پلتفرم
           </Button>
-        </Stack>
+        </div>
 
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          gap={0.75}
-          alignItems={{ md: 'flex-end' }}
-          sx={{ minWidth: 0 }}
-        >
-          <TextField
-            size="small"
+        <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-end">
+          <EditableInput
             label="موجودی"
             value={stockVal}
-            inputProps={{ ...numericInputProps, min: 0, step: 1 }}
+            onValueChange={setStockVal}
+            onBlur={() => setStockVal(formatPlainNumber(stockVal))}
+            disabled={busy}
+            min={0}
+            step={1}
             helperText={
               stockLimitMax !== undefined
                 ? `سقف موجودی: ${stockLimitMax.toLocaleString('fa-IR')}`
                 : undefined
             }
-            onChange={(e) => setStockVal(e.target.value)}
-            onBlur={() => setStockVal(formatPlainNumber(stockVal))}
-            disabled={busy}
-            sx={{ width: { xs: '100%', md: 128 }, minWidth: 0 }}
+            className="w-full md:w-32"
           />
           <Button
-            size="small"
-            variant="contained"
-            color={accent}
-            disableElevation
+            type="button"
+            size="sm"
+            className={cn('h-9 shrink-0 whitespace-nowrap px-3', accentClasses.button)}
             disabled={busy}
             onClick={() => send({ stock: parseFormNumber(stockVal) })}
-            sx={{ minHeight: 36, px: 1, whiteSpace: 'nowrap', flexShrink: 0, fontSize: 12 }}
           >
             ذخیره موجودی
           </Button>
-        </Stack>
+        </div>
 
-        {supportsActive && (
-          <FormControlLabel
-            sx={{
-              m: 0,
-              alignSelf: { xs: 'stretch', lg: 'center' },
-              justifyContent: { xs: 'space-between', lg: 'flex-start' },
-            }}
-            control={
-              <Switch
-                size="small"
-                checked={active}
-                disabled={busy}
-                onChange={(_, checked) => toggleActive(checked)}
-              />
-            }
-            label={
-              <Typography variant="caption" color="text.secondary">
-                {active ? 'فعال' : 'غیرفعال'}
-              </Typography>
-            }
-          />
-        )}
-      </Stack>
+        {supportsActive ? (
+          <div className="flex min-h-9 items-center justify-between gap-3 rounded-md border bg-background/70 px-3 lg:justify-start">
+            <Label htmlFor={activeId} className="text-sm text-muted-foreground">
+              {active ? 'فعال' : 'غیرفعال'}
+            </Label>
+            <Switch
+              id={activeId}
+              checked={active}
+              disabled={busy}
+              aria-label={`${label}: وضعیت فروش`}
+              onChange={(event) => toggleActive(event.target.checked)}
+            />
+          </div>
+        ) : null}
+      </div>
 
-      {supportsDiscount && (
-        <Stack
-          sx={{
-            mt: 1.25,
-            pt: 1.25,
-            borderTop: 1,
-            borderColor: 'divider',
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: '1fr',
-              sm: 'repeat(2, minmax(0, 1fr))',
-              lg: 'repeat(2, minmax(220px, 1fr))',
-              xl: 'repeat(5, minmax(180px, 1fr))',
-            },
-            gap: 0.75,
-            alignItems: 'end',
-          }}
-        >
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{
-              gridColumn: '1 / -1',
-              px: 1,
-              py: 0.5,
-              borderRadius: 0.75,
-              backgroundColor: `rgba(var(--mui-palette-${accent}-mainChannel) / 0.08)`,
-              borderInlineStart: 3,
-              borderColor: `var(--mui-palette-${accent}-main)`,
-              fontWeight: 800,
-            }}
-          >
+      {supportsDiscount ? (
+        <div className="mt-4 grid grid-cols-1 items-end gap-3 border-t border-border pt-4 sm:grid-cols-2 xl:grid-cols-5">
+          <SectionHeading color={accentClasses.heading} className="col-span-full">
             تخفیف و زمان‌بندی
-          </Typography>
-          <Tooltip title="قیمت فروش با تخفیف (کمتر از قیمت اصلی)">
-            <TextField
-              size="small"
-              label="قیمت با تخفیف (تومان)"
-              value={discountVal}
-              inputProps={numericInputProps}
-              onChange={(e) => applyDiscountPriceInput(e.target.value)}
-              onBlur={() => setDiscountVal(formatPlainNumber(discountVal))}
-              disabled={busy}
-              sx={{ width: '100%' }}
-              helperText={
-                discountBasePrice > 0
-                  ? `قیمت اصلی: ${discountBasePrice.toLocaleString('fa-IR')} تومان`
-                  : undefined
-              }
-            />
-          </Tooltip>
-          <Tooltip title="درصد تخفیف؛ اگر قیمت با تخفیف خالی باشد، از روی قیمت اصلی محاسبه می‌شود">
-            <TextField
-              size="small"
-              label="درصد تخفیف"
-              value={discountPercentVal}
-              inputProps={{
-                inputMode: 'decimal',
-                min: 1,
-                max: 99,
-                dir: 'ltr',
-                style: { direction: 'ltr', textAlign: 'left' },
-              }}
-              onChange={(e) => applyDiscountPercentInput(e.target.value)}
-              onBlur={() => {
-                const percent = parseLocalizedNumber(discountPercentVal, NaN);
-                setDiscountPercentVal(
-                  Number.isFinite(percent) ? String(Math.max(0, Math.min(99, percent))) : '',
-                );
-              }}
-              disabled={busy}
-              sx={{ width: '100%' }}
-              helperText="با وارد کردن درصد، قیمت پر می‌شود"
-            />
-          </Tooltip>
-          {supportsDiscountTime && (
+          </SectionHeading>
+          <EditableInput
+            label="قیمت با تخفیف (تومان)"
+            title="قیمت فروش با تخفیف (کمتر از قیمت اصلی)"
+            value={discountVal}
+            onValueChange={applyDiscountPriceInput}
+            onBlur={() => setDiscountVal(formatPlainNumber(discountVal))}
+            disabled={busy}
+            helperText={
+              discountBasePrice > 0
+                ? `قیمت اصلی: ${discountBasePrice.toLocaleString('fa-IR')} تومان`
+                : undefined
+            }
+            className="w-full"
+          />
+          <EditableInput
+            label="درصد تخفیف"
+            title="درصد تخفیف؛ اگر قیمت با تخفیف خالی باشد، از روی قیمت اصلی محاسبه می‌شود"
+            value={discountPercentVal}
+            onValueChange={applyDiscountPercentInput}
+            onBlur={() => {
+              const percent = parseLocalizedNumber(discountPercentVal, NaN);
+              setDiscountPercentVal(
+                Number.isFinite(percent) ? String(Math.max(0, Math.min(99, percent))) : '',
+              );
+            }}
+            disabled={busy}
+            inputMode="decimal"
+            min={1}
+            max={99}
+            helperText="با وارد کردن درصد، قیمت پر می‌شود"
+            className="w-full"
+          />
+          {supportsDiscountTime ? (
             <>
               <JalaliDateField
                 size="small"
@@ -429,42 +380,35 @@ export function renderServiceRow(model: Model) {
                 className="w-full max-w-[210px]"
               />
             </>
-          )}
+          ) : null}
           <Button
-            size="small"
-            variant="outlined"
-            color="warning"
+            type="button"
+            variant="outline"
             disabled={busy}
-            sx={{
-              minHeight: 36,
-              px: 1,
-              whiteSpace: 'nowrap',
-              width: { xs: '100%', xl: 'auto' },
-              fontSize: 12,
-            }}
+            className="h-9 w-full whitespace-nowrap border-amber-500 px-3 text-amber-800 hover:bg-amber-50 xl:w-auto"
             onClick={() => {
-              const discountPrice = discountVal.trim()
+              const nextDiscountPrice = discountVal.trim()
                 ? parseLocalizedNumber(discountVal, NaN)
                 : undefined;
-              const discountPercent = discountPercentVal.trim()
+              const nextDiscountPercent = discountPercentVal.trim()
                 ? parseLocalizedNumber(discountPercentVal, NaN)
                 : undefined;
-              if (discountPrice !== undefined && !Number.isFinite(discountPrice)) {
+              if (nextDiscountPrice !== undefined && !Number.isFinite(nextDiscountPrice)) {
                 toast.error('قیمت تخفیف معتبر نیست');
                 return;
               }
-              if (discountPercent !== undefined && !Number.isFinite(discountPercent)) {
+              if (nextDiscountPercent !== undefined && !Number.isFinite(nextDiscountPercent)) {
                 toast.error('درصد تخفیف معتبر نیست');
                 return;
               }
-              if (discountPrice === undefined && discountPercent === undefined) {
+              if (nextDiscountPrice === undefined && nextDiscountPercent === undefined) {
                 toast.error('قیمت یا درصد تخفیف را وارد کنید');
                 return;
               }
               send({
                 basePrice: discountBasePrice,
-                discountPrice,
-                discountPercent,
+                discountPrice: nextDiscountPrice,
+                discountPercent: nextDiscountPercent,
                 discountStart: startVal || undefined,
                 discountEnd: endVal || undefined,
               });
@@ -472,8 +416,8 @@ export function renderServiceRow(model: Model) {
           >
             ذخیره تخفیف
           </Button>
-        </Stack>
-      )}
-    </Paper>
+        </div>
+      ) : null}
+    </section>
   );
 }
