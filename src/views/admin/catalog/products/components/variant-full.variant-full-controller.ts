@@ -1,7 +1,4 @@
-import { Field } from '@/components/hook-form';
-import { Box, Button, Divider, Grid, MenuItem, Stack, Typography } from '@mui/material';
-import AttributeFields from './attribute-fields';
-import { Option, Props } from './variant-full';
+import type { Props } from './variant-full';
 import { useFormContext } from 'react-hook-form';
 import { isDiscreteInventoryTrackingUnit } from '@/lib/inventory-state';
 

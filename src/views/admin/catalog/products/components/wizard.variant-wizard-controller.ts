@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ProductTypeOption, Props } from './wizard';
+import type { ProductTypeOption, Props } from './wizard';
 import type { ProductFormValues, VariantFormValue } from '../save-types';
 import { useFormContext, useWatch } from 'react-hook-form';
 
@@ -11,7 +11,6 @@ export function useVariantWizardController({
   variantAttributes,
   append,
   remove,
-  ...props
 }: Props) {
   const { control } = useFormContext();
 
@@ -89,7 +88,6 @@ export function useVariantWizardController({
     variantAttributes,
     append,
     remove,
-    props,
     control,
     variantsWatch,
     STEPS_MAX,
