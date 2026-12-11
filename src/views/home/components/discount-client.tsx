@@ -1,11 +1,11 @@
 'use client';
 
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard, { ProductCardProps } from '@/components/product';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import { Box, IconButton } from '@mui/material';
+import { Button } from '@/components/ui/button';
 import { useHorizontalRail } from '@/hooks/use-horizontal-rail';
 import ProductRailSeeAll from './product-rail-see-all';
+import { cn } from '@/lib/utils';
 
 type Props = {
   products: ProductCardProps[];
@@ -15,90 +15,49 @@ export default function DiscountClient({ products }: Props) {
   const { railRef, canGoBack, canGoForward, move } = useHorizontalRail();
 
   return (
-    <Box sx={{ position: 'relative', px: 3, pb: 3 }}>
-      <IconButton
+    <div className="relative px-6 pb-6">
+      <Button
+        variant="outline"
+        size="icon"
         aria-label="محصولات قبلی"
         disabled={!canGoBack}
         onClick={() => move(-1)}
-        sx={railButtonSx('right')}
+        className={railButtonClass('right')}
       >
-        <ChevronRightRoundedIcon />
-      </IconButton>
-      <IconButton
+        <ChevronRight aria-hidden="true" className="size-4" />
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
         aria-label="محصولات بعدی"
         disabled={!canGoForward}
         onClick={() => move(1)}
-        sx={railButtonSx('left')}
+        className={railButtonClass('left')}
       >
-        <ChevronLeftRoundedIcon />
-      </IconButton>
-      <Box
+        <ChevronLeft aria-hidden="true" className="size-4" />
+      </Button>
+      <div
         ref={railRef}
-        sx={{
-          display: 'flex',
-          gap: 1,
-          '@media (min-width: 1024px)': { gap: 2 },
-          overflowX: 'auto',
-          scrollSnapType: 'x proximity',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
-          alignItems: 'stretch',
-          overscrollBehaviorInline: 'contain',
-          scrollPaddingInline: { xs: 12, md: 20 },
-        }}
+        className="flex snap-x snap-proximity items-stretch gap-2 overflow-x-auto overscroll-x-contain scroll-px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-4 md:scroll-px-5"
       >
         {products.map((item, index) => (
-          <Box
+          <div
             key={item.id}
-            sx={{
-              minWidth: 0,
-              flex: {
-                xs: '0 0 calc((100% - 9.6px) / 2.2)',
-                sm: '0 0 calc((100% - 17.6px) / 3.2)',
-              },
-              '@media (min-width: 768px)': {
-                flex: '0 0 calc((100% - 25.6px) / 4.2)',
-              },
-              '@media (min-width: 1024px)': {
-                flex: '0 0 calc((100% - 64px) / 5)',
-              },
-              scrollSnapAlign: 'start',
-              '& .MuiCard-root': {
-                height: '100%',
-              },
-            }}
+            className="h-full min-w-0 shrink-0 basis-[calc((100%_-_9.6px)/2.2)] snap-start sm:basis-[calc((100%_-_17.6px)/3.2)] md:basis-[calc((100%_-_25.6px)/4.2)] lg:basis-[calc((100%_-_64px)/5)]"
           >
             <ProductCard {...item} priorityImage={index === 0} />
-          </Box>
+          </div>
         ))}
-        <Box sx={railItemSx}>
+        <div className="h-full min-w-0 shrink-0 basis-[calc((100%_-_9.6px)/2.2)] snap-start sm:basis-[calc((100%_-_17.6px)/3.2)] md:basis-[calc((100%_-_25.6px)/4.2)] lg:basis-[calc((100%_-_64px)/5)]">
           <ProductRailSeeAll href="/store?sort=discount" />
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }
 
-const railItemSx = {
-  minWidth: 0,
-  flex: { xs: '0 0 calc((100% - 9.6px) / 2.2)', sm: '0 0 calc((100% - 17.6px) / 3.2)' },
-  '@media (min-width: 768px)': { flex: '0 0 calc((100% - 25.6px) / 4.2)' },
-  '@media (min-width: 1024px)': { flex: '0 0 calc((100% - 64px) / 5)' },
-  scrollSnapAlign: 'start',
-} as const;
-
-const railButtonSx = (side: 'left' | 'right') => ({
-  display: { xs: 'none', lg: 'inline-flex' },
-  position: 'absolute',
-  top: '38%',
-  [side]: 8,
-  zIndex: 4,
-  width: 32,
-  height: 32,
-  border: '1px solid',
-  borderColor: 'divider',
-  bgcolor: 'rgba(255,255,255,.94)',
-  boxShadow: 'none',
-  '& svg': { fontSize: 16 },
-  '&:hover': { bgcolor: 'common.white', borderColor: 'grey.400' },
-});
+const railButtonClass = (side: 'left' | 'right') =>
+  cn(
+    'absolute top-[38%] z-10 hidden size-8 -translate-y-1/2 rounded-full border-border bg-card/95 shadow-none lg:inline-flex',
+    side === 'left' ? 'left-2' : 'right-2',
+  );

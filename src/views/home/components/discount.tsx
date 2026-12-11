@@ -1,7 +1,5 @@
 'use server';
 
-import { Stack } from '@mui/material';
-
 import SectionCard from '@/components/section-card';
 import DealCountdown from './deal-countdown';
 import DiscountClient from './discount-client';
@@ -21,10 +19,10 @@ export default async function DiscountProducts() {
       title={PADIRA_DEMO_COPY.sections.discount}
       titleImageSrc="/section-titles/amazing.svg"
       action={
-        <Stack direction="row" alignItems="center" gap={1.5} sx={{ flexShrink: 0 }}>
+        <div className="flex shrink-0 items-center gap-3">
           <DealCountdown />
           <SectionLink href="/store?sort=discount" tone="flash" />
-        </Stack>
+        </div>
       }
       flush
       variant="flash"

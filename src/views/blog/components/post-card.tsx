@@ -1,8 +1,9 @@
-'use client';
-
+import { BookOpenText } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Box, Card, CardActionArea, Chip, Stack, Typography } from '@mui/material';
 
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import type { BlogPostListItem } from '../data';
 
 const DATE_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
@@ -10,13 +11,9 @@ const DATE_FORMATTER = new Intl.DateTimeFormat('fa-IR', {
 });
 
 function formatDate(value: string | null): string | null {
-  if (!value) {
-    return null;
-  }
+  if (!value) return null;
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.valueOf())) {
-    return null;
-  }
+  if (Number.isNaN(parsed.valueOf())) return null;
   return DATE_FORMATTER.format(parsed);
 }
 
@@ -34,176 +31,80 @@ export default function BlogPostCard({
   const dateLabel = formatDate(post.publishedAt);
   const primaryCategory = post.categories[0];
   const tagPreview = post.tags.slice(0, 2);
+  const imageRatio = compact ? 'aspect-[1.65/1]' : featured ? 'aspect-[100/45]' : 'aspect-[100/56]';
+  const titleScale = compact ? 'text-sm lg:text-base' : featured ? 'text-xl' : 'text-lg';
 
   return (
-    <Card
-      component="article"
-      elevation={0}
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        // Same flat card language as the rest of the site: a hairline border on
-        // white, no tinted gradient, no hover lift. The old 32/40px radii and the
-        // 6px rise read as a different design system next to the product cards
-        // this now sits beside on the homepage.
-        borderRadius: featured ? 1 : 1,
-        overflow: 'hidden',
-        position: 'relative',
-        border: '1px solid',
-        borderColor: 'divider',
-        backgroundImage: 'none',
-        transition: 'border-color .2s ease',
-        '&:hover': {
-          borderColor: 'text.primary',
-        },
-      }}
-    >
-      <CardActionArea
-        LinkComponent={Link}
-        href={`/blog/${post.slug}`}
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'stretch',
-        }}
-      >
-        <Box
-          sx={{
-            position: 'relative',
-            width: '100%',
-            aspectRatio: compact ? '1.65 / 1' : undefined,
-            pt: compact ? 0 : featured ? '45%' : '56%',
-          }}
+    <article className="h-full">
+      <Card className="group h-full gap-0 overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-none transition-colors hover:border-foreground">
+        <Link
+          href={`/blog/${post.slug}`}
+          className="flex h-full flex-col text-inherit no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          {post.coverImageUrl ? (
-            <Box
-              component="img"
-              src={post.coverImageUrl}
-              alt={post.title}
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                transition: 'transform .4s ease',
-              }}
-            />
-          ) : (
-            <Box
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                background:
-                  'linear-gradient(135deg, rgba(var(--mui-palette-primary-mainChannel) / 0.25), rgba(var(--mui-palette-secondary-mainChannel) / 0.35))',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'rgba(var(--mui-palette-common-backgroundChannel) / 0.75)',
-                fontWeight: 700,
-                letterSpacing: 2,
-              }}
-            >
-              GHL
-            </Box>
-          )}
-          <Box
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              background:
-                'linear-gradient(180deg, transparent 0%, rgba(var(--mui-palette-common-onBackgroundChannel) / 0.05) 70%, rgba(var(--mui-palette-common-onBackgroundChannel) / 0.4) 100%)',
-            }}
-          />
-          {primaryCategory && (
-            <Chip
-              label={primaryCategory.name}
-              size="small"
-              sx={{
-                position: 'absolute',
-                bottom: 8,
-                right: 8,
-                px: 0.5,
-                color: 'var(--mui-palette-common-white)',
-                bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.85)',
-                fontWeight: 600,
-              }}
-            />
-          )}
-        </Box>
-
-        <Stack
-          spacing={compact ? 0.5 : 1}
-          sx={{
-            width: '100%',
-            flex: 1,
-            px: compact ? 1.25 : { xs: 1.5, md: 2 },
-            py: compact ? 1.25 : { xs: 1.5, md: 2 },
-            alignItems: 'flex-start',
-          }}
-        >
-          <Stack spacing={0.5}>
-            {dateLabel && (
-              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
-                {dateLabel}
-              </Typography>
+          <div className={`relative w-full shrink-0 overflow-hidden bg-muted ${imageRatio}`}>
+            {post.coverImageUrl ? (
+              <Image
+                src={post.coverImageUrl}
+                alt={post.title}
+                fill
+                unoptimized
+                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            ) : (
+              <div className="absolute inset-0 grid place-items-center bg-muted text-accent">
+                <div className="flex flex-col items-center gap-2">
+                  <BookOpenText aria-hidden="true" className="size-8" />
+                  <span className="text-base font-bold">مجله پادیرا</span>
+                </div>
+              </div>
             )}
-            <Typography
-              component="h2"
-              variant={featured ? 'h5' : 'h6'}
-              sx={{
-                fontWeight: 800,
-                lineHeight: 1.4,
-                color: 'text.primary',
-                display: '-webkit-box',
-                WebkitLineClamp: featured ? 3 : 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                minHeight: compact ? '2.8em' : undefined,
-                fontSize: compact ? { xs: 14, lg: 16 } : undefined,
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {post.title}
-            </Typography>
-          </Stack>
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-foreground/35" />
+            {primaryCategory ? (
+              <Badge className="absolute bottom-2 right-2 bg-primary/90 font-semibold text-primary-foreground">
+                {primaryCategory.name}
+              </Badge>
+            ) : null}
+          </div>
 
-          {!compact && post.excerpt && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{
-                display: '-webkit-box',
-                WebkitLineClamp: featured ? 4 : 3,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                minHeight: featured ? 58 : 44,
-              }}
-            >
-              {post.excerpt}
-            </Typography>
-          )}
+          <div
+            className={`flex w-full flex-1 flex-col items-start ${compact ? 'gap-2 p-3' : 'gap-4 p-4 md:p-5'}`}
+          >
+            <div className="space-y-1.5">
+              {dateLabel ? (
+                <p className="text-xs font-medium text-muted-foreground">{dateLabel}</p>
+              ) : null}
+              <h2
+                className={`break-words font-extrabold leading-snug text-foreground ${featured ? 'line-clamp-3' : 'line-clamp-2'} ${compact ? 'min-h-[2.8em]' : ''} ${titleScale}`}
+              >
+                {post.title}
+              </h2>
+            </div>
 
-          {!compact && tagPreview.length > 0 && (
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-              {tagPreview.map((tag) => (
-                <Chip
-                  key={tag}
-                  label={`#${tag}`}
-                  size="small"
-                  sx={{
-                    bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-                    color: 'var(--mui-palette-primary-main)',
-                    fontWeight: 500,
-                  }}
-                />
-              ))}
-            </Stack>
-          )}
-        </Stack>
-      </CardActionArea>
-    </Card>
+            {!compact && post.excerpt ? (
+              <p
+                className={`text-sm leading-relaxed text-muted-foreground ${featured ? 'line-clamp-4 min-h-[58px]' : 'line-clamp-3 min-h-[44px]'}`}
+              >
+                {post.excerpt}
+              </p>
+            ) : null}
+
+            {!compact && tagPreview.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {tagPreview.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant="secondary"
+                    className="bg-primary/10 font-medium text-primary"
+                  >
+                    #{tag}
+                  </Badge>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </Link>
+      </Card>
+    </article>
   );
 }

@@ -1,7 +1,6 @@
 'use server';
 
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import { Box, Stack, Typography } from '@mui/material';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 import OptimizedImage from '@/components/image';
@@ -27,95 +26,39 @@ export default async function Brands() {
 
   return (
     <SectionCard id="home-brands" title="برندهای برتر">
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(4, minmax(0, 1fr))',
-            lg: 'repeat(6, minmax(0, 1fr))',
-          },
-          gap: { xs: 0.75, md: 1 },
-        }}
-      >
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {brands.map((brand) => (
-          <Box
+          <Link
             key={brand.name}
-            component={Link}
             href={`/search?q=${encodeURIComponent(brand.name)}`}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              borderRadius: 1.5,
-              textDecoration: 'none',
-              border: '1px solid',
-              borderColor: 'divider',
-              overflow: 'hidden',
-              bgcolor: 'background.paper',
-              transition: 'border-color .2s ease',
-              '&:hover': { borderColor: 'text.primary' },
-            }}
+            className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground no-underline transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Box
-              sx={{
-                position: 'relative',
-                display: 'grid',
-                placeItems: 'center',
-                width: '100%',
-                aspectRatio: '1.6 / 1',
-                bgcolor: 'grey.100',
-                px: 2,
-              }}
-            >
+            <div className="relative grid aspect-[1.6/1] w-full place-items-center bg-muted px-4">
               {brand.mediaId ? (
                 <OptimizedImage
                   src={`/api/media/${brand.mediaId}`}
                   alt={brand.name}
                   fill
                   sizes="(max-width: 600px) 45vw, (max-width: 1200px) 23vw, 190px"
-                  // `contain`: a logo cropped to fill loses the part that makes it
-                  // recognisable.
                   style={{ objectFit: 'contain', padding: '12%' }}
                 />
               ) : (
-                <Typography
-                  component="span"
+                <span
                   title={brand.name}
-                  sx={{
-                    fontSize: { xs: 15, md: 18 },
-                    fontWeight: 700,
-                    color: 'text.primary',
-                    textAlign: 'center',
-                    lineHeight: 1.4,
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
+                  className="line-clamp-2 text-center text-[15px] font-bold leading-snug text-foreground md:text-lg"
                 >
                   {brand.name}
-                </Typography>
+                </span>
               )}
-            </Box>
+            </div>
 
-            <Stack
-              direction="row"
-              alignItems="center"
-              justifyContent="center"
-              gap="2px"
-              sx={{
-                minHeight: 34,
-                fontSize: { xs: 11, md: 12 },
-                fontWeight: 600,
-                color: 'text.primary',
-              }}
-            >
+            <span className="flex min-h-[34px] items-center justify-center gap-0.5 text-[11px] font-semibold text-foreground md:text-xs">
               مشاهده محصولات
-              <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
-            </Stack>
-          </Box>
+              <ArrowLeft aria-hidden="true" className="size-[18px]" />
+            </span>
+          </Link>
         ))}
-      </Box>
+      </div>
     </SectionCard>
   );
 }
