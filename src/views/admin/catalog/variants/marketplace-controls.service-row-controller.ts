@@ -1,24 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  FormControlLabel,
-  LinearProgress,
-  Paper,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import Image from 'next/image';
 import { toast } from 'sonner';
 import { PATCH } from '@/services/http/client';
-import JalaliDateField from '@/components/jalali-date-field';
-import { toEnglishDigits } from '@/lib/jalali';
 import digikala from '@/layout/assets/digikala.jpeg';
 import snapp from '@/layout/assets/snapp.jpg';
 import basalaam from '@/layout/assets/basalaam.png';

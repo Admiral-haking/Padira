@@ -1,6 +1,5 @@
 'use client';
 
-import { Box } from '@mui/material';
 import type { ComponentProps } from 'react';
 
 import MarketplaceControls from './marketplace-controls';
@@ -16,8 +15,8 @@ type Props = {
 /** Presentation boundary for the expanded per-marketplace controls of a variant. */
 export function VariantMarketplaceDetail({ variant, onUpdated }: Props) {
   return (
-    <Box id={`mp-controls-${variant._id}`}>
+    <div id={`mp-controls-${variant._id}`}>
       <MarketplaceControls variant={variant} onUpdated={onUpdated} />
-    </Box>
+    </div>
   );
 }
