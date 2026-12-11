@@ -1,18 +1,15 @@
 'use client';
 
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Chip,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Package } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 import AdminDataList, {
   type DataColumn,
   type DataListSelection,
@@ -89,14 +86,7 @@ export default function VariantsGroupedView({
 
   return (
     <>
-      <Box
-        sx={{
-          border: 1,
-          borderColor: 'divider',
-          borderRadius: 2,
-          overflow: 'hidden',
-        }}
-      >
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
         <DataListToolbar
           caption="فهرست محصولی تنوع‌ها"
           columns={columns}
@@ -105,55 +95,32 @@ export default function VariantsGroupedView({
           loading={loading}
           hasRows
         />
-      </Box>
-      <Stack spacing={1.25} aria-label="فهرست محصولی تنوع‌ها">
+      </div>
+      <div role="region" aria-label="فهرست محصولی تنوع‌ها" className="space-y-3">
         {groups.map((group) => (
           <Accordion
             key={group.productKey}
-            defaultExpanded
-            disableGutters
-            sx={{
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 2,
-              overflow: 'hidden',
-              '&:before': { display: 'none' },
-            }}
+            type="single"
+            collapsible
+            defaultValue="expanded"
+            className="w-full"
           >
-            <AccordionSummary
-              expandIcon={<ExpandMoreRoundedIcon />}
-              aria-controls={`product-group-${group.productKey}`}
-              id={`product-group-summary-${group.productKey}`}
-              sx={{ px: { xs: 1.25, sm: 2 }, minHeight: 64 }}
-            >
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={0.75}
-                alignItems={{ xs: 'flex-start', sm: 'center' }}
-                minWidth={0}
-                sx={{ py: 0.75 }}
-              >
-                <Inventory2RoundedIcon color="primary" fontSize="small" />
-                <Typography fontWeight={850} sx={{ overflowWrap: 'anywhere' }}>
-                  {group.productTitle}
-                </Typography>
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  label={`${faNumber(group.variants.length)} واریانت`}
-                />
-                {group.productId ? (
-                  <Typography variant="caption" color="text.secondary" dir="ltr">
-                    {group.productId}
-                  </Typography>
-                ) : null}
-              </Stack>
-            </AccordionSummary>
-            <AccordionDetails
-              id={`product-group-${group.productKey}`}
-              sx={{ p: { xs: 0.75, md: 1 } }}
-            >
-              <Box sx={{ minWidth: 0 }}>
+            <AccordionItem value="expanded" className="overflow-hidden rounded-xl border bg-card">
+              <AccordionTrigger className="min-h-16 px-3 py-3 text-right hover:no-underline sm:px-4">
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 py-1 sm:flex-row sm:items-center">
+                  <Package aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                  <span className="break-words font-extrabold">{group.productTitle}</span>
+                  <Badge variant="outline" className="font-normal">
+                    {faNumber(group.variants.length)} واریانت
+                  </Badge>
+                  {group.productId ? (
+                    <span className="text-xs text-muted-foreground" dir="ltr">
+                      {group.productId}
+                    </span>
+                  ) : null}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="px-3 pb-3 sm:px-4">
                 <AdminDataList
                   columns={columns}
                   rows={group.variants}
@@ -167,12 +134,12 @@ export default function VariantsGroupedView({
                   showToolbar={false}
                   caption={`${group.productTitle}؛ واریانت‌ها`}
                 />
-              </Box>
-            </AccordionDetails>
+              </AccordionContent>
+            </AccordionItem>
           </Accordion>
         ))}
-      </Stack>
-      {footer ? <Box sx={{ mt: 1.25 }}>{footer}</Box> : null}
+      </div>
+      {footer ? <div className="mt-5">{footer}</div> : null}
     </>
   );
 }
