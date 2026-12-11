@@ -1,10 +1,10 @@
 'use client';
 
-import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-import { Box, Divider, Stack, Typography } from '@mui/material';
+import { ShoppingCart } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-
+import { Separator } from '@/components/ui/separator';
 import type { ProductVariantDetail } from '../data';
 import ProductBuyBoxPrice from './ProductBuyBoxPrice';
 import ProductBuyBoxRows from './ProductBuyBoxRows';
@@ -17,7 +17,6 @@ type ProductBuyBoxProps = {
   variant?: ProductVariantDetail;
   storeName: string;
   guarantee?: string;
-  /** Server-computed nationwide delivery range, e.g. "۲ تا ۵ روز کاری". */
   isPerUnit: boolean;
   inStock: boolean;
   quantity: number;
@@ -36,15 +35,7 @@ function dispatchMessage(inStock: boolean): string {
     : 'سفارش در اولین نوبت کاری بعدی آماده می‌شود؛ تحویل حدود ۵ تا ۷ روز کاری.';
 }
 
-/**
- * The sticky purchase column — Digikala's most distinctive PDP element.
- *
- * Pulling price, stock, quantity and the CTA out of the long details card and
- * pinning them in their own column is the point of the redesign: on the old
- * two-column layout the buy button scrolled away behind the spec accordion.
- *
- * Hidden on mobile at the call site — `MobilePurchaseBar` covers that case.
- */
+/** Sticky purchase panel with the existing stock, quantity and cart behavior. */
 export default function ProductBuyBox({
   variant,
   storeName,
@@ -59,8 +50,6 @@ export default function ProductBuyBox({
   onAddToCart,
   onNotify,
 }: ProductBuyBoxProps) {
-  // Urgency cue: few units left (fixed-price only — `inputMax` there is the unit
-  // stock cap). A real scarcity signal lifts conversion without fake countdowns.
   const lowStockLeft =
     !isPerUnit &&
     inStock &&
@@ -76,33 +65,29 @@ export default function ProductBuyBox({
       aria-label="خرید محصول"
       className="gap-0 rounded-lg border-border bg-card p-3 text-card-foreground shadow-sm md:p-4"
     >
-      <Stack spacing={1}>
+      <div className="flex flex-col gap-2">
         <ProductBuyBoxRows
           storeName={storeName}
           guarantee={guarantee}
           dispatchMessage={dispatchMessage(inStock)}
         />
 
-        <Divider />
+        <Separator />
 
         <ProductBuyBoxPrice variant={variant} isPerUnit={isPerUnit} inStock={inStock} />
 
         {lowStockLeft !== undefined ? (
-          <Stack direction="row" alignItems="center" gap={0.75} sx={{ color: 'error.main' }}>
-            <Box
-              aria-hidden
-              component="span"
-              sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'error.main' }}
-            />
-            <Typography sx={{ fontSize: 12.5, fontWeight: 700 }}>
+          <div className="flex items-center gap-2 text-destructive">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-destructive" />
+            <p className="text-[12.5px] font-bold">
               {`تنها ${lowStockLeft.toLocaleString('fa-IR')} عدد در انبار باقی مانده`}
-            </Typography>
-          </Stack>
+            </p>
+          </div>
         ) : null}
 
         {inStock ? (
-          <Stack spacing={0.75}>
-            <Stack direction="row" alignItems="center" gap={1}>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
               <ProductQuantityStepper
                 isPerUnit={isPerUnit}
                 value={quantity}
@@ -111,16 +96,14 @@ export default function ProductBuyBox({
                 disabled={!inStock}
                 onChange={onQuantityChange}
               />
-              <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+              <span className="text-[13px] text-muted-foreground">
                 {isPerUnit ? 'مقدار موردنیاز' : 'تعداد'}
-              </Typography>
-            </Stack>
+              </span>
+            </div>
             {quantityConstraintLabel ? (
-              <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
-                {quantityConstraintLabel}
-              </Typography>
+              <p className="text-[12.5px] text-muted-foreground">{quantityConstraintLabel}</p>
             ) : null}
-          </Stack>
+          </div>
         ) : null}
 
         <Button
@@ -130,15 +113,15 @@ export default function ProductBuyBox({
           onClick={inStock ? onAddToCart : onNotify}
           className="min-h-[50px] w-full rounded-lg text-sm font-extrabold shadow-none"
         >
-          {inStock ? <ShoppingCartOutlinedIcon /> : null}
+          {inStock ? <ShoppingCart aria-hidden="true" className="size-4" /> : null}
           {inStock ? 'افزودن به سبد' : 'اطلاع از موجود شدن'}
         </Button>
         {inStock ? (
-          <Typography sx={{ fontSize: 12, color: 'text.secondary', textAlign: 'center' }}>
+          <p className="text-center text-xs text-muted-foreground">
             ۷ روز ضمانت بازگشت • پرداخت امن بانکی
-          </Typography>
+          </p>
         ) : null}
-      </Stack>
+      </div>
     </Card>
   );
 }

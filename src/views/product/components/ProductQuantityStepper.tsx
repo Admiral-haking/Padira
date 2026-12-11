@@ -1,7 +1,7 @@
 'use client';
 
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
+import { Minus, Plus } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -14,14 +14,7 @@ type ProductQuantityStepperProps = {
   onChange: (value: number) => void;
 };
 
-/**
- * Compact −/+ stepper for the buy box.
- *
- * Split out of `PurchasePanel` so the buy box can place it inline above the CTA
- * the way Digikala does, instead of side-by-side with a full-width button.
- * The step is 0.001 for per-unit variants, matching the inventory rounding the
- * cart applies.
- */
+/** Compact quantity control that preserves the cart's unit precision. */
 export default function ProductQuantityStepper({
   isPerUnit,
   value,
@@ -43,7 +36,7 @@ export default function ProductQuantityStepper({
         disabled={disabled || value <= minimum}
         className="h-11 w-11 rounded-none"
       >
-        <RemoveRoundedIcon fontSize="small" />
+        <Minus aria-hidden="true" className="size-4" />
       </Button>
       <Input
         value={value}
@@ -70,7 +63,7 @@ export default function ProductQuantityStepper({
         disabled={disabled || (max !== undefined && value >= max)}
         className="h-11 w-11 rounded-none"
       >
-        <AddRoundedIcon fontSize="small" />
+        <Plus aria-hidden="true" className="size-4" />
       </Button>
     </div>
   );

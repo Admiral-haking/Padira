@@ -1,11 +1,8 @@
 'use client';
 
-import { Box, Stack, Typography } from '@mui/material';
-import { Button as ShadcnButton } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-
-import type { VariantAttributeDefinition } from '../data';
+import { Button } from '@/components/ui/button';
 import { resolveColorSwatch } from '@/components/product/card.shared';
+import type { VariantAttributeDefinition } from '../data';
 
 type ColorAttributeControlProps = {
   attribute: VariantAttributeDefinition;
@@ -40,7 +37,7 @@ function readableTextColor(swatches: string[]) {
         ? hex
             .slice(0, 3)
             .split('')
-            .map((c) => c + c)
+            .map((character) => character + character)
             .join('')
         : hex.slice(0, 6);
     const channels = [0, 2, 4].map(
@@ -64,29 +61,17 @@ export default function ColorAttributeControl({
   onSelect,
 }: ColorAttributeControlProps) {
   return (
-    <Stack component="fieldset" spacing={0.75} sx={{ p: 0, m: 0, border: 0, minWidth: 0 }}>
-      <Typography
-        component="legend"
-        variant="subtitle2"
-        fontWeight={700}
-        sx={{ display: 'block', width: '100%', mb: 0.5 }}
-      >
+    <fieldset className="min-w-0 border-0 p-0">
+      <legend className="mb-2 w-full text-sm font-bold">
         انتخاب {attribute.label}
         {selectedValue ? (
-          <Typography component="span" variant="body2" color="text.secondary" sx={{ mr: 0.75 }}>
+          <span className="mr-3 font-normal text-muted-foreground">
             : {attribute.options.find((option) => option.value === selectedValue)?.label}
-          </Typography>
+          </span>
         ) : null}
-      </Typography>
+      </legend>
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(68px, 1fr))',
-          gap: 0.75,
-          width: '100%',
-        }}
-      >
+      <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-1.5">
         {attribute.options.map((option) => {
           const isActive = option.value === selectedValue;
           const isDisabled = isOptionDisabled(attribute, option.value);
@@ -98,7 +83,7 @@ export default function ColorAttributeControl({
           const textColor = readableTextColor(swatches);
 
           return (
-            <ShadcnButton
+            <Button
               key={option.value}
               type="button"
               variant="outline"
@@ -106,45 +91,25 @@ export default function ColorAttributeControl({
               onClick={() => onSelect(attribute, option.value)}
               aria-pressed={isActive}
               style={{ background, color: textColor }}
-              className={cn(
-                'relative min-h-12 w-full min-w-0 overflow-hidden rounded-xl border px-1 text-inherit transition-colors',
-                isActive ? 'border-primary ring-2 ring-primary/20' : 'border-input',
-                isDisabled ? 'opacity-45 line-through' : 'hover:border-foreground',
-              )}
+              className={`relative min-h-12 w-full min-w-0 overflow-hidden rounded-xl border px-1 text-inherit transition-colors ${
+                isActive ? 'border-primary ring-2 ring-primary/20' : 'border-input'
+              } ${isDisabled ? 'opacity-45 line-through' : 'hover:border-foreground'}`}
             >
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="center"
-                gap={1}
-                sx={{ width: '100%' }}
+              <span
+                className={`relative z-10 max-w-full whitespace-nowrap rounded-md px-1 py-0.5 text-xs sm:text-[13px] ${
+                  isActive ? 'font-extrabold' : 'font-semibold'
+                }`}
+                style={{
+                  backgroundColor:
+                    textColor === '#fff' ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.72)',
+                }}
               >
-                <Typography
-                  component="span"
-                  sx={{
-                    fontSize: { xs: 12, sm: 13 },
-                    fontWeight: isActive ? 800 : 600,
-                    color: 'inherit',
-                    position: 'relative',
-                    zIndex: 1,
-                    px: 0.5,
-                    py: 0.15,
-                    borderRadius: 0.75,
-                    backgroundColor:
-                      textColor === '#fff'
-                        ? 'rgba(var(--mui-palette-common-blackChannel) / 0.28)'
-                        : 'rgba(var(--mui-palette-common-whiteChannel) / 0.72)',
-                    textShadow: 'none',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {option.label}
-                </Typography>
-              </Stack>
-            </ShadcnButton>
+                {option.label}
+              </span>
+            </Button>
           );
         })}
-      </Box>
-    </Stack>
+      </div>
+    </fieldset>
   );
 }

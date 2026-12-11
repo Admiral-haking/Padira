@@ -1,102 +1,50 @@
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import { Stack, Typography } from '@mui/material';
+import { ShieldCheck, Store, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 type ProductBuyBoxRowsProps = {
   storeName: string;
   guarantee?: string;
   dispatchMessage: string;
-  /**
-   * Nationwide delivery range (e.g. "۲ تا ۵ روز کاری"), computed on the server so
-   * it cannot disagree with the client across the 14:00 cutoff.
-   */
 };
 
-/**
- * The icon rows that sit above the price in Digikala's buy box: who is selling,
- * what the warranty is, when it ships.
- *
- * `storeName` is threaded down from the server rather than hardcoded — پادیرا and
- * پادیرا share this codebase, so a literal brand string here would print the
- * wrong shop on one of the two storefronts.
- */
 function Row({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) {
   return (
-    <Stack direction="row" alignItems="center" gap={0.6} sx={{ minWidth: 0 }}>
-      <Stack
-        aria-hidden
-        sx={{
-          width: 22,
-          height: 22,
-          flexShrink: 0,
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'text.secondary',
-        }}
+    <div className="flex min-w-0 items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className="grid size-[22px] shrink-0 place-items-center text-muted-foreground"
       >
         {icon}
-      </Stack>
-      <Typography component="span" sx={{ fontSize: 11.5, color: 'text.secondary', flexShrink: 0 }}>
-        {label}
-      </Typography>
-      <Typography
-        component="span"
-        sx={{
-          fontSize: 11.5,
-          fontWeight: 700,
-          minWidth: 0,
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {value}
-      </Typography>
-    </Stack>
+      </span>
+      <span className="shrink-0 text-[11.5px] text-muted-foreground">{label}</span>
+      <span className="min-w-0 truncate text-[11.5px] font-bold text-foreground">{value}</span>
+    </div>
   );
 }
 
+/** Seller, guarantee and dispatch details shown above the price. */
 export default function ProductBuyBoxRows({
   storeName,
   guarantee,
   dispatchMessage,
 }: ProductBuyBoxRowsProps) {
   return (
-    <Stack spacing={0.65}>
-      <Row
-        icon={<StorefrontOutlinedIcon sx={{ fontSize: 19 }} />}
-        label="فروشنده"
-        value={storeName}
-      />
+    <div className="flex flex-col gap-1.5">
+      <Row icon={<Store className="size-[19px]" />} label="فروشنده" value={storeName} />
       {guarantee ? (
-        <Row
-          icon={<VerifiedUserOutlinedIcon sx={{ fontSize: 19 }} />}
-          label="گارانتی"
-          value={guarantee}
-        />
+        <Row icon={<ShieldCheck className="size-[19px]" />} label="گارانتی" value={guarantee} />
       ) : null}
-      <Stack direction="row" alignItems="flex-start" gap={0.6}>
-        <Stack
-          aria-hidden
-          sx={{
-            width: 22,
-            height: 22,
-            flexShrink: 0,
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'text.secondary',
-          }}
+      <div className="flex items-start gap-1.5">
+        <span
+          aria-hidden="true"
+          className="grid size-[22px] shrink-0 place-items-center text-muted-foreground"
         >
-          <LocalShippingOutlinedIcon sx={{ fontSize: 19 }} />
-        </Stack>
-        <Stack sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 11.5, color: 'text.secondary', lineHeight: 1.6 }}>
-            {dispatchMessage}
-          </Typography>
-        </Stack>
-      </Stack>
-    </Stack>
+          <Truck className="size-[19px]" />
+        </span>
+        <p className="min-w-0 text-[11.5px] leading-relaxed text-muted-foreground">
+          {dispatchMessage}
+        </p>
+      </div>
+    </div>
   );
 }

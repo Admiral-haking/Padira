@@ -1,11 +1,9 @@
 'use client';
 
+import { Ruler } from 'lucide-react';
 import { useState } from 'react';
-import StraightenRoundedIcon from '@mui/icons-material/StraightenRounded';
-import { Box, Stack, Typography } from '@mui/material';
-import { Button as ShadcnButton } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
+import { Button } from '@/components/ui/button';
 import type { VariantAttributeDefinition } from '../data';
 import ColorAttributeControl from './ColorAttributeControl';
 import SizeGuideDialog from './SizeGuideDialog';
@@ -25,7 +23,6 @@ export default function AttributeControl({
   isOptionDisabled,
   onSelect,
 }: AttributeControlProps) {
-  // راهنمای سایز فقط برای ویژگی «سایز» معنا دارد (همان کلیدی که data.ts تشخیص می‌دهد).
   const isSizeAttribute = attribute.key.toLowerCase() === 'size';
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
@@ -44,62 +41,30 @@ export default function AttributeControl({
   }
 
   return (
-    <Stack
-      component="fieldset"
-      spacing={0.75}
-      sx={{ p: 0, m: 0, border: 0, minWidth: 0, position: 'relative' }}
-    >
-      {/*
-        Legend and size guide share one flex row. The guide used to be absolutely
-        positioned at the top-inline-end of the fieldset, which put it out of flow
-        and directly underneath the size chips: those are MUI ButtonBase (hence
-        `position: relative`), they come later in the DOM, and with both at
-        `z-index: auto` the later positioned element wins the paint order. The
-        button was not just visually covered — it was unclickable.
-
-        Raising its z-index would have fixed the click and left it sitting on top
-        of the chips instead. Keeping it in normal flow removes the overlap
-        entirely. It lives INSIDE the legend so the <fieldset>/<legend> pairing
-        survives (a button is phrasing content, so this stays valid HTML).
-      */}
-      <Typography
-        component="legend"
-        variant="subtitle2"
-        fontWeight={700}
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          columnGap: 1,
-          rowGap: 0.5,
-          width: '100%',
-          mb: 0.5,
-          p: 0,
-        }}
-      >
-        <Box component="span">
+    <fieldset className="min-w-0 space-y-3 border-0 p-0">
+      <legend className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 pb-1 text-sm font-bold">
+        <span>
           انتخاب {attribute.label}
           {selectedValue ? (
-            <Typography component="span" variant="body2" color="text.secondary" sx={{ mr: 0.75 }}>
+            <span className="mr-3 font-normal text-muted-foreground">
               : {attribute.options.find((option) => option.value === selectedValue)?.label}
-            </Typography>
+            </span>
           ) : null}
-        </Box>
+        </span>
 
         {isSizeAttribute ? (
-          <ShadcnButton
+          <Button
             type="button"
             size="sm"
             variant="link"
             onClick={() => setSizeGuideOpen(true)}
-            className="m-0 min-h-11 whitespace-nowrap px-2 text-xs font-bold text-primary underline underline-offset-4 hover:no-underline sm:text-[13px]"
+            className="min-h-11 whitespace-nowrap px-2 text-xs font-bold text-primary underline underline-offset-4 hover:no-underline sm:text-[13px]"
           >
-            <StraightenRoundedIcon className="size-[18px]" />
+            <Ruler aria-hidden="true" className="size-[18px]" />
             راهنمای {attribute.label}
-          </ShadcnButton>
+          </Button>
         ) : null}
-      </Typography>
+      </legend>
 
       {isSizeAttribute ? (
         <SizeGuideDialog
@@ -109,46 +74,32 @@ export default function AttributeControl({
         />
       ) : null}
 
-      <Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ minWidth: 0, maxWidth: '100%' }}>
+      <div className="flex min-w-0 max-w-full flex-wrap gap-1.5">
         {attribute.options.map((option) => {
           const isActive = option.value === selectedValue;
           const isDisabled = isOptionDisabled(attribute, option.value);
 
           return (
-            <ShadcnButton
+            <Button
               key={option.value}
               type="button"
               variant="outline"
               disabled={isDisabled}
               onClick={() => onSelect(attribute, option.value)}
               aria-pressed={isActive}
-              className={cn(
-                'min-h-10 min-w-[60px] max-w-full rounded-lg px-3 py-2 text-sm font-normal transition-colors',
+              className={`min-h-10 min-w-[60px] max-w-full rounded-lg px-3 py-2 text-sm font-normal transition-colors ${
                 isActive
                   ? 'border-primary bg-primary/10 text-foreground'
-                  : 'border-input bg-card text-foreground',
-                isDisabled ? 'opacity-45 line-through' : 'hover:border-foreground',
-              )}
+                  : 'border-input bg-card text-foreground'
+              } ${isDisabled ? 'opacity-45 line-through' : 'hover:border-foreground'}`}
             >
-              <Stack direction="row" alignItems="center" gap={0.5}>
-                <Typography
-                  component="span"
-                  sx={{
-                    fontSize: 14,
-                    fontWeight: 400,
-                    lineHeight: 1.4,
-                    maxWidth: '100%',
-                    overflowWrap: 'anywhere',
-                    textAlign: 'center',
-                  }}
-                >
-                  {option.label}
-                </Typography>
-              </Stack>
-            </ShadcnButton>
+              <span className="max-w-full break-words text-center text-sm leading-[1.4]">
+                {option.label}
+              </span>
+            </Button>
           );
         })}
-      </Stack>
-    </Stack>
+      </div>
+    </fieldset>
   );
 }

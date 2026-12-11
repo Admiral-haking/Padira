@@ -1,6 +1,4 @@
-import { Stack, Typography } from '@mui/material';
 import { Badge } from '@/components/ui/badge';
-
 import CurrencyMark from '@/components/product/currency-mark';
 import type { ProductVariantDetail } from '../data';
 import { FORMATTER } from './view-client-helpers';
@@ -11,14 +9,7 @@ type ProductBuyBoxPriceProps = {
   inStock: boolean;
 };
 
-/**
- * Digikala's price block: a discount pill and the struck original on one line,
- * the final price large underneath.
- *
- * The pill is `#c62828` rather than the theme's `error.main` (#DC2626) because
- * white-on-#DC2626 lands at ~4.0:1 — under the AA floor for this size. Same
- * override the product card and `ProductInfoRows` already make.
- */
+/** Product price, discount and per-unit details. */
 export default function ProductBuyBoxPrice({
   variant,
   isPerUnit,
@@ -26,11 +17,7 @@ export default function ProductBuyBoxPrice({
 }: ProductBuyBoxPriceProps) {
   if (!variant) return null;
   if (!Number.isFinite(variant.finalPrice) || variant.finalPrice <= 0) {
-    return (
-      <Typography sx={{ fontSize: 13, color: 'warning.main', fontWeight: 700 }}>
-        قیمت در حال بررسی است
-      </Typography>
-    );
+    return <p className="text-[13px] font-bold text-warning">قیمت در حال بررسی است</p>;
   }
 
   const hasDiscount = Boolean(
@@ -42,42 +29,38 @@ export default function ProductBuyBoxPrice({
   const savingAmount = hasDiscount ? Math.max(0, variant.unitPrice - variant.finalPrice) : 0;
 
   return (
-    <Stack spacing={0.4} sx={{ opacity: inStock ? 1 : 0.6 }}>
+    <div className={`flex flex-col gap-1 ${inStock ? '' : 'opacity-60'}`}>
       {hasDiscount ? (
-        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+        <div className="flex items-center justify-between gap-2">
           <Badge className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-semibold text-background md:text-xs">
             ٪{variant.discountPercent?.toLocaleString('fa-IR')}
           </Badge>
-          <Typography variant="priceStrike" color="text.secondary" sx={{ fontSize: 13 }}>
+          <span className="text-[13px] text-muted-foreground line-through">
             {FORMATTER.format(Math.max(0, Math.floor(variant.unitPrice)))}
-          </Typography>
-        </Stack>
+          </span>
+        </div>
       ) : null}
 
-      <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.6}>
-        <Typography variant="priceLarge" sx={{ fontSize: { xs: 21, md: 23 } }}>
+      <div className="flex items-center justify-end gap-1.5">
+        <strong className="text-[21px] font-extrabold tabular-nums text-foreground md:text-[23px]">
           {FORMATTER.format(Math.max(0, Math.floor(variant.finalPrice)))}
-        </Typography>
+        </strong>
         <CurrencyMark size={19} />
-      </Stack>
+      </div>
 
       {isPerUnit && variant.unitOfMeasure ? (
-        <Typography sx={{ fontSize: 12, color: 'text.secondary', textAlign: 'end' }}>
-          به‌ازای هر {variant.unitOfMeasure}
-        </Typography>
+        <p className="text-end text-xs text-muted-foreground">به‌ازای هر {variant.unitOfMeasure}</p>
       ) : null}
 
       {variant.offerLabel ? (
-        <Typography sx={{ fontSize: 12, color: 'error.main', textAlign: 'end', fontWeight: 600 }}>
-          {variant.offerLabel}
-        </Typography>
+        <p className="text-end text-xs font-semibold text-destructive">{variant.offerLabel}</p>
       ) : null}
 
       {savingAmount > 0 ? (
-        <Typography sx={{ fontSize: 12, color: 'success.main', textAlign: 'end', fontWeight: 700 }}>
+        <p className="text-end text-xs font-bold text-success">
           {FORMATTER.format(Math.floor(savingAmount))} تومان سود شما از این خرید
-        </Typography>
+        </p>
       ) : null}
-    </Stack>
+    </div>
   );
 }
