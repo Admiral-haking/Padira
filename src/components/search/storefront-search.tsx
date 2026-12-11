@@ -1,17 +1,16 @@
 'use client';
 
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
-import { Box, Button, Chip, Dialog, Divider, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Search, TrendingUp, X } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 import OptimizedImage from '@/components/image';
-import SearchBox from './index';
 import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
-import { Button as ShadcnButton } from '@/components/ui/button';
+import SearchBox from './index';
 
 const HISTORY_KEY = 'storefront-search-history';
 const POPULAR_SEARCHES = PADIRA_DEMO_COPY.search.popular;
@@ -59,124 +58,65 @@ export default function StorefrontSearch({
 
   return (
     <>
-      <ShadcnButton
+      <Button
         type="button"
         aria-label="باز کردن جست‌وجوی فروشگاه"
         onClick={() => setOpen(true)}
         variant="outline"
         className="h-11 w-full max-w-[632px] justify-start gap-2 rounded-lg border-transparent bg-muted px-4 text-start text-muted-foreground shadow-none hover:bg-muted/70 hover:text-muted-foreground"
       >
-        <SearchRoundedIcon sx={{ fontSize: 21, opacity: 0.65 }} />
+        <Search aria-hidden="true" className="size-[21px] opacity-65" />
         <span className="text-sm text-muted-foreground">{placeholder || 'جست‌وجو...'}</span>
-      </ShadcnButton>
+      </Button>
 
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        maxWidth={false}
-        slotProps={{
-          backdrop: {
-            sx: {
-              bgcolor: 'rgba(16,16,16,.34)',
-            },
-          },
-          paper: {
-            sx: {
-              width: 'min(calc(100vw - 24px), 880px)',
-              height: { xs: 'min(64dvh, 480px)', lg: 400 },
-              maxHeight: 'calc(100dvh - 24px)',
-              m: 1.5,
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: 'divider',
-              boxShadow: '0 12px 32px rgba(var(--mui-palette-text-primaryChannel) / 0.14)',
-              overflow: 'hidden',
-              bgcolor: 'background.paper',
-              backgroundImage: 'none',
-            },
-          },
-        }}
-        sx={{
-          '& .MuiDialog-container': {
-            alignItems: { xs: 'flex-end', sm: 'center' },
-            pb: { xs: 'calc(64px + env(safe-area-inset-bottom))', sm: 0 },
-          },
-          '& .MuiDialog-paper': {
-            animation: 'searchDialogIn 260ms cubic-bezier(.22,1,.36,1)',
-          },
-          '@keyframes searchDialogIn': {
-            from: { opacity: 0, transform: 'translateY(14px) scale(.985)' },
-            to: { opacity: 1, transform: 'translateY(0) scale(1)' },
-          },
-          '@media (prefers-reduced-motion: reduce)': {
-            '& .MuiDialog-paper': { animation: 'none' },
-          },
-        }}
-      >
-        <Stack sx={{ height: '100%', minHeight: 0 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            gap={0.75}
-            sx={{
-              px: { xs: 1.5, sm: 2 },
-              py: 1,
-              bgcolor: 'background.paper',
-            }}
-          >
-            <SearchBox
-              onSearch={search}
-              suggest
-              containerClassName="max-w-none flex-1"
-              className="h-11"
-              autoFocus
-              placeholder={placeholder || 'جست‌وجوی کالا، برند یا دسته‌بندی...'}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogOverlay className="bg-black/35 backdrop-blur-[2px]" />
+        <DialogContent
+          aria-labelledby="storefront-search-title"
+          className="fixed inset-x-3 bottom-[calc(64px+env(safe-area-inset-bottom))] top-auto z-50 mx-auto h-[min(64dvh,480px)] max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[880px] translate-y-0 overflow-hidden rounded-xl border bg-card p-0 text-card-foreground shadow-xl sm:inset-x-5 sm:bottom-auto sm:top-1/2 sm:h-[400px] sm:-translate-y-1/2"
+        >
+          <div className="flex h-full min-h-0 flex-col">
+            <header className="flex shrink-0 items-center gap-2 bg-background px-3 py-2 sm:px-4">
+              <DialogTitle id="storefront-search-title" className="sr-only">
+                جست‌وجوی فروشگاه
+              </DialogTitle>
+              <SearchBox
+                onSearch={search}
+                suggest
+                containerClassName="max-w-none flex-1"
+                className="h-11"
+                autoFocus
+                placeholder={placeholder || 'جست‌وجوی کالا، برند یا دسته‌بندی...'}
+              />
+              <Button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="بستن جست‌وجو"
+                title="بستن جست‌وجو"
+                variant="outline"
+                size="icon"
+                className="h-11 w-11 shrink-0 rounded-lg"
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </header>
+
+            <SearchPromoBanner promo={promo} onClose={() => setOpen(false)} />
+            <Separator className="mx-3 mt-1 w-auto sm:mx-4" />
+            <SearchSuggestions
+              history={history}
+              search={search}
+              onClear={() => {
+                window.localStorage.removeItem(HISTORY_KEY);
+                setHistory([]);
+              }}
             />
-            <ShadcnButton
-              onClick={() => setOpen(false)}
-              aria-label="بستن جست‌وجو"
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 shrink-0 rounded-lg border-input bg-background text-foreground hover:bg-muted"
-            >
-              <CloseRoundedIcon />
-            </ShadcnButton>
-          </Stack>
-
-          <SearchPromoBanner promo={promo} onClose={() => setOpen(false)} />
-
-          <Divider sx={{ mt: 1 }} />
-          <SearchSuggestions
-            history={history}
-            search={search}
-            onClear={() => {
-              window.localStorage.removeItem(HISTORY_KEY);
-              setHistory([]);
-            }}
-          />
-        </Stack>
+          </div>
+        </DialogContent>
       </Dialog>
     </>
   );
 }
-
-const historyChipSx = {
-  minHeight: 34,
-  borderRadius: '999px',
-  bgcolor: 'grey.100',
-  fontSize: { xs: 12, lg: 13 },
-  fontWeight: 600,
-  '& .MuiChip-label': { px: 1.25 },
-};
-
-const popularChipSx = {
-  ...historyChipSx,
-  minHeight: 34,
-  bgcolor: 'background.paper',
-  border: '1px solid',
-  borderColor: 'divider',
-  '&:hover': { bgcolor: 'grey.100' },
-};
 
 function SearchPromoBanner({
   promo,
@@ -186,55 +126,30 @@ function SearchPromoBanner({
   onClose: () => void;
 }) {
   return (
-    <Box
-      component={Link}
+    <Link
       href={promo?.href || '/store'}
       onClick={onClose}
       aria-label={promo?.alt || 'مشاهده پیشنهادهای فروشگاه'}
-      sx={{
-        position: 'relative',
-        display: { xs: 'none', sm: 'block' },
-        height: 48,
-        minHeight: 48,
-        mx: { xs: 1.5, sm: 2 },
-        overflow: 'hidden',
-        borderRadius: 1,
-        bgcolor: 'grey.100',
-        border: '1px solid',
-        borderColor: 'divider',
-        background: promo ? undefined : undefined,
-      }}
+      className="relative mx-3 hidden h-12 shrink-0 overflow-hidden rounded-lg border bg-muted sm:mx-4 sm:block"
     >
       {promo ? (
-        <OptimizedImage
-          src={promo.src}
-          alt={promo.alt || ''}
-          fill
-          sizes="(max-width: 1023px) calc(100vw - 32px), 1408px"
-          containerStyle={{ backgroundColor: 'var(--mui-palette-grey-100)' }}
-          style={{ objectFit: 'contain', opacity: 0.72, filter: 'saturate(.9)' }}
-        />
+        <>
+          <OptimizedImage
+            src={promo.src}
+            alt={promo.alt || ''}
+            fill
+            sizes="(max-width: 1023px) calc(100vw - 32px), 880px"
+            containerStyle={{ backgroundColor: 'var(--muted)' }}
+            style={{ objectFit: 'contain', opacity: 0.72, filter: 'saturate(.9)' }}
+          />
+          <div className="absolute inset-0 flex items-center bg-black/35 px-5 text-sm font-bold text-white [background:linear-gradient(90deg,rgba(16,16,16,.78),rgba(16,16,16,.12)_62%,rgba(16,16,16,.5))]">
+            پیشنهاد ویژه پادیرا
+          </div>
+        </>
       ) : (
-        <Stack justifyContent="center" sx={{ height: '100%', px: 3 }}>
-          <Typography sx={{ fontSize: 13, fontWeight: 700 }}>انتخاب تازه از پادیرا</Typography>
-        </Stack>
+        <div className="flex h-full items-center px-5 text-sm font-bold">انتخاب تازه از پادیرا</div>
       )}
-      {promo ? (
-        <Stack
-          justifyContent="center"
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            px: 3,
-            color: 'common.white',
-            background:
-              'linear-gradient(90deg, rgba(16,16,16,.78), rgba(16,16,16,.12) 62%, rgba(16,16,16,.5))',
-          }}
-        >
-          <Typography sx={{ fontSize: 13, fontWeight: 700 }}>پیشنهاد ویژه پادیرا</Typography>
-        </Stack>
-      ) : null}
-    </Box>
+    </Link>
   );
 }
 
@@ -248,75 +163,58 @@ function SearchSuggestions({
   onClear: () => void;
 }) {
   return (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        overflowY: 'auto',
-        px: 1.5,
-        pt: 1.25,
-        pb: 1.25,
-      }}
-    >
+    <div className="min-h-0 flex-1 overflow-y-auto p-4">
       {history.length > 0 ? (
-        <Stack spacing={0.75} sx={{ mb: 1.5 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>جست‌وجوهای قبلی</Typography>
+        <section className="mb-5 grid gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold">جست‌وجوهای قبلی</h2>
             <Button
-              size="small"
-              color="inherit"
+              type="button"
+              size="sm"
+              variant="ghost"
               onClick={onClear}
-              sx={{ minHeight: 40, color: 'text.secondary', fontSize: 13 }}
+              className="min-h-10 text-muted-foreground"
             >
               پاک کردن
             </Button>
-          </Stack>
-          <Stack
-            direction="row"
-            gap={1}
-            sx={{
-              overflowX: 'auto',
-              scrollbarWidth: 'none',
-              '&::-webkit-scrollbar': { display: 'none' },
-            }}
-          >
+          </div>
+          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {history.map((item) => (
-              <Chip
+              <Button
                 key={item}
-                label={item}
+                type="button"
+                size="sm"
+                variant="secondary"
                 onClick={() => search(item)}
-                sx={{ ...historyChipSx, flexShrink: 0 }}
-              />
+                className="h-[34px] shrink-0 rounded-full text-xs font-semibold lg:text-[13px]"
+              >
+                {item}
+              </Button>
             ))}
-          </Stack>
-        </Stack>
+          </div>
+        </section>
       ) : null}
 
-      <Stack spacing={0.75}>
-        <Stack direction="row" gap={1} alignItems="center">
-          <TrendingUpRoundedIcon sx={{ color: 'secondary.main', fontSize: 21 }} />
-          <Typography sx={{ fontSize: 14, fontWeight: 600 }}>جست‌وجوهای محبوب</Typography>
-        </Stack>
-        <Stack
-          direction="row"
-          gap={1}
-          sx={{
-            overflowX: 'auto',
-            pb: 0.5,
-            scrollbarWidth: 'none',
-            '&::-webkit-scrollbar': { display: 'none' },
-          }}
-        >
+      <section className="grid gap-2">
+        <div className="flex items-center gap-2">
+          <TrendingUp aria-hidden="true" className="size-5 text-secondary" />
+          <h2 className="text-sm font-semibold">جست‌وجوهای محبوب</h2>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {POPULAR_SEARCHES.map((item) => (
-            <Chip
+            <Button
               key={item}
-              label={item}
+              type="button"
+              size="sm"
+              variant="outline"
               onClick={() => search(item)}
-              sx={{ ...popularChipSx, flexShrink: 0 }}
-            />
+              className="h-[34px] shrink-0 rounded-full bg-background text-xs font-semibold hover:bg-muted lg:text-[13px]"
+            >
+              {item}
+            </Button>
           ))}
-        </Stack>
-      </Stack>
-    </Box>
+        </div>
+      </section>
+    </div>
   );
 }
