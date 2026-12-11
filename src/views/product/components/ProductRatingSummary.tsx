@@ -1,5 +1,4 @@
-import StarRoundedIcon from '@mui/icons-material/StarRounded';
-import { Box, Stack, Typography } from '@mui/material';
+import { Star } from 'lucide-react';
 
 import type { ProductReviewStats } from '../data';
 
@@ -10,14 +9,7 @@ type ProductRatingSummaryProps = {
 const STARS = [5, 4, 3, 2, 1] as const;
 const faNumber = (value: number) => value.toLocaleString('fa-IR');
 
-/**
- * Digikala's rating panel: the average on one side, a 5→1 star histogram on the
- * other.
- *
- * The bars read from `reviewStats.ratingBreakdown`, which is aggregated over every
- * published review — deriving it from the `reviews` array would silently cap the
- * counts at the 20 rows that page carries.
- */
+/** Average score and the published review counts grouped by star rating. */
 export default function ProductRatingSummary({ reviewStats }: ProductRatingSummaryProps) {
   const breakdown = reviewStats?.ratingBreakdown;
   if (!reviewStats || !breakdown) return null;
@@ -26,75 +18,48 @@ export default function ProductRatingSummary({ reviewStats }: ProductRatingSumma
   if (counted === 0) return null;
 
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      gap={{ xs: 2, sm: 3 }}
-      alignItems={{ sm: 'center' }}
-      sx={{ p: { xs: 1.5, md: 2 }, borderRadius: 1, bgcolor: 'background.default' }}
-    >
-      <Stack alignItems="center" sx={{ flexShrink: 0, minWidth: { sm: 116 } }}>
-        <Stack direction="row" alignItems="center" gap={0.5}>
-          <StarRoundedIcon sx={{ fontSize: 26, color: 'warning.main' }} />
-          <Typography sx={{ fontSize: 30, fontWeight: 900, lineHeight: 1.1 }}>
+    <div className="flex flex-col gap-5 rounded-xl bg-muted p-4 sm:flex-row sm:items-center md:p-5">
+      <div className="flex shrink-0 flex-col items-center sm:min-w-[116px]">
+        <div className="flex items-center gap-1">
+          <Star aria-hidden="true" className="size-[26px] fill-warning text-warning" />
+          <span className="text-[30px] font-black leading-[1.1] text-foreground">
             {reviewStats.averageRating.toLocaleString('fa-IR', {
               maximumFractionDigits: 1,
               minimumFractionDigits: 1,
             })}
-          </Typography>
-        </Stack>
-        <Typography sx={{ fontSize: 12.5, color: 'text.secondary', mt: 0.5 }}>
+          </span>
+        </div>
+        <span className="mt-1 text-[12.5px] text-muted-foreground">
           از {faNumber(reviewStats.total)} نظر
-        </Typography>
-      </Stack>
+        </span>
+      </div>
 
-      <Stack spacing={0.65} sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+      <div className="flex w-full min-w-0 flex-1 flex-col gap-2">
         {STARS.map((star) => {
           const count = breakdown[star] ?? 0;
           const percent = Math.round((count / counted) * 100);
           return (
-            <Stack key={star} direction="row" alignItems="center" gap={1}>
-              <Typography
-                sx={{ fontSize: 12, color: 'text.secondary', width: 16, textAlign: 'center' }}
-              >
+            <div key={star} className="flex items-center gap-2">
+              <span className="w-4 text-center text-xs text-muted-foreground">
                 {faNumber(star)}
-              </Typography>
-              <Box
-                // The track is the accessible element; the fill is decorative.
+              </span>
+              <div
                 role="img"
                 aria-label={`${faNumber(star)} ستاره: ${faNumber(count)} نظر (${faNumber(percent)} درصد)`}
-                sx={{
-                  flex: 1,
-                  height: 7,
-                  borderRadius: 4,
-                  bgcolor: 'divider',
-                  overflow: 'hidden',
-                }}
+                className="h-[7px] flex-1 overflow-hidden rounded-full bg-border"
               >
-                <Box
-                  sx={{
-                    width: `${percent}%`,
-                    height: '100%',
-                    borderRadius: 4,
-                    bgcolor: 'warning.main',
-                    transition: 'width 320ms ease',
-                  }}
+                <div
+                  className="h-full rounded-full bg-warning transition-[width] duration-300"
+                  style={{ width: `${percent}%` }}
                 />
-              </Box>
-              <Typography
-                sx={{
-                  fontSize: 11.5,
-                  color: 'text.secondary',
-                  width: 34,
-                  textAlign: 'end',
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
+              </div>
+              <span className="w-[34px] text-end text-[11.5px] tabular-nums text-muted-foreground">
                 {faNumber(count)}
-              </Typography>
-            </Stack>
+              </span>
+            </div>
           );
         })}
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }

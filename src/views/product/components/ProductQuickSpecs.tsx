@@ -1,5 +1,5 @@
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import { Link as MuiLink, Stack, Typography } from '@mui/material';
+import { ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
 
 import type { ProductVariantDetail } from '../data';
 import type { PublicProductSpecRow } from './product-spec-rows';
@@ -38,14 +38,13 @@ export function collectQuickSpecs(
     guarantee,
   });
 
-  // Keep size/color and the selected variant's identity ahead of general rows.
   return [
     ...groups.filter((group) => group.key === 'variant'),
     ...groups.filter((group) => group.key !== 'variant'),
   ].flatMap((group) => group.rows);
 }
 
-/** Compact PDP facts; full details remain available at the anchored specs section. */
+/** Compact product facts; full details remain available at the anchored specs section. */
 export default function ProductQuickSpecs({
   variant,
   brand,
@@ -68,50 +67,31 @@ export default function ProductQuickSpecs({
   const hasMore = rows.length > visible.length;
 
   return (
-    <Stack spacing={1.25}>
-      <Typography component="h2" sx={{ fontSize: 14.5, fontWeight: 800 }}>
+    <div className="space-y-3">
+      <h2 className="text-sm font-extrabold">
         {productTypeName ? `ویژگی‌های ${productTypeName}` : 'ویژگی‌های کالا'}
-      </Typography>
+      </h2>
 
-      <Stack component="dl" sx={{ m: 0 }}>
+      <dl className="m-0 divide-y divide-border">
         {visible.map((row) => (
-          <Stack
-            key={`${row.label}-${row.value}`}
-            direction="row"
-            alignItems="center"
-            sx={{ minWidth: 0, borderBottom: '1px solid', borderColor: 'divider' }}
-          >
-            <Typography component="dt" sx={{ width: '32%', color: 'text.secondary', fontSize: 13 }}>
-              {row.label}
-            </Typography>
-            <Typography
-              component="dd"
-              sx={{ width: '68%', py: 1.5, m: 0, color: 'text.primary', fontSize: 13, minWidth: 0 }}
-            >
+          <div key={`${row.label}-${row.value}`} className="flex min-w-0 items-center">
+            <dt className="w-[32%] shrink-0 text-[13px] text-muted-foreground">{row.label}</dt>
+            <dd className="m-0 min-w-0 w-[68%] break-words py-3 text-[13px] text-foreground">
               {row.value}
-            </Typography>
-          </Stack>
+            </dd>
+          </div>
         ))}
-      </Stack>
+      </dl>
 
       {hasMore ? (
-        <MuiLink
+        <Link
           href="#product-specs"
-          underline="none"
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 0.25,
-            fontSize: 13,
-            fontWeight: 700,
-            color: 'info.main',
-            width: 'fit-content',
-          }}
+          className="inline-flex w-fit items-center gap-1 text-[13px] font-bold text-accent no-underline hover:underline"
         >
           مشاهده همه مشخصات
-          <ChevronLeftRoundedIcon sx={{ fontSize: 18 }} />
-        </MuiLink>
+          <ChevronLeft aria-hidden="true" className="size-[18px]" />
+        </Link>
       ) : null}
-    </Stack>
+    </div>
   );
 }

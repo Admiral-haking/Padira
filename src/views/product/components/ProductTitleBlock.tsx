@@ -1,8 +1,7 @@
-'use client';
+import { Star } from 'lucide-react';
+import Link from 'next/link';
 
-import StarRoundedIcon from '@mui/icons-material/StarRounded';
-import { Box, Divider, Link as MuiLink, Stack, Typography } from '@mui/material';
-
+import { Separator } from '@/components/ui/separator';
 import type { ProductReviewStats } from '../data';
 
 type ProductTitleBlockProps = {
@@ -14,25 +13,11 @@ type ProductTitleBlockProps = {
 
 const faNumber = (value: number) => value.toLocaleString('fa-IR');
 
-/** Dot separator between the stat links, matching Digikala's stat row. */
 function StatDot() {
-  return (
-    <Box
-      aria-hidden
-      component="span"
-      sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: 'text.disabled' }}
-    />
-  );
+  return <span aria-hidden="true" className="size-[3px] rounded-full bg-muted-foreground/60" />;
 }
 
-/**
- * Product name plus the rating / reviews / questions stat row.
- *
- * The heading is deliberately smaller than the old 32px h1: Digikala's PDP puts
- * its emphasis on the price and the CTA, and a title that shouts competes with
- * them. It stays an `h1` for document outline and SEO — only the visual size
- * changed.
- */
+/** Product name and links to the review and question sections. */
 export default function ProductTitleBlock({
   title,
   brand,
@@ -42,61 +27,49 @@ export default function ProductTitleBlock({
   const hasRating = Boolean(reviewStats && reviewStats.total > 0);
 
   return (
-    <Stack component="header" spacing={1.25}>
-      {brand ? (
-        <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: 'text.secondary' }}>
-          {brand}
-        </Typography>
-      ) : null}
+    <header className="space-y-3">
+      {brand ? <p className="text-xs font-bold text-muted-foreground">{brand}</p> : null}
 
-      <Typography
-        component="h1"
-        sx={{
-          fontSize: { xs: 14, md: 16 },
-          fontWeight: 600,
-          lineHeight: 1.6,
-          letterSpacing: 0,
-        }}
-      >
+      <h1 className="text-sm font-semibold leading-[1.6] tracking-normal text-foreground md:text-base">
         {title}
-      </Typography>
+      </h1>
 
       {hasRating || questionCount > 0 ? (
         <>
-          <Divider sx={{ my: 0.25 }} />
-          <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+          <Separator className="my-1" />
+          <div className="flex flex-wrap items-center gap-2">
             {hasRating && reviewStats ? (
               <>
-                <MuiLink href="#product-reviews" underline="none" color="inherit">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
-                    <StarRoundedIcon sx={{ fontSize: 18, color: 'warning.main' }} />
-                    <Typography component="span" sx={{ fontSize: 13, fontWeight: 700 }}>
-                      {reviewStats.averageRating.toLocaleString('fa-IR', {
-                        maximumFractionDigits: 1,
-                        minimumFractionDigits: 1,
-                      })}
-                    </Typography>
-                    <Typography component="span" sx={{ fontSize: 12.5, color: 'text.secondary' }}>
-                      ({faNumber(reviewStats.total)} نظر)
-                    </Typography>
-                  </Stack>
-                </MuiLink>
+                <Link
+                  href="#product-reviews"
+                  className="flex items-center gap-1 text-foreground no-underline hover:text-accent"
+                >
+                  <Star aria-hidden="true" className="size-[18px] fill-warning text-warning" />
+                  <span className="text-[13px] font-bold">
+                    {reviewStats.averageRating.toLocaleString('fa-IR', {
+                      maximumFractionDigits: 1,
+                      minimumFractionDigits: 1,
+                    })}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    ({faNumber(reviewStats.total)} نظر)
+                  </span>
+                </Link>
                 {questionCount > 0 ? <StatDot /> : null}
               </>
             ) : null}
 
             {questionCount > 0 ? (
-              <MuiLink
+              <Link
                 href="#product-questions"
-                underline="hover"
-                sx={{ fontSize: 12.5, color: 'info.main', fontWeight: 600 }}
+                className="text-[12.5px] font-semibold text-accent underline-offset-4 hover:underline"
               >
                 {faNumber(questionCount)} پرسش و پاسخ
-              </MuiLink>
+              </Link>
             ) : null}
-          </Stack>
+          </div>
         </>
       ) : null}
-    </Stack>
+    </header>
   );
 }
