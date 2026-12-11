@@ -1,5 +1,3 @@
-import { Typography } from '@mui/material';
-
 type CartStockNoticeProps = {
   severity: 'error' | 'warning';
   text: string;
@@ -7,15 +5,10 @@ type CartStockNoticeProps = {
 
 export function CartStockNotice({ severity, text }: CartStockNoticeProps) {
   return (
-    <Typography
-      variant="caption"
-      sx={{
-        mt: 0.5,
-        fontWeight: 700,
-        color: severity === 'error' ? 'error.main' : 'warning.main',
-      }}
+    <span
+      className={`mt-1 block text-xs font-bold leading-5 ${severity === 'error' ? 'text-destructive' : 'text-amber-700 dark:text-amber-400'}`}
     >
       {text}
-    </Typography>
+    </span>
   );
 }
