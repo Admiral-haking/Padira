@@ -1,25 +1,21 @@
 'use client';
 
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  Stack,
-  Step,
-  StepLabel,
-  Stepper,
-  TextField,
-  Typography,
-  ToggleButton,
-  ToggleButtonGroup,
-} from '@mui/material';
+import { useId, type ComponentProps, type ReactNode } from 'react';
+import { LoaderCircle } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import JalaliDateField from '@/components/jalali-date-field';
 import { faNumber } from '@/components/admin/admin-tokens';
 import { VariantsBulkConfirmDialog } from './variants-bulk-confirm-dialog';
@@ -33,6 +29,88 @@ import { BulkAttributeEditor } from './bulk-attribute-editor';
 import type { useVariantsViewController } from './index.variants-view-controller';
 
 type Model = ReturnType<typeof useVariantsViewController>;
+
+type FieldInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'className'> & {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  helperText?: ReactNode;
+  className?: string;
+  inputClassName?: string;
+};
+
+function FieldInput({
+  label,
+  value,
+  onValueChange,
+  helperText,
+  className,
+  inputClassName,
+  ...inputProps
+}: FieldInputProps) {
+  const id = useId();
+
+  return (
+    <div className={cn('flex min-w-0 flex-1 flex-col gap-1.5', className)}>
+      <Label htmlFor={id} className="text-sm">
+        {label}
+      </Label>
+      <Input
+        {...inputProps}
+        id={id}
+        value={value}
+        className={cn('h-10', inputClassName)}
+        onChange={(event) => onValueChange(event.target.value)}
+      />
+      {helperText ? <p className="text-xs leading-5 text-muted-foreground">{helperText}</p> : null}
+    </div>
+  );
+}
+
+function FieldSelect({
+  label,
+  value,
+  options,
+  onValueChange,
+  placeholder,
+  disabled,
+  className,
+}: {
+  label: string;
+  value: string;
+  options: Array<{ value: string; label: string }>;
+  onValueChange: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const id = useId();
+  const selectedLabel = options.find((option) => option.value === value)?.label;
+
+  return (
+    <div className={cn('flex min-w-0 flex-1 flex-col gap-1.5', className)}>
+      <Label htmlFor={id} className="text-sm">
+        {label}
+      </Label>
+      <Select value={value} onValueChange={onValueChange} className="w-full">
+        <SelectTrigger id={id} aria-label={label} disabled={disabled} className="h-10">
+          <SelectValue>{selectedLabel ?? placeholder}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function BusyIcon() {
+  return <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />;
+}
 
 /**
  * The three bulk-action dialogs: confirm-deactivate, group discount, group edit.
@@ -108,6 +186,17 @@ export function renderVariantsDialogs(model: Model) {
     applyBulkDiscount,
     applyBulkActive,
   } = model;
+
+  const discountBusyClose = (open: boolean) => {
+    if (!open && !bulkBusy) setBulkDiscountOpen(false);
+  };
+  const editBusyClose = (open: boolean) => {
+    if (!open && !bulkBusy) setBulkEditOpen(false);
+  };
+  const previewReadyCount = bulkEditPreview.filter((row) => row.status === 'ready').length;
+  const previewRejectedCount = bulkEditPreview.length - previewReadyCount;
+  const activeStep = bulkEditPreview.length > 0 ? 1 : 0;
+
   return (
     <>
       <VariantsBulkConfirmDialog
@@ -119,412 +208,449 @@ export function renderVariantsDialogs(model: Model) {
         onLoadPresets={loadBulkPresets}
       />
 
-      <Dialog
-        open={bulkDiscountOpen}
-        onClose={() => !bulkBusy && setBulkDiscountOpen(false)}
-        maxWidth="md"
-        fullWidth
-        scroll="paper"
-        sx={{
-          '& .MuiDialog-paper': {
-            m: { xs: 0.75, sm: 2 },
-            width: { xs: 'calc(100% - 12px)', sm: 'calc(100% - 32px)' },
-            maxHeight: 'calc(100dvh - 24px)',
-          },
-        }}
-      >
-        <DialogTitle>تخفیف گروهی انتخابی</DialogTitle>
-        <DialogContent sx={{ px: { xs: 1.25, sm: 3 }, py: { xs: 1, sm: 2 } }}>
-          <Stack gap={{ xs: 1.25, sm: 2 }} sx={{ pt: 1, minWidth: 0 }}>
-            <BulkApplyReportAlert report={bulkApplyReport} />
-            <Typography variant="body2" color="text.secondary">
-              تخفیف روی {faNumber(selectedCount)} واریانت انتخاب‌شده اعمال می‌شود.
-            </Typography>
-            {bulkEditPreview.length > 0 ? (
-              <Alert severity="info">
-                پیش‌نمایش آماده است:{' '}
-                {faNumber(bulkEditPreview.filter((x) => x.status === 'ready').length)} مورد آماده و{' '}
-                {faNumber(bulkEditPreview.filter((x) => x.status !== 'ready').length)} مورد ردشده.
-              </Alert>
-            ) : null}
-            <BulkDiscountTargets
-              targets={bulkDiscountTargets}
-              siteTargets={bulkSiteTargets}
-              disabled={bulkBusy}
-              onToggleTarget={toggleBulkDiscountTarget}
-              onToggleSite={(key) => {
-                setBulkEditPreview([]);
-                setBulkSiteTargets((prev) =>
-                  prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
-                );
-              }}
-            />
+      <Dialog open={bulkDiscountOpen} onOpenChange={discountBusyClose}>
+        <DialogOverlay onClick={(event) => bulkBusy && event.preventDefault()} />
+        <DialogContent
+          aria-labelledby="bulk-discount-dialog-title"
+          className="max-h-[calc(100dvh-24px)] max-w-4xl overflow-hidden p-0"
+        >
+          <div className="flex max-h-[calc(100dvh-24px)] min-h-0 flex-col">
+            <div className="border-b px-4 py-4 sm:px-6">
+              <DialogTitle id="bulk-discount-dialog-title">تخفیف گروهی انتخابی</DialogTitle>
+            </div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+              <BulkApplyReportAlert report={bulkApplyReport} />
+              <p className="text-sm text-muted-foreground">
+                تخفیف روی {faNumber(selectedCount)} واریانت انتخاب‌شده اعمال می‌شود.
+              </p>
+              {bulkEditPreview.length > 0 ? (
+                <Alert className="border-primary/30 bg-primary/5 text-foreground">
+                  پیش‌نمایش آماده است: {faNumber(previewReadyCount)} مورد آماده و{' '}
+                  {faNumber(previewRejectedCount)} مورد ردشده.
+                </Alert>
+              ) : null}
+              <BulkDiscountTargets
+                targets={bulkDiscountTargets}
+                siteTargets={bulkSiteTargets}
+                disabled={bulkBusy}
+                onToggleTarget={toggleBulkDiscountTarget}
+                onToggleSite={(key) => {
+                  setBulkEditPreview([]);
+                  setBulkSiteTargets((prev) =>
+                    prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+                  );
+                }}
+              />
 
-            <BulkDiscountFields
-              percent={bulkDiscountPercent}
-              finalPrice={bulkDiscountFinalPrice}
-              roundTo={bulkDiscountRoundTo}
-              label={bulkDiscountLabel}
-              startsAt={bulkDiscountStartsAt}
-              endsAt={bulkDiscountEndsAt}
-              disabled={bulkBusy}
-              onPercentChange={setBulkDiscountPercent}
-              onFinalPriceChange={setBulkDiscountFinalPrice}
-              onRoundToChange={setBulkDiscountRoundTo}
-              onLabelChange={setBulkDiscountLabel}
-              onStartsAtChange={setBulkDiscountStartsAt}
-              onEndsAtChange={setBulkDiscountEndsAt}
-              onClearSiteDiscount={() => {
-                setBulkDiscountPercent('0');
-                setBulkDiscountFinalPrice('');
-                setBulkDiscountTargets(['site']);
-              }}
-            />
+              <BulkDiscountFields
+                percent={bulkDiscountPercent}
+                finalPrice={bulkDiscountFinalPrice}
+                roundTo={bulkDiscountRoundTo}
+                label={bulkDiscountLabel}
+                startsAt={bulkDiscountStartsAt}
+                endsAt={bulkDiscountEndsAt}
+                disabled={bulkBusy}
+                onPercentChange={setBulkDiscountPercent}
+                onFinalPriceChange={setBulkDiscountFinalPrice}
+                onRoundToChange={setBulkDiscountRoundTo}
+                onLabelChange={setBulkDiscountLabel}
+                onStartsAtChange={setBulkDiscountStartsAt}
+                onEndsAtChange={setBulkDiscountEndsAt}
+                onClearSiteDiscount={() => {
+                  setBulkDiscountPercent('0');
+                  setBulkDiscountFinalPrice('');
+                  setBulkDiscountTargets(['site']);
+                }}
+              />
 
-            <BulkAttributeEditor
-              attributeKey={bulkAttributeKey}
-              attributeValue={bulkAttributeValue}
-              multiple={bulkAttributeMultiple}
-              disabled={bulkBusy}
-              onKeyChange={(value) => {
-                setBulkEditPreview([]);
-                setBulkAttributeKey(value);
-              }}
-              onValueChange={(value) => {
-                setBulkEditPreview([]);
-                setBulkAttributeValue(value);
-              }}
-              onMultipleChange={setBulkAttributeMultiple}
-            />
-          </Stack>
+              <BulkAttributeEditor
+                attributeKey={bulkAttributeKey}
+                attributeValue={bulkAttributeValue}
+                multiple={bulkAttributeMultiple}
+                disabled={bulkBusy}
+                onKeyChange={(value) => {
+                  setBulkEditPreview([]);
+                  setBulkAttributeKey(value);
+                }}
+                onValueChange={(value) => {
+                  setBulkEditPreview([]);
+                  setBulkAttributeValue(value);
+                }}
+                onMultipleChange={setBulkAttributeMultiple}
+              />
+            </div>
+            <div className="flex flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setBulkDiscountOpen(false)}
+                disabled={bulkBusy}
+              >
+                انصراف
+              </Button>
+              <Button type="button" onClick={applyBulkDiscount} disabled={bulkBusy}>
+                {bulkBusy ? <BusyIcon /> : null}
+                اعمال تخفیف
+              </Button>
+            </div>
+          </div>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setBulkDiscountOpen(false)} disabled={bulkBusy}>
-            انصراف
-          </Button>
-          <Button variant="contained" onClick={applyBulkDiscount} disabled={bulkBusy}>
-            {bulkBusy ? <CircularProgress size={16} /> : 'اعمال تخفیف'}
-          </Button>
-        </DialogActions>
       </Dialog>
 
       {/* Comprehensive group edit: status / price / stock for the Padira site. */}
-      <Dialog
-        open={bulkEditOpen}
-        onClose={() => !bulkBusy && setBulkEditOpen(false)}
-        maxWidth="lg"
-        fullWidth
-        scroll="paper"
-        sx={{
-          '& .MuiDialog-paper': {
-            m: { xs: 0.75, sm: 2 },
-            width: { xs: 'calc(100% - 12px)', sm: 'calc(100% - 32px)' },
-            maxHeight: 'calc(100dvh - 24px)',
-          },
-        }}
-      >
-        <DialogTitle>ویرایش گروهی واریانت‌ها</DialogTitle>
-        <DialogContent sx={{ px: { xs: 1.25, sm: 3 }, py: { xs: 1, sm: 2 } }}>
-          <Stepper
-            activeStep={bulkEditPreview.length > 0 ? 1 : 0}
-            alternativeLabel
-            sx={{ mb: 2, overflowX: 'auto', px: { xs: 4, sm: 0 } }}
-          >
-            {['انتخاب و تنظیم', 'بررسی پیش‌نمایش', 'اعمال نهایی'].map((label) => (
-              <Step key={label}>
-                <StepLabel>{label}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-          <Stack gap={2} sx={{ pt: 1 }}>
-            <BulkApplyReportAlert report={bulkApplyReport} />
-            <Box
-              sx={{
-                p: 1.5,
-                borderRadius: 2,
-                bgcolor: 'action.hover',
-                border: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Typography variant="body2" fontWeight={700}>
-                {faNumber(selectedCount)} واریانت انتخاب شده است
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                فقط فیلدهای تکمیل‌شده تغییر می‌کنند و تغییرات در کاتالوگ سایت پادیرا ثبت می‌شود.
-              </Typography>
-            </Box>
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-              <TextField
-                size="small"
-                label="نام preset"
-                value={bulkPresetName}
-                onChange={(event) => setBulkPresetName(event.target.value)}
-              />
-              <Button variant="outlined" onClick={() => void saveBulkPreset()} disabled={bulkBusy}>
-                ذخیره preset
-              </Button>
-              <TextField
-                select
-                size="small"
-                label="بارگذاری preset"
-                value=""
-                onChange={(event) => loadBulkPreset(event.target.value)}
-                sx={{ minWidth: 180 }}
-              >
-                {bulkPresets.map((preset) => (
-                  <MenuItem key={preset.name} value={preset.name}>
-                    {preset.name}
-                  </MenuItem>
+      <Dialog open={bulkEditOpen} onOpenChange={editBusyClose}>
+        <DialogOverlay onClick={(event) => bulkBusy && event.preventDefault()} />
+        <DialogContent
+          aria-labelledby="bulk-edit-dialog-title"
+          className="max-h-[calc(100dvh-24px)] max-w-6xl overflow-hidden p-0"
+        >
+          <div className="flex max-h-[calc(100dvh-24px)] min-h-0 flex-col">
+            <div className="border-b px-4 py-4 sm:px-6">
+              <DialogTitle id="bulk-edit-dialog-title">ویرایش گروهی واریانت‌ها</DialogTitle>
+            </div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+              <ol className="grid grid-cols-3 gap-2" aria-label="مراحل ویرایش گروهی">
+                {['انتخاب و تنظیم', 'بررسی پیش‌نمایش', 'اعمال نهایی'].map((label, index) => (
+                  <li
+                    key={label}
+                    aria-current={index === activeStep ? 'step' : undefined}
+                    className={cn(
+                      'rounded-lg border px-2 py-2 text-center text-xs sm:text-sm',
+                      index === activeStep
+                        ? 'border-primary bg-primary/10 font-semibold text-primary'
+                        : 'border-border text-muted-foreground',
+                    )}
+                  >
+                    <span className="me-1.5 inline-flex size-5 items-center justify-center rounded-full bg-muted text-[11px]">
+                      {faNumber(index + 1)}
+                    </span>
+                    {label}
+                  </li>
                 ))}
-              </TextField>
-            </Stack>
-            {(bulkOperationId || bulkJob) && (
-              <Alert severity={bulkJob?.status === 'failed' ? 'error' : 'info'}>
-                {bulkJob
-                  ? `وضعیت عملیات: ${bulkJob.status}؛ ${bulkJob.progress?.completed ?? 0} از ${bulkJob.progress?.total ?? 0} انجام شده`
-                  : 'عملیات گروهی ثبت شد و امکان rollback دارد.'}
-                <Stack direction="row" gap={1} sx={{ mt: 1 }}>
-                  {bulkJob?.status === 'failed' && (
-                    <Button
-                      size="small"
-                      onClick={() => void retryFailedBulkJob()}
-                      disabled={bulkBusy}
-                    >
-                      retry موارد ناموفق
-                    </Button>
-                  )}
-                  {bulkOperationId && (
-                    <Button
-                      size="small"
-                      color="warning"
-                      onClick={() => void rollbackBulkOperation()}
-                      disabled={bulkBusy}
-                    >
-                      rollback
-                    </Button>
-                  )}
-                </Stack>
-              </Alert>
-            )}
+              </ol>
 
-            <BulkEditTargetsPanel
-              siteTargets={bulkSiteTargets}
-              platformTargets={bulkEditTargets}
-              busy={bulkBusy}
-              onToggleSite={(key) => {
-                setBulkEditPreview([]);
-                setBulkSiteTargets((prev) =>
-                  prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
-                );
-              }}
-              onTogglePlatform={toggleBulkEditTarget}
-            />
+              <BulkApplyReportAlert report={bulkApplyReport} />
+              <div className="space-y-1 rounded-lg border bg-muted/40 p-3">
+                <p className="text-sm font-bold">
+                  {faNumber(selectedCount)} واریانت انتخاب شده است
+                </p>
+                <p className="text-xs leading-5 text-muted-foreground">
+                  فقط فیلدهای تکمیل‌شده تغییر می‌کنند و تغییرات در کاتالوگ سایت پادیرا ثبت می‌شود.
+                </p>
+              </div>
 
-            <TextField
-              select
-              label="وضعیت"
-              value={bulkEditActive}
-              onChange={(event) => (
-                setBulkEditPreview([]),
-                setBulkEditActive(event.target.value as 'none' | 'activate' | 'deactivate')
-              )}
-              disabled={bulkBusy}
-              fullWidth
-            >
-              <MenuItem value="none">بدون تغییر</MenuItem>
-              <MenuItem value="activate">فعال شود</MenuItem>
-              <MenuItem value="deactivate">غیرفعال شود</MenuItem>
-            </TextField>
-
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-              <TextField
-                select
-                label="نوع تغییر قیمت"
-                value={bulkEditPriceMode}
-                onChange={(event) => (
-                  setBulkEditPreview([]),
-                  setBulkEditPriceMode(event.target.value as 'set' | 'increase' | 'decrease')
-                )}
-                disabled={bulkBusy}
-                fullWidth
-              >
-                <MenuItem value="set">قیمت ثابت (تومان)</MenuItem>
-                <MenuItem value="increase">افزایش درصدی</MenuItem>
-                <MenuItem value="decrease">کاهش درصدی</MenuItem>
-              </TextField>
-              <TextField
-                label={bulkEditPriceMode === 'set' ? 'قیمت جدید (تومان)' : 'درصد تغییر'}
-                value={bulkEditPriceValue}
-                onChange={(event) => (
-                  setBulkEditPreview([]),
-                  setBulkEditPriceValue(event.target.value)
-                )}
-                disabled={bulkBusy}
-                helperText={
-                  bulkEditPriceMode === 'set' ? 'خالی = بدون تغییر قیمت' : 'از قیمت فعلی هر واریانت'
-                }
-                inputProps={{ inputMode: 'decimal' }}
-                fullWidth
-              />
-            </Stack>
-
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-              <TextField
-                label="رند کردن قیمت"
-                value={bulkEditPriceRound}
-                onChange={(event) => (
-                  setBulkEditPreview([]),
-                  setBulkEditPriceRound(event.target.value)
-                )}
-                disabled={bulkBusy || bulkEditPriceMode === 'set'}
-                helperText="برای تغییر درصدی؛ مثلا ۱۰۰۰ تومان"
-                inputProps={{ inputMode: 'numeric' }}
-                fullWidth
-              />
-              <TextField
-                label="موجودی اصلی جدید"
-                value={bulkEditQuantity}
-                onChange={(event) => (
-                  setBulkEditPreview([]),
-                  setBulkEditQuantity(event.target.value)
-                )}
-                disabled={bulkBusy}
-                // Quantity always goes to the site's own inventory ledger. The
-                // external integration targets are intentionally unavailable in
-                // Padira, so this field never triggers an external write.
-                helperText="خالی = بدون تغییر. موجودی اصلی فقط در دفتر موجودی سایت ثبت می‌شود."
-                inputProps={{ inputMode: 'decimal' }}
-                fullWidth
-              />
-            </Stack>
-
-            <Box
-              sx={{
-                p: 1.5,
-                borderRadius: 2,
-                bgcolor: 'rgba(156, 39, 176, 0.06)',
-                border: '1px solid',
-                borderColor: 'secondary.200',
-              }}
-            >
-              <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                تخفیف گروهی
-              </Typography>
-              <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-                <ToggleButtonGroup
-                  exclusive
-                  size="small"
-                  value={bulkDiscountMode}
-                  onChange={(_, value) => value && toggleBulkDiscountMode(value)}
-                  disabled={bulkBusy}
-                  sx={{ alignSelf: 'center' }}
-                >
-                  <ToggleButton value="percent">درصد</ToggleButton>
-                  <ToggleButton value="finalPrice">قیمت</ToggleButton>
-                </ToggleButtonGroup>
-                <TextField
-                  label={bulkDiscountMode === 'percent' ? 'درصد تخفیف' : 'قیمت نهایی تخفیف'}
-                  value={bulkDiscountPercent}
-                  onChange={(e) => (setBulkEditPreview([]), setBulkDiscountPercent(e.target.value))}
-                  disabled={bulkBusy || bulkDiscountMode !== 'percent'}
-                  fullWidth
-                />
-                <TextField
-                  label={
-                    bulkDiscountMode === 'finalPrice'
-                      ? 'قیمت نهایی تخفیف'
-                      : 'قیمت نهایی (با انتخاب قیمت)'
-                  }
-                  value={bulkDiscountFinalPrice}
-                  onChange={(e) => (
-                    setBulkEditPreview([]),
-                    setBulkDiscountFinalPrice(e.target.value)
-                  )}
-                  disabled={bulkBusy || bulkDiscountMode !== 'finalPrice'}
-                  fullWidth
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <FieldInput
+                  label="نام preset"
+                  value={bulkPresetName}
+                  onValueChange={setBulkPresetName}
                 />
                 <Button
-                  variant="outlined"
-                  color="warning"
-                  onClick={() => {
-                    setBulkDiscountMode('percent');
-                    setBulkDiscountPercent('0');
-                    setBulkDiscountFinalPrice('');
-                    setBulkEditTargets(['site']);
+                  type="button"
+                  variant="outline"
+                  onClick={() => void saveBulkPreset()}
+                  disabled={bulkBusy}
+                  className="shrink-0"
+                >
+                  {bulkBusy ? <BusyIcon /> : null}
+                  ذخیره preset
+                </Button>
+                <FieldSelect
+                  label="بارگذاری preset"
+                  value=""
+                  onValueChange={loadBulkPreset}
+                  options={bulkPresets.map((preset) => ({
+                    value: preset.name,
+                    label: preset.name,
+                  }))}
+                  placeholder="انتخاب preset"
+                  className="sm:min-w-[180px]"
+                />
+              </div>
+
+              {bulkOperationId || bulkJob ? (
+                <Alert
+                  role={bulkJob?.status === 'failed' ? 'alert' : 'status'}
+                  className={cn(
+                    bulkJob?.status === 'failed'
+                      ? 'border-destructive/30 bg-destructive/5 text-foreground'
+                      : 'border-primary/30 bg-primary/5 text-foreground',
+                  )}
+                >
+                  {bulkJob
+                    ? 'وضعیت عملیات: ' +
+                      bulkJob.status +
+                      '؛ ' +
+                      (bulkJob.progress?.completed ?? 0) +
+                      ' از ' +
+                      (bulkJob.progress?.total ?? 0) +
+                      ' انجام شده'
+                    : 'عملیات گروهی ثبت شد و امکان rollback دارد.'}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {bulkJob?.status === 'failed' ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void retryFailedBulkJob()}
+                        disabled={bulkBusy}
+                      >
+                        retry موارد ناموفق
+                      </Button>
+                    ) : null}
+                    {bulkOperationId ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="border-amber-500 text-amber-700 hover:bg-amber-50"
+                        onClick={() => void rollbackBulkOperation()}
+                        disabled={bulkBusy}
+                      >
+                        rollback
+                      </Button>
+                    ) : null}
+                  </div>
+                </Alert>
+              ) : null}
+
+              <BulkEditTargetsPanel
+                siteTargets={bulkSiteTargets}
+                platformTargets={bulkEditTargets}
+                busy={bulkBusy}
+                onToggleSite={(key) => {
+                  setBulkEditPreview([]);
+                  setBulkSiteTargets((prev) =>
+                    prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+                  );
+                }}
+                onTogglePlatform={toggleBulkEditTarget}
+              />
+
+              <FieldSelect
+                label="وضعیت"
+                value={bulkEditActive}
+                onValueChange={(value) => {
+                  setBulkEditPreview([]);
+                  setBulkEditActive(value as 'none' | 'activate' | 'deactivate');
+                }}
+                options={[
+                  { value: 'none', label: 'بدون تغییر' },
+                  { value: 'activate', label: 'فعال شود' },
+                  { value: 'deactivate', label: 'غیرفعال شود' },
+                ]}
+                disabled={bulkBusy}
+                className="w-full"
+              />
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FieldSelect
+                  label="نوع تغییر قیمت"
+                  value={bulkEditPriceMode}
+                  onValueChange={(value) => {
                     setBulkEditPreview([]);
+                    setBulkEditPriceMode(value as 'set' | 'increase' | 'decrease');
+                  }}
+                  options={[
+                    { value: 'set', label: 'قیمت ثابت (تومان)' },
+                    { value: 'increase', label: 'افزایش درصدی' },
+                    { value: 'decrease', label: 'کاهش درصدی' },
+                  ]}
+                  disabled={bulkBusy}
+                  className="w-full"
+                />
+                <FieldInput
+                  label={bulkEditPriceMode === 'set' ? 'قیمت جدید (تومان)' : 'درصد تغییر'}
+                  value={bulkEditPriceValue}
+                  onValueChange={(value) => {
+                    setBulkEditPreview([]);
+                    setBulkEditPriceValue(value);
                   }}
                   disabled={bulkBusy}
-                  sx={{ minWidth: { sm: 170 } }}
-                >
-                  حذف تخفیف سایت
-                </Button>
-              </Stack>
-              <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} sx={{ mt: 1 }}>
-                <TextField
-                  label="رند تخفیف"
-                  value={bulkDiscountRoundTo}
-                  onChange={(e) => (setBulkEditPreview([]), setBulkDiscountRoundTo(e.target.value))}
-                  disabled={bulkBusy || Boolean(bulkDiscountFinalPrice.trim())}
-                  fullWidth
+                  helperText={
+                    bulkEditPriceMode === 'set'
+                      ? 'خالی = بدون تغییر قیمت'
+                      : 'از قیمت فعلی هر واریانت'
+                  }
+                  inputMode="decimal"
                 />
-                <TextField
-                  label="برچسب تخفیف"
-                  value={bulkDiscountLabel}
-                  onChange={(e) => (setBulkEditPreview([]), setBulkDiscountLabel(e.target.value))}
-                  disabled={bulkBusy}
-                  fullWidth
-                />
-              </Stack>
-              <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} sx={{ mt: 1 }}>
-                <JalaliDateField
-                  label="شروع تخفیف"
-                  withTime
-                  value={bulkDiscountStartsAt}
-                  onChange={(v) => (setBulkEditPreview([]), setBulkDiscountStartsAt(v))}
-                  disabled={bulkBusy}
-                  fullWidth
-                />
-                <JalaliDateField
-                  label="پایان تخفیف"
-                  withTime
-                  value={bulkDiscountEndsAt}
-                  onChange={(v) => (setBulkEditPreview([]), setBulkDiscountEndsAt(v))}
-                  disabled={bulkBusy}
-                  fullWidth
-                />
-              </Stack>
-              <Alert severity="info" sx={{ mt: 1 }}>
-                فقط یکی از درصد یا قیمت نهایی را وارد کنید. سیستم در پیش‌نمایش قیمت پایه، مبلغ تخفیف
-                و قیمت نهایی هر واریانت را جداگانه نشان می‌دهد و محدودیت مقصد انتخابی را قبل از
-                اعمال بررسی می‌کند.
-              </Alert>
-            </Box>
+              </div>
 
-            <BulkEditPreview rows={bulkEditPreview} />
-          </Stack>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FieldInput
+                  label="رند کردن قیمت"
+                  value={bulkEditPriceRound}
+                  onValueChange={(value) => {
+                    setBulkEditPreview([]);
+                    setBulkEditPriceRound(value);
+                  }}
+                  disabled={bulkBusy || bulkEditPriceMode === 'set'}
+                  helperText="برای تغییر درصدی؛ مثلا ۱۰۰۰ تومان"
+                  inputMode="numeric"
+                />
+                <FieldInput
+                  label="موجودی اصلی جدید"
+                  value={bulkEditQuantity}
+                  onValueChange={(value) => {
+                    setBulkEditPreview([]);
+                    setBulkEditQuantity(value);
+                  }}
+                  disabled={bulkBusy}
+                  helperText="خالی = بدون تغییر. موجودی اصلی فقط در دفتر موجودی سایت ثبت می‌شود."
+                  inputMode="decimal"
+                />
+              </div>
+
+              <section className="space-y-3 rounded-xl border border-secondary/30 bg-secondary/5 p-3 sm:p-4">
+                <h3 className="text-sm font-semibold">تخفیف گروهی</h3>
+                <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div
+                    role="group"
+                    aria-label="نوع تخفیف"
+                    className="inline-flex self-start rounded-lg border bg-background p-1 sm:self-end"
+                  >
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={bulkDiscountMode === 'percent' ? 'default' : 'ghost'}
+                      aria-pressed={bulkDiscountMode === 'percent'}
+                      onClick={() => toggleBulkDiscountMode('percent')}
+                      disabled={bulkBusy}
+                    >
+                      درصد
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={bulkDiscountMode === 'finalPrice' ? 'default' : 'ghost'}
+                      aria-pressed={bulkDiscountMode === 'finalPrice'}
+                      onClick={() => toggleBulkDiscountMode('finalPrice')}
+                      disabled={bulkBusy}
+                    >
+                      قیمت
+                    </Button>
+                  </div>
+                  <FieldInput
+                    label={bulkDiscountMode === 'percent' ? 'درصد تخفیف' : 'قیمت نهایی تخفیف'}
+                    value={bulkDiscountPercent}
+                    onValueChange={(value) => {
+                      setBulkEditPreview([]);
+                      setBulkDiscountPercent(value);
+                    }}
+                    disabled={bulkBusy || bulkDiscountMode !== 'percent'}
+                    inputMode="decimal"
+                  />
+                  <FieldInput
+                    label={
+                      bulkDiscountMode === 'finalPrice'
+                        ? 'قیمت نهایی تخفیف'
+                        : 'قیمت نهایی (با انتخاب قیمت)'
+                    }
+                    value={bulkDiscountFinalPrice}
+                    onValueChange={(value) => {
+                      setBulkEditPreview([]);
+                      setBulkDiscountFinalPrice(value);
+                    }}
+                    disabled={bulkBusy || bulkDiscountMode !== 'finalPrice'}
+                    inputMode="decimal"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="border-destructive text-destructive hover:bg-destructive/10"
+                    onClick={() => {
+                      setBulkDiscountMode('percent');
+                      setBulkDiscountPercent('0');
+                      setBulkDiscountFinalPrice('');
+                      setBulkEditTargets(['site']);
+                      setBulkEditPreview([]);
+                    }}
+                    disabled={bulkBusy}
+                  >
+                    حذف تخفیف سایت
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <FieldInput
+                    label="رند تخفیف"
+                    value={bulkDiscountRoundTo}
+                    onValueChange={(value) => {
+                      setBulkEditPreview([]);
+                      setBulkDiscountRoundTo(value);
+                    }}
+                    disabled={bulkBusy || Boolean(bulkDiscountFinalPrice.trim())}
+                    inputMode="numeric"
+                  />
+                  <FieldInput
+                    label="برچسب تخفیف"
+                    value={bulkDiscountLabel}
+                    onValueChange={(value) => {
+                      setBulkEditPreview([]);
+                      setBulkDiscountLabel(value);
+                    }}
+                    disabled={bulkBusy}
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <JalaliDateField
+                    label="شروع تخفیف"
+                    withTime
+                    value={bulkDiscountStartsAt}
+                    onChange={(value) => (setBulkEditPreview([]), setBulkDiscountStartsAt(value))}
+                    disabled={bulkBusy}
+                    fullWidth
+                  />
+                  <JalaliDateField
+                    label="پایان تخفیف"
+                    withTime
+                    value={bulkDiscountEndsAt}
+                    onChange={(value) => (setBulkEditPreview([]), setBulkDiscountEndsAt(value))}
+                    disabled={bulkBusy}
+                    fullWidth
+                  />
+                </div>
+                <Alert className="border-primary/30 bg-primary/5 text-foreground">
+                  فقط یکی از درصد یا قیمت نهایی را وارد کنید. سیستم در پیش‌نمایش قیمت پایه، مبلغ
+                  تخفیف و قیمت نهایی هر واریانت را جداگانه نشان می‌دهد و محدودیت مقصد انتخابی را قبل
+                  از اعمال بررسی می‌کند.
+                </Alert>
+              </section>
+
+              <BulkEditPreview rows={bulkEditPreview} />
+            </div>
+            <div className="flex flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setBulkEditOpen(false);
+                  resetBulkEditForm();
+                }}
+                disabled={bulkBusy}
+              >
+                انصراف
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void previewBulkEdit()}
+                disabled={bulkBusy}
+              >
+                {bulkBusy ? <BusyIcon /> : null}
+                پیش‌نمایش تغییرات
+              </Button>
+              <Button
+                type="button"
+                onClick={applyBulkEdit}
+                disabled={bulkBusy || bulkEditPreview.length === 0}
+              >
+                {bulkBusy ? <BusyIcon /> : null}
+                اعمال تغییرات
+              </Button>
+            </div>
+          </div>
         </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={() => {
-              setBulkEditOpen(false);
-              resetBulkEditForm();
-            }}
-            disabled={bulkBusy}
-          >
-            انصراف
-          </Button>
-          <Button variant="outlined" onClick={() => void previewBulkEdit()} disabled={bulkBusy}>
-            {bulkBusy ? <CircularProgress size={16} /> : 'پیش‌نمایش تغییرات'}
-          </Button>
-          <Button
-            variant="contained"
-            onClick={applyBulkEdit}
-            disabled={bulkBusy || bulkEditPreview.length === 0}
-          >
-            {bulkBusy ? <CircularProgress size={16} /> : 'اعمال تغییرات'}
-          </Button>
-        </DialogActions>
       </Dialog>
     </>
   );
