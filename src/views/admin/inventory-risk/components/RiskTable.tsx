@@ -1,7 +1,7 @@
 'use client';
 
-import { Alert, Stack, Typography } from '@mui/material';
 import AdminDataList, { type DataColumn } from '@/components/admin/data-list';
+import { Alert } from '@/components/ui/alert';
 
 import RiskActions from './RiskActions';
 import { RiskBadges } from './RiskBadges';
@@ -26,14 +26,12 @@ export default function RiskTable({
       role: 'title',
       width: 320,
       render: (row) => (
-        <Stack spacing={0.3}>
-          <Typography variant="body2" fontWeight={850} sx={{ overflowWrap: 'anywhere' }}>
-            {row.title || 'کالای بدون عنوان'}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" dir="ltr">
+        <div className="grid gap-1">
+          <span className="break-words text-sm font-bold">{row.title || 'کالای بدون عنوان'}</span>
+          <span className="text-xs text-muted-foreground" dir="ltr">
             {row.barcode || 'N/A'} | {row.sku || 'N/A'}
-          </Typography>
-        </Stack>
+          </span>
+        </div>
       ),
     },
     { key: 'risk', header: 'ریسک', render: (row) => <RiskBadges row={row} /> },
@@ -66,12 +64,12 @@ export default function RiskTable({
       header: 'آخرین تغییر',
       role: 'meta',
       render: (row) => (
-        <Stack spacing={0.25}>
-          <Typography variant="caption">{formatRiskDate(row.lastStockChangeAt)}</Typography>
-          <Typography variant="caption" color="text.secondary">
+        <div className="grid gap-1 text-xs">
+          <span>{formatRiskDate(row.lastStockChangeAt)}</span>
+          <span className="text-muted-foreground">
             نسخه: {numberFormatter.format(row.inventoryVersion ?? 0)}
-          </Typography>
-        </Stack>
+          </span>
+        </div>
       ),
     },
     {
@@ -89,7 +87,11 @@ export default function RiskTable({
       getRowKey={(row) => row.variantId}
       minWidth={1080}
       caption="فهرست ریسک موجودی"
-      emptyState={<Alert severity="success">مورد ریسک باز پیدا نشد.</Alert>}
+      emptyState={
+        <Alert className="border-emerald-500/30 bg-emerald-500/5 text-emerald-800">
+          مورد ریسک باز پیدا نشد.
+        </Alert>
+      }
       selection={{
         selectedIds: new Set(selectedIds),
         selectableIds: rows.map((row) => row.variantId),

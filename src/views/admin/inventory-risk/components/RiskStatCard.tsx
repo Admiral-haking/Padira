@@ -1,8 +1,16 @@
 'use client';
 
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import type { ReactNode } from 'react';
 
+import { Card } from '@/components/ui/card';
 import { numberFormatter } from '../inventory-risk-types';
+
+const TONES = {
+  error: 'border-destructive/30 bg-destructive/5 text-destructive',
+  warning: 'border-amber-500/30 bg-amber-500/5 text-amber-800',
+  info: 'border-sky-500/30 bg-sky-500/5 text-sky-800',
+  success: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-800',
+} as const;
 
 export default function RiskStatCard({
   label,
@@ -13,51 +21,22 @@ export default function RiskStatCard({
 }: {
   label: string;
   value: number;
-  color: 'error' | 'warning' | 'info' | 'success';
-  icon: React.ReactNode;
+  color: keyof typeof TONES;
+  icon: ReactNode;
   hint?: string;
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2,
-        height: '100%',
-        borderRadius: 2,
-        border: 1,
-        borderColor: `rgba(var(--mui-palette-${color}-mainChannel) / 0.28)`,
-        bgcolor: `rgba(var(--mui-palette-${color}-mainChannel) / 0.08)`,
-      }}
-    >
-      <Stack direction="row" spacing={1.25} alignItems="center">
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            flexShrink: 0,
-            borderRadius: 1.5,
-            display: 'grid',
-            placeItems: 'center',
-            color: `var(--mui-palette-${color}-main)`,
-            bgcolor: `rgba(var(--mui-palette-${color}-mainChannel) / 0.14)`,
-          }}
-        >
+    <Card className={`h-full p-4 ${TONES[color]}`}>
+      <div className="flex items-center gap-3">
+        <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-background/70 [&>svg]:size-5">
           {icon}
-        </Box>
-        <Box minWidth={0}>
-          <Typography variant="caption" color="text.secondary">
-            {label}
-          </Typography>
-          <Typography variant="h6" fontWeight={950} lineHeight={1.2}>
-            {numberFormatter.format(value)}
-          </Typography>
-          {hint ? (
-            <Typography variant="caption" color="text.secondary" display="block">
-              {hint}
-            </Typography>
-          ) : null}
-        </Box>
-      </Stack>
-    </Paper>
+        </div>
+        <div className="min-w-0">
+          <div className="text-xs text-muted-foreground">{label}</div>
+          <div className="text-xl font-black leading-tight">{numberFormatter.format(value)}</div>
+          {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
+        </div>
+      </div>
+    </Card>
   );
 }

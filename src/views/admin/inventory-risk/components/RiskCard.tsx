@@ -1,6 +1,9 @@
 'use client';
 
-import { Box, Checkbox, Divider, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 import RiskActions from './RiskActions';
 import { RiskBadges } from './RiskBadges';
@@ -13,24 +16,14 @@ import {
 
 function Metric({ label, value, hint }: { label: string; value: number; hint: string }) {
   return (
-    <Tooltip title={hint} arrow>
-      <Box sx={{ textAlign: 'center', flex: 1, minWidth: 0 }}>
-        <Typography variant="caption" color="text.secondary" display="block">
-          {label}
-        </Typography>
-        <Typography variant="subtitle2" fontWeight={900}>
-          {numberFormatter.format(value)}
-        </Typography>
-      </Box>
-    </Tooltip>
+    <div title={hint} className="min-w-0 flex-1 text-center">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="text-sm font-black">{numberFormatter.format(value)}</div>
+    </div>
   );
 }
 
-/**
- * Mobile presentation of one risk row. The desktop table has eight columns,
- * which on a phone collapses into unreadable wrapped text — this keeps the same
- * data as a scannable card with the four numbers on one line.
- */
+/** Mobile card representation of one inventory risk row. */
 export default function RiskCard({
   row,
   selected,
@@ -41,58 +34,49 @@ export default function RiskCard({
   onToggleSelect: (variantId: string) => void;
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 1.5,
-        borderRadius: 2,
-        border: 1,
-        borderColor: row.riskLevel === 'critical' ? 'error.light' : 'divider',
-        bgcolor:
-          row.riskLevel === 'critical'
-            ? 'rgba(var(--mui-palette-error-mainChannel) / 0.05)'
-            : undefined,
-      }}
+    <Card
+      className={cn(
+        'grid gap-3 p-3',
+        row.riskLevel === 'critical' && 'border-destructive/35 bg-destructive/[0.03]',
+      )}
     >
-      <Stack spacing={1.1}>
-        <Stack direction="row" spacing={1} alignItems="flex-start">
-          <Checkbox
-            size="small"
-            checked={selected}
-            onChange={() => onToggleSelect(row.variantId)}
-            sx={{ mt: -0.5, ml: -0.5 }}
-            inputProps={{ 'aria-label': `انتخاب ${row.title || row.variantId}` }}
-          />
-          <Box minWidth={0} flex={1}>
-            <Typography variant="body2" fontWeight={850} sx={{ overflowWrap: 'anywhere' }}>
-              {row.title || 'کالای بدون عنوان'}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" dir="ltr" display="block">
-              {row.barcode || 'N/A'} | {row.sku || 'N/A'}
-            </Typography>
-          </Box>
-        </Stack>
+      <div className="flex min-w-0 items-start gap-2">
+        <Checkbox
+          checked={selected}
+          onChange={() => onToggleSelect(row.variantId)}
+          aria-label={`انتخاب ${row.title || row.variantId}`}
+          className="mt-1 shrink-0"
+        />
+        <div className="min-w-0 flex-1">
+          <div className="break-words text-sm font-bold">{row.title || 'کالای بدون عنوان'}</div>
+          <div className="mt-1 text-xs text-muted-foreground" dir="ltr">
+            {row.barcode || 'N/A'} | {row.sku || 'N/A'}
+          </div>
+        </div>
+      </div>
 
-        <RiskBadges row={row} />
+      <RiskBadges row={row} />
 
-        <Stack direction="row" spacing={0.5} divider={<Divider orientation="vertical" flexItem />}>
-          <Metric label="اصلی" value={row.baseQuantity} hint={INVENTORY_TERMS.baseQuantity} />
-          <Metric label="رزرو" value={row.reservedTotal} hint={INVENTORY_TERMS.reservedTotal} />
-          <Metric label="قابل فروش" value={row.quantity} hint={INVENTORY_TERMS.quantity} />
-          <Metric
-            label="انتظار"
-            value={row.expectedAvailable}
-            hint={INVENTORY_TERMS.expectedAvailable}
-          />
-        </Stack>
+      <div className="flex items-center gap-2">
+        <Metric label="اصلی" value={row.baseQuantity} hint={INVENTORY_TERMS.baseQuantity} />
+        <Separator orientation="vertical" className="h-9" />
+        <Metric label="رزرو" value={row.reservedTotal} hint={INVENTORY_TERMS.reservedTotal} />
+        <Separator orientation="vertical" className="h-9" />
+        <Metric label="قابل فروش" value={row.quantity} hint={INVENTORY_TERMS.quantity} />
+        <Separator orientation="vertical" className="h-9" />
+        <Metric
+          label="انتظار"
+          value={row.expectedAvailable}
+          hint={INVENTORY_TERMS.expectedAvailable}
+        />
+      </div>
 
-        <Typography variant="caption" color="text.secondary">
-          آخرین تغییر: {formatRiskDate(row.lastStockChangeAt)} · نسخه:{' '}
-          {numberFormatter.format(row.inventoryVersion ?? 0)}
-        </Typography>
+      <div className="text-xs text-muted-foreground">
+        آخرین تغییر: {formatRiskDate(row.lastStockChangeAt)} · نسخه:{' '}
+        {numberFormatter.format(row.inventoryVersion ?? 0)}
+      </div>
 
-        <RiskActions row={row} fullWidth />
-      </Stack>
-    </Paper>
+      <RiskActions row={row} fullWidth />
+    </Card>
   );
 }

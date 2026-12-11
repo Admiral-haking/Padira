@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Button, Stack } from '@mui/material';
-import { HistoryRounded } from '@mui/icons-material';
+import { History } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import type { InventoryRiskRow } from '../inventory-risk-types';
 
 export default function RiskActions({
@@ -14,29 +14,20 @@ export default function RiskActions({
   fullWidth?: boolean;
 }) {
   return (
-    <Stack
-      direction="row"
-      spacing={0.75}
-      justifyContent={fullWidth ? 'stretch' : 'flex-end'}
-      sx={fullWidth ? { '& > *': { flex: 1 } } : undefined}
-    >
-      <Button
-        size="small"
-        component={Link}
-        href={`/admin/inventory-events/${row.variantId}`}
-        target="_blank"
-        startIcon={<HistoryRounded />}
-      >
-        تاریخچه
+    <div className={`flex items-center gap-2 ${fullWidth ? '[&>*]:flex-1' : 'justify-end'}`}>
+      <Button asChild size="sm" variant="outline">
+        <Link href={`/admin/inventory-events/${row.variantId}`} target="_blank">
+          <History aria-hidden="true" />
+          تاریخچه
+        </Link>
       </Button>
-      <Button
-        size="small"
-        color="error"
-        component={Link}
-        href={`/admin/catalog/variants?q=${encodeURIComponent(row.barcode || row.sku || row.variantId)}`}
-      >
-        اصلاح
+      <Button asChild size="sm" variant="destructive">
+        <Link
+          href={`/admin/catalog/variants?q=${encodeURIComponent(row.barcode || row.sku || row.variantId)}`}
+        >
+          اصلاح
+        </Link>
       </Button>
-    </Stack>
+    </div>
   );
 }
