@@ -1,8 +1,4 @@
 'use client';
-import { Stack, Typography } from '@mui/material';
-import { colorHexForName } from '@/services/catalog/product-color';
-
-import { pdpCardSx } from '../pdp-tokens';
 import MobilePurchaseBar from './MobilePurchaseBar';
 import PdpSection from './PdpSection';
 import ProductBreadcrumb from './ProductBreadcrumb';
@@ -29,7 +25,7 @@ const scrollToNotify = () => {
 function EmptyProductView({ model }: { model: Model }) {
   const { product, reviews, reviewStats } = model;
   return (
-    <Stack spacing={2}>
+    <div className="flex flex-col gap-4">
       <ProductBreadcrumb categories={product.categories} title={product.title} />
       <PdpSection>
         <ProductTitleBlock
@@ -39,24 +35,18 @@ function EmptyProductView({ model }: { model: Model }) {
           questionCount={product.questions?.length ?? 0}
         />
       </PdpSection>
-      <Stack
-        alignItems="center"
-        spacing={1.5}
-        sx={{ ...pdpCardSx, p: { xs: 3, sm: 5 }, textAlign: 'center' }}
-      >
-        <Typography component="h2" sx={{ fontSize: 17, fontWeight: 800 }}>
-          این محصول فعلاً ناموجود است
-        </Typography>
-        <Typography sx={{ fontSize: 13.5, color: 'text.secondary' }}>
+      <section className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center sm:p-10">
+        <h2 className="text-[17px] font-extrabold">این محصول فعلاً ناموجود است</h2>
+        <p className="max-w-xl text-sm leading-7 text-muted-foreground">
           به‌زودی موجود می‌شود؛ لطفاً بعداً دوباره سر بزنید یا با پشتیبانی تماس بگیرید.
-        </Typography>
+        </p>
         <StockNotifyForm
           productId={product.id}
           productSlug={product.slug}
           productTitle={product.title}
           currentPrice={0}
         />
-      </Stack>
+      </section>
       <ProductPolicyBox guarantee={product.guarantee} horizontal />
       <ProductVideo url={product.videoUrl} title={product.title} />
       <ProductDescription
@@ -74,7 +64,7 @@ function EmptyProductView({ model }: { model: Model }) {
         productTitle={product.title}
         questions={product.questions}
       />
-    </Stack>
+    </div>
   );
 }
 
@@ -103,22 +93,13 @@ export function renderProductDetailClient(model: Model) {
       <ProductMainGrid model={model} storeName={storeName} onNotify={scrollToNotify} />
 
       {cartVariantMessages.length > 0 && (
-        <Stack
-          role="status"
-          spacing={0.5}
-          sx={{
-            mt: 2,
-            p: 1.5,
-            borderRadius: 1,
-            bgcolor: 'rgba(var(--mui-palette-success-mainChannel) / 0.1)',
-          }}
-        >
+        <div role="status" className="mt-4 flex flex-col gap-1 rounded-lg bg-success/10 p-3">
           {cartVariantMessages.map(({ variantId, text }) => (
-            <Typography key={variantId} sx={{ fontSize: 13, color: 'success.main' }}>
+            <p key={variantId} className="text-[13px] text-success">
               {text.replace(/\| weightGrams [0-9]+/g, '')}
-            </Typography>
+            </p>
           ))}
-        </Stack>
+        </div>
       )}
 
       <ProductSectionStack model={model} />
