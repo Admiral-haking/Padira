@@ -1,25 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-
-import {
-  Button,
-  Chip,
-  FormControlLabel,
-  IconButton,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { EditRounded, AutoAwesomeRounded, OpenInNewRounded } from '@mui/icons-material';
+import { ExternalLink, Pencil, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
 import type { DataColumn } from '@/components/admin/data-list';
-import { adminFullTextSx } from '@/components/admin/admin-tokens';
 import VariantMediaGallery from '@/components/variant-media-gallery';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 
 import type { VariantResponse } from './type';
 import SitePriceEditor, { SiteDiscountAmountView } from './site-price-editor';
@@ -61,20 +50,21 @@ function VariantAttributeValues({
     .sort((a, b) => (attributePriority[a.key] ?? 100) - (attributePriority[b.key] ?? 100));
   if (!values.length && duplicateKeys.length === 0) return null;
   return (
-    <Stack direction="row" useFlexGap flexWrap="wrap" sx={{ gap: 0.5, maxWidth: '100%' }}>
+    <div className="flex max-w-full flex-wrap gap-1">
       {duplicateKeys.length > 0 && (
-        <Stack direction="row" alignItems="center" gap={0.5}>
-          <Chip
-            size="small"
-            color="error"
-            variant="outlined"
-            label="مشخصات تکراری"
+        <div className="flex items-center gap-1">
+          <Badge
+            variant="outline"
+            className="border-destructive/30 text-destructive"
             title="این واریانت کلید مشخصهٔ تکراری دارد."
-          />
+          >
+            مشخصات تکراری
+          </Badge>
           <Button
-            size="small"
-            color="error"
-            variant="outlined"
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-7 border-destructive/30 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={() => {
               const seen = new Set<string>();
               const repaired = rawValues
@@ -92,22 +82,14 @@ function VariantAttributeValues({
           >
             اصلاح خودکار
           </Button>
-        </Stack>
+        </div>
       )}
       {values.map(({ key, value }) => (
-        <Chip
-          key={`${key}-${value}`}
-          size="small"
-          variant="outlined"
-          label={`${attributeLabel(key)}: ${value}`}
-          sx={{
-            maxWidth: '100%',
-            height: 23,
-            '& .MuiChip-label': { overflow: 'hidden', textOverflow: 'ellipsis' },
-          }}
-        />
+        <Badge key={`${key}-${value}`} variant="outline" className="h-[23px] max-w-full px-2">
+          <span className="max-w-full min-w-0 truncate">{`${attributeLabel(key)}: ${value}`}</span>
+        </Badge>
       ))}
-    </Stack>
+    </div>
   );
 }
 
@@ -131,50 +113,32 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
     role: 'title',
     width: 270,
     render: (item) => (
-      <Stack direction="row" alignItems="center" sx={{ gap: 1, minWidth: 0 }}>
+      <div className="flex min-w-0 items-center gap-2">
         <VariantMediaGallery mediaIds={item.mediaIds} size={48} alt={item.displayName} />
-        <Stack sx={{ minWidth: 0, flex: 1 }} spacing={0.25}>
-          <Typography
-            component={Link}
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <Link
             target="_blank"
             href={`/product/${item.product.slug}`}
-            sx={{
-              ...adminFullTextSx,
-              fontSize: 13,
-              fontWeight: 600,
-              lineHeight: 1.7,
-              color: 'text.primary',
-              textDecoration: 'none',
-              '&:hover': { textDecoration: 'underline' },
-            }}
+            className="block min-w-0 break-words text-[13px] font-semibold leading-7 text-foreground no-underline hover:underline"
           >
             {item.displayName || item.product?.title || 'کالای بدون عنوان'}
-          </Typography>
-          <Stack direction="row" gap={0.5} flexWrap="wrap" alignItems="center">
-            <Button
-              component={Link}
-              href={variantSiteHref(item.product.slug, item._id)}
-              target="_blank"
-              size="small"
-              variant="text"
-              startIcon={<OpenInNewRounded sx={{ fontSize: 14 }} />}
-              sx={{ minWidth: 0, px: 0.5, fontSize: 11 }}
-            >
-              مشاهدهٔ همین واریانت در سایت
+          </Link>
+          <div className="flex flex-wrap items-center gap-1">
+            <Button asChild size="sm" variant="link" className="h-auto min-w-0 px-1 text-[11px]">
+              <Link href={variantSiteHref(item.product.slug, item._id)} target="_blank">
+                <ExternalLink aria-hidden="true" className="size-3.5" />
+                مشاهدهٔ همین واریانت در سایت
+              </Link>
             </Button>
-          </Stack>
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ direction: 'ltr', textAlign: 'right' }}
-          >
+          </div>
+          <p className="text-right text-xs text-muted-foreground" dir="ltr">
             SKU: {item.sku || '—'} · بارکد: {item.barcode || 'ثبت نشده'}
-          </Typography>
+          </p>
           <VariantColorValue item={item} />
           <VariantAttributeValues item={item} handlePatch={handlePatch} />
           {!onSelect && <VariantAttributesEditor item={item} handlePatch={handlePatch} />}
-        </Stack>
-      </Stack>
+        </div>
+      </div>
     ),
   };
 
@@ -184,7 +148,9 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
     width: 160,
     render: (item) =>
       onSelect ? (
-        <Chip label={item.barcode || 'N/A'} size="small" sx={{ direction: 'ltr' }} />
+        <Badge variant="outline" dir="ltr" className="font-normal">
+          {item.barcode || 'N/A'}
+        </Badge>
       ) : (
         <ExtractedEditableBarcodeField item={item} handlePatch={handlePatch} />
       ),
@@ -198,43 +164,37 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
     width: 88,
     render: (item) =>
       onSelect ? (
-        <Button variant="outlined" size="small" fullWidth onClick={() => onSelect(item)}>
+        <Button variant="outline" size="sm" className="w-full" onClick={() => onSelect(item)}>
           اتصال
         </Button>
       ) : (
-        <Stack
-          direction="row"
-          sx={{
-            gap: 0.5,
-            minWidth: 0,
-            flexWrap: 'wrap',
-            justifyContent: { xs: 'flex-start', md: 'flex-end' },
-            '& .MuiIconButton-root': { width: 40, height: 40, flexShrink: 0 },
-          }}
-        >
-          <Tooltip title="ویرایش محصول">
-            <IconButton
-              size="small"
-              component={Link}
-              href={`/admin/catalog/products/save?id=${item.product._id}`}
-              aria-label={`ویرایش محصول ${item.displayName}`}
-            >
-              <EditRounded fontSize="small" />
-            </IconButton>
-          </Tooltip>
+        <div className="flex min-w-0 flex-wrap justify-start gap-1 md:justify-end">
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className="size-10 shrink-0"
+            title="ویرایش محصول"
+            aria-label={`ویرایش محصول ${item.displayName}`}
+          >
+            <Link href={`/admin/catalog/products/save?id=${item.product._id}`}>
+              <Pencil aria-hidden="true" className="size-4" />
+            </Link>
+          </Button>
           {onAskAssistant && (
-            <Tooltip title="ارسال واریانت به دستیار هوش مصنوعی">
-              <IconButton
-                size="small"
-                color="primary"
-                aria-label={`ارسال ${item.displayName} به دستیار`}
-                onClick={() => onAskAssistant(item)}
-              >
-                <AutoAwesomeRounded fontSize="small" />
-              </IconButton>
-            </Tooltip>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-10 shrink-0 text-primary"
+              title="ارسال واریانت به دستیار هوش مصنوعی"
+              aria-label={`ارسال ${item.displayName} به دستیار`}
+              onClick={() => onAskAssistant(item)}
+            >
+              <Sparkles aria-hidden="true" className="size-4" />
+            </Button>
           )}
-        </Stack>
+        </div>
       ),
   };
 
@@ -322,27 +282,22 @@ export function buildVariantColumns(deps: VariantColumnDeps): DataColumn<Variant
       width: 92,
       header: 'وضعیت',
       render: (item) => (
-        <Tooltip title={item.active === false ? 'غیرفعال — در سایت نمایش داده نمی‌شود' : 'فعال'}>
-          <FormControlLabel
-            sx={{ m: 0 }}
-            control={
-              <Switch
-                size="small"
-                color="success"
-                checked={item.active !== false}
-                onChange={(_, checked) => handlePatch(item._id, { active: checked })}
-              />
-            }
-            label={
-              <Typography
-                variant="caption"
-                color={item.active === false ? 'text.secondary' : 'success.main'}
-              >
-                {item.active === false ? 'غیرفعال' : 'فعال'}
-              </Typography>
-            }
+        <div
+          title={item.active === false ? 'غیرفعال — در سایت نمایش داده نمی‌شود' : 'فعال'}
+          className="flex items-center gap-2"
+        >
+          <Switch
+            aria-label={`وضعیت ${item.displayName}`}
+            checked={item.active !== false}
+            onChange={(event) => handlePatch(item._id, { active: event.target.checked })}
+            className="has-[:checked]:bg-emerald-600"
           />
-        </Tooltip>
+          <span
+            className={`text-xs ${item.active === false ? 'text-muted-foreground' : 'text-emerald-700'}`}
+          >
+            {item.active === false ? 'غیرفعال' : 'فعال'}
+          </span>
+        </div>
       ),
     },
     barcodeColumn,
