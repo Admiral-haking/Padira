@@ -1,28 +1,24 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Chip,
-  Divider,
-  IconButton,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  ContentCopyRounded,
-  DeleteOutlineRounded,
-  LinkRounded,
-  PowerSettingsNewRounded,
-  RestartAltRounded,
-  SaveRounded,
-} from '@mui/icons-material';
+import { Copy, Link2, LoaderCircle, Power, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import type { LabelQueueItem, LabelVariantRow } from '../labels-types';
@@ -34,6 +30,7 @@ const GATEWAYS = [
   ['azkivam', 'ازکی‌وام'],
   ['torob', 'ترب‌پی'],
 ] as const;
+
 type SavedLink = {
   _id: string;
   name: string;
@@ -98,6 +95,7 @@ export default function PurchaseLinkPanel({
     if (medium.trim()) next.searchParams.set('utm_medium', medium.trim().toLowerCase());
     return next.toString();
   }, [coupon, gateway, medium, selected, selectedRows, slug, source]);
+
   async function loadSaved() {
     const response = await axiosRequest('/api/admin/campaign-links', {
       credentials: 'include',
@@ -107,9 +105,11 @@ export default function PurchaseLinkPanel({
     if (!response.ok) throw new Error('دریافت لینک‌ها ناموفق بود.');
     setSaved(body.data ?? []);
   }
+
   useEffect(() => {
     void loadSaved().catch(() => undefined);
   }, []);
+
   function toggle(id: string, checked: boolean) {
     setSelected((current) => {
       const next = { ...current };
@@ -118,12 +118,14 @@ export default function PurchaseLinkPanel({
       return next;
     });
   }
+
   function reset() {
     setSelected({});
     setName('');
     setCoupon('');
     setExpiresAt('');
   }
+
   async function save() {
     if (!name.trim() || !selectedRows.length)
       return toast.error('نام کمپین و حداقل یک واریانت را وارد کنید.');
@@ -156,6 +158,7 @@ export default function PurchaseLinkPanel({
       setLoading(false);
     }
   }
+
   async function toggleSaved(id: string) {
     const response = await axiosRequest('/api/admin/campaign-links', {
       method: 'PATCH',
@@ -168,6 +171,7 @@ export default function PurchaseLinkPanel({
       current.map((row) => (row._id === id ? { ...row, active: !row.active } : row)),
     );
   }
+
   async function removeSaved(id: string) {
     if (!window.confirm('این لینک کمپین حذف شود؟')) return;
     const response = await axiosRequest(`/api/admin/campaign-links?id=${encodeURIComponent(id)}`, {
@@ -177,232 +181,279 @@ export default function PurchaseLinkPanel({
     if (!response.ok) return toast.error('حذف لینک ناموفق بود.');
     setSaved((current) => current.filter((row) => row._id !== id));
   }
+
   function savedUrl(row: SavedLink) {
     if (typeof window === 'undefined') return '';
     return new URL(`/campaign/${encodeURIComponent(row.slug)}`, window.location.origin).toString();
   }
+
   return (
-    <Stack spacing={2}>
-      <Paper
-        elevation={0}
-        sx={{ p: { xs: 2, md: 3 }, border: 1, borderColor: 'divider', borderRadius: 1 }}
-      >
-        <Stack spacing={1.5}>
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <LinkRounded color="primary" />
-            <Typography fontWeight={800}>ساخت لینک کمپین</Typography>
-            <Chip
-              size="small"
-              label={`${selectedRows.length} واریانت انتخاب شده`}
-              color={selectedRows.length ? 'primary' : 'default'}
-            />
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            چند واریانت را انتخاب کنید؛ لینک نهایی همه را با تعداد، کد تخفیف، منبع تبلیغ و درگاه به
-            سبد اضافه می‌کند.
-          </Typography>
-          <Stack
-            spacing={0.5}
-            sx={{
-              maxHeight: 280,
-              overflow: 'auto',
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 1,
-              p: 1,
-            }}
-          >
-            {allItems.map((item) => (
-              <Stack key={item.variantId} direction="row" alignItems="center" spacing={1}>
-                <Checkbox
-                  size="small"
-                  checked={Boolean(selected[item.variantId])}
-                  onChange={(e) => toggle(item.variantId, e.target.checked)}
-                />
-                <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }} noWrap>
-                  {item.title} · {item.colorName || 'بدون رنگ'} ·{' '}
-                  {item.sku || item.barcode || 'بدون کد'}
-                </Typography>
-                {selected[item.variantId] ? (
-                  <TextField
-                    size="small"
-                    type="number"
-                    label="تعداد"
-                    value={selected[item.variantId]}
-                    onChange={(e) =>
-                      setSelected((current) => ({
-                        ...current,
-                        [item.variantId]: Math.max(1, Math.min(1000, Number(e.target.value) || 1)),
-                      }))
-                    }
-                    sx={{ width: 100 }}
-                  />
-                ) : null}
-              </Stack>
-            ))}
-            {!allItems.length && (
-              <Alert severity="info">برای ساخت لینک، ابتدا کالا یا واریانت را جست‌وجو کنید.</Alert>
+    <div className="space-y-4">
+      <Card className="rounded-xl border-border bg-card shadow-none">
+        <CardHeader className="gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="grid size-10 place-items-center rounded-lg bg-secondary/10 text-secondary">
+              <Link2 aria-hidden="true" className="size-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <CardTitle className="text-base">ساخت لینک کمپین</CardTitle>
+              <CardDescription className="mt-1">
+                چند واریانت را انتخاب کنید؛ لینک نهایی همه را با تعداد، کد تخفیف، منبع تبلیغ و درگاه
+                به سبد اضافه می‌کند.
+              </CardDescription>
+            </div>
+            <Badge variant={selectedRows.length ? 'secondary' : 'outline'}>
+              {selectedRows.length.toLocaleString('fa-IR')} واریانت انتخاب شده
+            </Badge>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-5">
+          <div className="max-h-72 overflow-auto rounded-lg border border-border">
+            {allItems.length ? (
+              <div className="divide-y divide-border">
+                {allItems.map((item) => (
+                  <div
+                    key={item.variantId}
+                    className="flex flex-wrap items-center gap-3 p-3 transition-colors hover:bg-muted/40"
+                  >
+                    <Checkbox
+                      checked={Boolean(selected[item.variantId])}
+                      aria-label={`انتخاب ${item.title}`}
+                      onChange={(event) => toggle(item.variantId, event.target.checked)}
+                    />
+                    <div className="min-w-0 flex-1 text-sm">
+                      <p className="truncate font-medium">{item.title}</p>
+                      <p className="mt-1 truncate text-xs text-muted-foreground">
+                        {item.colorName || 'بدون رنگ'} · {item.sku || item.barcode || 'بدون کد'}
+                      </p>
+                    </div>
+                    {selected[item.variantId] ? (
+                      <div className="flex items-center gap-2">
+                        <Label htmlFor={`campaign-quantity-${item.variantId}`} className="text-xs">
+                          تعداد
+                        </Label>
+                        <Input
+                          id={`campaign-quantity-${item.variantId}`}
+                          type="number"
+                          min={1}
+                          max={1000}
+                          value={selected[item.variantId]}
+                          onChange={(event) =>
+                            setSelected((current) => ({
+                              ...current,
+                              [item.variantId]: Math.max(
+                                1,
+                                Math.min(1000, Number(event.target.value) || 1),
+                              ),
+                            }))
+                          }
+                          className="h-9 w-20"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Alert className="m-3 border-dashed bg-muted/30 text-muted-foreground">
+                برای ساخت لینک، ابتدا کالا یا واریانت را جست‌وجو کنید.
+              </Alert>
             )}
-          </Stack>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={1}>
-            <TextField
-              fullWidth
-              size="small"
-              label="نام کمپین"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="مثلاً تخفیف شب یلدا"
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="campaign-link-name">نام کمپین</Label>
+              <Input
+                id="campaign-link-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="مثلاً تخفیف شب یلدا"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campaign-link-expiry">زمان انقضا</Label>
+              <Input
+                id="campaign-link-expiry"
+                type="datetime-local"
+                dir="ltr"
+                value={expiresAt}
+                onChange={(event) => setExpiresAt(event.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campaign-link-coupon">کد تخفیف</Label>
+              <Input
+                id="campaign-link-coupon"
+                value={coupon}
+                onChange={(event) => setCoupon(event.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campaign-link-gateway">درگاه پرداخت</Label>
+              <Select value={gateway} onValueChange={setGateway}>
+                <SelectTrigger id="campaign-link-gateway" aria-label="درگاه پرداخت">
+                  <SelectValue>
+                    {GATEWAYS.find(([value]) => value === gateway)?.[1] ?? gateway}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {GATEWAYS.map(([value, title]) => (
+                    <SelectItem key={value} value={value}>
+                      {title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campaign-link-source">منبع تبلیغ</Label>
+              <Input
+                id="campaign-link-source"
+                value={source}
+                onChange={(event) => setSource(event.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="campaign-link-medium">کانال</Label>
+              <Input
+                id="campaign-link-medium"
+                value={medium}
+                onChange={(event) => setMedium(event.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="campaign-link-preview">لینک آماده</Label>
+            <Input
+              id="campaign-link-preview"
+              value={url}
+              readOnly
+              dir="ltr"
+              className="font-mono text-xs"
+              placeholder="پس از انتخاب واریانت، لینک اینجا ساخته می‌شود."
             />
-            <TextField
-              fullWidth
-              size="small"
-              label="انقضا"
-              type="datetime-local"
-              value={expiresAt}
-              onChange={(e) => setExpiresAt(e.target.value)}
-              InputLabelProps={{ shrink: true }}
-            />
-          </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              fullWidth
-              size="small"
-              label="کد تخفیف"
-              value={coupon}
-              onChange={(e) => setCoupon(e.target.value)}
-            />
-            <TextField
-              fullWidth
-              select
-              size="small"
-              label="درگاه"
-              value={gateway}
-              onChange={(e) => setGateway(e.target.value)}
-            >
-              {GATEWAYS.map(([value, title]) => (
-                <MenuItem key={value} value={value}>
-                  {title}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              fullWidth
-              size="small"
-              label="منبع تبلیغ"
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-            />
-            <TextField
-              fullWidth
-              size="small"
-              label="کانال"
-              value={medium}
-              onChange={(e) => setMedium(e.target.value)}
-            />
-          </Stack>
-          <TextField
-            fullWidth
-            size="small"
-            label="لینک آماده"
-            value={url}
-            InputProps={{ readOnly: true }}
-            inputProps={{ dir: 'ltr' }}
-          />
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
             <Button
+              type="button"
               disabled={!url}
-              variant="contained"
-              startIcon={<ContentCopyRounded />}
               onClick={() =>
                 copyTextToClipboard(url)
                   .then(() => toast.success('لینک کپی شد.'))
                   .catch(() => toast.error('کپی ممکن نشد.'))
               }
             >
+              <Copy aria-hidden="true" className="size-4" />
               کپی لینک
             </Button>
-            <Button
-              disabled={loading}
-              variant="outlined"
-              startIcon={<SaveRounded />}
-              onClick={() => void save()}
-            >
+            <Button type="button" variant="outline" disabled={loading} onClick={() => void save()}>
+              {loading ? (
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <Save aria-hidden="true" className="size-4" />
+              )}
               ذخیره لینک
             </Button>
-            <Button variant="text" startIcon={<RestartAltRounded />} onClick={reset}>
+            <Button type="button" variant="ghost" onClick={reset}>
+              <RotateCcw aria-hidden="true" className="size-4" />
               پاک‌سازی
             </Button>
-          </Stack>
-        </Stack>
-      </Paper>
-      <Paper
-        elevation={0}
-        sx={{ p: { xs: 2, md: 3 }, border: 1, borderColor: 'divider', borderRadius: 1 }}
-      >
-        <Typography fontWeight={800}>لینک‌های ذخیره‌شده</Typography>
-        <Typography variant="caption" color="text.secondary">
-          لینک‌های فعال، غیرفعال و منقضی‌شده را کنترل کنید.
-        </Typography>
-        <Divider sx={{ my: 1.5 }} />
-        {saved.length ? (
-          <Stack spacing={1}>
-            {saved.map((row) => {
-              const expired = row.expiresAt && new Date(row.expiresAt).getTime() <= Date.now();
-              return (
-                <Stack
-                  key={row._id}
-                  direction={{ xs: 'column', md: 'row' }}
-                  spacing={1}
-                  alignItems={{ md: 'center' }}
-                  sx={{ p: 1.25, bgcolor: 'action.hover', borderRadius: 1 }}
-                >
-                  <Stack sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography fontWeight={700}>{row.name}</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {row.variants.length} واریانت · {row.clicks.toLocaleString('fa-IR')} کلیک ·{' '}
-                      {row.analytics?.visits?.toLocaleString('fa-IR') ?? '۰'} بازدید ·{' '}
-                      {row.analytics?.orders?.toLocaleString('fa-IR') ?? '۰'} سفارش ·{' '}
-                      {(row.analytics?.revenue ?? 0).toLocaleString('fa-IR')} تومان درآمد ·{' '}
-                      {expired ? 'منقضی' : row.active ? 'فعال' : 'غیرفعال'}
-                    </Typography>
-                  </Stack>
-                  <Button
-                    size="small"
-                    startIcon={<ContentCopyRounded />}
-                    onClick={() =>
-                      copyTextToClipboard(savedUrl(row)).then(() => toast.success('لینک کپی شد.'))
-                    }
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-xl border-border bg-card shadow-none">
+        <CardHeader>
+          <CardTitle className="text-base">لینک‌های ذخیره‌شده</CardTitle>
+          <CardDescription>لینک‌های فعال، غیرفعال و منقضی‌شده را کنترل کنید.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Separator className="mb-4" />
+          {saved.length ? (
+            <div className="space-y-3">
+              {saved.map((row) => {
+                const expired = Boolean(
+                  row.expiresAt && new Date(row.expiresAt).getTime() <= Date.now(),
+                );
+                return (
+                  <article
+                    key={row._id}
+                    className="flex flex-col gap-3 rounded-lg border border-border bg-muted/30 p-3 md:flex-row md:items-center"
                   >
-                    کپی
-                  </Button>
-                  <IconButton
-                    size="small"
-                    color={row.active ? 'success' : 'warning'}
-                    title="تغییر وضعیت"
-                    onClick={() => void toggleSaved(row._id)}
-                  >
-                    <PowerSettingsNewRounded />
-                  </IconButton>
-                  <IconButton
-                    size="small"
-                    color="error"
-                    title="حذف"
-                    onClick={() => void removeSaved(row._id)}
-                  >
-                    <DeleteOutlineRounded />
-                  </IconButton>
-                </Stack>
-              );
-            })}
-          </Stack>
-        ) : (
-          <Typography variant="body2" color="text.secondary">
-            هنوز لینکی ذخیره نشده است.
-          </Typography>
-        )}
-      </Paper>
-    </Stack>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold">{row.name}</h3>
+                        <Badge
+                          variant={expired ? 'destructive' : row.active ? 'secondary' : 'outline'}
+                        >
+                          {expired ? 'منقضی' : row.active ? 'فعال' : 'غیرفعال'}
+                        </Badge>
+                      </div>
+                      <p className="text-xs leading-6 text-muted-foreground">
+                        {row.variants.length.toLocaleString('fa-IR')} واریانت ·{' '}
+                        {row.clicks.toLocaleString('fa-IR')} کلیک ·{' '}
+                        {row.analytics?.visits?.toLocaleString('fa-IR') ?? '۰'} بازدید ·{' '}
+                        {row.analytics?.orders?.toLocaleString('fa-IR') ?? '۰'} سفارش ·{' '}
+                        {(row.analytics?.revenue ?? 0).toLocaleString('fa-IR')} تومان درآمد
+                      </p>
+                      <code dir="ltr" className="block truncate text-xs text-muted-foreground">
+                        {savedUrl(row)}
+                      </code>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          copyTextToClipboard(savedUrl(row)).then(() =>
+                            toast.success('لینک کپی شد.'),
+                          )
+                        }
+                      >
+                        <Copy aria-hidden="true" className="size-4" />
+                        کپی لینک
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label={row.active ? 'غیرفعال کردن لینک' : 'فعال کردن لینک'}
+                        title="تغییر وضعیت"
+                        aria-pressed={row.active}
+                        onClick={() => void toggleSaved(row._id)}
+                      >
+                        <Power
+                          aria-hidden="true"
+                          className={row.active ? 'text-emerald-600' : ''}
+                        />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`حذف لینک ${row.name}`}
+                        title="حذف"
+                        onClick={() => void removeSaved(row._id)}
+                      >
+                        <Trash2 aria-hidden="true" className="text-destructive" />
+                      </Button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+              هنوز لینکی ذخیره نشده است.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
