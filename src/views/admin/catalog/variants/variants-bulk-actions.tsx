@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@mui/material';
+import { Button } from '@/components/ui/button';
 
 type VariantsBulkActionsProps = {
   busy: boolean;
@@ -26,54 +26,37 @@ export function VariantsBulkActions({
   return (
     <>
       <Button
-        size="small"
-        variant="outlined"
-        color="info"
+        size="sm"
+        variant="outline"
         disabled={busy}
         onClick={() => void onSelectAllFiltered()}
+        className="border-sky-600/30 text-sky-700 hover:bg-sky-50 hover:text-sky-800"
       >
         انتخاب همه نتایج فیلتر
       </Button>
-      <Button
-        size="small"
-        variant="outlined"
-        disabled={busy || selectedCount === 0}
-        onClick={onExport}
-      >
+      <Button size="sm" variant="outline" disabled={busy || selectedCount === 0} onClick={onExport}>
         خروجی CSV
       </Button>
       <Button
-        size="small"
-        variant="outlined"
+        size="sm"
+        variant="outline"
         disabled={busy || selectedCount === 0}
         onClick={onExportXlsx}
       >
         خروجی Excel
       </Button>
-      <Button
-        size="small"
-        variant="contained"
-        color="secondary"
-        disabled={busy}
-        onClick={onOpenEdit}
-      >
+      <Button size="sm" variant="secondary" disabled={busy} onClick={onOpenEdit}>
         ویرایش گروهی
       </Button>
-      <Button
-        size="small"
-        variant="outlined"
-        color="inherit"
-        disabled={busy}
-        onClick={() => onApplyActive(true)}
-      >
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => onApplyActive(true)}>
         فعال‌سازی
       </Button>
       <Button
-        size="small"
-        variant="outlined"
-        color="error"
+        size="sm"
+        variant="outline"
         disabled={busy}
         onClick={() => onOpenConfirm({ active: false })}
+        className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         غیرفعال‌سازی
       </Button>

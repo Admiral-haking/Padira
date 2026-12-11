@@ -17,11 +17,13 @@ function Select({
   value,
   defaultValue,
   onValueChange,
+  className,
   children,
 }: {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  className?: string;
   children?: React.ReactNode;
 }) {
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
@@ -44,7 +46,7 @@ function Select({
 
   return (
     <SelectContext.Provider value={{ value: current, setValue, open, setOpen, contentId }}>
-      <div className="relative inline-block">{children}</div>
+      <div className={cn('relative inline-block', className)}>{children}</div>
     </SelectContext.Provider>
   );
 }

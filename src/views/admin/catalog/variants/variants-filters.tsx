@@ -1,14 +1,29 @@
 'use client';
 
-import { MenuItem, Stack, TextField } from '@mui/material';
-
 import SearchBox from '@/components/search';
 import ListFilterBar from '@/components/admin/list-filter-bar';
 import { RefreshButton } from '@/components/refresh';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 import type { useVariantsViewController } from './index.variants-view-controller';
 
 type Model = ReturnType<typeof useVariantsViewController>;
+
+const SORT_OPTIONS = [
+  { value: 'updated-desc', label: 'آخرین تغییر' },
+  { value: 'name-asc', label: 'نام، الفبایی' },
+  { value: 'price-asc', label: 'قیمت، کم به زیاد' },
+  { value: 'price-desc', label: 'قیمت، زیاد به کم' },
+  { value: 'stock-asc', label: 'موجودی، کم به زیاد' },
+  { value: 'stock-desc', label: 'موجودی، زیاد به کم' },
+] as const;
 
 /**
  * The filter surface. Two shapes, because this view has two callers: the full
@@ -34,37 +49,37 @@ export function renderVariantsFilters(model: Model) {
 
   if (onSelect) {
     return (
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-        justifyContent="space-between"
-        sx={{ gap: 1, minWidth: 0 }}
-      >
+      <div className="flex min-w-0 flex-col items-stretch justify-between gap-2 sm:flex-row sm:items-center">
         <SearchBox onSearch={setQ} initialQuery={q} />
         <RefreshButton onClick={() => handleLoadInventory()} />
-      </Stack>
+      </div>
     );
   }
 
   return (
-    <Stack gap={1}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="flex-end">
-        <TextField
-          select
-          size="small"
-          label="مرتب‌سازی"
-          value={sort}
-          onChange={(event) => setSort(event.target.value)}
-          sx={{ minWidth: { xs: '100%', sm: 190 } }}
-        >
-          <MenuItem value="updated-desc">آخرین تغییر</MenuItem>
-          <MenuItem value="name-asc">نام، الفبایی</MenuItem>
-          <MenuItem value="price-asc">قیمت، کم به زیاد</MenuItem>
-          <MenuItem value="price-desc">قیمت، زیاد به کم</MenuItem>
-          <MenuItem value="stock-asc">موجودی، کم به زیاد</MenuItem>
-          <MenuItem value="stock-desc">موجودی، زیاد به کم</MenuItem>
-        </TextField>
-      </Stack>
+    <div className="space-y-2">
+      <div className="flex justify-end">
+        <div className="w-full sm:w-[190px]">
+          <Label id="variants-sort-label" className="mb-1 block text-xs text-muted-foreground">
+            مرتب‌سازی
+          </Label>
+          <Select value={sort} onValueChange={setSort} className="w-full">
+            <SelectTrigger aria-labelledby="variants-sort-label" className="h-10 text-right">
+              <SelectValue>
+                {SORT_OPTIONS.find((option) => option.value === sort)?.label ??
+                  SORT_OPTIONS[0].label}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="w-full">
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value} className="justify-end">
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
       <ListFilterBar
         search={searchText}
         onSearchChange={setSearchText}
@@ -139,6 +154,6 @@ export function renderVariantsFilters(model: Model) {
           },
         ]}
       />
-    </Stack>
+    </div>
   );
 }
