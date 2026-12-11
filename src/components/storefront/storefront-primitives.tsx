@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-export function StorefrontHeader({ children }: { children: React.ReactNode }) {
+
+export function StorefrontHeader({ children }: { children: ReactNode }) {
   return (
     <header
       data-ui="public-header"
@@ -21,29 +23,18 @@ export function StorefrontHeader({ children }: { children: React.ReactNode }) {
 }
 export function CategoryNav({ items }: { items: Array<{ href: string; label: string }> }) {
   return (
-    <Box
-      component="nav"
+    <nav
       aria-label="دسته‌بندی محصولات"
-      sx={{
-        overflowX: 'auto',
-        scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': { display: 'none' },
-      }}
+      className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      <Stack direction="row" gap={0.5} sx={{ minWidth: 'max-content', px: { xs: 1, md: 0 } }}>
+      <div className="flex min-w-max gap-1 px-2 md:px-0">
         {items.map((item) => (
-          <Button
-            key={item.href}
-            component={Link}
-            href={item.href}
-            color="inherit"
-            sx={{ minHeight: 44, whiteSpace: 'nowrap', borderRadius: 1.5 }}
-          >
-            {item.label}
+          <Button key={item.href} asChild variant="ghost" className="h-11 shrink-0 rounded-lg">
+            <Link href={item.href}>{item.label}</Link>
           </Button>
         ))}
-      </Stack>
-    </Box>
+      </div>
+    </nav>
   );
 }
 export function PriceBlock({
@@ -57,31 +48,23 @@ export function PriceBlock({
 }) {
   const discounted = typeof originalPrice === 'number' && originalPrice > price;
   return (
-    <Stack gap={0.25} alignItems="flex-start" dir="rtl">
-      <Stack direction="row" gap={1} alignItems="baseline">
-        <Typography
-          component="strong"
-          sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}
-        >
+    <div className="flex flex-col items-start gap-1" dir="rtl">
+      <div className="flex items-baseline gap-2">
+        <strong className="text-base font-extrabold tabular-nums md:text-lg">
           {price.toLocaleString('fa-IR')} تومان
-        </Typography>
+        </strong>
         {discounted ? (
-          <Typography
-            component="del"
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontVariantNumeric: 'tabular-nums' }}
-          >
+          <del className="text-xs text-muted-foreground tabular-nums">
             {originalPrice.toLocaleString('fa-IR')}
-          </Typography>
+          </del>
         ) : null}
-      </Stack>
+      </div>
       {discounted && discountPercent ? (
         <Badge variant="destructive" className="min-h-6 rounded-full px-2 font-semibold">
           {`${discountPercent.toLocaleString('fa-IR')}٪ تخفیف`}
         </Badge>
       ) : null}
-    </Stack>
+    </div>
   );
 }
 export function AvailabilityBadge({
@@ -113,25 +96,14 @@ export function AvailabilityBadge({
     </Badge>
   );
 }
-export function ProductGallery({ title, children }: { title: string; children: React.ReactNode }) {
+export function ProductGallery({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Box
-      component="section"
+    <section
       aria-label={`گالری ${title}`}
-      sx={{
-        minWidth: 0,
-        '& button:focus-visible': {
-          outline: '3px solid',
-          outlineColor: 'secondary.main',
-          outlineOffset: 2,
-        },
-        '@media (prefers-reduced-motion: reduce)': {
-          '& *': { transition: 'none !important', animation: 'none !important' },
-        },
-      }}
+      className="min-w-0 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-[3px] [&_button:focus-visible]:outline-secondary [&_button:focus-visible]:outline-offset-2 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none"
     >
       {children}
-    </Box>
+    </section>
   );
 }
 export function SectionHeader({
@@ -144,28 +116,14 @@ export function SectionHeader({
   actionLabel?: string;
 }) {
   return (
-    <Stack
-      component="header"
-      direction="row"
-      alignItems="baseline"
-      justifyContent="space-between"
-      gap={2}
-      sx={{ mb: 2 }}
-    >
-      <Typography component="h2" variant="h5" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
-        {title}
-      </Typography>
+    <header className="mb-4 flex items-baseline justify-between gap-4">
+      <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
       {href ? (
-        <Button
-          component={Link}
-          href={href}
-          variant="text"
-          sx={{ minHeight: 44, whiteSpace: 'nowrap' }}
-        >
-          {actionLabel}
+        <Button asChild variant="link" className="h-11 shrink-0 whitespace-nowrap px-2">
+          <Link href={href}>{actionLabel}</Link>
         </Button>
       ) : null}
-    </Stack>
+    </header>
   );
 }
 export function StorefrontEmptyState({
@@ -175,29 +133,13 @@ export function StorefrontEmptyState({
 }: {
   title: string;
   description?: string;
-  action?: React.ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <Box
-      role="status"
-      sx={{
-        py: 7,
-        px: 2,
-        textAlign: 'center',
-        border: '1px dashed',
-        borderColor: 'divider',
-        borderRadius: 2,
-      }}
-    >
-      <Typography component="h2" variant="h6" sx={{ fontWeight: 800 }}>
-        {title}
-      </Typography>
-      {description ? (
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          {description}
-        </Typography>
-      ) : null}
-      {action ? <Box sx={{ mt: 2 }}>{action}</Box> : null}
-    </Box>
+    <div role="status" className="rounded-xl border border-dashed px-4 py-14 text-center">
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      {description ? <p className="mt-2 text-muted-foreground">{description}</p> : null}
+      {action ? <div className="mt-4">{action}</div> : null}
+    </div>
   );
 }
