@@ -1,25 +1,7 @@
 'use client';
 import { useJalaliDateFieldController } from './jalali-date-field.jalali-date-field-controller';
 import { renderJalaliDateField } from './jalali-date-field.jalali-date-field-view';
-
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  IconButton,
-  InputAdornment,
-  MenuItem,
-  Popover,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-  type TextFieldProps,
-} from '@mui/material';
-import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
-import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 
 import {
   daysInJalaliMonth,
@@ -30,13 +12,23 @@ import {
   toPersianDigits,
 } from '@/lib/jalali';
 
-export type Props = Omit<TextFieldProps, 'value' | 'onChange'> & {
+export type Props = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'onChange' | 'size' | 'type' | 'className'
+> & {
   /** Stored value: ISO or "YYYY-MM-DD[THH:mm]". */
   value?: string | null;
   /** Called with the same (Gregorian) string format on a valid commit. */
   onChange?: (value: string) => void;
   /** Include a time part (HH:mm). */
   withTime?: boolean;
+  label?: ReactNode;
+  helperText?: ReactNode;
+  error?: boolean;
+  fullWidth?: boolean;
+  size?: 'small' | 'medium';
+  className?: string;
+  inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'size' | 'type'>;
 };
 
 export type JalaliParts = {

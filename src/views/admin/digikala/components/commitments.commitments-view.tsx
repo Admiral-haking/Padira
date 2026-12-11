@@ -218,7 +218,7 @@ export function renderCommitments(model: Model) {
           label="تا تاریخ تعهد"
           value={filters.toDate}
           onChange={(value) => updateFilter('toDate', value)}
-          sx={{ minWidth: 150 }}
+          className="min-w-[150px]"
         />
         <FormControlLabel
           control={

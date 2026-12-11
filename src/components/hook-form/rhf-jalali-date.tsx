@@ -2,9 +2,9 @@
 
 import { Controller, useFormContext } from 'react-hook-form';
 import JalaliDateField from '../jalali-date-field';
-import type { TextFieldProps } from '@mui/material';
+import type { Props as JalaliDateFieldProps } from '../jalali-date-field';
 
-type Props = Omit<TextFieldProps, 'name'> & {
+type Props = Omit<JalaliDateFieldProps, 'name' | 'value' | 'onChange' | 'withTime'> & {
   name: string;
   withTime?: boolean;
 };

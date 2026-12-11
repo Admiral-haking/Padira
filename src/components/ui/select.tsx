@@ -94,7 +94,12 @@ function SelectValue({
   return <span data-slot="select-value">{children ?? context?.value ?? placeholder}</span>;
 }
 
-function SelectContent({ className, children, ...props }: React.ComponentProps<'div'>) {
+function SelectContent({
+  className,
+  children,
+  side = 'bottom',
+  ...props
+}: React.ComponentProps<'div'> & { side?: 'top' | 'bottom' }) {
   const context = React.useContext(SelectContext);
   if (!context?.open) return null;
   return (
@@ -103,7 +108,8 @@ function SelectContent({ className, children, ...props }: React.ComponentProps<'
       id={context.contentId}
       data-slot="select-content"
       className={cn(
-        'absolute z-50 mt-1 max-h-60 min-w-full overflow-auto rounded-md border bg-card p-1 shadow-md',
+        'absolute z-50 max-h-60 min-w-full overflow-auto rounded-md border bg-card p-1 shadow-md',
+        side === 'top' ? 'bottom-full mb-1' : 'top-full mt-1',
         className,
       )}
       {...props}

@@ -93,7 +93,7 @@ export function renderWarehouses(model: Model) {
           withTime
           value={model.date}
           onChange={model.setDate}
-          sx={{ minWidth: 170 }}
+          className="min-w-[170px]"
         />
         <TextField
           size="small"

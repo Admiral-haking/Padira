@@ -1,22 +1,6 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  IconButton,
-  InputAdornment,
-  MenuItem,
-  Popover,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-  type TextFieldProps,
-} from '@mui/material';
-import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
-import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import { useEffect, useId, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   daysInJalaliMonth,
   gregorianToJalali,
@@ -47,7 +31,9 @@ export function useJalaliDateFieldController({
   const [text, setText] = useState(() => isoToJalaliInput(value, withTime));
   const [error, setError] = useState(false);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [calendarPosition, setCalendarPosition] = useState<CSSProperties | null>(null);
   const [draft, setDraft] = useState<JalaliParts>(() => dateToParts(value));
+  const generatedId = useId();
 
   useEffect(() => {
     setText(isoToJalaliInput(value, withTime));
@@ -56,6 +42,59 @@ export function useJalaliDateFieldController({
   }, [value, withTime]);
 
   const open = Boolean(anchorEl);
+  const inputId = rest.id || `jalali-date-${generatedId}`;
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      const field = anchorEl?.closest('[data-jalali-date-field]');
+      if (target instanceof Node && field?.contains(target)) return;
+      if (target instanceof Element && target.closest('[data-jalali-date-calendar]')) return;
+      setAnchorEl(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAnchorEl(null);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [anchorEl, open]);
+
+  useEffect(() => {
+    if (!anchorEl) {
+      setCalendarPosition(null);
+      return undefined;
+    }
+
+    const updatePosition = () => {
+      const anchorRect = (anchorEl.parentElement ?? anchorEl).getBoundingClientRect();
+      const width = Math.min(320, Math.max(0, window.innerWidth - 32));
+      const expectedHeight = Math.min(withTime ? 470 : 385, Math.max(0, window.innerHeight - 32));
+      const spaceBelow = window.innerHeight - anchorRect.bottom - 8;
+      const top =
+        spaceBelow >= expectedHeight
+          ? anchorRect.bottom + 8
+          : Math.max(16, anchorRect.top - expectedHeight - 8);
+      const left = Math.max(16, Math.min(anchorRect.left, window.innerWidth - width - 16));
+
+      setCalendarPosition({ top, left, width });
+    };
+
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [anchorEl, withTime]);
+
   const monthDays = daysInJalaliMonth(draft.jy, draft.jm);
   const offset = getFirstWeekdayOffset(draft.jy, draft.jm);
   const calendarCells = useMemo(
@@ -136,12 +175,14 @@ export function useJalaliDateFieldController({
     withTime,
     helperText,
     rest,
+    inputId,
     text,
     setText,
     error,
     setError,
     anchorEl,
     setAnchorEl,
+    calendarPosition,
     draft,
     setDraft,
     open,

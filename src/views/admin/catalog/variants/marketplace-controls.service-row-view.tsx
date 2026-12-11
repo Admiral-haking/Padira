@@ -417,7 +417,7 @@ export function renderServiceRow(model: Model) {
                 value={startVal}
                 onChange={setStartVal}
                 disabled={busy}
-                sx={{ width: '100%', maxWidth: { lg: 210 } }}
+                className="w-full max-w-[210px]"
               />
               <JalaliDateField
                 size="small"
@@ -426,7 +426,7 @@ export function renderServiceRow(model: Model) {
                 value={endVal}
                 onChange={setEndVal}
                 disabled={busy}
-                sx={{ width: '100%', maxWidth: { lg: 210 } }}
+                className="w-full max-w-[210px]"
               />
             </>
           )}

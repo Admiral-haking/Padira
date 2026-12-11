@@ -336,14 +336,14 @@ export function renderOrderHistory(model: Model) {
           label="از تاریخ"
           value={filters.from}
           onChange={(value) => updateFilter('from', value)}
-          sx={{ minWidth: 150 }}
+          className="min-w-[150px]"
         />
         <JalaliDateField
           size="small"
           label="تا تاریخ"
           value={filters.to}
           onChange={(value) => updateFilter('to', value)}
-          sx={{ minWidth: 150 }}
+          className="min-w-[150px]"
         />
         <TextField
           size="small"
