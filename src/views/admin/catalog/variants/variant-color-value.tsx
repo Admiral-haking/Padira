@@ -1,8 +1,7 @@
 'use client';
 
-import { Chip } from '@mui/material';
-
 import { colorHexForName, displayColorName } from '@/services/catalog/product-color';
+import { Badge } from '@/components/ui/badge';
 
 import type { VariantResponse } from './type';
 
@@ -22,7 +21,7 @@ function readableColor(swatches: string[]): string {
       const [r, g, b] = [0, 2, 4].map((offset) => parseInt(expanded.slice(offset, offset + 2), 16));
       return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
     });
-  if (!luminances.length) return 'var(--mui-palette-text-primary)';
+  if (!luminances.length) return 'var(--foreground)';
   const luminance = luminances.reduce((total, value) => total + value, 0) / luminances.length;
   return luminance < 0.58 ? '#fff' : '#111';
 }
@@ -42,25 +41,19 @@ export function VariantColorValue({ item }: { item: VariantResponse }) {
   const label = displayColorName(...colorInputs) || 'رنگ ثبت‌شده';
   const background = swatches.length
     ? `linear-gradient(115deg, ${swatches.map((color, index) => `${color} ${Math.round((index / swatches.length) * 100)}%`).join(', ')})`
-    : 'var(--mui-palette-action-selected)';
+    : 'var(--muted)';
   return (
-    <Chip
-      size="small"
-      label={label}
+    <Badge
+      variant="outline"
       title={swatches.length > 1 ? `رنگ‌های ثبت‌شده: ${swatches.join('، ')}` : label}
-      sx={{
-        alignSelf: 'flex-start',
-        maxWidth: '100%',
-        minWidth: 0,
-        height: 24,
+      className="h-6 max-w-full min-w-0 self-start border-border px-2 font-bold"
+      style={{
         background,
         color: readableColor(swatches),
-        border: '1px solid',
-        borderColor: 'divider',
-        fontWeight: 700,
         textShadow: '0 1px 2px rgba(0, 0, 0, 0.18)',
-        '& .MuiChip-label': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
       }}
-    />
+    >
+      <span className="max-w-full min-w-0 truncate">{label}</span>
+    </Badge>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { TextField } from '@mui/material';
+
+import { Input } from '@/components/ui/input';
 
 import { parseLocalizedNumber } from './index';
 
@@ -27,21 +28,14 @@ export default function GroupedNumberField({
   const format = (value: number) => (Number.isFinite(value) ? value.toLocaleString('en-US') : '');
   const [text, setText] = useState(() => format(defaultValue));
   return (
-    <TextField
-      variant="standard"
+    <Input
+      type="text"
       value={text}
       placeholder={placeholder}
-      sx={{
-        width: '100%',
-        maxWidth,
-        '& .MuiInputBase-input': {
-          boxSizing: 'border-box',
-          minWidth: 0,
-          px: 0.25,
-          fontSize: 12.5,
-          fontVariantNumeric: 'tabular-nums',
-        },
-      }}
+      dir="ltr"
+      inputMode="numeric"
+      style={{ maxWidth, fontVariantNumeric: 'tabular-nums' }}
+      className="h-8 min-w-0 rounded-none border-0 border-b border-border bg-transparent px-1 text-left text-[12.5px] shadow-none focus-visible:border-primary focus-visible:ring-0"
       onChange={(event) => {
         const parsed = parseLocalizedNumber(event.target.value, NaN);
         setText(Number.isNaN(parsed) ? '' : format(parsed));
@@ -51,15 +45,6 @@ export default function GroupedNumberField({
         if (min !== undefined) next = Math.max(min, next);
         setText(format(next));
         if (next !== defaultValue) onCommit(next);
-      }}
-      slotProps={{
-        input: {
-          inputProps: {
-            inputMode: 'numeric',
-            dir: 'ltr',
-            style: { direction: 'ltr', textAlign: 'left' },
-          },
-        },
       }}
     />
   );
