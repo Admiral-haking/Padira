@@ -1,7 +1,17 @@
 'use client';
 
-import { Box, Chip, Stack, Typography } from '@mui/material';
-import ContextHelpButton from '@/components/help/context-help-button';
+import { CircleHelp } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import CurrencyMark from '@/components/product/currency-mark';
 import type { ProductVariantDetail, VariantAttributeDefinition } from '../data';
 import { FORMATTER } from './view-client-helpers';
@@ -21,102 +31,83 @@ export default function ProductVariantMatrix({
   variants,
   variantAttributes,
 }: ProductVariantMatrixProps) {
-  if (variants.length < 2 || variantAttributes.length === 0) {
-    return null;
-  }
+  if (variants.length < 2 || variantAttributes.length === 0) return null;
+
+  const helpLabel = 'راهنمای مقایسه تنوع‌های کالا';
 
   return (
-    <Box
-      component="section"
+    <section
       aria-labelledby="variant-matrix-title"
-      sx={{
-        mt: { xs: 3, md: 4 },
-        borderRadius: { xs: 2, md: 3 },
-        border: '1px solid',
-        borderColor: 'divider',
-        p: { xs: 2, md: 3 },
-        bgcolor: 'background.paper',
-      }}
+      className="mt-6 rounded-2xl border bg-card p-4 md:mt-8 md:p-5"
     >
-      <Stack direction="row" alignItems="center" gap={0.5} mb={1.5}>
-        <Typography id="variant-matrix-title" component="h2" variant="h6" fontWeight={700}>
+      <header className="mb-3 flex items-center gap-1">
+        <h2 id="variant-matrix-title" className="text-base font-bold md:text-lg">
           مقایسه تنوع‌های این کالا
-        </Typography>
-        <ContextHelpButton label="مقایسه تنوع‌های کالا" />
-      </Stack>
-
-      <Box sx={{ overflowX: 'auto' }}>
-        <Box
-          component="table"
-          sx={{
-            width: '100%',
-            minWidth: 480,
-            borderCollapse: 'collapse',
-            '& th, & td': {
-              textAlign: 'right',
-              p: 1.25,
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-              whiteSpace: 'nowrap',
-            },
-            '& thead th': {
-              fontSize: '0.8rem',
-              color: 'text.secondary',
-              fontWeight: 700,
-              bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)',
-            },
-          }}
+        </h2>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={helpLabel}
+          onClick={() => window.dispatchEvent(new CustomEvent('site-help:open'))}
+          className="size-9 text-muted-foreground"
         >
-          <thead>
-            <tr>
-              {variantAttributes.map((attr) => (
-                <th key={attr.key}>{attr.label}</th>
-              ))}
-              <th>قیمت</th>
-              <th>موجودی</th>
-            </tr>
-          </thead>
-          <tbody>
-            {variants.map((variant) => {
-              const inStock = variant.inventoryQuantity > 0;
-              return (
-                <tr key={variant.id}>
-                  {variantAttributes.map((attr) => (
-                    <td key={attr.key}>
-                      <Typography variant="body2" fontWeight={600}>
-                        {variant.variantAttributeValues[attr.key] ?? '—'}
-                      </Typography>
-                    </td>
-                  ))}
-                  <td>
-                    <Stack spacing={0.25}>
-                      <Stack direction="row" alignItems="center" gap={0.4}>
-                        <Typography variant="body2" fontWeight={700}>
-                          {FORMATTER.format(Math.max(0, Math.floor(variant.finalPrice ?? 0)))}
-                        </Typography>
-                        <CurrencyMark size={17} />
-                      </Stack>
-                      {variant.discountPercent ? (
-                        <Typography variant="caption" color="error.main">
-                          {variant.discountPercent.toLocaleString('fa-IR')}٪ تخفیف
-                        </Typography>
-                      ) : null}
-                    </Stack>
-                  </td>
-                  <td>
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      color={inStock ? 'success' : 'default'}
-                      label={inStock ? 'موجود' : 'ناموجود'}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Box>
-      </Box>
-    </Box>
+          <CircleHelp aria-hidden="true" className="size-4" />
+        </Button>
+      </header>
+
+      <Table dir="rtl" className="min-w-[480px]">
+        <TableHeader>
+          <TableRow className="bg-muted/50 hover:bg-muted/50">
+            {variantAttributes.map((attr) => (
+              <TableHead key={attr.key} className="whitespace-nowrap text-foreground">
+                {attr.label}
+              </TableHead>
+            ))}
+            <TableHead className="whitespace-nowrap text-foreground">قیمت</TableHead>
+            <TableHead className="whitespace-nowrap text-foreground">موجودی</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {variants.map((variant) => {
+            const inStock = variant.inventoryQuantity > 0;
+            return (
+              <TableRow key={variant.id}>
+                {variantAttributes.map((attr) => (
+                  <TableCell key={attr.key} className="whitespace-nowrap font-semibold">
+                    {variant.variantAttributeValues[attr.key] ?? '—'}
+                  </TableCell>
+                ))}
+                <TableCell>
+                  <div className="flex flex-col gap-1">
+                    <span className="flex items-center gap-1 font-bold">
+                      {FORMATTER.format(Math.max(0, Math.floor(variant.finalPrice ?? 0)))}
+                      <CurrencyMark size={17} />
+                    </span>
+                    {variant.discountPercent ? (
+                      <span className="text-xs text-destructive">
+                        {variant.discountPercent.toLocaleString('fa-IR')}٪ تخفیف
+                      </span>
+                    ) : null}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant="outline"
+                    className={
+                      inStock
+                        ? 'border-success/30 bg-success/[0.06] text-success'
+                        : 'text-muted-foreground'
+                    }
+                  >
+                    {inStock ? 'موجود' : 'ناموجود'}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </section>
   );
 }
