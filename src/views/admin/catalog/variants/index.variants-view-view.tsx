@@ -1,14 +1,13 @@
 'use client';
-import { Box, Button, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup } from '@mui/material';
-import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
-import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded';
+import { LayoutList, Package } from 'lucide-react';
 
 import AppPagination from '@/components/search/pagination';
 import AdminDataList from '@/components/admin/data-list';
 import { AdminEmptyState, AdminPage, AdminPageHeader } from '@/components/admin/page-shell';
 import { AdminBulkBar } from '@/components/admin/toolbars';
 import { faNumber } from '@/components/admin/admin-tokens';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { buildVariantColumns } from './variants-columns';
 import { renderVariantsDialogs } from './variants-dialogs';
@@ -77,7 +76,7 @@ export function renderVariantsView(
       };
   const emptyState = (
     <AdminEmptyState
-      icon={<Inventory2RoundedIcon fontSize="inherit" />}
+      icon={<Package aria-hidden="true" className="size-[1em]" />}
       title="واریانتی با این فیلترها پیدا نشد"
       description="فیلترها را پاک کنید یا عبارت جست‌وجو را کوتاه‌تر کنید."
     />
@@ -86,31 +85,38 @@ export function renderVariantsView(
     <AdminPage maxWidth={false}>
       {!onSelect && (
         <AdminPageHeader
-          icon={<CategoryRoundedIcon />}
+          icon={<Package aria-hidden="true" />}
           title="مدیریت تنوع محصول"
           subtitle={`${faNumber(displayData.length)} واریانت در این صفحه`}
           actions={
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems="stretch">
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value={displayMode}
-                onChange={(_, value) => {
-                  if (value) setDisplayMode(value);
-                }}
-                aria-label="نحوه نمایش تنوع‌ها"
-                sx={{ alignSelf: { xs: 'stretch', sm: 'center' } }}
+            <div
+              role="group"
+              aria-label="نحوه نمایش تنوع‌ها"
+              className="inline-flex items-center gap-1 rounded-lg bg-muted p-1"
+            >
+              <Button
+                type="button"
+                size="sm"
+                variant={displayMode === 'variant' ? 'secondary' : 'ghost'}
+                aria-pressed={displayMode === 'variant'}
+                aria-label="نمایش واریانتی"
+                onClick={() => setDisplayMode('variant')}
               >
-                <ToggleButton value="variant" aria-label="نمایش واریانتی">
-                  <ViewListRoundedIcon fontSize="small" sx={{ mr: 0.5 }} />
-                  واریانتی
-                </ToggleButton>
-                <ToggleButton value="product" aria-label="نمایش محصولی">
-                  <CategoryRoundedIcon fontSize="small" sx={{ mr: 0.5 }} />
-                  محصولی
-                </ToggleButton>
-              </ToggleButtonGroup>
-            </Stack>
+                <LayoutList aria-hidden="true" className="size-4" />
+                واریانتی
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={displayMode === 'product' ? 'secondary' : 'ghost'}
+                aria-pressed={displayMode === 'product'}
+                aria-label="نمایش محصولی"
+                onClick={() => setDisplayMode('product')}
+              >
+                <Package aria-hidden="true" className="size-4" />
+                محصولی
+              </Button>
+            </div>
           }
         />
       )}
@@ -148,15 +154,20 @@ export function renderVariantsView(
 
       {!!onSelect && (
         <Tabs
-          value={tab}
-          onChange={(_, v) => setTab(v)}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{ minWidth: 0, '& .MuiTabs-scroller': { overflowX: 'auto !important' } }}
+          value={String(tab)}
+          onValueChange={(value) => setTab(Number(value))}
+          className="min-w-0"
         >
-          {variantsHard.map((_, i) => (
-            <Tab key={i} label={`نتایج ${faNumber(i + 1)}`} value={i} />
-          ))}
+          <TabsList
+            aria-label="صفحه نتایج واریانت‌ها"
+            className="h-auto w-full justify-start overflow-x-auto sm:w-fit"
+          >
+            {variantsHard.map((_, i) => (
+              <TabsTrigger key={i} value={String(i)} className="shrink-0">
+                نتایج {faNumber(i + 1)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
         </Tabs>
       )}
 
@@ -171,13 +182,13 @@ export function renderVariantsView(
           emptyState={emptyState}
           footer={
             selectedVariantTab.pagination.totalPages > 1 ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
+              <div className="flex justify-center overflow-x-auto">
                 <AppPagination
                   page={page}
                   pages={selectedVariantTab.pagination.totalPages}
                   onChange={setPage}
                 />
-              </Box>
+              </div>
             ) : undefined
           }
         />
@@ -198,13 +209,13 @@ export function renderVariantsView(
           emptyState={emptyState}
           footer={
             selectedVariantTab.pagination.totalPages > 1 ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', overflowX: 'auto' }}>
+              <div className="flex justify-center overflow-x-auto">
                 <AppPagination
                   page={page}
                   pages={selectedVariantTab.pagination.totalPages}
                   onChange={setPage}
                 />
-              </Box>
+              </div>
             ) : undefined
           }
         />
