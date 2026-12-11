@@ -1,10 +1,6 @@
 'use client';
 
-import { Box, Stack } from '@mui/material';
-
-import DigikalaOffer from '@/components/product/digikala-offer';
-import { useProductCardDisplaySettings } from '@/components/product/product-card-display-settings';
-import { PDP_MAIN_GRID_AREAS, PDP_MAIN_GRID_COLUMNS, PDP_STICKY_TOP } from '../pdp-tokens';
+import { PDP_STICKY_TOP } from '../pdp-tokens';
 import ProductBuyBox from './ProductBuyBox';
 import ProductGallery from './ProductGallery';
 import ProductSummaryColumn from './ProductSummaryColumn';
@@ -14,13 +10,7 @@ import { ProductGallery as StorefrontGallery } from '@/components/storefront/sto
 
 type Model = ReturnType<typeof useProductDetailClientController>;
 
-/**
- * The above-the-fold grid: gallery, summary, buy box.
- *
- * Three columns at `lg`, gallery+summary stacked beside the buy box at `md`, one
- * column on mobile. The buy box keeps its own column at `md` because collapsing
- * it under the spec list is exactly the problem the redesign set out to fix.
- */
+/** Responsive grid for the product gallery, details and purchase panel. */
 export default function ProductMainGrid({
   model,
   storeName,
@@ -30,7 +20,6 @@ export default function ProductMainGrid({
   storeName: string;
   onNotify: () => void;
 }) {
-  const showDigikalaOffer = useProductCardDisplaySettings();
   const {
     product,
     variantAttributes,
@@ -69,23 +58,10 @@ export default function ProductMainGrid({
   };
 
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: PDP_MAIN_GRID_COLUMNS,
-        gridTemplateAreas: PDP_MAIN_GRID_AREAS,
-        columnGap: { md: 1.5, lg: 2 },
-        rowGap: { xs: 1.5, md: 1.5 },
-        alignItems: 'start',
-      }}
-    >
-      <Box
-        sx={{
-          gridArea: 'gallery',
-          minWidth: 0,
-          position: { lg: 'sticky' },
-          top: PDP_STICKY_TOP,
-        }}
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-y-3 md:grid-cols-[minmax(0,1fr)_minmax(260px,300px)] md:gap-x-3 md:gap-y-3 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,0.85fr)_minmax(272px,316px)] lg:gap-x-4">
+      <div
+        className="min-w-0 md:col-start-1 md:row-start-1 lg:col-start-1 lg:row-start-1 lg:sticky"
+        style={{ top: PDP_STICKY_TOP.lg }}
       >
         <StorefrontGallery title={product.title}>
           <ProductGallery
@@ -97,9 +73,9 @@ export default function ProductMainGrid({
             model3d={product.model3d}
           />
         </StorefrontGallery>
-      </Box>
+      </div>
 
-      <Box sx={{ gridArea: 'summary', minWidth: 0 }}>
+      <div className="min-w-0 md:col-start-1 md:row-start-2 lg:col-start-2 lg:row-start-1">
         <ProductSummaryColumn
           product={product}
           effectiveVariant={effectiveVariant}
@@ -110,9 +86,9 @@ export default function ProductMainGrid({
           isOptionDisabled={isOptionDisabled}
           onSelect={handleAttributeSelect}
         />
-      </Box>
+      </div>
 
-      <Stack gap={1} sx={{ gridArea: 'buybox', minWidth: 0 }}>
+      <div className="flex min-w-0 flex-col gap-2 md:col-start-2 md:row-span-2 md:row-start-1 lg:col-start-3 lg:row-span-1 lg:row-start-1">
         <ProductBuyBox
           variant={effectiveVariant}
           storeName={storeName}
@@ -129,7 +105,7 @@ export default function ProductMainGrid({
         />
 
         {!inStock ? (
-          <Box id="stock-notify" sx={{ scrollMarginTop: 96 }}>
+          <div id="stock-notify" className="scroll-mt-24">
             <StockNotifyForm
               productId={product.id}
               productSlug={product.slug}
@@ -138,13 +114,9 @@ export default function ProductMainGrid({
               currentPrice={effectiveVariant?.finalPrice}
               enablePriceDrop
             />
-          </Box>
+          </div>
         ) : null}
-
-        {showDigikalaOffer && product.digikalaOffer ? (
-          <DigikalaOffer offer={product.digikalaOffer} size="expanded" />
-        ) : null}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

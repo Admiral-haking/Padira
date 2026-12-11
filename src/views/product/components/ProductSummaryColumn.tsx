@@ -1,8 +1,8 @@
 'use client';
 
-import { Divider, Stack, Typography } from '@mui/material';
 import { useEffect, useRef } from 'react';
 
+import { Separator } from '@/components/ui/separator';
 import type { ProductDetailData, ProductVariantDetail, VariantAttributeDefinition } from '../data';
 import type { SelectionError } from './view-client-helpers';
 import AttributeControl from './AttributeControl';
@@ -20,15 +20,7 @@ type ProductSummaryColumnProps = {
   onSelect: (attribute: VariantAttributeDefinition, value: string) => void;
 };
 
-/**
- * The middle column: what the product is and which variant you want.
- *
- * Digikala separates "identify and choose" (here) from "pay" (the buy box), which
- * is why the price no longer lives in this column. Selection errors stay here
- * rather than next to the CTA — the control the shopper has to fix is here, and
- * on desktop the two columns sit far enough apart that an error by the button
- * would point at nothing.
- */
+/** Product identity, variant selection and the compact specification list. */
 export default function ProductSummaryColumn({
   product,
   effectiveVariant,
@@ -40,9 +32,7 @@ export default function ProductSummaryColumn({
   onSelect,
 }: ProductSummaryColumnProps) {
   const errorRef = useRef<HTMLDivElement | null>(null);
-  // `handleAddToCart` rejects an incomplete selection from the buy box, which can
-  // be a full column away on desktop. Bring the offending picker into view so the
-  // rejection is not silent.
+
   useEffect(() => {
     const shouldRevealSelection = selectionErrors.some((error) => error.key !== 'qty');
     const target = errorRef.current;
@@ -57,7 +47,7 @@ export default function ProductSummaryColumn({
   }, [selectionErrors]);
 
   return (
-    <Stack spacing={{ xs: 1.25, md: 1.5 }}>
+    <div className="flex flex-col gap-2.5 md:gap-3">
       <ProductTitleBlock
         title={product.title}
         brand={product.brand}
@@ -67,8 +57,8 @@ export default function ProductSummaryColumn({
 
       {variantAttributes.length > 0 ? (
         <>
-          <Divider />
-          <Stack spacing={1.25}>
+          <Separator />
+          <div className="flex flex-col gap-3">
             {variantAttributes.map((attribute) => (
               <AttributeControl
                 key={attribute.key}
@@ -79,35 +69,28 @@ export default function ProductSummaryColumn({
                 onSelect={onSelect}
               />
             ))}
-          </Stack>
+          </div>
         </>
       ) : null}
 
       {selectionErrors.length > 0 ? (
-        <Stack
+        <div
           ref={errorRef}
           role="alert"
-          spacing={0.5}
-          sx={{
-            p: 0.75,
-            borderRadius: 1,
-            bgcolor: 'rgba(var(--mui-palette-error-mainChannel) / 0.08)',
-            border: '1px solid',
-            borderColor: 'rgba(var(--mui-palette-error-mainChannel) / 0.22)',
-          }}
+          className="flex flex-col gap-1 rounded-md border border-destructive/20 bg-destructive/10 p-1.5"
         >
           {selectionErrors.map((error) => (
-            <Typography
+            <p
               key={`${error.key}-${error.message}`}
-              sx={{ fontSize: 13, color: 'error.main', fontWeight: 600 }}
+              className="text-[13px] font-semibold text-destructive"
             >
               {error.message}
-            </Typography>
+            </p>
           ))}
-        </Stack>
+        </div>
       ) : null}
 
-      <Divider />
+      <Separator />
 
       <ProductQuickSpecs
         variant={effectiveVariant}
@@ -117,6 +100,6 @@ export default function ProductSummaryColumn({
         productAttributes={product.productAttributeEntries}
         guarantee={product.guarantee}
       />
-    </Stack>
+    </div>
   );
 }
