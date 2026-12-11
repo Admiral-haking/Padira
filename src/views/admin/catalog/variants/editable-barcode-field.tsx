@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CircularProgress, IconButton, InputAdornment, TextField, Tooltip } from '@mui/material';
-import { CheckRounded, CloseRounded, ContentCopyRounded } from '@mui/icons-material';
+import { Check, Copy, LoaderCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import { normalizeBarcodeInput } from '@/utils/barcode-input';
 import type { VariantResponse } from './type';
@@ -46,84 +47,88 @@ export function EditableBarcodeField({ item, handlePatch }: EditableBarcodeField
   }
 
   return (
-    <TextField
-      variant="standard"
-      value={value}
-      placeholder="بارکد"
-      disabled={saving}
-      sx={{ width: '100%', minWidth: { md: 146 }, maxWidth: { xs: '100%', md: 208 } }}
-      onChange={(event) => setValue(normalizeBarcodeInput(event.target.value))}
-      onBlur={() => void commit()}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          void commit();
-        }
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          setValue(savedValue);
-        }
-      }}
-      slotProps={{
-        input: {
-          inputProps: {
-            dir: 'ltr',
-            'aria-label': `ویرایش بارکد ${item.displayName}`,
-            style: { direction: 'ltr', textAlign: 'left' },
-          },
-          endAdornment: (
-            <InputAdornment position="end">
-              {saving ? (
-                <CircularProgress size={15} />
-              ) : (
-                <>
-                  {dirty && (
-                    <Tooltip title="ثبت بارکد">
-                      <IconButton
-                        size="small"
-                        aria-label={`ثبت بارکد ${item.displayName}`}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => void commit()}
-                      >
-                        <CheckRounded fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {value && (
-                    <Tooltip title="پاک‌کردن بارکد">
-                      <IconButton
-                        size="small"
-                        aria-label={`پاک‌کردن بارکد ${item.displayName}`}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => setValue('')}
-                      >
-                        <CloseRounded fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  <Tooltip title={savedValue ? 'کپی کد محصول' : 'بارکدی برای کپی وجود ندارد'}>
-                    <span>
-                      <IconButton
-                        size="small"
-                        disabled={!savedValue}
-                        aria-label={`کپی کد محصول ${item.displayName}`}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() =>
-                          copyTextToClipboard(savedValue)
-                            .then(() => toast.success('کد محصول کپی شد'))
-                            .catch(() => toast.error('کپی انجام نشد'))
-                        }
-                      >
-                        <ContentCopyRounded fontSize="small" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                </>
-              )}
-            </InputAdornment>
-          ),
-        },
-      }}
-    />
+    <div className="relative w-full min-w-0 md:min-w-[146px] md:max-w-[208px]">
+      <Input
+        type="text"
+        value={value}
+        placeholder="بارکد"
+        disabled={saving}
+        dir="ltr"
+        aria-label={`ویرایش بارکد ${item.displayName}`}
+        onChange={(event) => setValue(normalizeBarcodeInput(event.target.value))}
+        onBlur={() => void commit()}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            void commit();
+          }
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            setValue(savedValue);
+          }
+        }}
+        className="h-8 min-w-0 rounded-none border-0 border-b border-border bg-transparent ps-[5.25rem] pe-1 text-left text-xs shadow-none focus-visible:border-primary focus-visible:ring-0"
+      />
+
+      <div className="absolute bottom-0 left-0 flex h-8 items-center gap-0.5">
+        {saving ? (
+          <span
+            role="status"
+            aria-label="در حال ثبت بارکد"
+            className="grid size-7 place-items-center"
+          >
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          </span>
+        ) : (
+          <>
+            {dirty && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 rounded-sm"
+                title="ثبت بارکد"
+                aria-label={`ثبت بارکد ${item.displayName}`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => void commit()}
+              >
+                <Check aria-hidden="true" className="size-4" />
+              </Button>
+            )}
+            {value && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 rounded-sm"
+                title="پاک‌کردن بارکد"
+                aria-label={`پاک‌کردن بارکد ${item.displayName}`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setValue('')}
+              >
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-7 rounded-sm"
+              title={savedValue ? 'کپی کد محصول' : 'بارکدی برای کپی وجود ندارد'}
+              disabled={!savedValue}
+              aria-label={`کپی کد محصول ${item.displayName}`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() =>
+                copyTextToClipboard(savedValue)
+                  .then(() => toast.success('کد محصول کپی شد'))
+                  .catch(() => toast.error('کپی انجام نشد'))
+              }
+            >
+              <Copy aria-hidden="true" className="size-4" />
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
