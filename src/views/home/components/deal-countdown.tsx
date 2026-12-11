@@ -1,6 +1,5 @@
 'use client';
 
-import { Stack, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 
 /** Two digits, Persian numerals, so the row does not jitter as values change. */
@@ -19,24 +18,9 @@ function msUntilMidnight(now: Date): number {
 
 function Cell({ value }: { value: string }) {
   return (
-    <Typography
-      component="span"
-      sx={{
-        display: 'flex',
-        width: 32,
-        height: 32,
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        fontSize: 14,
-        fontWeight: 600,
-        lineHeight: 1,
-        color: 'common.white',
-        fontVariantNumeric: 'tabular-nums',
-      }}
-    >
+    <span className="flex size-8 items-center justify-center text-center text-sm font-semibold leading-none tabular-nums text-white">
       {value}
-    </Typography>
+    </span>
   );
 }
 
@@ -63,7 +47,7 @@ export default function DealCountdown() {
 
   // Reserve the row's height either way so the heading does not jump on hydration.
   if (remaining === null) {
-    return <Stack direction="row" sx={{ width: { xs: 120, lg: 224 }, height: 48 }} aria-hidden />;
+    return <div className="h-12 w-[120px] lg:w-56" aria-hidden="true" />;
   }
 
   const totalSeconds = Math.floor(remaining / 1000);
@@ -72,51 +56,23 @@ export default function DealCountdown() {
   const seconds = totalSeconds % 60;
 
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      gap={1}
-      sx={{
-        flexShrink: 0,
-        minHeight: 48,
-        px: { xs: 1, md: 2 },
-        py: 1,
-        borderRadius: 1,
-        color: 'common.white',
-        bgcolor: 'rgba(255,255,255,.1)',
-      }}
+    <div
+      className="flex min-h-12 shrink-0 items-center gap-2 rounded-lg bg-white/10 px-2 py-2 text-white md:px-4"
       // One readable string for assistive tech instead of six separate digits.
       role="timer"
       aria-label={`تا پایان شگفت‌انگیزهای امروز ${hours} ساعت و ${minutes} دقیقه مانده`}
     >
-      <Typography
-        component="span"
-        sx={{
-          display: { xs: 'none', lg: 'inline-flex' },
-          alignItems: 'center',
-          alignSelf: 'stretch',
-          pe: 2,
-          borderInlineEnd: '1px solid rgba(255,255,255,.25)',
-          fontSize: 14,
-          fontWeight: 600,
-          color: 'common.white',
-          whiteSpace: 'nowrap',
-        }}
-      >
+      <span className="hidden items-center self-stretch whitespace-nowrap border-e border-white/25 pe-4 text-sm font-semibold text-white lg:inline-flex">
         تا پایان
-      </Typography>
+      </span>
       {/* Fixed H:M:S order regardless of direction — a clock is not mirrored in RTL. */}
-      <Stack direction="row" alignItems="center" gap={0.5} sx={{ direction: 'ltr' }} aria-hidden>
+      <div dir="ltr" className="flex items-center gap-1" aria-hidden="true">
         <Cell value={pad(hours)} />
-        <Typography component="span" sx={{ fontSize: 14, color: 'common.white' }}>
-          :
-        </Typography>
+        <span className="text-sm text-white">:</span>
         <Cell value={pad(minutes)} />
-        <Typography component="span" sx={{ fontSize: 14, color: 'common.white' }}>
-          :
-        </Typography>
+        <span className="text-sm text-white">:</span>
         <Cell value={pad(seconds)} />
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }

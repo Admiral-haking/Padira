@@ -1,13 +1,12 @@
 'use server';
 
-import { Box, Container, Grid, Skeleton, Stack } from '@mui/material';
 import { Suspense } from 'react';
 
 import LazyMount from '@/components/lazy-mount';
 import RecentlyViewed from '@/components/product/recently-viewed';
+import { Card } from '@/components/ui/card';
 import { Welcome } from '@/components/welcome';
 import { loadCategoryTree, loadSiteConfig, loadSiteInfo, loadSlides } from '@/lib/cache';
-import { surfaceCardSx, SURFACE_SECTION_GAP } from '@/theme/surface-tokens';
 import BlogRail from './components/blog-rail';
 import Brands from './components/brands';
 import Benefits from './components/benefits';
@@ -28,32 +27,30 @@ import { buildProductTabs } from './components/product-tabs';
  */
 function SectionSkeleton({ rows = 1 }: { rows?: number }) {
   return (
-    <Box sx={{ ...surfaceCardSx, p: { xs: 2, md: 2.5 } }}>
-      <Skeleton variant="text" width={180} height={28} sx={{ mb: 2 }} />
-      <Grid container spacing={{ xs: 1.25, sm: 1.5, md: 2 }}>
+    <Card className="gap-0 rounded-xl p-4 shadow-none md:p-5">
+      <div className="mb-4 h-7 w-44 animate-pulse rounded bg-muted" aria-hidden="true" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
         {Array.from({ length: rows * 4 }).map((_, index) => (
-          <Grid key={index} size={{ xs: 6, sm: 4, md: 3 }}>
-            <Skeleton variant="rounded" height={280} />
-          </Grid>
+          <div key={index} className="h-[280px] animate-pulse rounded-lg bg-muted" aria-hidden="true" />
         ))}
-      </Grid>
-    </Box>
+      </div>
+    </Card>
   );
 }
 
 function CategoriesSkeleton() {
   return (
-    <Box sx={{ ...surfaceCardSx, p: { xs: 2, md: 2.5 } }}>
-      <Skeleton variant="text" width={200} height={28} sx={{ mb: 2 }} />
-      <Stack direction="row" gap={1}>
+    <Card className="gap-0 rounded-xl p-4 shadow-none md:p-5">
+      <div className="mb-4 h-7 w-48 animate-pulse rounded bg-muted" aria-hidden="true" />
+      <div className="flex gap-2 overflow-hidden">
         {Array.from({ length: 8 }).map((_, index) => (
-          <Stack key={index} alignItems="center" spacing={1} sx={{ flex: '0 0 auto' }}>
-            <Skeleton variant="rounded" width={96} height={96} sx={{ borderRadius: 1 }} />
-            <Skeleton variant="text" width={56} height={16} />
-          </Stack>
+          <div key={index} className="flex shrink-0 flex-col items-center gap-2">
+            <div className="size-24 animate-pulse rounded-full bg-muted" aria-hidden="true" />
+            <div className="h-4 w-14 animate-pulse rounded bg-muted" aria-hidden="true" />
+          </div>
         ))}
-      </Stack>
-    </Box>
+      </div>
+    </Card>
   );
 }
 
@@ -125,14 +122,7 @@ export default async function HomeView({ showWelcome = false }: { showWelcome?: 
     }));
 
   return (
-    <Container
-      maxWidth="xl"
-      sx={{
-        py: { xs: 0, md: 2, lg: 2.5 },
-        px: { xs: 1.5, sm: 2, md: 3 },
-        maxWidth: '1440px !important',
-      }}
-    >
+    <main className="mx-auto w-full max-w-[1440px] px-3 py-0 sm:px-4 md:px-6 md:py-4 lg:py-5">
       {/*
         One container and one gap for the whole page. Each section used to bring
         its own `Container` (at three different maxWidths) and its own vertical
@@ -145,7 +135,7 @@ export default async function HomeView({ showWelcome = false }: { showWelcome?: 
         used to open the page, which pushed every product below the fold — it now
         closes it, where a shop's SEO copy usually sits.
       */}
-      <Stack gap={SURFACE_SECTION_GAP}>
+      <div className="space-y-4 md:space-y-5">
         <Suspense fallback={null}>
           <HeroSlider />
         </Suspense>
@@ -221,7 +211,7 @@ export default async function HomeView({ showWelcome = false }: { showWelcome?: 
             <Welcome />
           </Suspense>
         ) : null}
-      </Stack>
-    </Container>
+      </div>
+    </main>
   );
 }

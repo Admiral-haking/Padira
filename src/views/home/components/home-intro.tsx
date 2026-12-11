@@ -1,5 +1,3 @@
-import { Stack, Typography } from '@mui/material';
-
 import ExpandableText from './expandable-text';
 
 /**
@@ -15,17 +13,12 @@ import ExpandableText from './expandable-text';
  */
 export default function HomeIntro({ appName, tagline }: { appName: string; tagline?: string }) {
   return (
-    <Stack spacing={0.25} sx={{ pt: 1, pb: 0.5 }}>
-      <Typography
-        component="h1"
-        sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 700, lineHeight: 1.5 }}
-      >
-        {appName}
-      </Typography>
+    <section className="space-y-1 py-1">
+      <h1 className="text-base font-bold leading-relaxed text-foreground md:text-lg">{appName}</h1>
       {/* Clamped with a "show more" so a long operator-written description does
           not stretch the bottom of the page — the toggle only appears when the
           text actually overflows. */}
       {tagline ? <ExpandableText lines={2}>{tagline}</ExpandableText> : null}
-    </Stack>
+    </section>
   );
 }

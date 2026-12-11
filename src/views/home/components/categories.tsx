@@ -1,5 +1,4 @@
 import { SiteInfoDocument } from '@/business/model-access/settings/SiteInfo';
-import { Box } from '@mui/material';
 import StoreCategoryCircles from '@/views/store/components/StoreCategoryCircles';
 import { loadRootCategories } from '@/views/store/data';
 
@@ -16,8 +15,8 @@ export default async function Categories({ siteInfo: _siteInfo }: { siteInfo: Si
   if (categories.length === 0) return null;
 
   return (
-    <Box component="section" id="home-categories" sx={{ mb: { lg: -1 } }}>
+    <section id="home-categories" className="lg:-mb-2">
       <StoreCategoryCircles items={categories} ariaLabel="دسته‌بندی‌های فروشگاه" home />
-    </Box>
+    </section>
   );
 }

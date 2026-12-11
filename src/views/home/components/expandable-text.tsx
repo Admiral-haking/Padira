@@ -1,7 +1,8 @@
 'use client';
 
-import { Box, Button, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
 
 /**
  * Body copy that clamps to `lines` and offers a "show more" toggle — but only
@@ -40,44 +41,35 @@ export default function ExpandableText({
   }, [children, expanded]);
 
   return (
-    <Box>
-      <Typography
+    <div>
+      <p
         ref={ref}
-        sx={{
-          fontSize: { xs: 13, md: 13.5 },
-          color: 'text.secondary',
-          lineHeight: 1.9,
-          // Centred, not flush to the inline-start edge. `maxWidth` alone left
-          // the measure pinned to the right in RTL with a wide empty gutter on
-          // the left, which read as broken alignment rather than as a column.
-          maxWidth: 900,
-          mx: 'auto',
-          textAlign: 'justify',
-          ...(expanded
-            ? {}
+        className="mx-auto max-w-[900px] text-justify text-[13px] leading-[1.9] text-muted-foreground md:text-[13.5px]"
+        style={
+          expanded
+            ? undefined
             : {
                 display: '-webkit-box',
                 WebkitLineClamp: lines,
                 WebkitBoxOrient: 'vertical',
                 overflow: 'hidden',
-              }),
-        }}
+              }
+        }
       >
         {children}
-      </Typography>
+      </p>
 
       {overflows ? (
         <Button
           type="button"
-          size="small"
-          variant="text"
-          color="secondary"
+          size="sm"
+          variant="link"
           onClick={() => setExpanded((value) => !value)}
-          sx={{ mt: 0.5, px: 0, fontSize: 12.5, fontWeight: 600 }}
+          className="mt-1 h-auto px-0 py-0 text-[12.5px] font-semibold text-accent"
         >
           {expanded ? 'بستن' : 'مشاهده بیشتر'}
         </Button>
       ) : null}
-    </Box>
+    </div>
   );
 }

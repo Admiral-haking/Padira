@@ -1,6 +1,4 @@
-import { Box, Stack, Typography } from '@mui/material';
-
-import { surfaceCardSx } from '@/theme/surface-tokens';
+import { Card } from '@/components/ui/card';
 
 type Benefit = { key: string; label: string; path: string };
 
@@ -39,56 +37,25 @@ const BENEFITS: Benefit[] = [
 
 export default function Benefits() {
   return (
-    <Box sx={{ ...surfaceCardSx, px: { xs: 1, md: 2 }, py: { xs: 1, md: 1.25 } }}>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(2, minmax(0, 1fr))',
-            md: 'repeat(4, minmax(0, 1fr))',
-          },
-          gap: { xs: 0.75, md: 1.5 },
-        }}
-      >
+    <Card className="padira-shadcn grid grid-cols-2 gap-2 rounded-xl px-3 py-3 shadow-none md:grid-cols-4 md:gap-4 md:px-5 md:py-4">
         {BENEFITS.map((benefit) => (
-          <Stack
+          <div
             key={benefit.key}
-            direction="row"
-            alignItems="center"
-            gap={0.75}
-            sx={{ minWidth: 0, textAlign: 'start' }}
+            className="flex min-w-0 items-center gap-2 text-start"
           >
-            <Box
+            <span
               aria-hidden
-              sx={{
-                flexShrink: 0,
-                width: { xs: 28, md: 34 },
-                height: { xs: 28, md: 34 },
-                display: 'grid',
-                placeItems: 'center',
-                borderRadius: '50%',
-                bgcolor: 'grey.100',
-                color: 'success.main',
-              }}
+              className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-success md:size-9"
             >
-              <Box component="svg" viewBox="0 0 24 24" sx={{ width: 18, height: 18 }}>
+              <svg viewBox="0 0 24 24" className="size-4 md:size-[18px]">
                 <path fill="currentColor" d={benefit.path} />
-              </Box>
-            </Box>
-            <Typography
-              sx={{
-                minWidth: 0,
-                fontSize: { xs: 10.5, md: 12 },
-                fontWeight: 500,
-                lineHeight: 1.5,
-                color: 'text.primary',
-              }}
-            >
+              </svg>
+            </span>
+            <span className="min-w-0 text-[10.5px] font-medium leading-[1.5] text-foreground md:text-xs">
               {benefit.label}
-            </Typography>
-          </Stack>
+            </span>
+          </div>
         ))}
-      </Box>
-    </Box>
+    </Card>
   );
 }

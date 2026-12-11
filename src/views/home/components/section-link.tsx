@@ -1,4 +1,4 @@
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
+import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -29,7 +29,7 @@ export default function SectionLink({
     >
       <Link href={href}>
         {label}
-        {tone === 'flash' ? null : <ChevronLeftRoundedIcon className="size-[18px]" />}
+        {tone === 'flash' ? null : <ChevronLeft aria-hidden="true" className="size-[18px]" />}
       </Link>
     </Button>
   );
