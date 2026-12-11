@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Stack, TextField, Typography } from '@mui/material';
 
 import StatusBadge from '@/components/admin/status-badge';
 import { faNumber } from '@/components/admin/admin-tokens';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { normalizeStock } from '@/lib/stock';
 import { isDiscreteInventoryTrackingUnit } from '@/lib/inventory-state';
 import { getSiteInventoryState } from '@/lib/inventory-comparison-state';
@@ -48,40 +49,54 @@ export default function VariantInventoryEditor({
   const lowStockThreshold = Math.max(0, normalizeStock(variant.inventory.lowStockThreshold));
 
   return (
-    <Stack sx={{ gap: 0.75, minWidth: 0, maxWidth: { md: 240 } }}>
-      <TextField
-        size="small"
-        label="موجودی اصلی"
-        key={`stock-${variant._id}-${base}`}
-        defaultValue={base}
-        type="number"
-        error={!!belowReservation}
-        helperText={belowReservation ?? undefined}
-        inputProps={{ min: state.reservedQuantity, step: inventoryStep, inputMode: 'decimal' }}
-        onChange={() => {
-          if (belowReservation) setBelowReservation(null);
-        }}
-        onBlur={(event) => {
-          const next = normalizeStock(event.target.value);
-          // Below the active holds is a rejection, not something to quietly round
-          // up: silently rewriting a typed 0 into the reserved total made the
-          // field look broken and hid a real ledger conflict from the operator.
-          if (next < state.reservedQuantity) {
-            setBelowReservation(
-              `کمتر از رزرو فعال (${faNumber(state.reservedQuantity)}) قابل ثبت نیست.`,
-            );
-            return;
+    <div className="min-w-0 space-y-2 md:max-w-[240px]">
+      <div className="space-y-1">
+        <Label htmlFor={`stock-${variant._id}`} className="text-xs font-medium">
+          موجودی اصلی
+        </Label>
+        <Input
+          id={`stock-${variant._id}`}
+          key={`stock-${variant._id}-${base}`}
+          defaultValue={base}
+          type="number"
+          min={state.reservedQuantity}
+          step={inventoryStep}
+          inputMode="decimal"
+          aria-invalid={Boolean(belowReservation)}
+          aria-describedby={belowReservation ? `stock-error-${variant._id}` : undefined}
+          className={
+            belowReservation ? 'h-9 border-destructive focus-visible:ring-destructive/20' : 'h-9'
           }
-          // Only an actual change is worth a round-trip. This used to fire on
-          // EVERY blur — an unchanged value became a forced re-push to all three
-          // platforms plus a full page refetch, so simply tabbing across the
-          // table burned the marketplace rate limits that real pushes need.
-          if (next === base) return;
-          setBelowReservation(null);
-          setPendingQuantity(next);
-        }}
-      />
-      <Stack direction="row" flexWrap="wrap" useFlexGap sx={{ gap: 0.5 }}>
+          onChange={() => {
+            if (belowReservation) setBelowReservation(null);
+          }}
+          onBlur={(event) => {
+            const next = normalizeStock(event.target.value);
+            // Below the active holds is a rejection, not something to quietly round
+            // up: silently rewriting a typed 0 into the reserved total made the
+            // field look broken and hid a real ledger conflict from the operator.
+            if (next < state.reservedQuantity) {
+              setBelowReservation(
+                `کمتر از رزرو فعال (${faNumber(state.reservedQuantity)}) قابل ثبت نیست.`,
+              );
+              return;
+            }
+            // Only an actual change is worth a round-trip. This used to fire on
+            // EVERY blur — an unchanged value became a forced re-push to all three
+            // platforms plus a full page refetch, so simply tabbing across the
+            // table burned the marketplace rate limits that real pushes need.
+            if (next === base) return;
+            setBelowReservation(null);
+            setPendingQuantity(next);
+          }}
+        />
+        {belowReservation ? (
+          <p id={`stock-error-${variant._id}`} role="alert" className="text-xs text-destructive">
+            {belowReservation}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap gap-1">
         <InventoryStatus
           available={sellableQuantity}
           threshold={lowStockThreshold}
@@ -98,18 +113,16 @@ export default function VariantInventoryEditor({
           tone={state.hasIssue ? 'critical' : 'success'}
           label={`باقی‌مانده ${faNumber(state.expectedAvailableQuantity)}`}
         />
-      </Stack>
+      </div>
       <ReservationBreakdown reservations={state.reservations} />
       {state.hasIssue ? (
-        <Typography variant="caption" color="error.main" sx={{ lineHeight: 1.6 }}>
+        <p className="text-xs leading-relaxed text-destructive">
           {state.overReservedBy > 0
             ? `رزرو ${faNumber(state.overReservedBy)} عدد بیشتر از موجودی اصلی است.`
             : `قابل‌فروش ثبت‌شده ${faNumber(state.availableQuantity)} است؛ مقدار صحیح ${faNumber(state.expectedAvailableQuantity)} است.`}
-        </Typography>
+        </p>
       ) : (
-        <Typography variant="caption" color="text.secondary">
-          اصلی − رزرو = باقی‌مانده قابل فروش
-        </Typography>
+        <p className="text-xs text-muted-foreground">اصلی − رزرو = باقی‌مانده قابل فروش</p>
       )}
       <ConfirmInventoryChangeDialog
         open={pendingQuantity !== null}
@@ -120,6 +133,6 @@ export default function VariantInventoryEditor({
           setPendingQuantity(null);
         }}
       />
-    </Stack>
+    </div>
   );
 }
