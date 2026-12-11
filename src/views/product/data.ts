@@ -7,8 +7,6 @@ import ProductTypeModel, {
   type AttributeKind,
 } from '@/business/model-access/catalog/ProductType';
 import DgkVariantModel from '@/business/model-access/digikala/Variant';
-import SnapVariantModel from '@/business/model-access/snapp/Variant';
-import BslVariantModel from '@/business/model-access/basalaam/Variant';
 import CategoryModel from '@/business/model-access/catalog/Category';
 import MediaModel from '@/business/model-access/media/Media';
 import { connectMongoose } from '@/lib/mongoose';
@@ -25,8 +23,6 @@ import { TOROB_MEDIA_PATH_PREFIX } from '@/services/torob/constants';
 import { Types } from 'mongoose';
 import { ProductReviewModel } from '@/business/model-access/reviews/ProductReview';
 import { sanitizeRichHtml } from '@/utils/sanitize-html';
-import { loadDigikalaOfferMap } from '@/views/store/components/product-loader';
-import type { ProductDigikalaOffer } from '@/components/product/card.shared';
 import {
   summarizeProductReviews,
   type ReviewSummary,
@@ -166,15 +162,6 @@ export type ProductReviewStats = {
   ratingBreakdown?: Record<number, number>;
 };
 
-export type ProductMarketplaceAvailability = {
-  service: 'digikala' | 'snapp' | 'basalaam';
-  label: string;
-  vendorId: string;
-  stock: number;
-  reserved?: number;
-  rows: number;
-};
-
 export type ProductDetailData = {
   id: string;
   slug: string;
@@ -217,8 +204,6 @@ export type ProductDetailData = {
   reviews?: ProductReview[];
   reviewStats?: ProductReviewStats;
   reviewSummary?: ReviewSummary;
-  digikalaOffer?: ProductDigikalaOffer;
-  marketplaceAvailability?: ProductMarketplaceAvailability[];
 };
 
 export type ProductMetadataData = {
@@ -270,12 +255,6 @@ function formatAttributeValue(value: unknown): string | undefined {
     return JSON.stringify(value);
   }
   return `${value}`;
-}
-
-function normalizeMarketplaceStock(value: unknown): number {
-  const parsed = Number(value ?? 0);
-  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
-  return Math.max(0, Math.floor(parsed));
 }
 
 function collectColorSwatches(...sources: unknown[]): string[] {
@@ -1012,12 +991,8 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
   const hasInventory = variants.some((variant) => variant.inventoryQuantity > 0);
 
   const productObjectId = new Types.ObjectId(product._id);
-  const activeVariantObjectIds = activeVariants.map((variant) => new Types.ObjectId(variant._id));
-  const activeBarcodes = activeVariants
-    .map((variant) => (typeof variant.barcode === 'string' ? variant.barcode.trim() : ''))
-    .filter(Boolean);
 
-  const [publishedReviews, reviewAggregates, dgkRows, snpRows, bslRows] = await Promise.all([
+  const [publishedReviews, reviewAggregates] = await Promise.all([
     ProductReviewModel.find({ productId: productObjectId, status: 'published' })
       .sort({ createdAt: -1 })
       .limit(20)
@@ -1035,35 +1010,6 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
         },
       },
     ]),
-    DgkVariantModel.find({
-      $or: [
-        { variantId: { $in: activeVariantObjectIds } },
-        ...(activeBarcodes.length ? [{ barcode: { $in: activeBarcodes } }] : []),
-      ],
-    })
-      .select({
-        vendorId: 1,
-        quantity: 1,
-        sellerReservation: 1,
-        digikalaReservation: 1,
-      })
-      .lean(),
-    SnapVariantModel.find({
-      $or: [
-        { variantId: { $in: activeVariantObjectIds } },
-        ...(activeBarcodes.length ? [{ barcode: { $in: activeBarcodes } }] : []),
-      ],
-    })
-      .select({ vendorId: 1, quantity: 1 })
-      .lean(),
-    BslVariantModel.find({
-      $or: [
-        { variantId: { $in: activeVariantObjectIds } },
-        ...(activeBarcodes.length ? [{ barcode: { $in: activeBarcodes } }] : []),
-      ],
-    })
-      .select({ vendorId: 1, quantity: 1 })
-      .lean(),
   ]);
 
   const reviews: ProductReview[] = (publishedReviews ?? [])
@@ -1152,76 +1098,12 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
     reviews,
   });
 
-  const marketplaceAvailabilityMap = new Map<string, ProductMarketplaceAvailability>();
-  const appendMarketplace = (
-    service: ProductMarketplaceAvailability['service'],
-    label: string,
-    vendorId: string,
-    stock: number,
-    reserved = 0,
-  ) => {
-    const key = `${service}:${vendorId}`;
-    const current = marketplaceAvailabilityMap.get(key);
-    if (current) {
-      current.stock += stock;
-      current.reserved = (current.reserved ?? 0) + reserved;
-      current.rows += 1;
-      return;
-    }
-    marketplaceAvailabilityMap.set(key, {
-      service,
-      label,
-      vendorId,
-      stock,
-      reserved: reserved > 0 ? reserved : undefined,
-      rows: 1,
-    });
-  };
-
-  dgkRows.forEach((row) => {
-    const sellerReservation = normalizeMarketplaceStock(row.sellerReservation);
-    const digikalaReservation = normalizeMarketplaceStock(row.digikalaReservation);
-    appendMarketplace(
-      'digikala',
-      'دیجی‌کالا',
-      String(row.vendorId ?? '-'),
-      normalizeMarketplaceStock(row.quantity),
-      sellerReservation || digikalaReservation ? sellerReservation + digikalaReservation : 0,
-    );
-  });
-  snpRows.forEach((row) => {
-    appendMarketplace(
-      'snapp',
-      'اسنپ‌شاپ',
-      String(row.vendorId ?? '-'),
-      normalizeMarketplaceStock(row.quantity),
-    );
-  });
-  bslRows.forEach((row) => {
-    appendMarketplace(
-      'basalaam',
-      'باسلام',
-      String(row.vendorId ?? '-'),
-      normalizeMarketplaceStock(row.quantity),
-    );
-  });
-  const marketplaceAvailability = Array.from(marketplaceAvailabilityMap.values()).sort((a, b) =>
-    a.label.localeCompare(b.label, 'fa'),
-  );
-
   const rawDescription = product.description ?? undefined;
   const decodedDescription = rawDescription ? decodeHtmlEntities(rawDescription) : undefined;
   const descriptionHtml =
     decodedDescription && HTML_TAG_RE.test(decodedDescription)
       ? sanitizeRichHtml(decodedDescription)
       : undefined;
-
-  const digikalaOfferMap = activeVariants.length
-    ? await loadDigikalaOfferMap([{ _id: product._id, variants: activeVariants }])
-    : new Map<string, ProductDigikalaOffer>();
-  const digikalaOffer: ProductDigikalaOffer | undefined = digikalaOfferMap.get(
-    toStringId(product._id) ?? '',
-  );
 
   const priceHistory = (await getProductPriceHistory(product._id)) ?? undefined;
   const questions = await getAnsweredQuestions(product._id);
@@ -1271,8 +1153,6 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
       ratingBreakdown,
     },
     reviewSummary: reviewSummary ?? undefined,
-    digikalaOffer,
-    marketplaceAvailability,
   };
 };
 

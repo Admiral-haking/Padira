@@ -2,7 +2,6 @@
 
 import ProductBundle from './ProductBundle';
 import ProductDescription from './ProductDescription';
-import ProductMarketplaceAvailabilityPanel from './ProductMarketplaceAvailability';
 import ProductPriceHistory from './ProductPriceHistory';
 import ProductQuestions from './ProductQuestions';
 import ProductReviews from './ProductReviews';
@@ -65,10 +64,6 @@ export default function ProductSectionStack({ model }: { model: Model }) {
           productTitle={product.title}
           questions={product.questions}
         />
-
-        {isAdmin && product.marketplaceAvailability?.length ? (
-          <ProductMarketplaceAvailabilityPanel items={product.marketplaceAvailability} />
-        ) : null}
 
         {isAdmin ? (
           <ProductVariantMatrix variants={product.variants} variantAttributes={variantAttributes} />

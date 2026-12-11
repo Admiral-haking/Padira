@@ -7,10 +7,6 @@ import { effectiveUnitPrice } from '@/services/catalog/productService';
 import { resolveSitePrice } from '@/services/catalog/sitePricing';
 import MediaModel from '@/business/model-access/media/Media';
 import { connectMongoose } from '@/lib/mongoose';
-import {
-  loadDigikalaOfferMap,
-  type DigikalaOfferMap,
-} from '@/views/store/components/product-loader';
 import { coPurchasedProductIds } from '@/services/catalog/recommendationService';
 import { Types } from 'mongoose';
 import { scopedToSite } from '@/services/settings/siteScope';
@@ -69,7 +65,6 @@ function formatSimilarProduct(
   product: SimilarProductDoc,
   mediaMap: Map<string, MediaProjection>,
   now: Date,
-  digikalaOfferMap?: DigikalaOfferMap,
 ): ProductCardProps | null {
   const variants = Array.isArray(product.variants)
     ? product.variants.filter((variant) => variant?.active)
@@ -165,7 +160,6 @@ function formatSimilarProduct(
       .filter((swatch): swatch is string => typeof swatch === 'string' && swatch.trim().length > 0)
       .slice(0, 8),
     sizes,
-    digikalaOffer: digikalaOfferMap?.get(product._id.toString()),
   };
 }
 
@@ -247,15 +241,13 @@ async function loadSimilarProducts(product: ProductDetailData): Promise<ProductC
     }
   }
 
-  const digikalaOfferMap = await loadDigikalaOfferMap(rawProducts);
-
   const now = new Date();
   const products: ProductCardProps[] = [];
   rawProducts.forEach((doc) => {
     if (products.length >= SIMILAR_LIMIT) {
       return;
     }
-    const card = formatSimilarProduct(doc, mediaMap, now, digikalaOfferMap);
+    const card = formatSimilarProduct(doc, mediaMap, now);
     if (card) {
       products.push(card);
     }

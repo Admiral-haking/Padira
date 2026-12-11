@@ -1,6 +1,7 @@
 'use server';
 
 import ProductModel, { type ProductDocument } from '@/business/model-access/catalog/Product';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED } from '@/config/padira';
 import { effectiveUnitPrice } from '@/services/catalog/productService';
 import { subtreeIds } from '@/services/catalog/categoryService';
 import MediaModel from '@/business/model-access/media/Media';
@@ -567,6 +568,8 @@ function addRowToMap(
 export async function loadDigikalaOfferMap(
   products: DigikalaOfferSourceProduct[],
 ): Promise<DigikalaOfferMap> {
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) return new Map();
+
   const productKeys = new Map<string, { variantIds: Set<string>; barcodes: Set<string> }>();
   const variantIds = new Set<string>();
   const barcodes = new Set<string>();
