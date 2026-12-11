@@ -1,8 +1,8 @@
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import { Box, Stack, Typography } from '@mui/material';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 import CategoryIconFrame from '@/components/category/category-icon-frame';
+import { cn } from '@/lib/utils';
 import { getCategoryImageSrc } from '../category-image';
 
 export type CategoryCircleItem = {
@@ -13,79 +13,38 @@ export type CategoryCircleItem = {
   mediaId?: string | null;
 };
 
-/** PLP category tiles: larger on touch layouts and 160px on desktop. */
-const linkSx = {
-  flex: '0 0 auto',
-  width: { xs: 138, sm: 132, lg: 164 },
-  minHeight: { xs: 160, sm: 156, lg: 188 },
-  scrollSnapAlign: 'start',
-  textDecoration: 'none',
-  p: { xs: 0.75, sm: 1 },
-  borderRadius: 2,
-  '&:focus-visible': { outline: '3px solid', outlineColor: 'info.main' },
-} as const;
-
-const labelSx = {
-  mt: { xs: 0.75, sm: 1 },
-  fontSize: { xs: 15.5, lg: 15.5 },
-  fontFamily: 'Peyda, inherit',
-  fontWeight: 800,
-  letterSpacing: 0,
-  color: 'text.primary',
-  textAlign: 'center',
-  lineHeight: 1.4,
-  display: '-webkit-box',
-  WebkitLineClamp: 2,
-  WebkitBoxOrient: 'vertical',
-  overflow: 'hidden',
-} as const;
-
 function CategoryCircle({ item, home = false }: { item: CategoryCircleItem; home?: boolean }) {
   return (
-    <Stack
-      component={Link}
+    <Link
       href={`/store/${item.path}`}
-      alignItems="center"
-      gap={0}
-      sx={{
-        ...linkSx,
-        color: 'text.primary',
-        transition: 'background-color 160ms ease',
-        '@media (hover: hover)': {
-          '&:hover': { bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.035)' },
-        },
-      }}
+      className={cn(
+        'group flex shrink-0 flex-col items-center rounded-2xl text-foreground transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-ring',
+        home
+          ? 'w-full min-w-0 p-1'
+          : 'min-h-40 w-[138px] snap-start p-3 sm:min-h-[156px] sm:w-[132px] lg:min-h-[188px] lg:w-[164px]',
+      )}
     >
       <CategoryIconFrame
         name={item.name}
         src={getCategoryImageSrc(item)}
-        size={{ xs: 124, sm: 108, lg: 146 }}
         imageSizes={
           home
-            ? '(max-width: 575px) 120px, (max-width: 1023px) 152px, 172px'
+            ? '(max-width: 575px) 42vw, (max-width: 1023px) 22vw, 172px'
             : '(max-width: 575px) 124px, (max-width: 1023px) 108px, 146px'
         }
-        sx={{
-          width: '100%',
-          height: 'auto',
-          aspectRatio: '1 / 1',
-        }}
+        className={cn(
+          'aspect-square w-full rounded-[22%] group-hover:-translate-y-1 group-hover:border-primary group-hover:shadow-md',
+          home ? 'max-w-[146px]' : 'max-w-[124px] sm:max-w-[108px] lg:max-w-[146px]',
+        )}
       />
-      <Typography component="span" sx={labelSx}>
+      <span className="mt-2 line-clamp-2 text-center text-sm font-extrabold leading-snug text-foreground sm:text-[15px]">
         {item.name}
-      </Typography>
-    </Stack>
+      </span>
+    </Link>
   );
 }
 
-/**
- * Horizontal, scrollable row of categories with circular thumbnails.
- *
- * Shared by the category listing (as a subcategory nav) and the /store landing
- * page (as the root category row), so both surfaces present categories the same
- * way. Digikala keeps this to one scrollable line — the multi-row card grids
- * these replaced filled the entire first screen before any product appeared.
- */
+/** Horizontal listing row and responsive home category grid. */
 export default function StoreCategoryCircles({
   items,
   parent,
@@ -93,84 +52,37 @@ export default function StoreCategoryCircles({
   home = false,
 }: {
   items: CategoryCircleItem[];
-  /** Optional "up one level" entry, rendered first with its own affordance. */
   parent?: CategoryCircleItem | null;
   ariaLabel: string;
-  /** Homepage gives category logos a larger, more legible responsive footprint. */
   home?: boolean;
 }) {
   if (items.length === 0 && !parent) return null;
 
   return (
-    <Stack
-      component="nav"
+    <nav
       aria-label={ariaLabel}
-      direction={home ? 'column' : 'row'}
-      gap={{ xs: 1, sm: 1.25, lg: home ? 1.5 : 1 }}
-      sx={{
-        mt: home ? 0 : { xs: 1, sm: 2 },
-        mb: home ? 0 : { xs: 0.5, sm: 1.5 },
-        ...(home
-          ? {
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'repeat(2, minmax(0, 1fr))',
-                sm: 'repeat(4, minmax(0, 1fr))',
-                md: 'repeat(5, minmax(0, 1fr))',
-                lg: 'repeat(6, minmax(0, 1fr))',
-              },
-              gap: { xs: 1, sm: 1.5, md: 2 },
-              width: '100%',
-            }
-          : {
-              overflowX: 'auto',
-              scrollSnapType: 'x proximity',
-            }),
-        pb: { xs: 0.25, lg: home ? 0 : 2 },
-        scrollbarWidth: 'none',
-        '&::-webkit-scrollbar': { display: 'none' },
-        // The homepage uses a real grid so tiles keep a readable width instead
-        // of being compressed into a single flex row on narrow viewports.
-      }}
+      className={cn(
+        home
+          ? 'grid w-full grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6'
+          : 'my-2 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] snap-x snap-proximity [&::-webkit-scrollbar]:hidden sm:my-3 sm:gap-3',
+      )}
     >
       {parent ? (
-        <Stack
-          component={Link}
+        <Link
           href={`/store/${parent.path}`}
-          alignItems="center"
-          justifyContent="center"
-          gap={0.5}
-          sx={{ ...linkSx, color: 'text.secondary' }}
+          className="flex min-h-40 w-[138px] shrink-0 snap-start flex-col items-center rounded-2xl p-3 text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring sm:min-h-[156px] sm:w-[132px] lg:min-h-[188px] lg:w-[164px]"
         >
-          <Stack
-            alignItems="center"
-            justifyContent="center"
-            sx={{
-              width: '100%',
-              aspectRatio: '1 / 1',
-              borderRadius: 1,
-              border: '1px dashed',
-              borderColor: 'divider',
-              bgcolor: 'background.default',
-            }}
-          >
-            {/* Mirrored: in RTL "back" points to the inline-end side. */}
-            <ArrowBackRoundedIcon sx={{ fontSize: 22, transform: 'scaleX(-1)' }} />
-          </Stack>
-          <Typography component="span" sx={labelSx}>
+          <span className="grid aspect-square w-full max-w-[124px] place-items-center rounded-xl border border-dashed bg-muted/40 sm:max-w-[108px] lg:max-w-[146px]">
+            <ArrowRight className="size-6" aria-hidden="true" />
+          </span>
+          <span className="mt-2 line-clamp-2 text-center text-sm font-bold leading-snug sm:text-[15px]">
             {parent.name}
-          </Typography>
-        </Stack>
+          </span>
+        </Link>
       ) : null}
-
       {items.map((item) => (
-        <Box
-          key={item.id}
-          sx={home ? { minWidth: 0, width: '100%', '& > a': { width: '100%' } } : undefined}
-        >
-          <CategoryCircle item={item} home={home} />
-        </Box>
+        <CategoryCircle key={item.id} item={item} home={home} />
       ))}
-    </Stack>
+    </nav>
   );
 }

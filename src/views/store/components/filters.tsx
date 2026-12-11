@@ -1,12 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Box, Divider, Stack, Typography } from '@mui/material';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button as ShadcnButton } from '@/components/ui/button';
-import { Drawer, DrawerClose, DrawerContent, DrawerOverlay } from '@/components/ui/drawer';
+import { Button } from '@/components/ui/button';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerOverlay,
+  DrawerTitle,
+} from '@/components/ui/drawer';
 
 import type { StoreViewSearchParams } from '..';
 import type { StoreFilterAttribute } from '../data';
@@ -81,48 +85,41 @@ export default function StoreFilters({ attributes, searchParams }: Props) {
 
   return (
     <>
-      <ShadcnButton
+      <Button
+        type="button"
         variant="outline"
         className="min-h-11 rounded-lg border-input px-3 font-semibold text-foreground hover:bg-muted"
         onClick={() => setOpen(true)}
       >
-        <TuneRoundedIcon className="size-4" />
+        <SlidersHorizontal aria-hidden="true" className="size-4" />
         فیلترها
         {totalAppliedCount > 0 ? (
           <Badge variant="secondary" className="min-h-5 rounded-full px-1.5 font-bold">
             {totalAppliedCount.toLocaleString('fa-IR')}
           </Badge>
         ) : null}
-      </ShadcnButton>
+      </Button>
 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerOverlay className="bg-foreground/30" />
         <DrawerContent className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] top-auto z-50 mx-auto h-[min(76dvh,600px)] max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),520px)] max-w-[calc(100vw-24px)] translate-y-0 overflow-hidden rounded-xl border bg-card p-0 text-card-foreground shadow-lg outline-none">
-          <Stack sx={{ height: '100%' }}>
-            <Stack
-              direction="row"
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ minHeight: 48, px: { xs: 1.5, sm: 2 }, py: 0.5 }}
-            >
-              <Typography component="h2" sx={{ fontSize: 14, fontWeight: 700 }}>
-                فیلترها
-              </Typography>
+          <div className="flex h-full flex-col">
+            <header className="flex min-h-12 items-center justify-between px-4 py-1">
+              <DrawerTitle className="text-sm font-bold">فیلترهای فروشگاه</DrawerTitle>
               <DrawerClose asChild>
-                <ShadcnButton
+                <Button
+                  type="button"
                   variant="outline"
                   size="icon"
                   aria-label="بستن فیلترها"
                   className="h-11 w-11 rounded-lg border-input bg-background text-foreground hover:bg-muted"
                 >
-                  <CloseRoundedIcon />
-                </ShadcnButton>
+                  <X aria-hidden="true" />
+                </Button>
               </DrawerClose>
-            </Stack>
+            </header>
 
-            <Divider />
-
-            <Box sx={{ flex: '1 1 auto', overflowY: 'auto', px: { xs: 1.5, sm: 2 } }}>
+            <div className="min-h-0 flex-1 overflow-y-auto border-y px-4">
               <StorePriceFilter
                 min={draftPrice.min}
                 max={draftPrice.max}
@@ -147,9 +144,9 @@ export default function StoreFilters({ attributes, searchParams }: Props) {
                 }
               />
               {attributes.length === 0 ? (
-                <Typography sx={{ fontSize: 13.5, color: 'text.secondary', py: 3 }}>
+                <p className="py-6 text-sm text-muted-foreground">
                   فیلتری برای این دسته‌بندی در دسترس نیست.
-                </Typography>
+                </p>
               ) : (
                 attributes.map((attribute) => (
                   <StoreFilterGroup
@@ -162,34 +159,30 @@ export default function StoreFilters({ attributes, searchParams }: Props) {
                   />
                 ))
               )}
-            </Box>
+            </div>
 
-            <Divider />
-
-            <Stack
-              direction="row"
-              gap={0.75}
-              sx={{ p: { xs: 1.25, sm: 1.5 }, bgcolor: 'background.paper' }}
-            >
-              <ShadcnButton
+            <footer className="flex gap-2 bg-card p-3">
+              <Button
+                type="button"
                 variant="default"
                 onClick={handleApply}
-                className="min-h-12 flex-1 rounded-lg font-semibold shadow-none"
+                className="min-h-12 flex-1 rounded-lg font-semibold"
               >
                 {draftCount > 0
                   ? `نمایش نتایج با ${draftCount.toLocaleString('fa-IR')} فیلتر`
                   : 'نمایش همه نتایج'}
-              </ShadcnButton>
-              <ShadcnButton
+              </Button>
+              <Button
+                type="button"
                 variant="outline"
                 onClick={handleClear}
                 disabled={totalAppliedCount === 0 && draftCount === 0}
                 className="min-h-12 shrink-0 rounded-lg border-input px-4 font-bold"
               >
                 پاک کردن
-              </ShadcnButton>
-            </Stack>
-          </Stack>
+              </Button>
+            </footer>
+          </div>
         </DrawerContent>
       </Drawer>
     </>

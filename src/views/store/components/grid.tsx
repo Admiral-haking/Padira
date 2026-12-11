@@ -1,14 +1,13 @@
 'use server';
 
 import Link from 'next/link';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Button } from '@/components/ui/button';
 
 import StoreProductGridClient from './grid-client';
 import StoreResultsToolbar from './StoreResultsToolbar';
 import { loadStoreProducts } from './product-loader';
 import type { RawSearchParams } from './search-params';
 import type { StoreCategoryContext } from '../data';
-import { storeCardSx } from '../store-tokens';
 import StoreSubcategoryRow from './StoreSubcategoryRow';
 import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 
@@ -70,7 +69,7 @@ export default async function StoreProductGrid({
     const hasActiveFilters = Object.keys(searchParams).some((key) => key !== 'page');
     const categoryPath = category.active.path;
     return (
-      <Stack spacing={{ xs: 1.5, md: 2 }}>
+      <div className="space-y-4 md:space-y-5">
         <StoreSubcategoryRow category={category} />
 
         {/*
@@ -79,48 +78,33 @@ export default async function StoreProductGrid({
           the earlier version returned before the toolbar, so the chips vanished
           at the only moment they mattered.
         */}
-        <Box>
+        <div className="min-w-0">
           <StoreResultsToolbar
             total={0}
             attributes={category.filterAttributes}
             searchParams={searchParams}
           />
-          <Stack
-            spacing={2}
-            alignItems="center"
-            sx={{
-              py: 6,
-              px: 2,
-              ...storeCardSx,
-            }}
-          >
-            <Box
-              component="img"
+          <section className="flex flex-col items-center gap-4 rounded-xl border bg-card px-4 py-14 text-center">
+            <img
               src={PADIRA_FALLBACK_ASSETS.tools}
               alt=""
               aria-hidden="true"
-              sx={{ width: 170, maxWidth: '65%' }}
+              className="w-[170px] max-w-[65%]"
             />
-            <Typography variant="h6" color="text.secondary">
-              محصولی یافت نشد
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+            <h2 className="text-base font-bold text-muted-foreground">محصولی یافت نشد</h2>
+            <p className="max-w-lg text-sm leading-6 text-muted-foreground">
               {hasActiveFilters
                 ? 'با فیلترهای انتخابی محصولی موجود نیست؛ فیلترها را بردارید تا همه محصولات نمایش داده شوند.'
                 : 'به‌زودی محصولات این بخش تکمیل می‌شوند.'}
-            </Typography>
-            <Button
-              component={Link}
-              href={hasActiveFilters && categoryPath ? `/store/${categoryPath}` : '/store'}
-              variant="contained"
-              color="secondary"
-              sx={{ borderRadius: 1, fontWeight: 700, boxShadow: 'none' }}
-            >
-              {hasActiveFilters ? 'حذف فیلترها' : 'مشاهده همه محصولات'}
+            </p>
+            <Button asChild className="min-h-11 rounded-lg font-bold">
+              <Link href={hasActiveFilters && categoryPath ? `/store/${categoryPath}` : '/store'}>
+                {hasActiveFilters ? 'حذف فیلترها' : 'مشاهده همه محصولات'}
+              </Link>
             </Button>
-          </Stack>
-        </Box>
-      </Stack>
+          </section>
+        </div>
+      </div>
     );
   }
 
@@ -130,9 +114,9 @@ export default async function StoreProductGrid({
   });
 
   return (
-    <Stack spacing={{ xs: 1.5, md: 2 }}>
+    <div className="space-y-4 md:space-y-5">
       <StoreSubcategoryRow category={category} />
-      <Box>
+      <div>
         <StoreResultsToolbar
           total={total}
           attributes={category.filterAttributes}
@@ -144,7 +128,7 @@ export default async function StoreProductGrid({
           totalPages={pages}
           initialQueryString={initialQueryString}
         />
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }

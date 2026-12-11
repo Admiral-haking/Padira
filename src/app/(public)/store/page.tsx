@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 
-import { Box, Button, Container, Grid, Stack, Typography } from '@mui/material';
-
+import { Button } from '@/components/ui/button';
 import { loadRootCategories } from '@/views/store/data';
 import { generatePageMetadata } from '@/services/seo/metadataGenerator';
 import SearchBox from '@/components/search';
@@ -12,13 +12,9 @@ import RecentlyViewed from '@/components/product/recently-viewed';
 import { loadNewest } from '@/views/home/components/loaders';
 import StoreCategoryCircles from '@/views/store/components/StoreCategoryCircles';
 import StoreGsapAnimations from '@/views/store/components/store-gsap-animations';
-import { storeCardPadding, storeCardSx } from '@/views/store/store-tokens';
 import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
-// Rendered per-request: this page reads category data from MongoDB at render
-// time, which fails during static prerender at build (the recent ISR change to
-// the public layout otherwise opts it into static export). force-dynamic keeps
-// it dynamic — its prior, known-good behavior — so the build never prerenders it.
+// Rendered per request because root categories come from MongoDB.
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
 type StoreCategory = Awaited<ReturnType<typeof loadRootCategories>>[number];
 type StoreProduct = Awaited<ReturnType<typeof loadNewest>>[number];
 
-/** Section shell with the accent bar, matching the product page's section cards. */
 function StoreSection({
   title,
   titleImageSrc,
@@ -41,71 +36,47 @@ function StoreSection({
 }: {
   title: string;
   titleImageSrc?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <Box component="section" sx={{ ...storeCardSx, p: storeCardPadding }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1.5}
-        sx={{ mb: { xs: 1.75, md: 2.25 } }}
-      >
-        <Stack direction="row" alignItems="center" gap={1.25} sx={{ minWidth: 0 }}>
-          <Box
-            aria-hidden
-            sx={{ width: 3, height: 20, borderRadius: 1, flexShrink: 0, bgcolor: 'secondary.main' }}
-          />
+    <section className="rounded-xl border bg-card p-4 md:p-5">
+      <div className="mb-4 flex items-center justify-between gap-4 md:mb-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden="true" className="h-5 w-[3px] shrink-0 rounded-full bg-primary" />
           {titleImageSrc ? (
-            <Box component="h2" sx={{ m: 0, lineHeight: 0 }}>
-              <Box
-                component={Image}
+            <h2 className="m-0 leading-none">
+              <Image
                 src={titleImageSrc}
                 alt={title}
                 width={600}
                 height={260}
-                sx={{
-                  width: { xs: 'min(50vw, 210px)', md: 250 },
-                  height: { xs: 48, md: 60 },
-                  objectFit: 'contain',
-                  objectPosition: 'right center',
-                }}
+                className="h-12 w-[min(50vw,210px)] object-contain object-right md:h-[60px] md:w-[250px]"
               />
-            </Box>
+            </h2>
           ) : (
-            <Typography component="h2" sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 800 }}>
-              {title}
-            </Typography>
+            <h2 className="text-base font-extrabold md:text-lg">{title}</h2>
           )}
-        </Stack>
+        </div>
         {action}
-      </Stack>
+      </div>
       {children}
-    </Box>
+    </section>
   );
 }
 
-/**
- * Compact landing header — title, one line of copy, and the search box.
- *
- * Replaces a 390–420px collage banner with rotated stickers. Digikala opens a
- * storefront with navigation, not decoration: the banner pushed the category row
- * and every product below the fold on mobile.
- */
 function StoreIntro() {
   return (
-    <Stack spacing={{ xs: 1.5, md: 2 }} sx={{ ...storeCardSx, p: storeCardPadding }}>
-      <Box>
-        <Typography component="h1" sx={{ fontSize: { xs: 19, md: 23 }, fontWeight: 800 }}>
+    <section className="space-y-4 rounded-xl border bg-card p-4 md:space-y-5 md:p-5">
+      <div>
+        <h1 className="text-[19px] font-extrabold md:text-[23px]">
           {PADIRA_DEMO_COPY.store.title}
-        </Typography>
-        <Typography sx={{ fontSize: { xs: 13, md: 13.5 }, color: 'text.secondary', mt: 0.5 }}>
+        </h1>
+        <p className="mt-1 text-[13px] leading-6 text-muted-foreground md:text-sm">
           {PADIRA_DEMO_COPY.store.description}
-        </Typography>
-      </Box>
-      <Box sx={{ maxWidth: { md: 620 } }}>
+        </p>
+      </div>
+      <div className="w-full md:max-w-[620px]">
         <SearchBox
           onSearchUrl="/search"
           alwaysShowSearch
@@ -113,8 +84,8 @@ function StoreIntro() {
           placeholder={PADIRA_DEMO_COPY.store.searchPlaceholder}
           boxSx={{ maxWidth: 'none', width: '100%' }}
         />
-      </Box>
-    </Stack>
+      </div>
+    </section>
   );
 }
 
@@ -132,27 +103,19 @@ function NewestProducts({
       titleImageSrc="/section-titles/padira-newest.svg"
       action={
         categories[0] ? (
-          <Button
-            component={Link}
-            href={`/store/${categories[0].path}`}
-            size="small"
-            color="secondary"
-            sx={{ fontWeight: 700, fontSize: 12.5, flexShrink: 0 }}
-          >
-            مشاهده همه
+          <Button asChild size="sm" variant="ghost" className="shrink-0 font-bold text-primary">
+            <Link href={`/store/${categories[0].path}`}>مشاهدهٔ همه</Link>
           </Button>
         ) : null
       }
     >
-      <Grid container spacing={{ xs: 1.25, sm: 1.5, md: 2 }} alignItems="stretch">
+      <div className="grid grid-cols-2 items-stretch gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 md:gap-4">
         {products.map((product, index) => (
-          <Grid key={product.id} size={{ xs: 6, sm: 4, md: 3 }}>
-            <Box data-store-animate="product-card" sx={{ height: '100%' }}>
-              <ProductCard {...product} priorityImage={index < 2} />
-            </Box>
-          </Grid>
+          <div key={product.id} data-store-animate="product-card" className="h-full">
+            <ProductCard {...product} priorityImage={index < 2} />
+          </div>
         ))}
-      </Grid>
+      </div>
     </StoreSection>
   );
 }
@@ -165,36 +128,27 @@ export default async function Page() {
   const visibleProducts = newestProducts.slice(0, 8);
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 }, px: { xs: 1.5, sm: 2 } }}>
+    <main className="mx-auto w-full max-w-[1440px] space-y-4 px-3 py-4 sm:px-5 md:space-y-5 md:px-6 md:py-6">
       <StoreGsapAnimations />
-      <Stack spacing={{ xs: 1.5, md: 2 }}>
-        <StoreIntro />
+      <StoreIntro />
 
-        {categories.length > 0 ? (
-          <StoreSection title={PADIRA_DEMO_COPY.sections.categories}>
-            <StoreCategoryCircles items={categories} ariaLabel="دسته‌بندی‌های فروشگاه" home />
-          </StoreSection>
-        ) : null}
+      {categories.length > 0 ? (
+        <StoreSection title={PADIRA_DEMO_COPY.sections.categories}>
+          <StoreCategoryCircles items={categories} ariaLabel="دسته‌بندی‌های فروشگاه" home />
+        </StoreSection>
+      ) : null}
 
-        <NewestProducts products={visibleProducts} categories={categories} />
+      <NewestProducts products={visibleProducts} categories={categories} />
+      <RecentlyViewed />
 
-        <RecentlyViewed />
-
-        {categories.length === 0 && (
-          <Stack
-            alignItems="center"
-            gap={1.5}
-            sx={{ ...storeCardSx, py: 6, px: 2, textAlign: 'center' }}
-          >
-            <Typography sx={{ fontSize: 16, fontWeight: 800 }}>
-              هنوز دسته‌بندی‌ای در فروشگاه فعال نشده است.
-            </Typography>
-            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-              برای مشاهده محصولات ابتدا از بخش مدیریت دسته‌بندی ایجاد کنید.
-            </Typography>
-          </Stack>
-        )}
-      </Stack>
-    </Container>
+      {categories.length === 0 ? (
+        <section className="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-14 text-center">
+          <h2 className="text-base font-extrabold">هنوز دسته‌بندی‌ای در فروشگاه فعال نشده است.</h2>
+          <p className="text-sm text-muted-foreground">
+            برای نمایش محصولات، ابتدا از پنل مدیریت دسته‌بندی ایجاد کنید.
+          </p>
+        </section>
+      ) : null}
+    </main>
   );
 }

@@ -1,4 +1,3 @@
-import { Box, Container } from '@mui/material';
 import { Suspense } from 'react';
 import StoreCategoryHeader from './components/StoreCategoryHeader';
 import StoreProductGrid from './components/grid';
@@ -123,34 +122,18 @@ export default async function StoreView({
 
   return (
     <>
-      <Container
-        maxWidth="xl"
-        sx={{
-          position: 'relative',
-          my: { xs: 1.5, md: 2 },
-          px: { xs: 2, sm: 2.5, lg: 3 },
-        }}
-      >
+      <main className="relative mx-auto my-4 w-full max-w-[1440px] px-4 sm:px-6 lg:my-6 lg:px-8">
         <StoreCategoryHeader category={context} />
 
-        <Box
-          sx={{
-            mt: { xs: 1.5, md: 1.75 },
-            minWidth: 0,
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <Suspense fallback={<StoreProductGridSkeleton />}>
-              <StoreProductGrid searchParams={resolvedSearchParams} category={context} />
-            </Suspense>
-          </Box>
-        </Box>
-      </Container>
+        <div className="mt-4 min-w-0 md:mt-5">
+          <Suspense fallback={<StoreProductGridSkeleton />}>
+            <StoreProductGrid searchParams={resolvedSearchParams} category={context} />
+          </Suspense>
+        </div>
+      </main>
       {serializedStoreJsonLd && (
-        <Box
-          component="script"
+        <script
           type="application/ld+json"
-          sx={{ display: 'none' }}
           dangerouslySetInnerHTML={{ __html: serializedStoreJsonLd }}
         />
       )}

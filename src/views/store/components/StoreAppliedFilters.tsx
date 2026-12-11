@@ -1,7 +1,8 @@
 'use client';
 
-import { Button, Chip, Stack } from '@mui/material';
+import { X } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import type { StoreViewSearchParams } from '..';
 import type { StoreFilterAttribute } from '../data';
 import { ON_SALE_PARAM, PRICE_MAX_PARAM, PRICE_MIN_PARAM } from './search-params';
@@ -9,27 +10,28 @@ import { normalizeAttributes, useStoreFilters } from './use-store-filters';
 
 const faPrice = (value: number) => value.toLocaleString('fa-IR');
 
-const chipSx = {
-  fontSize: 12,
-  fontWeight: 600,
-  borderRadius: 1,
-  bgcolor: 'background.paper',
-  border: '1px solid',
-  borderColor: 'divider',
-} as const;
-
 type StoreAppliedFiltersProps = {
   attributes: StoreFilterAttribute[];
   searchParams: StoreViewSearchParams;
 };
 
-/**
- * The row of removable chips for currently-applied filters.
- *
- * Digikala shows this above the grid so the active narrowing is visible without
- * opening the filter panel — previously the only signal was a count badge on the
- * filter button, which told you *how many* filters were on but not which.
- */
+function AppliedFilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full border bg-card px-2.5 text-xs font-semibold text-foreground">
+      <span className="truncate">{label}</span>
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`حذف فیلتر ${label}`}
+        className="grid size-6 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <X aria-hidden="true" className="size-3.5" />
+      </button>
+    </span>
+  );
+}
+
+/** Removable chips make active product filters visible above the grid. */
 export default function StoreAppliedFilters({
   attributes,
   searchParams,
@@ -44,8 +46,6 @@ export default function StoreAppliedFilters({
     clearAll,
   } = useStoreFilters({ attributes, searchParams });
 
-  // Counts price and sale too: a shopper who set only a price bound still needs a
-  // visible, removable chip for it.
   if (totalAppliedCount === 0) return null;
 
   const selected = normalizeAttributes(applied, attributes);
@@ -56,54 +56,43 @@ export default function StoreAppliedFilters({
   };
 
   return (
-    <Stack direction="row" gap={0.75} flexWrap="wrap" alignItems="center">
+    <div className="flex flex-wrap items-center gap-2" aria-label="فیلترهای فعال">
       {Object.entries(selected).flatMap(([key, values]) =>
         values.map((value) => (
-          <Chip
+          <AppliedFilterChip
             key={`${key}-${value}`}
             label={labelFor(key, value)}
-            size="small"
-            onDelete={() => toggleAndApply(key, value)}
-            sx={chipSx}
+            onRemove={() => toggleAndApply(key, value)}
           />
         )),
       )}
-
       {priceRange.min !== undefined ? (
-        <Chip
+        <AppliedFilterChip
           label={`از ${faPrice(priceRange.min)} تومان`}
-          size="small"
-          onDelete={() => setScalarParams({ [PRICE_MIN_PARAM]: undefined })}
-          sx={chipSx}
+          onRemove={() => setScalarParams({ [PRICE_MIN_PARAM]: undefined })}
         />
       ) : null}
-
       {priceRange.max !== undefined ? (
-        <Chip
+        <AppliedFilterChip
           label={`تا ${faPrice(priceRange.max)} تومان`}
-          size="small"
-          onDelete={() => setScalarParams({ [PRICE_MAX_PARAM]: undefined })}
-          sx={chipSx}
+          onRemove={() => setScalarParams({ [PRICE_MAX_PARAM]: undefined })}
         />
       ) : null}
-
       {onSale ? (
-        <Chip
+        <AppliedFilterChip
           label="فقط تخفیف‌دار"
-          size="small"
-          onDelete={() => setScalarParams({ [ON_SALE_PARAM]: undefined })}
-          sx={chipSx}
+          onRemove={() => setScalarParams({ [ON_SALE_PARAM]: undefined })}
         />
       ) : null}
-
       <Button
-        size="small"
-        color="secondary"
+        type="button"
+        variant="ghost"
+        size="sm"
         onClick={clearAll}
-        sx={{ fontSize: 12, fontWeight: 700, minWidth: 0, px: 0.75 }}
+        className="min-h-8 px-2 text-xs font-bold text-primary"
       >
         حذف همه
       </Button>
-    </Stack>
+    </div>
   );
 }

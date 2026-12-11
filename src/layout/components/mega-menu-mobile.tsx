@@ -29,11 +29,7 @@ function CategoryIcon({ item, size = 48 }: { item: CategoryDocument; size?: numb
       src={mediaSource(item.mediaId)}
       size={size}
       imageSizes={`${size}px`}
-      sx={{
-        borderRadius: 1.5,
-        fontSize: Math.max(12, Math.round(size * 0.32)),
-        boxShadow: 'none',
-      }}
+      className="rounded-xl shadow-none"
     />
   );
 }

@@ -1,10 +1,9 @@
 'use client';
 
-import { Box, Button, Stack, Typography } from '@mui/material';
-
+import { Button } from '@/components/ui/button';
 import type { StoreViewSearchParams } from '..';
 import type { StoreFilterAttribute } from '../data';
-import { STORE_STICKY_TOP, storeCardSx } from '../store-tokens';
+import { STORE_STICKY_TOP } from '../store-tokens';
 import StoreFilterGroup from './StoreFilterGroup';
 import StorePriceFilter from './StorePriceFilter';
 import { normalizeAttributes, useStoreFilters } from './use-store-filters';
@@ -14,18 +13,7 @@ type StoreFilterSidebarProps = {
   searchParams: StoreViewSearchParams;
 };
 
-/**
- * The persistent desktop filter rail.
- *
- * This is the biggest gap the store redesign closes: filters used to live only in
- * a `Drawer`, so even on a 1920px screen narrowing a category meant opening a
- * modal, picking, applying, and losing sight of the grid. Here each toggle
- * applies immediately — with the results visible beside it, a staged
- * "اعمال فیلتر" step buys nothing.
- *
- * Rendered `display: none` below `md`; `StoreFilters` still owns the mobile
- * drawer, where staging *is* right because the grid is hidden behind it.
- */
+/** Persistent desktop filter rail; each selection applies immediately. */
 export default function StoreFilterSidebar({ attributes, searchParams }: StoreFilterSidebarProps) {
   const {
     applied,
@@ -36,47 +24,28 @@ export default function StoreFilterSidebar({ attributes, searchParams }: StoreFi
     setScalarParams,
     clearAll,
   } = useStoreFilters({ attributes, searchParams });
-
-  // Price and sale filters apply to every category, so the rail is useful even
-  // where a category defines no filterable attributes — it used to disappear.
-
   const selected = normalizeAttributes(applied, attributes);
 
   return (
-    <Box
-      component="aside"
-      aria-label="فیلترها"
-      sx={{
-        display: { xs: 'none', md: 'block' },
-        position: 'sticky',
-        top: STORE_STICKY_TOP,
-        maxHeight: `calc(100vh - ${STORE_STICKY_TOP.md + 16}px)`,
-        overflowY: 'auto',
-        ...storeCardSx,
-        p: 2,
-      }}
+    <aside
+      aria-label="فیلترهای فروشگاه"
+      className="sticky hidden max-h-[calc(100vh-180px)] overflow-y-auto rounded-xl border bg-card p-4 md:block"
+      style={{ top: STORE_STICKY_TOP.md }}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        gap={1}
-        sx={{ mb: 0.5 }}
-      >
-        <Typography component="h2" sx={{ fontSize: 14.5, fontWeight: 800 }}>
-          فیلترها
-        </Typography>
+      <header className="mb-1 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-extrabold">فیلترها</h2>
         {totalAppliedCount > 0 ? (
           <Button
-            size="small"
-            color="secondary"
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={clearAll}
-            sx={{ fontSize: 13, fontWeight: 800, minWidth: 0, px: 1 }}
+            className="min-h-9 px-2 text-xs font-bold text-primary"
           >
             حذف همه
           </Button>
         ) : null}
-      </Stack>
+      </header>
 
       <StorePriceFilter
         min={priceRange.min}
@@ -93,6 +62,6 @@ export default function StoreFilterSidebar({ attributes, searchParams }: StoreFi
           onToggle={toggleAndApply}
         />
       ))}
-    </Box>
+    </aside>
   );
 }

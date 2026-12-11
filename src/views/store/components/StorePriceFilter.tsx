@@ -1,8 +1,11 @@
 'use client';
 
-import { Box, Button, Divider, Stack, Switch, TextField, Typography } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { ON_SALE_PARAM, PRICE_MAX_PARAM, PRICE_MIN_PARAM } from './search-params';
 
 type StorePriceFilterProps = {
@@ -12,29 +15,14 @@ type StorePriceFilterProps = {
   onApply: (updates: Record<string, string | undefined>) => void;
 };
 
-const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: 1, fontSize: 13 },
-  '& input': { textAlign: 'center', fontVariantNumeric: 'tabular-nums' },
-} as const;
-
 const toInput = (value?: number) => (value === undefined ? '' : String(value));
 
-/**
- * Price range and sale-only filters.
- *
- * Both read fields the listing aggregation already computed but never filtered
- * on — `minPrice` and `maxDiscountPercent` existed solely to drive sorting.
- *
- * Price is staged behind a تایید button rather than applied per keystroke: each
- * apply is a router navigation and a fresh aggregation, so live-updating on every
- * digit would fire a query per character. The sale switch applies immediately —
- * it is a single decisive click, not a value being typed.
- */
+/** Price range and sale-only filters; changing the range applies on confirmation. */
 export default function StorePriceFilter({ min, max, onSale, onApply }: StorePriceFilterProps) {
   const [minInput, setMinInput] = useState(toInput(min));
   const [maxInput, setMaxInput] = useState(toInput(max));
+  const saleId = useId();
 
-  // Re-sync when the URL changes from elsewhere (chip removal, "حذف همه", back).
   useEffect(() => setMinInput(toInput(min)), [min]);
   useEffect(() => setMaxInput(toInput(max)), [max]);
 
@@ -51,70 +39,66 @@ export default function StorePriceFilter({ min, max, onSale, onApply }: StorePri
   };
 
   return (
-    <Box sx={{ py: 1.25 }}>
-      <Typography component="h3" sx={{ fontSize: 13, fontWeight: 800, mb: 1 }}>
-        محدوده قیمت
-      </Typography>
-
-      <Stack direction="row" alignItems="center" gap={0.75}>
-        <TextField
-          size="small"
+    <section className="space-y-3 border-b py-4">
+      <h3 className="text-[13px] font-extrabold">محدودهٔ قیمت</h3>
+      <div className="flex items-center gap-2">
+        <Input
+          type="text"
+          inputMode="numeric"
           placeholder="از"
           aria-label="حداقل قیمت به تومان"
           value={minInput}
           onChange={(event) => setMinInput(digitsOnly(event.target.value))}
           onKeyDown={(event) => event.key === 'Enter' && apply()}
-          slotProps={{ htmlInput: { inputMode: 'numeric', dir: 'ltr' } }}
-          sx={fieldSx}
+          dir="ltr"
+          className="h-10 min-w-0 text-center tabular-nums"
         />
-        <Typography sx={{ fontSize: 12, color: 'text.disabled' }}>تا</Typography>
-        <TextField
-          size="small"
+        <span className="shrink-0 text-xs text-muted-foreground">تا</span>
+        <Input
+          type="text"
+          inputMode="numeric"
           placeholder="تا"
           aria-label="حداکثر قیمت به تومان"
           value={maxInput}
           onChange={(event) => setMaxInput(digitsOnly(event.target.value))}
           onKeyDown={(event) => event.key === 'Enter' && apply()}
-          slotProps={{ htmlInput: { inputMode: 'numeric', dir: 'ltr' } }}
-          sx={fieldSx}
+          dir="ltr"
+          className="h-10 min-w-0 text-center tabular-nums"
         />
-      </Stack>
+      </div>
 
-      <Typography
-        sx={{ fontSize: 12, color: invalid ? 'error.main' : 'text.secondary', mt: 0.75 }}
+      <p
+        className={invalid ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'}
         role={invalid ? 'alert' : undefined}
       >
         {invalid ? 'حداقل قیمت از حداکثر بیشتر است.' : 'مبلغ به تومان'}
-      </Typography>
+      </p>
 
       {dirty ? (
         <Button
-          fullWidth
-          size="small"
-          variant="contained"
-          color="secondary"
+          type="button"
+          className="min-h-10 w-full"
+          size="sm"
           disabled={invalid}
           onClick={apply}
-          sx={{ mt: 1, borderRadius: 1, fontWeight: 700, fontSize: 12.5, boxShadow: 'none' }}
         >
           اعمال قیمت
         </Button>
       ) : null}
 
-      <Divider sx={{ mt: 1.5 }} />
-
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ pt: 0.5 }}>
-        <Typography component="span" sx={{ fontSize: 13, fontWeight: 700 }}>
+      <div className="flex min-h-11 items-center justify-between gap-3 border-t pt-3">
+        <Label htmlFor={saleId} className="cursor-pointer text-[13px] font-bold">
           فقط کالاهای تخفیف‌دار
-        </Typography>
+        </Label>
         <Switch
-          size="small"
-          color="secondary"
+          id={saleId}
           checked={onSale}
-          onChange={(event) => onApply({ [ON_SALE_PARAM]: event.target.checked ? '1' : undefined })}
-          slotProps={{ input: { 'aria-label': 'فقط کالاهای تخفیف‌دار' } }}
+          onChange={(event) =>
+            onApply({ [ON_SALE_PARAM]: event.currentTarget.checked ? '1' : undefined })
+          }
+          aria-label="فقط کالاهای تخفیف‌دار"
         />
-      </Stack>
-    </Box>
+      </div>
+    </section>
   );
 }
