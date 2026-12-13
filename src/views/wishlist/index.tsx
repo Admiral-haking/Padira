@@ -1,21 +1,14 @@
 'use client';
 
-import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
-import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Container,
-  Grid,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { AlertCircle, Heart, LogIn, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import ProductCard, { type ProductCardProps } from '@/components/product';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth, useLoginDialog } from '@/auth';
 import { useWishlist } from '@/hooks/useWishlist';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
@@ -102,85 +95,84 @@ export default function WishlistView() {
   }, [ids, reloadKey, status]);
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 1.5, md: 2.5 } }}>
-      <Stack spacing={1.5}>
-        <Box>
-          <Typography component="h1" sx={{ fontSize: { xs: 19, md: 22 }, fontWeight: 750 }}>
-            علاقه‌مندی‌ها
-          </Typography>
-          <Typography color="text.secondary" sx={{ fontSize: 13 }}>
-            کالاهایی که برای بعد نگه داشته‌اید، اینجا یکجا در دسترس هستند.
-          </Typography>
-        </Box>
+    <main dir="rtl" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-9">
+      <div className="space-y-5">
+        <header className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Heart aria-hidden="true" className="size-5 text-primary" />
+            <h1 className="text-xl font-black sm:text-2xl">علاقه‌مندی‌های شما</h1>
+          </div>
+          <p className="text-sm leading-6 text-muted-foreground">
+            لوازم قنادی موردعلاقه‌تان را برای خرید بعدی اینجا نگه دارید.
+          </p>
+        </header>
 
         {status !== 'authenticated' ? (
-          <Alert
-            icon={<FavoriteBorderRoundedIcon />}
-            severity="info"
-            action={
-              <Button
-                color="inherit"
-                size="small"
-                startIcon={<LoginRoundedIcon />}
-                onClick={() => openLogin()}
-              >
-                ورود
+          <Alert className="border-primary/20 bg-primary/[0.04] text-foreground">
+            <Heart aria-hidden="true" className="size-4 text-primary" />
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-foreground">
+              <span>با ورود به حساب کاربری، علاقه‌مندی‌هایتان بین دستگاه‌ها همگام می‌شوند.</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => openLogin()}>
+                <LogIn aria-hidden="true" /> ورود
               </Button>
-            }
-          >
-            اگر وارد حساب کاربری شوید، علاقه‌مندی‌ها بین دستگاه‌ها همگام می‌شوند.
+            </AlertDescription>
           </Alert>
         ) : null}
 
         {loadError ? (
-          <Alert
-            severity="error"
-            action={
+          <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+            <AlertCircle aria-hidden="true" className="size-4" />
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-foreground">
+              <span>دریافت علاقه‌مندی‌ها انجام نشد. اتصال اینترنت را بررسی کنید.</span>
               <Button
-                color="inherit"
-                size="small"
+                type="button"
+                size="sm"
+                variant="outline"
                 onClick={() => setReloadKey((value) => value + 1)}
               >
-                تلاش دوباره
+                <RotateCw aria-hidden="true" /> تلاش دوباره
               </Button>
-            }
-          >
-            دریافت علاقه‌مندی‌ها انجام نشد. اتصال اینترنت را بررسی کنید.
+            </AlertDescription>
           </Alert>
         ) : loading ? (
-          <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 160 }}>
-            <CircularProgress />
-          </Stack>
+          <div role="status" aria-label="در حال بارگذاری علاقه‌مندی‌ها">
+            <span className="sr-only">در حال بارگذاری علاقه‌مندی‌ها</span>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, index) => (
+                <Card key={index} className="overflow-hidden shadow-none">
+                  <CardContent className="space-y-3 p-3">
+                    <Skeleton className="aspect-square w-full rounded-lg" />
+                    <Skeleton className="h-4 w-4/5" />
+                    <Skeleton className="h-4 w-2/5" />
+                    <Skeleton className="h-9 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
         ) : products.length === 0 ? (
-          <Box
-            sx={{
-              p: { xs: 2, md: 3 },
-              borderRadius: 1.5,
-              border: '1px dashed',
-              borderColor: 'divider',
-              textAlign: 'center',
-            }}
-          >
-            <Typography variant="h6" fontWeight={800} gutterBottom>
-              هنوز کالایی در علاقه‌مندی‌ها ندارید
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              از روی کارت هر محصول روی آیکن قلب بزنید تا اینجا ذخیره شود.
-            </Typography>
-            <Button component={Link} href="/store" variant="contained">
-              رفتن به فروشگاه
-            </Button>
-          </Box>
+          <Card className="border-dashed shadow-none">
+            <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+              <div className="mb-4 grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
+                <Heart aria-hidden="true" className="size-6" />
+              </div>
+              <h2 className="text-lg font-bold">هنوز محصولی را ذخیره نکرده‌اید</h2>
+              <p className="mt-2 mb-5 max-w-md text-sm leading-6 text-muted-foreground">
+                روی نشان قلب در کارت هر محصول بزنید تا لوازم قنادی دلخواهتان اینجا بماند.
+              </p>
+              <Button asChild>
+                <Link href="/store">رفتن به فروشگاه</Link>
+              </Button>
+            </CardContent>
+          </Card>
         ) : (
-          <Grid container spacing={{ xs: 0.75, sm: 1, md: 1.25 }}>
+          <section aria-label="محصولات مورد علاقه" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {products.map((product, index) => (
-              <Grid key={product.id} size={{ xs: 6, sm: 4, md: 3 }}>
-                <ProductCard {...product} priorityImage={index < 2} />
-              </Grid>
+              <ProductCard key={product.id} {...product} priorityImage={index < 2} />
             ))}
-          </Grid>
+          </section>
         )}
-      </Stack>
-    </Container>
+      </div>
+    </main>
   );
 }
