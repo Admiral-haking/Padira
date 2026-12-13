@@ -1,16 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
-import useRequestCache from '@/hooks/use-request-cache';
-import { Alert, Box, Button, Container, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
-
-import SearchBox from '@/components/search';
-import Splash from '@/components/splash';
-
-import MetaOverridesTable from './components/meta-overrides-table';
-import { includesNormalizedSearch, normalizeSearchText } from '@/utils/text';
+import { useMemo } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import useRequestCache from '@/hooks/use-request-cache';
 import { apiFetch } from '@/utils/api';
+import { includesNormalizedSearch, normalizeSearchText } from '@/utils/text';
+import MetaOverridesTable from './components/meta-overrides-table';
 
 export type MetaOverrideListItem = {
   id: string;
@@ -66,36 +65,66 @@ export default function MetaOverridesAdminView({ q }: { q?: string }) {
 
   if (isLoading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Splash />
-      </Container>
+      <div className="mx-auto w-full max-w-7xl space-y-4 p-4 md:p-8">
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-72 w-full" />
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">
-          {error instanceof Error ? error.message : 'خطا در دریافت اطلاعات سئو'}
+      <div className="mx-auto w-full max-w-7xl p-4 md:p-8">
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+          <AlertDescription>
+            {error instanceof Error ? error.message : 'خطا در دریافت اطلاعات سئو'}
+          </AlertDescription>
         </Alert>
-      </Container>
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 4 }}>
-        <Typography variant="h4">تنظیمات سئو - Meta Overrides</Typography>
-        <Button LinkComponent={Link} href="/admin/seo/meta-overrides/save" variant="contained">
-          ثبت مرجع جدید
+    <div className="mx-auto w-full max-w-7xl space-y-5 p-4 md:p-8">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight md:text-3xl">
+            تنظیمات سئو - Meta Overrides
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            عنوان، توضیحات و داده‌های ساختاریافتهٔ صفحات فروشگاه.
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/admin/seo/meta-overrides/save">ثبت مرجع جدید</Link>
         </Button>
-      </Stack>
+      </header>
 
-      <Box sx={{ mb: 3 }}>
-        <SearchBox onSearchUrl="/admin/seo/meta-overrides" value={q ?? ''} />
-      </Box>
+      <form
+        action="/admin/seo/meta-overrides"
+        method="get"
+        className="flex flex-col gap-2 sm:flex-row"
+      >
+        <Input
+          name="q"
+          type="search"
+          defaultValue={q ?? ''}
+          placeholder="جست‌وجو در مسیر، عنوان یا توضیحات"
+          aria-label="جست‌وجوی تنظیمات سئو"
+          className="sm:max-w-md"
+        />
+        <Button type="submit" variant="outline">
+          جست‌وجو
+        </Button>
+        {q ? (
+          <Button asChild type="button" variant="ghost">
+            <Link href="/admin/seo/meta-overrides">پاک‌کردن جست‌وجو</Link>
+          </Button>
+        ) : null}
+      </form>
 
       <MetaOverridesTable items={items} />
-    </Container>
+    </div>
   );
 }

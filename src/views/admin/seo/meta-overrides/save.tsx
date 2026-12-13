@@ -1,25 +1,28 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Control } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Grid,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-
-import { Form, Field } from '@/components/hook-form';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Form as FormProvider,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { RHFUploadImage } from '@/components/hook-form/rhf-upload-image';
 import { apiFetch } from '@/utils/api';
 
 const metaOverrideSchema = z.object({
@@ -55,6 +58,73 @@ type MetaOverrideDTO = {
 
 interface MetaOverrideSaveProps {
   defaultValues?: MetaOverrideDTO | null;
+}
+
+type MetaTextFieldName = 'slug' | 'title' | 'description' | 'canonical' | 'jsonLd';
+
+function MetaTextField({
+  control,
+  name,
+  label,
+  description,
+  multiline = false,
+  rows = 3,
+  type = 'text',
+}: {
+  control: Control<MetaOverrideFormValues>;
+  name: MetaTextFieldName;
+  label: string;
+  description?: string;
+  multiline?: boolean;
+  rows?: number;
+  type?: string;
+}) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field, fieldState: { error } }) => (
+        <FormItem>
+          <FormLabel htmlFor={`meta-${name}`}>{label}</FormLabel>
+          <FormControl>
+            {multiline ? (
+              <Textarea
+                {...field}
+                id={`meta-${name}`}
+                value={String(field.value ?? '')}
+                rows={rows}
+                aria-invalid={Boolean(error)}
+                aria-describedby={[
+                  description ? `meta-${name}-description` : '',
+                  error ? `meta-${name}-error` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+            ) : (
+              <Input
+                {...field}
+                id={`meta-${name}`}
+                value={String(field.value ?? '')}
+                type={type}
+                aria-invalid={Boolean(error)}
+                aria-describedby={[
+                  description ? `meta-${name}-description` : '',
+                  error ? `meta-${name}-error` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+            )}
+          </FormControl>
+          {description ? (
+            <FormDescription id={`meta-${name}-description`}>{description}</FormDescription>
+          ) : null}
+          <FormMessage id={`meta-${name}-error`}>{error?.message}</FormMessage>
+        </FormItem>
+      )}
+    />
+  );
 }
 
 function buildDefaultValues(dto?: MetaOverrideDTO | null): MetaOverrideFormValues {
@@ -167,80 +237,107 @@ export default function MetaOverrideSaveView({ defaultValues = null }: MetaOverr
   });
 
   return (
-    <Box sx={{ py: 4 }}>
-      <Stack spacing={3}>
-        <Typography variant="h4">
-          {isEditing ? 'ویرایش Meta Override' : 'ثبت Meta Override جدید'}
-        </Typography>
+    <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-8">
+      <h1 className="text-2xl font-black tracking-tight md:text-3xl">
+        {isEditing ? 'ویرایش Meta Override' : 'ثبت Meta Override جدید'}
+      </h1>
 
-        {formError && <Alert severity="error">{formError}</Alert>}
+      {formError ? (
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+          <AlertDescription>{formError}</AlertDescription>
+        </Alert>
+      ) : null}
 
-        <Form methods={methods as any} onSubmit={onSubmit}>
-          <Stack spacing={3}>
-            <Card>
-              <CardHeader title="اطلاعات اصلی" subheader="مسیر و توضیحات سئو را وارد کنید" />
-              <CardContent>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Field.Text name="slug" label="مسیر *" helperText="مثال: /landing" fullWidth />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Field.Switch name="noindex" label="عدم ایندکس (noindex)" />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Field.Text name="title" label="عنوان" fullWidth />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Field.Text name="canonical" label="Canonical" fullWidth />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <Field.Text
-                      name="description"
-                      label="توضیحات"
-                      multiline
-                      minRows={3}
-                      fullWidth
-                    />
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
+      <FormProvider {...methods}>
+        <form onSubmit={onSubmit} noValidate className="space-y-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>اطلاعات اصلی</CardTitle>
+              <CardDescription>مسیر و توضیحات سئو را وارد کنید</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-5 md:grid-cols-2">
+              <MetaTextField
+                control={methods.control}
+                name="slug"
+                label="مسیر *"
+                description="مثال: /landing"
+              />
+              <FormField
+                control={methods.control}
+                name="noindex"
+                render={({ field, fieldState: { error } }) => (
+                  <FormItem className="flex flex-row items-center justify-between space-y-0 rounded-lg border p-4">
+                    <div className="space-y-1">
+                      <FormLabel htmlFor="meta-noindex">عدم ایندکس (noindex)</FormLabel>
+                      <FormDescription id="meta-noindex-description">
+                        فعال‌کردن این گزینه صفحه را از فهرست موتورهای جست‌وجو خارج می‌کند.
+                      </FormDescription>
+                      <FormMessage id="meta-noindex-error">{error?.message}</FormMessage>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        id="meta-noindex"
+                        checked={Boolean(field.value)}
+                        onChange={field.onChange}
+                        aria-label="عدم ایندکس صفحه"
+                        aria-describedby={error ? 'meta-noindex-error' : 'meta-noindex-description'}
+                        aria-invalid={Boolean(error)}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <MetaTextField control={methods.control} name="title" label="عنوان" />
+              <MetaTextField
+                control={methods.control}
+                name="canonical"
+                label="Canonical"
+                type="url"
+              />
+              <div className="md:col-span-2">
+                <MetaTextField
+                  control={methods.control}
+                  name="description"
+                  label="توضیحات"
+                  multiline
+                  rows={4}
+                />
+              </div>
+            </CardContent>
+          </Card>
 
-            <Card>
-              <CardHeader title="تنظیمات پیشرفته" />
-              <CardContent>
-                <Stack spacing={2}>
-                  <Field.UploadImage
-                    name="ogImageId"
-                    label="تصویر OG"
-                    helperText="تصویر مناسب برای اشتراک‌گذاری در شبکه‌های اجتماعی بارگذاری کنید"
-                    multiple={false}
-                  />
-                  <Field.Text
-                    name="jsonLd"
-                    label="JSON-LD"
-                    multiline
-                    minRows={6}
-                    helperText="اسکریپت JSON-LD را به صورت JSON معتبر وارد کنید"
-                    fullWidth
-                  />
-                </Stack>
-              </CardContent>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>تنظیمات پیشرفته</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <RHFUploadImage
+                name="ogImageId"
+                label="تصویر OG"
+                helperText="تصویر مناسب برای اشتراک‌گذاری در شبکه‌های اجتماعی بارگذاری کنید"
+                multiple={false}
+              />
+              <MetaTextField
+                control={methods.control}
+                name="jsonLd"
+                label="JSON-LD"
+                multiline
+                rows={8}
+                description="اسکریپت JSON-LD را به صورت JSON معتبر وارد کنید"
+              />
+            </CardContent>
+          </Card>
 
-            <Stack direction="row" justifyContent="flex-end">
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={20} /> : null}
-              >
-                ذخیره
-              </Button>
-            </Stack>
-          </Stack>
-        </Form>
-      </Stack>
-    </Box>
+          <div className="flex justify-end">
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <LoaderCircle aria-hidden="true" className="ms-2 size-4 animate-spin" />
+              ) : null}
+              ذخیره
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
+    </div>
   );
 }
