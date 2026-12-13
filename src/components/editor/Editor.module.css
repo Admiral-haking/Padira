@@ -1,0 +1,217 @@
+.root {
+  display: grid;
+  min-width: 0;
+  gap: 0.625rem;
+}
+
+.label,
+.labelError {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.label {
+  color: var(--muted-foreground);
+}
+
+.labelError,
+.helperError {
+  color: var(--destructive);
+}
+
+.helper,
+.helperError {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.helper {
+  color: var(--muted-foreground);
+}
+
+.surface {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(44 26 22 / 8%);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.surface:focus-within,
+.focused {
+  border-color: color-mix(in srgb, var(--ring) 55%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 12%, transparent);
+}
+
+.surface[data-error='true'] {
+  border-color: var(--destructive);
+}
+
+.surface[data-disabled='true'] {
+  background: var(--muted);
+}
+
+.fullscreen {
+  position: fixed;
+  z-index: 60;
+  inset: 1.5rem;
+  width: calc(100% - 3rem);
+  height: calc(100% - 3rem);
+  max-width: 75rem;
+  max-height: calc(100% - 3rem);
+  margin: auto;
+}
+
+.overlay {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background: rgb(44 26 22 / 46%);
+  backdrop-filter: blur(3px);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: var(--editor-min-height, 15rem);
+  overflow-y: auto;
+  border-top: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--primary) 4%, var(--card));
+  padding: 1.25rem 1.5rem;
+  border-bottom-right-radius: inherit;
+  border-bottom-left-radius: inherit;
+}
+
+.content :global(.tiptap) {
+  display: flex;
+  min-height: 100%;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--foreground);
+}
+
+.content :global(.ProseMirror) {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 0.75rem;
+  outline: none;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.content :global(.ProseMirror p) {
+  margin: 0;
+}
+
+.content :global(.ProseMirror h1),
+.content :global(.ProseMirror h2),
+.content :global(.ProseMirror h3),
+.content :global(.ProseMirror h4),
+.content :global(.ProseMirror h5),
+.content :global(.ProseMirror h6) {
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.content :global(.ProseMirror h1) {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+
+.content :global(.ProseMirror h2) {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.content :global(.ProseMirror h3) {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.content :global(.ProseMirror h4) {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.content :global(.ProseMirror h5) {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.content :global(.ProseMirror h6) {
+  font-size: 0.875rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.content :global(.ProseMirror blockquote) {
+  margin: 0;
+  border-inline-start: 4px solid color-mix(in srgb, var(--ring) 34%, transparent);
+  padding-inline-start: 1.5rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+.content :global(.ProseMirror ul),
+.content :global(.ProseMirror ol) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 2rem;
+}
+
+.content :global(.ProseMirror a) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.content :global(.ProseMirror :not(pre) > code) {
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  padding: 0.125rem 0.25rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.content :global(.ProseMirror img) {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px rgb(44 26 22 / 12%);
+}
+
+.content :global(.ProseMirror hr) {
+  margin: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.content :global(.ProseMirror p.is-editor-empty:first-of-type::before) {
+  float: inline-start;
+  height: 0;
+  color: var(--muted-foreground);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .fullscreen {
+    inset: 0.5rem;
+    width: calc(100% - 1rem);
+    height: calc(100% - 1rem);
+    max-height: calc(100% - 1rem);
+  }
+
+  .content {
+    padding: 1rem;
+  }
+}

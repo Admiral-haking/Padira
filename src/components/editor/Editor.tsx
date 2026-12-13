@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useEditor, EditorContent, ReactNodeViewRenderer } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -11,17 +12,9 @@ import TextAlign from '@tiptap/extension-text-align';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
 
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Paper from '@mui/material/Paper';
-import Backdrop from '@mui/material/Backdrop';
-import Portal from '@mui/material/Portal';
-import Typography from '@mui/material/Typography';
-import FormHelperText from '@mui/material/FormHelperText';
-import { styled } from '@mui/material/styles';
-
 import { EditorToolbar } from './EditorToolbar';
 import { CodeBlockView } from './CodeBlockView';
+import styles from './Editor.module.css';
 
 export type EditorProps = {
   value?: string | null;
@@ -37,133 +30,6 @@ export type EditorProps = {
 
 const EMPTY_PARAGRAPH = '<p></p>';
 
-type SurfaceProps = {
-  error?: boolean;
-  fullScreen?: boolean;
-  disabled?: boolean;
-  focused?: boolean;
-};
-
-type ContentProps = {
-  minHeight: number;
-  disabled?: boolean;
-};
-
-const Surface = styled(Paper, {
-  shouldForwardProp: (prop) =>
-    !['error', 'fullScreen', 'disabled', 'focused'].includes(String(prop)),
-})<SurfaceProps>(({ theme, error, fullScreen, disabled, focused }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  borderRadius: Number(theme.shape.borderRadius) * 1.25,
-  border: `1px solid ${
-    error
-      ? 'var(--mui-palette-error-main)'
-      : `rgba(var(--mui-palette-text-primaryChannel) / ${focused ? 0.45 : 0.16})`
-  }`,
-  boxShadow: focused ? theme.shadows[8] : theme.shadows[1],
-  overflow: 'hidden',
-  background: disabled
-    ? 'var(--mui-palette-action-disabledBackground)'
-    : 'var(--mui-palette-background-paper)',
-  transition: theme.transitions.create(['box-shadow', 'border-color'], {
-    duration: theme.transitions.duration.shorter,
-  }),
-  ...(fullScreen && {
-    position: 'fixed',
-    inset: theme.spacing(3),
-    margin: 'auto',
-    width: `calc(100% - ${theme.spacing(6)})`,
-    height: `calc(100% - ${theme.spacing(6)})`,
-    maxWidth: 'min(1200px, 100%)',
-    maxHeight: `calc(100% - ${theme.spacing(6)})`,
-    zIndex: theme.zIndex.modal + 1,
-  }),
-}));
-
-const Content = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'minHeight' && prop !== 'disabled',
-})<ContentProps>(({ theme, minHeight, disabled }) => ({
-  flex: '1 1 auto',
-  minHeight,
-  overflowY: 'auto',
-  padding: theme.spacing(2.25, 2.75),
-  backgroundColor: disabled
-    ? 'var(--mui-palette-action-disabledBackground)'
-    : 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)',
-  borderTop: `1px solid rgba(var(--mui-palette-text-primaryChannel) / 0.08)`,
-  '& .tiptap': {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1.5),
-    flex: '1 1 auto',
-    color: 'var(--mui-palette-text-primary)',
-  },
-  '& .ProseMirror': {
-    outline: 'none',
-    minHeight: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing(1.5),
-    lineHeight: 1.7,
-    fontSize: theme.typography.body1.fontSize,
-    '& p': { margin: 0 },
-    '& h1, & h2, & h3, & h4, & h5, & h6': {
-      margin: 0,
-      fontWeight: theme.typography.fontWeightBold,
-      color: 'var(--mui-palette-text-primary)',
-    },
-    '& h1': { ...theme.typography.h4 },
-    '& h2': { ...theme.typography.h5 },
-    '& h3': { ...theme.typography.h6 },
-    '& h4': { ...theme.typography.subtitle1 },
-    '& h5': { ...theme.typography.subtitle2 },
-    '& h6': { ...theme.typography.body1, textTransform: 'uppercase', letterSpacing: 0.5 },
-    '& blockquote': {
-      margin: 0,
-      paddingLeft: theme.spacing(3),
-      borderLeft: `4px solid rgba(var(--mui-palette-primary-mainChannel) / 0.3)`,
-      color: 'var(--mui-palette-text-secondary)',
-      fontStyle: 'italic',
-    },
-    '& ul, & ol': {
-      paddingLeft: theme.spacing(4),
-      margin: 0,
-      display: 'flex',
-      flexDirection: 'column',
-      gap: theme.spacing(1),
-    },
-    '& a': {
-      color: 'var(--mui-palette-primary-main)',
-      textDecoration: 'underline',
-      textDecorationThickness: 2,
-      textUnderlineOffset: 4,
-    },
-    '& code': {
-      fontFamily: "'JetBrains Mono', monospace",
-      padding: theme.spacing(0.25, 0.5),
-      borderRadius: Number(theme.shape.borderRadius) / 2,
-      backgroundColor: `rgba(var(--mui-palette-text-primaryChannel) / 0.08)`,
-    },
-    '& img': {
-      maxWidth: '100%',
-      borderRadius: theme.shape.borderRadius,
-      boxShadow: theme.shadows[2],
-    },
-    '& hr': {
-      border: 'none',
-      borderBottom: `1px solid rgba(var(--mui-palette-text-primaryChannel) / 0.08)`,
-      margin: theme.spacing(2, 0),
-    },
-  },
-  '& .ProseMirror p.is-editor-empty:first-of-type::before': {
-    color: 'var(--mui-palette-text-disabled)',
-    content: 'attr(data-placeholder)',
-    pointerEvents: 'none',
-    height: 0,
-  },
-}));
-
 export function Editor({
   value,
   onChange,
@@ -175,7 +41,6 @@ export function Editor({
   minHeight = 240,
   label,
 }: EditorProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const [fullScreen, setFullScreen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -209,8 +74,7 @@ export function Editor({
     content: value ?? EMPTY_PARAGRAPH,
     extensions,
     onUpdate({ editor: instance }) {
-      const html = instance.getHTML();
-      onChange?.(html);
+      onChange?.(instance.getHTML());
     },
     onFocus() {
       setIsFocused(true);
@@ -230,20 +94,12 @@ export function Editor({
     if (!editor) return;
     const next = value ?? EMPTY_PARAGRAPH;
     const current = editor.getHTML();
-    if (next === current) {
-      return;
-    }
-    if (!next && editor.isEmpty) {
-      return;
-    }
+    if (next === current || (!next && editor.isEmpty)) return;
     editor.commands.setContent(next, false);
   }, [value, editor]);
 
   useEffect(() => {
-    if (!fullScreen) {
-      document.body.style.overflow = '';
-      return;
-    }
+    if (!fullScreen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -252,35 +108,33 @@ export function Editor({
   }, [fullScreen]);
 
   const toggleFullScreen = useCallback(() => {
-    setFullScreen((prev) => !prev);
+    setFullScreen((previous) => !previous);
   }, []);
 
-  if (!editor) {
-    return null;
-  }
+  if (!editor) return null;
 
   const editorSurface = (
     <>
-      {fullScreen && (
-        <Backdrop
-          open
-          sx={{
-            zIndex: (theme) => theme.zIndex.modal,
-            backdropFilter: 'blur(3px)',
-            bgcolor: 'rgba(var(--mui-palette-common-onBackgroundChannel) / 0.45)',
-          }}
-        />
-      )}
-
-      <Surface error={error} fullScreen={fullScreen} disabled={disabled} focused={isFocused}>
+      {fullScreen && <div aria-hidden="true" className={styles.overlay} />}
+      <div
+        className={[
+          styles.surface,
+          fullScreen ? styles.fullscreen : '',
+          isFocused ? styles.focused : '',
+        ].join(' ')}
+        data-error={Boolean(error)}
+        data-disabled={Boolean(disabled)}
+      >
         <EditorToolbar
           editor={editor}
           disabled={disabled}
           fullScreen={fullScreen}
           onToggleFullScreen={toggleFullScreen}
         />
-
-        <Content minHeight={minHeight} disabled={disabled}>
+        <div
+          className={styles.content}
+          style={{ '--editor-min-height': minHeight + 'px' } as CSSProperties}
+        >
           <EditorContent
             editor={editor}
             className="tiptap"
@@ -289,28 +143,24 @@ export function Editor({
             autoCapitalize="off"
             aria-label={typeof label === 'string' ? label : undefined}
           />
-        </Content>
-      </Surface>
+        </div>
+      </div>
     </>
   );
 
   return (
-    <Stack gap={1.25}>
+    <div className={styles.root}>
       {label && (
-        <Typography variant="subtitle2" color={error ? 'error' : 'text.secondary'}>
+        <div className={error ? styles.labelError : styles.label}>
           {label}
-        </Typography>
+        </div>
       )}
-
-      <Box ref={containerRef} sx={{ position: 'relative' }}>
-        {fullScreen ? <Portal>{editorSurface}</Portal> : editorSurface}
-      </Box>
-
+      {fullScreen ? createPortal(editorSurface, document.body) : editorSurface}
       {helperText && (
-        <FormHelperText error={error} sx={{ margin: 0 }}>
+        <div className={error ? styles.helperError : styles.helper}>
           {helperText}
-        </FormHelperText>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 }

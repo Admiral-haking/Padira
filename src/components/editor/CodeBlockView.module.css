@@ -1,0 +1,121 @@
+.wrapper {
+  position: relative;
+  padding: 0 0 1rem;
+}
+
+.wrapper :global(pre) {
+  margin: 0;
+  overflow-x: auto;
+  border: 1px solid #493c36;
+  border-radius: 0.75rem;
+  background: #2c1a16;
+  color: #fff8ec;
+  padding: 3.25rem 1.5rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+}
+
+.wrapper :global(code) {
+  display: block;
+  font-family: inherit;
+}
+
+.wrapper :global(.hljs-comment),
+.wrapper :global(.hljs-quote) {
+  color: #b6a49b;
+}
+
+.wrapper :global(.hljs-tag),
+.wrapper :global(.hljs-operator),
+.wrapper :global(.hljs-punctuation),
+.wrapper :global(.hljs-subst) {
+  color: #ded3c9;
+}
+
+.wrapper :global(.hljs-bullet),
+.wrapper :global(.hljs-deletion),
+.wrapper :global(.hljs-name),
+.wrapper :global(.hljs-selector-tag),
+.wrapper :global(.hljs-template-variable),
+.wrapper :global(.hljs-variable) {
+  color: #f2777a;
+}
+
+.wrapper :global(.hljs-attr),
+.wrapper :global(.hljs-link),
+.wrapper :global(.hljs-literal),
+.wrapper :global(.hljs-number),
+.wrapper :global(.hljs-symbol),
+.wrapper :global(.hljs-variable.constant_) {
+  color: #f99157;
+}
+
+.wrapper :global(.hljs-title),
+.wrapper :global(.hljs-title.class_),
+.wrapper :global(.hljs-strong) {
+  color: #ffcc66;
+}
+
+.wrapper :global(.hljs-strong),
+.wrapper :global(.hljs-meta-keyword) {
+  font-weight: 700;
+}
+
+.wrapper :global(.hljs-addition),
+.wrapper :global(.hljs-code),
+.wrapper :global(.hljs-string),
+.wrapper :global(.hljs-title.class_.inherited__) {
+  color: #99cc99;
+}
+
+.wrapper :global(.hljs-built_in),
+.wrapper :global(.hljs-doctag),
+.wrapper :global(.hljs-keyword.hljs-atrule),
+.wrapper :global(.hljs-regexp) {
+  color: #66cccc;
+}
+
+.wrapper :global(.hljs-attribute),
+.wrapper :global(.hljs-function .hljs-title),
+.wrapper :global(.hljs-section),
+.wrapper :global(.hljs-title.function_),
+.wrapper :global(.ruby .hljs-property) {
+  color: #8db9e4;
+}
+
+.wrapper :global(.hljs-keyword),
+.wrapper :global(.hljs-template-tag),
+.wrapper :global(.hljs-type) {
+  color: #d3a6d3;
+}
+
+.wrapper :global(.hljs-emphasis) {
+  color: #d3a6d3;
+  font-style: italic;
+}
+
+.wrapper :global(.hljs-meta),
+.wrapper :global(.hljs-meta .hljs-keyword),
+.wrapper :global(.hljs-meta .hljs-string) {
+  color: #d19380;
+}
+
+.languageSelect {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
+  max-width: 10rem;
+  border: 1px solid rgb(255 248 236 / 20%);
+  border-radius: 0.375rem;
+  background: rgb(255 248 236 / 8%);
+  padding: 0.375rem 0.5rem;
+  color: #fff8ec;
+  font-size: 0.75rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.languageSelect:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
