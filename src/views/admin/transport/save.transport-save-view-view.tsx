@@ -1,251 +1,348 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm, useFieldArray, useWatch } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Grid,
-  IconButton,
-  MenuItem,
-  Stack,
-  Switch,
-  Typography,
-} from '@mui/material';
-import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
-import { Form, Field } from '@/components/hook-form';
-import {
-  PROVINCE_NAMES,
-  deriveProvinceCityFromRegion,
-  getCitiesByProvinceName,
-  isCityInProvince,
-} from '@/utils/location';
-import {
-  pricingRowSchema,
-  transportFormSchema,
-  TransportFormValues,
-  TransportDTO,
-  TransportSaveProps,
-  buildDefaultValues,
-  createEmptyPricingRow,
-} from './save';
+
+import { LoaderCircle, Plus, Trash2 } from 'lucide-react';
+import type { ComponentProps } from 'react';
+import { Controller, type Control, type FieldPath } from 'react-hook-form';
+
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { PROVINCE_NAMES } from '@/utils/location';
+import { createEmptyPricingRow, type TransportFormValues } from './save';
 
 import type { useTransportSaveViewController } from './save.transport-save-view-controller';
 
 type Model = ReturnType<typeof useTransportSaveViewController>;
+type Choice = { value: string; label: string };
+
+function TextField({
+  control,
+  name,
+  label,
+  placeholder,
+  inputMode,
+  dir,
+}: {
+  control: Control<TransportFormValues>;
+  name: string;
+  label: string;
+  placeholder?: string;
+  inputMode?: ComponentProps<'input'>['inputMode'];
+  dir?: ComponentProps<'input'>['dir'];
+}) {
+  const id = name.replaceAll('.', '-');
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Controller
+        control={control}
+        name={name as FieldPath<TransportFormValues>}
+        render={({ field, fieldState }) => (
+          <>
+            <Input
+              {...field}
+              id={id}
+              value={String(field.value ?? '')}
+              placeholder={placeholder}
+              inputMode={inputMode}
+              dir={dir}
+              aria-invalid={Boolean(fieldState.error)}
+            />
+            {fieldState.error?.message ? (
+              <p role="alert" className="text-sm text-destructive">
+                {fieldState.error.message}
+              </p>
+            ) : null}
+          </>
+        )}
+      />
+    </div>
+  );
+}
+
+function SelectField({
+  control,
+  name,
+  label,
+  placeholder,
+  options,
+  allowEmpty = false,
+  disabled = false,
+}: {
+  control: Control<TransportFormValues>;
+  name: string;
+  label: string;
+  placeholder: string;
+  options: Choice[];
+  allowEmpty?: boolean;
+  disabled?: boolean;
+}) {
+  const id = name.replaceAll('.', '-');
+  const emptyValue = '__padira_empty__';
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Controller
+        control={control}
+        name={name as FieldPath<TransportFormValues>}
+        render={({ field, fieldState }) => {
+          const currentValue = String(field.value ?? '');
+          const selected = options.find((option) => option.value === currentValue);
+          return (
+            <>
+              <Select
+                value={currentValue || (allowEmpty ? emptyValue : undefined)}
+                onValueChange={(value) => field.onChange(value === emptyValue ? '' : value)}
+              >
+                <SelectTrigger
+                  id={id}
+                  disabled={disabled}
+                  aria-invalid={Boolean(fieldState.error)}
+                  aria-label={label}
+                >
+                  <SelectValue>{selected?.label ?? placeholder}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {allowEmpty ? <SelectItem value={emptyValue}>{placeholder}</SelectItem> : null}
+                  {options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.error?.message ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {fieldState.error.message}
+                </p>
+              ) : null}
+            </>
+          );
+        }}
+      />
+    </div>
+  );
+}
 
 export function renderTransportSaveView(model: Model) {
   const {
-    defaultValues,
-    router,
     formError,
-    setFormError,
     isEditing,
     methods,
     control,
-    handleSubmit,
-    reset,
-    setValue,
     isSubmitting,
     fields,
     append,
     remove,
-    pricingRowsWatch,
     cityOptionsByIndex,
     onSubmit,
   } = model;
+
   return (
-    <Box sx={{ py: 4 }}>
-      <Stack spacing={3}>
-        <Typography variant="h4">
+    <main dir="rtl" className="container mx-auto max-w-5xl space-y-6 px-4 py-6 md:py-10">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold">
           {isEditing ? 'ویرایش روش حمل و نقل' : 'روش حمل و نقل جدید'}
-        </Typography>
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          محدودهٔ مقصد، قیمت پایه و هزینهٔ اضافه‌وزن را مشخص کنید.
+        </p>
+      </header>
 
-        {formError && <Alert severity="error">{formError}</Alert>}
+      {formError ? (
+        <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+          {formError}
+        </Alert>
+      ) : null}
 
-        <Form methods={methods as any} onSubmit={onSubmit}>
-          <Stack spacing={3}>
-            <Card>
-              <CardHeader title="اطلاعات اصلی" />
-              <CardContent>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Field.Text name="name" label="نام روش *" fullWidth />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <Typography>وضعیت</Typography>
-                      <Switch
-                        checked={!!methods.watch('isActive')}
-                        onChange={(event) => methods.setValue('isActive', event.target.checked)}
+      <form onSubmit={onSubmit} className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>اطلاعات اصلی</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-5 md:grid-cols-2">
+            <TextField control={control} name="name" label="نام روش *" />
+            <div className="space-y-2">
+              <Label htmlFor="transport-is-active">وضعیت</Label>
+              <div className="flex min-h-11 items-center gap-3">
+                <Switch
+                  id="transport-is-active"
+                  checked={Boolean(methods.watch('isActive'))}
+                  onChange={(event) => methods.setValue('isActive', event.currentTarget.checked)}
+                  aria-label="فعال بودن روش حمل و نقل"
+                />
+                <span className="text-sm text-muted-foreground">
+                  {methods.watch('isActive') ? 'فعال' : 'غیرفعال'}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-3">
+            <div className="space-y-1">
+              <CardTitle>ردیف‌های قیمت‌گذاری</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                برای هر استان یا شهر می‌توانید تعرفهٔ جداگانه ثبت کنید.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => append(createEmptyPricingRow())}
+            >
+              <Plus aria-hidden="true" />
+              افزودن ردیف
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {fields.length === 0 ? (
+              <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+                هنوز ردیفی ثبت نشده است.
+              </p>
+            ) : null}
+
+            {fields.map((field, index) => {
+              const prefix = `pricingRows.${index}`;
+              return (
+                <Card key={field.id} className="gap-4 py-4 shadow-none">
+                  <CardHeader className="flex flex-row items-center justify-between px-4">
+                    <CardTitle className="text-base">ردیف {index + 1}</CardTitle>
+                    {fields.length > 1 ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`حذف ردیف ${index + 1}`}
+                        onClick={() => remove(index)}
+                      >
+                        <Trash2 aria-hidden="true" className="text-destructive" />
+                      </Button>
+                    ) : null}
+                  </CardHeader>
+                  <CardContent className="grid gap-4 px-4 md:grid-cols-12">
+                    <div className="md:col-span-4">
+                      <SelectField
+                        control={control}
+                        name={`${prefix}.state`}
+                        label="استان"
+                        placeholder="انتخاب استان"
+                        options={PROVINCE_NAMES.map((value) => ({ value, label: value }))}
+                        allowEmpty
                       />
-                      <Typography color="text.secondary">
-                        {methods.watch('isActive') ? 'فعال' : 'غیرفعال'}
-                      </Typography>
-                    </Stack>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader
-                title="ردیف‌های قیمت‌گذاری"
-                action={
-                  <Button
-                    type="button"
-                    variant="outlined"
-                    onClick={() => append(createEmptyPricingRow())}
-                  >
-                    افزودن ردیف جدید
-                  </Button>
-                }
-              />
-              <CardContent>
-                <Stack spacing={2}>
-                  {fields.length === 0 ? (
-                    <Typography color="text.secondary">هنوز ردیفی ثبت نشده است.</Typography>
-                  ) : null}
-
-                  {fields.map((field, index) => (
-                    <Card key={field.id} variant="outlined">
-                      <CardHeader
-                        title={`ردیف ${index + 1}`}
-                        action={
-                          fields.length > 1 ? (
-                            <IconButton
-                              aria-label="remove pricing row"
-                              onClick={() => remove(index)}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width={20}
-                                height={20}
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  fill="currentColor"
-                                  d="m12 13.414l4.95 4.95l1.414-1.414L13.414 12l4.95-4.95l-1.414-1.414L12 10.586L7.05 5.636L5.636 7.05L10.586 12l-4.95 4.95l1.414 1.414z"
-                                />
-                              </svg>
-                            </IconButton>
-                          ) : null
-                        }
+                    </div>
+                    <div className="md:col-span-4">
+                      <SelectField
+                        control={control}
+                        name={`${prefix}.city`}
+                        label="شهر"
+                        placeholder="انتخاب شهر"
+                        options={(cityOptionsByIndex[index] ?? []).map((value) => ({
+                          value,
+                          label: value,
+                        }))}
+                        allowEmpty
+                        disabled={!methods.watch(`pricingRows.${index}.state`)}
                       />
-                      <CardContent>
-                        <Grid container spacing={2}>
-                          <Grid size={{ xs: 12, md: 4 }}>
-                            <Field.Autocomplete
-                              name={`pricingRows.${index}.state`}
-                              label="استان"
-                              options={PROVINCE_NAMES}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 4 }}>
-                            <Field.Autocomplete
-                              name={`pricingRows.${index}.city`}
-                              label="شهر"
-                              options={cityOptionsByIndex[index] ?? []}
-                              disabled={!pricingRowsWatch?.[index]?.state}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 4 }}>
-                            <Field.Text
-                              name={`pricingRows.${index}.label`}
-                              label="عنوان نمایش"
-                              placeholder="مثال: سفارشی ۲ روزه"
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 6 }}>
-                            <Field.Text
-                              name={`pricingRows.${index}.basePrice`}
-                              label="قیمت پایه (تومان)"
-                              inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 3 }}>
-                            <Field.Text
-                              name={`pricingRows.${index}.baseWeightLimit`}
-                              label="حد وزن پایه"
-                              inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 3 }}>
-                            <Field.Select
-                              name={`pricingRows.${index}.baseWeightUnit`}
-                              label="واحد وزن"
-                            >
-                              <MenuItem value="kg">کیلوگرم</MenuItem>
-                              <MenuItem value="g">گرم</MenuItem>
-                            </Field.Select>
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 3 }}>
-                            <Field.Text
-                              name={`pricingRows.${index}.overageStepWeight`}
-                              label="گام اضافه وزن"
-                              inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 3 }}>
-                            <Field.Select
-                              name={`pricingRows.${index}.overageStepUnit`}
-                              label="واحد گام"
-                            >
-                              <MenuItem value="kg">کیلوگرم</MenuItem>
-                              <MenuItem value="g">گرم</MenuItem>
-                            </Field.Select>
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 6 }}>
-                            <Field.Text
-                              name={`pricingRows.${index}.overageStepPrice`}
-                              label="قیمت هر گام اضافه (تومان)"
-                              inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                              fullWidth
-                            />
-                          </Grid>
-                          <Grid size={{ xs: 12, md: 6 }}>
-                            <Field.Text
-                              name={`pricingRows.${index}.maxWeight`}
-                              label="حداکثر وزن (اختیاری)"
-                              placeholder="اگر خالی باشد محدودیتی اعمال نمی‌شود"
-                              inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                              fullWidth
-                            />
-                          </Grid>
-                        </Grid>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
+                    </div>
+                    <div className="md:col-span-4">
+                      <TextField
+                        control={control}
+                        name={`${prefix}.label`}
+                        label="عنوان نمایش"
+                        placeholder="مثال: سفارشی ۲ روزه"
+                      />
+                    </div>
+                    <div className="md:col-span-6">
+                      <TextField
+                        control={control}
+                        name={`${prefix}.basePrice`}
+                        label="قیمت پایه (تومان)"
+                        inputMode="numeric"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <TextField
+                        control={control}
+                        name={`${prefix}.baseWeightLimit`}
+                        label="حد وزن پایه"
+                        inputMode="numeric"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <SelectField
+                        control={control}
+                        name={`${prefix}.baseWeightUnit`}
+                        label="واحد وزن"
+                        placeholder="واحد وزن"
+                        options={[
+                          { value: 'kg', label: 'کیلوگرم' },
+                          { value: 'g', label: 'گرم' },
+                        ]}
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <TextField
+                        control={control}
+                        name={`${prefix}.overageStepWeight`}
+                        label="گام اضافه‌وزن"
+                        inputMode="numeric"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="md:col-span-3">
+                      <SelectField
+                        control={control}
+                        name={`${prefix}.overageStepUnit`}
+                        label="واحد گام"
+                        placeholder="واحد وزن"
+                        options={[
+                          { value: 'kg', label: 'کیلوگرم' },
+                          { value: 'g', label: 'گرم' },
+                        ]}
+                      />
+                    </div>
+                    <div className="md:col-span-6">
+                      <TextField
+                        control={control}
+                        name={`${prefix}.overageStepPrice`}
+                        label="قیمت هر گام اضافه (تومان)"
+                        inputMode="numeric"
+                        dir="ltr"
+                      />
+                    </div>
+                    <div className="md:col-span-6">
+                      <TextField
+                        control={control}
+                        name={`${prefix}.maxWeight`}
+                        label="حداکثر وزن (اختیاری)"
+                        placeholder="اگر خالی باشد محدودیتی اعمال نمی‌شود"
+                        inputMode="numeric"
+                        dir="ltr"
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </CardContent>
+        </Card>
 
-            <Stack direction="row" justifyContent="flex-end">
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={20} /> : null}
-              >
-                ذخیره
-              </Button>
-            </Stack>
-          </Stack>
-        </Form>
-      </Stack>
-    </Box>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={isSubmitting} className="min-w-32">
+            {isSubmitting ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
+            {isSubmitting ? 'در حال ذخیره…' : 'ذخیره'}
+          </Button>
+        </div>
+      </form>
+    </main>
   );
 }

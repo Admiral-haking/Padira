@@ -2,11 +2,12 @@
 
 import { useMemo } from 'react';
 import useRequestCache from '@/hooks/use-request-cache';
-import { Alert, Box, Button, Container, Stack, Typography } from '@mui/material';
+import { LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import SearchBox from '@/components/search';
-import Splash from '@/components/splash';
 
 import TransportTable from './components/transport-table';
 import { apiFetch } from '@/utils/api';
@@ -69,36 +70,47 @@ export default function TransportAdminView({ q }: { q?: string }) {
 
   if (isLoading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Splash />
-      </Container>
+      <main dir="rtl" className="container mx-auto max-w-6xl px-4 py-8">
+        <div role="status" className="flex items-center justify-center gap-3 py-16 text-muted-foreground">
+          <LoaderCircle aria-hidden="true" className="animate-spin" />
+          <span>در حال دریافت روش‌های حمل و نقل…</span>
+        </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">
+      <main dir="rtl" className="container mx-auto max-w-6xl px-4 py-8">
+        <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
           {error instanceof Error ? error.message : 'خطا در دریافت اطلاعات حمل و نقل'}
         </Alert>
-      </Container>
+      </main>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
-        <Typography variant="h4">حمل و نقل</Typography>
-        <Button LinkComponent={Link} href="/admin/transport/save" variant="contained">
+    <main dir="rtl" className="container mx-auto max-w-6xl space-y-6 px-4 py-8">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold">حمل و نقل</h1>
+          <p className="text-sm text-muted-foreground">روش‌ها و تعرفه‌های ارسال سفارش‌ها</p>
+        </div>
+        <Button asChild>
+          <Link href="/admin/transport/save">
           تعریف روش جدید
+          </Link>
         </Button>
-      </Stack>
+      </header>
 
-      <Box sx={{ mb: 3 }}>
-        <SearchBox onSearchUrl="/admin/transport" value={q ?? ''} />
-      </Box>
+      <SearchBox
+        onSearchUrl="/admin/transport"
+        value={q ?? ''}
+        placeholder="جست‌وجوی روش حمل و نقل…"
+        className="max-w-md"
+      />
 
       <TransportTable items={items} />
-    </Container>
+    </main>
   );
 }
