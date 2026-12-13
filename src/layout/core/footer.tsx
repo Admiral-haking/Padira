@@ -4,19 +4,15 @@ import Logo from '@/components/logo';
 import { loadPublishedPages, loadSiteInfo } from '@/lib/cache';
 import {
   Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Container,
-  Stack,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Phone } from 'lucide-react';
 import Link from 'next/link';
 import Socials from '../components/socials';
 import Enamad, { ZarinPalIcon } from '@/components/e-namad';
-import { shellSurfaceSx } from '@/theme/shell-tokens';
 import { STORE_POLICY_ROUTES } from '@/content/torob-store-profile';
 import { resolveStoreName } from '@/services/settings/storeName';
 
@@ -40,74 +36,25 @@ const POLICY_LINKS = [
   { label: 'شرایط مرجوعی کالا', href: STORE_POLICY_ROUTES.returns },
 ] as const;
 
-const expandIcon = (
-  <Box component="svg" viewBox="0 0 24 24" sx={{ width: 22, height: 22 }} aria-hidden>
-    <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-  </Box>
-);
-
-const phoneIcon = (
-  <Box component="svg" viewBox="0 0 24 24" sx={{ width: 17, height: 17 }} aria-hidden>
-    <path
-      d="M7.2 3.5 9.4 8l-2 1.6c1.1 2.5 2.9 4.3 5.4 5.4l1.6-2 4.5 2.2-.7 3.3c-.2 1-1.1 1.7-2.1 1.6C9.2 19.5 4.5 14.8 3.9 7.9c-.1-1 .6-1.9 1.6-2.1z"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Box>
-);
-
-type FooterSocial = { platform: string; url: string };
 type FooterPhone = { label?: string | null; number: string };
 type FooterAddress = { label?: string | null; address: string };
 
 function FooterBrandColumn({ bio, fallbackBio }: { bio: string; fallbackBio: string }) {
   return (
-    <Stack gap={1.25} alignItems={{ xs: 'stretch', md: 'flex-start' }}>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          maxWidth: '100%',
-          width: 'fit-content',
-          p: 0.625,
-          borderRadius: 1.5,
-          // `background.default` used to be a warm beige here; now it is #FFFFFF,
-          // the same as the footer itself, so the tile needs the muted grey to
-          // stay visible. `border: '1px solid'` with no colour also resolved to
-          // `currentColor` — a near-black box on white.
-          bgcolor: 'grey.100',
-          border: '1px solid',
-          borderColor: 'divider',
-          '& a': { color: 'inherit' },
-        }}
-      >
+    <div className="flex flex-col items-stretch gap-5 md:items-start">
+      <div className="inline-flex w-fit max-w-full rounded-xl border border-border bg-muted p-2.5 [&_a]:text-inherit">
         <Logo size={48} showName />
-      </Box>
+      </div>
       {/*
         One compact paragraph, clamped to two lines. `bio` is operator-entered and has
         no length limit, so an over-long value used to stretch this column far
         past the link columns beside it. The clamp caps the damage without
         truncating the stored value.
       */}
-      <Typography
-        variant="body2"
-        sx={{
-          maxWidth: 460,
-          color: 'text.secondary',
-          fontSize: 12,
-          lineHeight: 1.8,
-          overflowWrap: 'anywhere',
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-        }}
-      >
+      <p className="line-clamp-2 max-w-[460px] text-xs leading-[1.8] text-muted-foreground [overflow-wrap:anywhere]">
         {bio || fallbackBio}
-      </Typography>
-    </Stack>
+      </p>
+    </div>
   );
 }
 
@@ -116,40 +63,19 @@ function FooterQuickLinks({ showTitle = true }: { showTitle?: boolean } = {}) {
     <>
       {/* عنوان ستون با وزن متوسط تا فوتر آرام و کم‌ارتفاع بماند. */}
       {showTitle ? (
-        <Typography sx={{ fontSize: 14, fontWeight: 600, color: 'text.primary', mb: 0.75 }}>
-          دسترسی سریع
-        </Typography>
+        <h3 className="mb-2 text-sm font-semibold text-foreground">دسترسی سریع</h3>
       ) : null}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: '1fr' },
-          gap: 0.125,
-        }}
-      >
+      <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-1">
         {QUICK_LINKS.map((item) => (
-          <Button
+          <Link
             key={item.href}
-            LinkComponent={Link}
             href={item.href}
-            color="inherit"
-            sx={{
-              justifyContent: 'flex-start',
-              px: 0,
-              // پیوندهای فوتر متن‌اند، نه دکمه: وزن معمولی، اندازهٔ ۱۵.
-              color: 'text.secondary',
-              fontWeight: 400,
-              fontSize: 13,
-              minHeight: 30,
-              minWidth: 0,
-              textAlign: 'right',
-              '&:hover': { color: 'text.primary', bgcolor: 'transparent' },
-            }}
+            className="inline-flex min-h-[30px] min-w-0 items-center justify-start rounded-md text-right text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {item.label}
-          </Button>
+          </Link>
         ))}
-      </Box>
+      </div>
     </>
   );
 }
@@ -190,116 +116,108 @@ function TrustBadges({
     }
   })();
 
+  const badgeClassName =
+    'inline-flex size-16 max-w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-2 [&_img]:block [&_img]:h-auto [&_img]:max-h-[58px] [&_img]:w-full [&_img]:object-contain [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[58px] [&_svg]:w-full [&_svg]:object-contain';
+
   return (
-    <Stack
-      direction="row"
-      gap={0.625}
-      alignItems="center"
-      flexWrap="wrap"
-      sx={{
-        pt: 0.25,
-        maxWidth: '100%',
-        '& .MuiButton-root': {
-          minWidth: 0,
-          flex: '0 0 auto',
-          overflow: 'visible',
-          color: 'text.primary',
-          '& svg, & img': {
-            display: 'block',
-            width: 'auto',
-            maxWidth: 52,
-            height: 'auto',
-            maxHeight: 58,
-          },
-        },
-        '& .trust-badge': {
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 64,
-          minWidth: 0,
-          minHeight: 64,
-          maxWidth: '100%',
-          p: 0.5,
-          borderRadius: 1,
-          bgcolor: 'grey.100',
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          '& img, & svg': { display: 'block', width: '100%', height: 'auto', maxHeight: 58 },
-        },
-      }}
-    >
-      <Button
-        LinkComponent={Link}
-        href="https://emalls.ir/Shop/72297/"
-        target="_blank"
-        sx={{ minWidth: 'auto', p: 0.5, borderRadius: 1, bgcolor: 'grey.100' }}
-      >
-        <img
-          width={58}
-          height={86}
-          style={{ display: 'block' }}
-          alt="نشان اعتباری ایمالز"
-          referrerPolicy="origin"
-          src="/neshan"
-          loading="lazy"
-        />
-      </Button>
-      {enamadHtml ? (
-        <Box
-          component={enamadHref ? 'a' : 'span'}
-          className="trust-badge"
-          href={enamadHref ?? undefined}
-          target={enamadHref ? '_blank' : undefined}
-          rel={enamadHref ? 'noopener noreferrer' : undefined}
-          aria-label="نماد اعتماد الکترونیکی"
-          dangerouslySetInnerHTML={{ __html: enamadHtml }}
-        />
-      ) : enamadImageUrl ? (
-        <Box
-          component={enamadHref ? 'a' : 'span'}
-          className="trust-badge"
-          href={enamadHref ?? undefined}
-          target={enamadHref ? '_blank' : undefined}
-          rel={enamadHref ? 'noopener noreferrer' : undefined}
-          aria-label="نماد اعتماد الکترونیکی"
-        >
-          <img
-            src={
-              typeof enamadLogoUrl === 'string' && /^https?:\/\//i.test(enamadLogoUrl.trim())
-                ? '/enamad'
-                : enamadImageUrl
-            }
-            alt="نماد اعتماد الکترونیکی"
-            loading="lazy"
-          />
-        </Box>
-      ) : exactEnamadCode || enamadHref ? (
-        <Box
-          component={enamadHref ? 'a' : 'span'}
-          className="trust-badge"
-          href={enamadHref ?? undefined}
-          target={enamadHref ? '_blank' : undefined}
-          rel={enamadHref ? 'noopener noreferrer' : undefined}
-          aria-label="نماد اعتماد الکترونیکی"
-        >
-          <Enamad style={{ color: 'var(--mui-palette-secondary-main)' }} />
-        </Box>
-      ) : null}
-      {zarinHref ? (
-        <Button
-          LinkComponent={Link}
-          href={zarinHref}
+    <div className="flex max-w-full flex-wrap items-center gap-2.5 pt-1">
+      <Button asChild variant="ghost" size="icon" className="size-16 rounded-lg bg-muted p-2">
+        <a
+          href="https://emalls.ir/Shop/72297/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="درگاه پرداخت زرین‌پال"
-          sx={{ p: 0.5, borderRadius: 1, bgcolor: 'grey.100' }}
+          aria-label="نشان اعتباری ایمالز"
         >
-          <ZarinPalIcon />
+          <img
+            width={58}
+            height={86}
+            className="block h-auto max-h-[58px] w-auto max-w-[52px]"
+            alt=""
+            referrerPolicy="origin"
+            src="/neshan"
+            loading="lazy"
+          />
+        </a>
+      </Button>
+      {enamadHtml ? (
+        enamadHref ? (
+          <a
+            className={badgeClassName}
+            href={enamadHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="نماد اعتماد الکترونیکی"
+            dangerouslySetInnerHTML={{ __html: enamadHtml }}
+          />
+        ) : (
+          <span
+            className={badgeClassName}
+            aria-label="نماد اعتماد الکترونیکی"
+            dangerouslySetInnerHTML={{ __html: enamadHtml }}
+          />
+        )
+      ) : enamadImageUrl ? (
+        enamadHref ? (
+          <a
+            className={badgeClassName}
+            href={enamadHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="نماد اعتماد الکترونیکی"
+          >
+            <img
+              src={
+                typeof enamadLogoUrl === 'string' && /^https?:\/\//i.test(enamadLogoUrl.trim())
+                  ? '/enamad'
+                  : enamadImageUrl
+              }
+              alt="نماد اعتماد الکترونیکی"
+              loading="lazy"
+            />
+          </a>
+        ) : (
+          <span className={badgeClassName} aria-label="نماد اعتماد الکترونیکی">
+            <img
+              src={
+                typeof enamadLogoUrl === 'string' && /^https?:\/\//i.test(enamadLogoUrl.trim())
+                  ? '/enamad'
+                  : enamadImageUrl
+              }
+              alt="نماد اعتماد الکترونیکی"
+              loading="lazy"
+            />
+          </span>
+        )
+      ) : exactEnamadCode || enamadHref ? (
+        enamadHref ? (
+          <a
+            className={badgeClassName}
+            href={enamadHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="نماد اعتماد الکترونیکی"
+          >
+            <Enamad className="text-secondary" />
+          </a>
+        ) : (
+          <span className={badgeClassName} aria-label="نماد اعتماد الکترونیکی">
+            <Enamad className="text-secondary" />
+          </span>
+        )
+      ) : null}
+      {zarinHref ? (
+        <Button asChild variant="ghost" size="icon" className="size-16 rounded-lg bg-muted p-2">
+          <a
+            href={zarinHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="درگاه پرداخت زرین‌پال"
+          >
+            <ZarinPalIcon className="size-12" />
+          </a>
         </Button>
       ) : null}
-    </Stack>
+    </div>
   );
 }
 
@@ -319,33 +237,19 @@ async function FooterServiceLinks({ showTitle = true }: { showTitle?: boolean } 
   return (
     <>
       {showTitle ? (
-        <Typography sx={{ fontSize: 14, fontWeight: 600, color: 'text.primary', mb: 0.75 }}>
-          صفحه‌های فروشگاه
-        </Typography>
+        <h3 className="mb-2 text-sm font-semibold text-foreground">صفحه‌های فروشگاه</h3>
       ) : null}
-      <Stack gap={0} alignItems="flex-start">
+      <div className="flex flex-col items-start">
         {items.map((item) => (
-          <Button
+          <Link
             key={item.href}
-            LinkComponent={Link}
             href={item.href}
-            color="inherit"
-            sx={{
-              justifyContent: 'flex-start',
-              px: 0,
-              color: 'text.secondary',
-              fontWeight: 400,
-              fontSize: 13,
-              minHeight: 30,
-              minWidth: 0,
-              textAlign: 'right',
-              '&:hover': { color: 'text.primary', bgcolor: 'transparent' },
-            }}
+            className="inline-flex min-h-[30px] min-w-0 items-center justify-start rounded-md text-right text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {item.label}
-          </Button>
+          </Link>
         ))}
-      </Stack>
+      </div>
     </>
   );
 }
@@ -365,50 +269,29 @@ function FooterContactBlock({
 }) {
   return (
     <>
-      <Typography sx={{ fontSize: 14, fontWeight: 600, color: 'text.primary', mb: 0.75 }}>
-        تماس با ما
-      </Typography>
-      <Stack gap={0.625}>
+      <h3 className="mb-2 text-sm font-semibold text-foreground">تماس با ما</h3>
+      <div className="space-y-2.5">
         {(phones ?? []).slice(0, 3).map((phone, index) => (
-          <Stack key={`${phone.number}-${index}`} gap={0.15}>
-            {phone.label ? (
-              <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{phone.label}</Typography>
-            ) : null}
-            <Typography
-              component="a"
+          <div key={`${phone.number}-${index}`} className="space-y-0.5">
+            {phone.label ? <p className="text-xs text-muted-foreground">{phone.label}</p> : null}
+            <a
               href={`tel:${phone.number.replace(/\s+/g, '')}`}
               dir="ltr"
-              sx={{
-                unicodeBidi: 'isolate',
-                alignSelf: 'flex-start',
-                fontSize: 15,
-                fontWeight: 600,
-                color: 'text.primary',
-                textDecoration: 'none',
-                letterSpacing: 0.5,
-                fontVariantNumeric: 'tabular-nums',
-                '&:hover': { color: 'secondary.main' },
-              }}
+              className="inline-flex text-[15px] font-semibold tracking-wide text-foreground [font-variant-numeric:tabular-nums] [unicode-bidi:isolate] hover:text-secondary"
             >
               {phone.number}
-            </Typography>
-          </Stack>
+            </a>
+          </div>
         ))}
         {(addresses ?? []).slice(0, 2).map((item, index) => (
-          <Typography
+          <p
             key={`${item.address}-${index}`}
-            variant="caption"
-            sx={{
-              color: 'text.secondary',
-              fontSize: 11,
-              lineHeight: 1.75,
-              overflowWrap: 'anywhere',
-            }}
+            className="text-[11px] leading-[1.75] text-muted-foreground [overflow-wrap:anywhere]"
           >
             {item.label ? `${item.label}: ${item.address}` : item.address}
-          </Typography>
+          </p>
         ))}
-      </Stack>
+      </div>
     </>
   );
 }
@@ -436,50 +319,22 @@ function FooterApps({ cd }: { cd: Record<string, unknown> }) {
 
   return (
     <>
-      <Typography sx={{ fontSize: 15, fontWeight: 600, color: 'text.primary', mb: 1.5 }}>
-        اپلیکیشن
-      </Typography>
-      <Stack gap={1} alignItems="stretch">
+      <h3 className="mb-3 text-[15px] font-semibold text-foreground">اپلیکیشن</h3>
+      <div className="flex flex-col gap-2">
         {links.map((item) => (
           <Button
             key={item.key}
-            LinkComponent={Link}
-            href={item.href}
-            variant="outlined"
-            color="inherit"
-            sx={{
-              justifyContent: 'flex-start',
-              borderColor: 'divider',
-              color: 'text.primary',
-              fontWeight: 500,
-              fontSize: 13,
-              py: 1,
-              '&:hover': { borderColor: 'text.primary', bgcolor: 'action.hover' },
-            }}
+            asChild
+            variant="outline"
+            className="h-auto justify-start py-2 text-[13px] font-medium"
           >
-            {item.label}
+            <Link href={item.href}>{item.label}</Link>
           </Button>
         ))}
-      </Stack>
+      </div>
     </>
   );
 }
-
-const mobileAccordionSx = {
-  boxShadow: 'none',
-  borderRadius: '0 !important',
-  '&:before': { display: 'none' },
-} as const;
-
-const mobileAccordionSummarySx = {
-  px: 0,
-  minHeight: 44,
-  '&.Mui-expanded': { minHeight: 44 },
-  '& .MuiAccordionSummary-content': { my: 1 },
-  '& .MuiAccordionSummary-content.Mui-expanded': { my: 1 },
-} as const;
-
-const mobileAccordionDetailsSx = { px: 0, pt: 0, pb: 1 } as const;
 
 export default async function Footer() {
   const siteInfo = await loadSiteInfo();
@@ -495,175 +350,126 @@ export default async function Footer() {
   const enamadLink = cd.enamadLink;
 
   return (
-    <Box
-      component="footer"
-      sx={{
-        ...shellSurfaceSx,
-        borderTop: 0,
-        position: 'relative',
-      }}
-    >
-      {/* Mobile reference: a grey field containing separate white 12px cards. */}
-      <Stack gap={1} sx={{ display: { xs: 'flex', lg: 'none' }, bgcolor: 'grey.100', p: 1.25 }}>
-        <Box sx={{ bgcolor: 'background.paper', borderRadius: 1.5, px: 1.5 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            gap={1}
-            sx={{ py: 0.75 }}
-          >
-            <Box>
-              <Typography sx={{ fontSize: 14, fontWeight: 600 }}>پشتیبانی {appName}</Typography>
-              <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.25 }}>
-                هفت روز هفته، ۲۴ ساعته
-              </Typography>
-            </Box>
+    <footer className="relative bg-background text-foreground">
+      <div className="flex flex-col gap-2 bg-muted/60 p-3 min-[1200px]:hidden">
+        <section className="rounded-xl bg-background px-3">
+          <div className="flex items-center justify-between gap-3 py-2">
+            <div>
+              <p className="text-sm font-semibold">پشتیبانی {appName}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">هفت روز هفته، ۲۴ ساعته</p>
+            </div>
             {phones[0] ? (
               <Button
-                component="a"
-                href={`tel:${phones[0].number.replace(/\s+/g, '')}`}
-                startIcon={phoneIcon}
-                sx={{
-                  minWidth: 0,
-                  borderRadius: '48px',
-                  px: 1.5,
-                  py: 0.5,
-                  bgcolor: 'rgba(165,42,42,.1)',
-                  color: 'secondary.main',
-                  fontSize: 12,
-                }}
+                asChild
+                variant="ghost"
+                className="h-9 shrink-0 gap-2 rounded-full bg-secondary/10 px-4 text-xs text-secondary hover:bg-secondary/15 hover:text-secondary"
               >
-                تماس
+                <a href={`tel:${phones[0].number.replace(/\s+/g, '')}`}>
+                  <Phone size={16} aria-hidden="true" />
+                  تماس
+                </a>
               </Button>
             ) : null}
-          </Stack>
-        </Box>
+          </div>
+        </section>
 
-        <Box sx={{ bgcolor: 'background.paper', borderRadius: 1.5, px: 1.5 }}>
-          <Accordion disableGutters sx={mobileAccordionSx}>
-            <AccordionSummary expandIcon={expandIcon} sx={mobileAccordionSummarySx}>
-              <Typography sx={{ fontSize: 14, fontWeight: 600 }}>دسترسی سریع</Typography>
-            </AccordionSummary>
-            <AccordionDetails sx={mobileAccordionDetailsSx}>
-              <FooterQuickLinks showTitle={false} />
-            </AccordionDetails>
+        <section className="rounded-xl bg-background px-3">
+          <Accordion type="single" collapsible>
+            <AccordionItem value="quick-links" className="border-0">
+              <AccordionTrigger className="min-h-11 py-2 text-sm font-semibold hover:no-underline">
+                دسترسی سریع
+              </AccordionTrigger>
+              <AccordionContent className="pb-2">
+                <FooterQuickLinks showTitle={false} />
+              </AccordionContent>
+            </AccordionItem>
           </Accordion>
-          <Accordion
-            disableGutters
-            sx={{ ...mobileAccordionSx, borderTop: '1px solid', borderColor: 'grey.200' }}
-          >
-            <AccordionSummary expandIcon={expandIcon} sx={mobileAccordionSummarySx}>
-              <Typography sx={{ fontSize: 14, fontWeight: 600 }}>صفحه‌های فروشگاه</Typography>
-            </AccordionSummary>
-            <AccordionDetails sx={mobileAccordionDetailsSx}>
-              <FooterServiceLinks showTitle={false} />
-            </AccordionDetails>
+          <Accordion type="single" collapsible>
+            <AccordionItem value="service-links" className="border-t border-border">
+              <AccordionTrigger className="min-h-11 py-2 text-sm font-semibold hover:no-underline">
+                صفحه‌های فروشگاه
+              </AccordionTrigger>
+              <AccordionContent className="pb-2">
+                <FooterServiceLinks showTitle={false} />
+              </AccordionContent>
+            </AccordionItem>
           </Accordion>
-        </Box>
+        </section>
 
-        <Box sx={{ bgcolor: 'background.paper', borderRadius: 1.5, p: 1.5 }}>
+        <section className="rounded-xl bg-background p-3">
           <FooterBrandColumn bio={bio} fallbackBio={fallbackBio} />
-          <Box sx={{ mt: 1 }}>
+          <div className="mt-2">
             <Socials links={socials ?? []} />
-          </Box>
-          <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
-            <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
-              نشان‌های اعتماد
-            </Typography>
+          </div>
+          <div className="mt-2 border-t border-border pt-2">
+            <h3 className="mb-1 text-xs font-semibold text-foreground">نشان‌های اعتماد</h3>
             <TrustBadges
               enamadCode={enamadCode}
               enamadLogoUrl={enamadLogoUrl}
               enamadLink={enamadLink}
               zarinLink={cd.zarinLink}
             />
-          </Box>
-        </Box>
+          </div>
+        </section>
 
-        <Stack direction="row" justifyContent="space-between" gap={1} sx={{ px: 0.5, py: 0.25 }}>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 10 }}>
+        <div className="flex justify-between gap-2 px-1 py-1 text-[10px] text-muted-foreground">
+          <span>
             © {new Date().getFullYear()} {appName}
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 10 }}>
+          </span>
+          <span>
             طراحی و توسعه{' '}
-            <Link href="https://hippogriff.ir/fa" style={{ color: 'inherit' }}>
+            <Link href="https://hippogriff.ir/fa" className="text-inherit">
               هیپوگریف
             </Link>
-          </Typography>
-        </Stack>
-      </Stack>
+          </span>
+        </div>
+      </div>
 
-      <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
-        <Container
-          maxWidth="xl"
-          sx={{
-            position: 'relative',
-            py: 2.5,
-            maxWidth: '1440px',
-            px: 3,
-            overflow: 'visible',
-          }}
-        >
-          <Grid container spacing={2.5} alignItems="flex-start">
-            <Grid size={{ lg: 2 }} sx={{ minWidth: 0 }}>
-              <FooterQuickLinks />
-            </Grid>
-            <Grid size={{ lg: 2 }} sx={{ minWidth: 0 }}>
-              <FooterServiceLinks />
-            </Grid>
-            <Grid size={{ lg: 4 }} sx={{ minWidth: 0 }}>
-              <FooterContactBlock phones={phones} addresses={addresses} />
-            </Grid>
-            <Grid size={{ lg: 4 }} sx={{ minWidth: 0 }}>
-              <FooterBrandColumn bio={bio} fallbackBio={fallbackBio} />
-              <Box sx={{ mt: 1 }}>
-                <FooterApps cd={cd} />
-              </Box>
-              <Box sx={{ mt: 1 }}>
-                <Socials links={socials ?? []} />
-              </Box>
-              <Box sx={{ mt: 1 }}>
-                <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
-                  نشان‌های اعتماد
-                </Typography>
-                <TrustBadges
-                  enamadCode={enamadCode}
-                  enamadLogoUrl={enamadLogoUrl}
-                  enamadLink={enamadLink}
-                  zarinLink={cd.zarinLink}
-                />
-              </Box>
-            </Grid>
-          </Grid>
-        </Container>
+      <div className="hidden min-[1200px]:block">
+        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-8 px-4 py-6 sm:grid-cols-2 sm:px-6 min-[1200px]:grid-cols-12">
+          <div className="min-w-0 min-[1200px]:col-span-2">
+            <FooterQuickLinks />
+          </div>
+          <div className="min-w-0 min-[1200px]:col-span-2">
+            <FooterServiceLinks />
+          </div>
+          <div className="min-w-0 min-[1200px]:col-span-4">
+            <FooterContactBlock phones={phones} addresses={addresses} />
+          </div>
+          <div className="min-w-0 min-[1200px]:col-span-4">
+            <FooterBrandColumn bio={bio} fallbackBio={fallbackBio} />
+            <div className="mt-2">
+              <FooterApps cd={cd} />
+            </div>
+            <div className="mt-2">
+              <Socials links={socials ?? []} />
+            </div>
+            <div className="mt-2">
+              <h3 className="mb-1 text-xs font-semibold text-foreground">نشان‌های اعتماد</h3>
+              <TrustBadges
+                enamadCode={enamadCode}
+                enamadLogoUrl={enamadLogoUrl}
+                enamadLink={enamadLink}
+                zarinLink={cd.zarinLink}
+              />
+            </div>
+          </div>
+        </div>
 
-        {/* نوار کپی‌رایت: یک باند تمام‌عرض با خاکستری بسیار روشن، جدا از بدنهٔ
-          سفید فوتر. قبلاً فقط یک خط جداکننده داخل همان کانتینر بود و انتهای
-          صفحه بی‌پایان به نظر می‌رسید. */}
-        <Box sx={{ bgcolor: 'grey.50', borderTop: '1px solid', borderColor: 'divider' }}>
-          <Container maxWidth="xl" sx={{ px: { xs: 1.5, sm: 2, lg: 3 } }}>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              alignItems="center"
-              justifyContent="space-between"
-              gap={1}
-              sx={{ minHeight: 38 }}
-            >
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                © {new Date().getFullYear()} {appName}
-              </Typography>
-              {/* سطح ۳ — شبکه‌های اجتماعی کنار کپی‌رایت. قبلاً ته ستون معرفی برند
-                بود و در انتهای یک پاراگراف گم می‌شد. */}
-              <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
-                طراحی و توسعه در{' '}
-                <Link href="https://hippogriff.ir/fa" style={{ color: 'inherit' }}>
-                  هیپوگریف
-                </Link>
-              </Typography>
-            </Stack>
-          </Container>
-        </Box>
-      </Box>
-    </Box>
+        <div className="border-t border-border bg-muted/30">
+          <div className="mx-auto flex min-h-10 max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
+            <span>
+              © {new Date().getFullYear()} {appName}
+            </span>
+            <span>
+              طراحی و توسعه در{' '}
+              <Link href="https://hippogriff.ir/fa" className="text-inherit">
+                هیپوگریف
+              </Link>
+            </span>
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }
