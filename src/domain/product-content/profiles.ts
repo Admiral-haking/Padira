@@ -1,9 +1,9 @@
 export type ProductContentProfile =
-  | 'footwear'
-  | 'clothing'
-  | 'digital'
-  | 'beauty_food'
-  | 'home_kitchen'
+  | 'ingredients'
+  | 'tools'
+  | 'packaging'
+  | 'decoration'
+  | 'equipment'
   | 'generic';
 
 export type ProductContentProfileRules = {
@@ -12,24 +12,24 @@ export type ProductContentProfileRules = {
 };
 
 const profileRules: Record<ProductContentProfile, ProductContentProfileRules> = {
-  footwear: {
-    requiredSections: ['description', 'usage', 'careInstructions', 'warnings'],
-    bannedClaims: [/درمان/, /طبی/, /ضد\s*آب/, /چرم\s*طبیعی/, /بهترین/],
-  },
-  clothing: {
-    requiredSections: ['description', 'usage', 'careInstructions'],
-    bannedClaims: [/درمان/, /ضد\s*آب/, /ضمانت\s*قطعی/, /بهترین/],
-  },
-  digital: {
-    requiredSections: ['description', 'usage', 'warnings'],
-    bannedClaims: [/سازگار\s*با\s*همه/, /بهترین/, /تضمین\s*قطعی/, /درمان/],
-  },
-  beauty_food: {
+  ingredients: {
     requiredSections: ['description', 'usage', 'careInstructions', 'warnings'],
     bannedClaims: [/درمان/, /پیشگیری/, /قطعی/, /معجزه/, /بهترین/],
   },
-  home_kitchen: {
+  tools: {
     requiredSections: ['description', 'usage', 'careInstructions'],
+    bannedClaims: [/درمان/, /بهترین/, /تضمین\s*قطعی/],
+  },
+  packaging: {
+    requiredSections: ['description', 'usage', 'careInstructions'],
+    bannedClaims: [/درمان/, /بهترین/, /تضمین\s*قطعی/],
+  },
+  decoration: {
+    requiredSections: ['description', 'usage', 'careInstructions', 'warnings'],
+    bannedClaims: [/درمان/, /پیشگیری/, /قطعی/, /معجزه/, /بهترین/],
+  },
+  equipment: {
+    requiredSections: ['description', 'usage', 'careInstructions', 'warnings'],
     bannedClaims: [/درمان/, /بهترین/, /تضمین\s*قطعی/],
   },
   generic: {
@@ -52,12 +52,20 @@ export function selectProductContentProfile(input: {
     .filter(Boolean)
     .join(' ')
     .toLocaleLowerCase('fa-IR');
-  if (/کفش|پاپوش|shoe|sneaker|بوت|صندل/.test(text)) return 'footwear';
-  if (/پوشاک|لباس|شال|روسری|مانتو|clothing|apparel/.test(text)) return 'clothing';
-  if (/دیجیتال|موبایل|لپ\s*تاپ|کامپیوتر|برقی|الکترونیک|گوشی|digital|laptop/.test(text)) {
-    return 'digital';
+  if (/فر|میکسر|همزن\s*برقی|خمیرگیر|دستگاه|تجهیزات|oven|mixer|equipment/.test(text)) {
+    return 'equipment';
   }
-  if (/آرایشی|بهداشتی|خوراکی|غذا|مکمل|beauty|food/.test(text)) return 'beauty_food';
-  if (/خانه|آشپزخانه|لوازم منزل|home|kitchen/.test(text)) return 'home_kitchen';
+  if (/جعبه|کپسول|ظرف|زیرکیکی|کیسه|سلفون|کاغذ\s*روغنی|بسته.?بندی|packaging|box/.test(text)) {
+    return 'packaging';
+  }
+  if (/تزئین|تزیین|دکور|تاپر|ترافل|اسپرینکل|شمع\s*کیک|اکلیل\s*خوراکی|decoration|sprinkle/.test(text)) {
+    return 'decoration';
+  }
+  if (/قالب|وردنه|ماسوره|قیف|لیسک|کاتر|پالت|ترازو|دماسنج|فرچه|ابزار|spatula|mold|piping|tool/.test(text)) {
+    return 'tools';
+  }
+  if (/مواد\s*اولیه|آرد|شکر|کاکائو|شکلات|وانیل|خامه|ژلاتین|پودر|بکینگ|رنگ\s*خوراکی|اسانس|مغز|روغن|کره|تخم\s*مرغ|نشاسته|ingredient|cocoa|flour|chocolate|sugar/.test(text)) {
+    return 'ingredients';
+  }
   return 'generic';
 }

@@ -14,9 +14,9 @@ const context: ProductContentRequestContext = {
   marketplace: 'digikala',
   categoryId: '9415',
   productTypeId: '12478',
-  categoryLabel: 'کفش ورزشی زنانه',
+  categoryLabel: 'مواد اولیه قنادی',
   contextVersion: 'ctx-1',
-  siteKey: 'ghalb-dovom',
+  siteKey: 'padira',
   images: [
     { ref: 'main', url: 'https://cdn.example.test/main.jpg' },
     { ref: 'side', url: 'https://cdn.example.test/side.jpg' },
@@ -25,24 +25,24 @@ const context: ProductContentRequestContext = {
 
 const validProposal: ProductContentProposal = {
   schemaVersion: 1,
-  title: 'کفش ورزشی زنانه مدل آریا',
+  title: 'پودر کاکائو قنادی مدل آریا',
   model: 'آریا',
-  description: 'کفش ورزشی زنانه مدل آریا برای استفاده روزمره و فعالیت سبک طراحی شده است.',
-  advantages: ['طراحی ساده', 'وزن بسته‌بندی مشخص'],
-  disadvantages: ['برای فعالیت تخصصی باید مشخصات فنی بررسی شود'],
-  usage: ['استفاده روزمره'],
-  careInstructions: ['با دستمال نرم تمیز شود'],
-  packageContents: ['یک جفت کفش'],
-  warnings: ['پیش از خرید به جدول سایز توجه کنید'],
+  description: 'پودر کاکائو قنادی مدل آریا برای استفاده در تهیه کیک و دسر عرضه می‌شود.',
+  advantages: ['بسته‌بندی مشخص', 'مناسب استفاده در دستورهای قنادی'],
+  disadvantages: ['ترکیبات محصول را پیش از استفاده بررسی کنید'],
+  usage: ['برای تهیه کیک و دسر مطابق دستور مصرف شود'],
+  careInstructions: ['در جای خشک و خنک نگهداری شود'],
+  packageContents: ['یک بسته پودر کاکائو'],
+  warnings: ['اطلاعات حساسیت‌زا روی بسته‌بندی بررسی شود'],
   specifications: [
     { key: 'weight', label: 'وزن بسته‌بندی', value: '350 گرم' },
-    { key: 'material', label: 'جنس', value: 'طبق اطلاعات ثبت‌شده در منبع' },
+    { key: 'ingredients', label: 'ترکیبات', value: 'طبق اطلاعات درج‌شده روی بسته' },
   ],
-  seoTitle: 'خرید کفش ورزشی زنانه مدل آریا',
-  seoDescription: 'مشخصات و اطلاعات کفش ورزشی زنانه مدل آریا را مشاهده کنید.',
+  seoTitle: 'خرید پودر کاکائو قنادی مدل آریا',
+  seoDescription: 'مشخصات و اطلاعات پودر کاکائو قنادی مدل آریا را مشاهده کنید.',
   imageAlt: [
-    { imageRef: 'main', text: 'نمای اصلی کفش ورزشی زنانه مدل آریا' },
-    { imageRef: 'side', text: 'نمای جانبی کفش ورزشی زنانه مدل آریا' },
+    { imageRef: 'main', text: 'نمای بسته‌بندی پودر کاکائو قنادی مدل آریا' },
+    { imageRef: 'side', text: 'نمای جانبی بسته‌بندی پودر کاکائو قنادی مدل آریا' },
   ],
   attributeSuggestions: [],
   evidence: [],
@@ -51,8 +51,8 @@ const validProposal: ProductContentProposal = {
 
 describe('product content domain', () => {
   it('selects a specialist profile from the category/title without trusting the model', () => {
-    expect(selectProductContentProfile({ categoryLabel: 'کفش ورزشی زنانه' })).toBe('footwear');
-    expect(selectProductContentProfile({ categoryLabel: 'لپ تاپ و کامپیوتر' })).toBe('digital');
+    expect(selectProductContentProfile({ categoryLabel: 'مواد اولیه قنادی' })).toBe('ingredients');
+    expect(selectProductContentProfile({ categoryLabel: 'ابزار قنادی' })).toBe('tools');
     expect(selectProductContentProfile({ categoryLabel: 'کالای عمومی' })).toBe('generic');
   });
 
@@ -61,7 +61,7 @@ describe('product content domain', () => {
       context,
       instruction: 'توضیحات واقعی و دقیق بنویس',
       draft: {
-        title: 'کفش آریا',
+        title: 'پودر کاکائو آریا',
         model: 'آریا',
         description: 'توضیح منبع',
         brandId: 'private-brand-id',
@@ -106,13 +106,13 @@ describe('product content domain', () => {
   it('flags unsupported claims, unsupported numbers, markup, and unknown image refs', () => {
     const proposal = parseProductContentProposal({
       ...validProposal,
-      description: '<b>درمان قطعی درد پا با وزن 999 گرم</b>',
+      description: '<b>درمان قطعی حساسیت غذایی با وزن 999 گرم</b>',
       imageAlt: [{ imageRef: 'missing', text: 'تصویر محصول' }],
     });
     const result = validateProductContentProposal({
       proposal,
-      facts: buildProductContentFacts({ context, instruction: '', draft: { title: 'کفش آریا' } }),
-      profile: 'footwear',
+      facts: buildProductContentFacts({ context, instruction: '', draft: { title: 'پودر کاکائو آریا' } }),
+      profile: 'ingredients',
       images: context.images,
     });
 
@@ -140,13 +140,13 @@ describe('product content domain', () => {
     const first = validateProductContentProposal({
       proposal: validProposal,
       facts,
-      profile: 'footwear',
+      profile: 'ingredients',
       images: context.images,
     });
     const second = validateProductContentProposal({
       proposal: validProposal,
       facts: [...facts].reverse(),
-      profile: 'footwear',
+      profile: 'ingredients',
       images: context.images,
     });
 
