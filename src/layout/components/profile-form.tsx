@@ -1,18 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import axios from 'axios';
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
+import { ChevronDown, LoaderCircle, Save } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
@@ -20,7 +10,19 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import type { AuthUser } from '@/auth';
 import { Form } from '@/components/hook-form';
-import { RHFTextField, RHFAutocomplete, RHFUploadAvatar } from '@/components/hook-form';
+import { RHFUploadAvatar } from '@/components/hook-form';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { PROVINCES } from '@/data/provinces';
 import { CITIES } from '@/data/cities';
 import type { AvatarVariantIds } from '@/types';
@@ -121,6 +123,116 @@ function sanitizePayload(
   return payload;
 }
 
+function ProfileTextField({
+  name,
+  label,
+  control,
+  multiline = false,
+}: {
+  name: 'fname' | 'lname' | 'address';
+  label: string;
+  control: any;
+  multiline?: boolean;
+}) {
+  const id = useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field, fieldState: { error } }) => (
+        <div className="space-y-2">
+          <Label htmlFor={id}>{label}</Label>
+          {multiline ? (
+            <Textarea
+              {...field}
+              id={id}
+              value={field.value ?? ''}
+              rows={3}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
+              className="min-h-[88px]"
+            />
+          ) : (
+            <Input
+              {...field}
+              id={id}
+              value={field.value ?? ''}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
+            />
+          )}
+          {error ? (
+            <p id={errorId} className="text-sm text-destructive">
+              {error.message}
+            </p>
+          ) : null}
+        </div>
+      )}
+    />
+  );
+}
+
+function ProfileOptionField({
+  name,
+  label,
+  options,
+  placeholder,
+  control,
+  disabled = false,
+}: {
+  name: 'state' | 'city';
+  label: string;
+  options: string[];
+  placeholder: string;
+  control: any;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field, fieldState: { error } }) => (
+        <div className="space-y-2">
+          <Label htmlFor={id}>{label}</Label>
+          <div className="relative">
+            <select
+              {...field}
+              id={id}
+              value={field.value ?? ''}
+              disabled={disabled}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
+              className="flex h-11 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pe-9 text-sm text-foreground shadow-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="">{placeholder}</option>
+              {options.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
+          {error ? (
+            <p id={errorId} className="text-sm text-destructive">
+              {error.message}
+            </p>
+          ) : null}
+        </div>
+      )}
+    />
+  );
+}
+
 export function ProfileForm({ user, onSuccess }: ProfileFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -216,87 +328,76 @@ export function ProfileForm({ user, onSuccess }: ProfileFormProps) {
   });
 
   return (
-    <Accordion
-      disableGutters
-      sx={{
-        bgcolor: 'background.paper',
-        boxShadow: 'none',
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 2,
-        '&:before': { display: 'none' },
-      }}
-    >
-      <AccordionSummary
-        expandIcon={
-          <Box
-            component="span"
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 24,
-              height: 24,
-            }}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24">
-              <path fill="currentColor" d="m12 15l-5-5h10z" />
-            </svg>
-          </Box>
-        }
-      >
-        <Typography fontWeight={600}>ویرایش پروفایل</Typography>
-      </AccordionSummary>
+    <Accordion type="single" collapsible>
+      <AccordionItem value="profile" className="rounded-xl border border-border bg-background px-3">
+        <AccordionTrigger className="py-3 text-sm hover:no-underline">
+          ویرایش پروفایل
+        </AccordionTrigger>
+        <AccordionContent className="pb-3">
+          <Form methods={methods} onSubmit={onSubmit}>
+            <div className="space-y-4">
+              {formError ? (
+                <Alert
+                  role="alert"
+                  className="border-destructive/30 bg-destructive/5 text-destructive"
+                >
+                  {formError}
+                </Alert>
+              ) : null}
 
-      <AccordionDetails>
-        <Form methods={methods} onSubmit={onSubmit}>
-          <Stack spacing={2}>
-            {formError ? <Alert severity="error">{formError}</Alert> : null}
+              <RHFUploadAvatar name="avatar" label="تصویر پروفایل" />
 
-            <RHFUploadAvatar name="avatar" label="تصویر پروفایل" />
-
-            <Stack spacing={2}>
-              <RHFTextField name="fname" label="نام" />
-              <RHFTextField name="lname" label="نام خانوادگی" />
-              <RHFAutocomplete name="state" options={provinceNames} label="استان" />
-              <RHFAutocomplete
-                name="city"
-                options={cityOptions}
-                label="شهر"
-                disabled={!stateValue}
-              />
-              <RHFTextField name="address" label="آدرس" multiline minRows={3} />
-            </Stack>
-
-            <Controller
-              name="smsMarketingConsent"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={Boolean(field.value)}
-                      onChange={(event) => field.onChange(event.target.checked)}
-                    />
-                  }
-                  label="مایلم پیامک‌های اطلاع‌رسانی و پیشنهادهای فروشگاه را دریافت کنم."
+              <div className="space-y-4">
+                <ProfileTextField name="fname" label="نام" control={control} />
+                <ProfileTextField name="lname" label="نام خانوادگی" control={control} />
+                <ProfileOptionField
+                  name="state"
+                  label="استان"
+                  options={provinceNames}
+                  placeholder="انتخاب استان"
+                  control={control}
                 />
-              )}
-            />
+                <ProfileOptionField
+                  name="city"
+                  label="شهر"
+                  options={cityOptions}
+                  placeholder="انتخاب شهر"
+                  control={control}
+                  disabled={!stateValue}
+                />
+                <ProfileTextField name="address" label="آدرس" control={control} multiline />
+              </div>
 
-            <Box>
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isSubmitting}
-                startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : null}
-              >
+              <Controller
+                name="smsMarketingConsent"
+                control={control}
+                render={({ field }) => (
+                  <label className="flex cursor-pointer items-start gap-2 text-sm leading-6">
+                    <Checkbox
+                      ref={field.ref}
+                      name={field.name}
+                      checked={Boolean(field.value)}
+                      onBlur={field.onBlur}
+                      onChange={(event) => field.onChange(event.target.checked)}
+                      className="mt-1 shrink-0"
+                    />
+                    <span>مایلم پیامک‌های اطلاع‌رسانی و پیشنهادهای فروشگاه را دریافت کنم.</span>
+                  </label>
+                )}
+              />
+
+              <Button type="submit" disabled={isSubmitting} className="gap-2">
+                {isSubmitting ? (
+                  <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Save size={17} aria-hidden="true" />
+                )}
                 {isSubmitting ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
               </Button>
-            </Box>
-          </Stack>
-        </Form>
-      </AccordionDetails>
+            </div>
+          </Form>
+        </AccordionContent>
+      </AccordionItem>
     </Accordion>
   );
 }
