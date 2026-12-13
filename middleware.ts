@@ -414,7 +414,7 @@ export async function middleware(req: NextRequest, event: NextFetchEvent): Promi
     }
 
     if (!hasAdminAccessFromClaims(pageAuth.roles, pageAuth.tokenPerms) && !hasDeveloperAccess) {
-      return new NextResponse('Forbidden', { status: 403 });
+      return NextResponse.redirect(new URL('/access-denied', req.url));
     }
   }
 
