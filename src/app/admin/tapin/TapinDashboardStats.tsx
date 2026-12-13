@@ -1,4 +1,4 @@
-import { Card, CardContent, Grid, Typography } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
 import { memo } from 'react';
 
 export const TapinDashboardStats = memo(function TapinDashboardStats({
@@ -7,21 +7,15 @@ export const TapinDashboardStats = memo(function TapinDashboardStats({
   items: Array<[string, string]>;
 }) {
   return (
-    <Grid container spacing={2}>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {items.map(([title, value]) => (
-        <Grid key={title} size={{ xs: 12, sm: 6, md: 3 }}>
-          <Card variant="outlined">
-            <CardContent>
-              <Typography color="text.secondary" variant="body2">
-                {title}
-              </Typography>
-              <Typography variant="h5" mt={1}>
-                {value}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
+        <Card key={title}>
+          <CardContent className="space-y-2 py-4">
+            <p className="text-sm text-muted-foreground">{title}</p>
+            <p className="text-xl font-semibold">{value}</p>
+          </CardContent>
+        </Card>
       ))}
-    </Grid>
+    </div>
   );
 });

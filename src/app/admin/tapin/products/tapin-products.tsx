@@ -1,28 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
 import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Checkbox,
-  Container,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
+} from '@/components/ui/table';
+import { TapinInput, TapinSelect } from '../tapin-ui';
 import { toast } from 'sonner';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 
@@ -200,50 +192,42 @@ function useTapinProductsView() {
     setLoading(false);
   };
   return (
-    <Container maxWidth="xl" sx={{ py: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1}>
-          <Typography variant="h4">محصولات تاپین</Typography>
-          <Stack direction="row" gap={1}>
-            <Button variant="outlined" onClick={() => void loadCatalog()}>
+    <div className="mx-auto w-full max-w-[1536px] space-y-4 p-4 sm:px-6 lg:py-6">
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <h1 className="text-2xl font-extrabold tracking-tight">محصولات تاپین</h1>
+        <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => void loadCatalog()}>
               همگام‌سازی کاتالوگ
             </Button>
-            <Button variant="contained" onClick={() => open()}>
+            <Button onClick={() => open()}>
               محصول جدید
             </Button>
-          </Stack>
-        </Stack>
-        {error ? <Alert severity="error">{error}</Alert> : null}
-        <TextField
-          select
-          size="small"
+        </div>
+      </header>
+        {error ? <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">{error}</Alert> : null}
+        <TapinSelect
           label="فروشگاه"
           value={shopId}
-          onChange={(event) => {
-            setShopId(event.target.value);
+          onChange={(value) => {
+            setShopId(value);
             setPage(1);
           }}
-          sx={{ maxWidth: 320 }}
-        >
-          <MenuItem value="">فروشگاه پیش‌فرض</MenuItem>
-          {shops.map((shop) => (
-            <MenuItem key={shop.id} value={shop.id}>
-              {shop.title}
-            </MenuItem>
-          ))}
-        </TextField>
-        <Card variant="outlined">
-          <CardContent>
-            <Stack direction="row" gap={1}>
-              <TextField
-                size="small"
-                fullWidth
+          options={[
+            { value: '', label: 'فروشگاه پیش‌فرض' },
+            ...shops.map((shop) => ({ value: shop.id, label: shop.title })),
+          ]}
+          className="max-w-sm"
+        />
+        <Card>
+          <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-end">
+              <TapinInput
+                wrapperClassName="flex-1"
                 label="نام یا شناسه محصول"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={setQuery}
               />
               <Button
-                variant="outlined"
+                variant="outline"
                 onClick={() => {
                   setPage(1);
                   setAppliedQuery(query.trim());
@@ -251,40 +235,38 @@ function useTapinProductsView() {
               >
                 جست‌وجو
               </Button>
-            </Stack>
           </CardContent>
         </Card>
-        <Card variant="outlined">
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
+        <Card>
+          <CardContent className="p-0">
+            <Table className="min-w-[800px]">
+              <TableHeader>
                 <TableRow>
-                  <TableCell>شناسه</TableCell>
-                  <TableCell>نام</TableCell>
-                  <TableCell>دسته‌بندی</TableCell>
-                  <TableCell>وزن</TableCell>
-                  <TableCell>قیمت</TableCell>
-                  <TableCell>عملیات</TableCell>
+                  <TableHead>شناسه</TableHead>
+                  <TableHead>نام</TableHead>
+                  <TableHead>دسته‌بندی</TableHead>
+                  <TableHead>وزن</TableHead>
+                  <TableHead>قیمت</TableHead>
+                  <TableHead>عملیات</TableHead>
                 </TableRow>
-              </TableHead>
+              </TableHeader>
               <TableBody>
                 {products.map((product) => (
                   <TableRow key={product.product_id}>
                     <TableCell>{product.product_id}</TableCell>
                     <TableCell>{product.title}</TableCell>
                     <TableCell>
-                      {categories.find((item) => item.category_id === product.category_id)?.title ??
-                        product.category_id}
+                      {categories.find((item) => item.category_id === product.category_id)?.title ?? product.category_id}
                     </TableCell>
                     <TableCell>{product.weight.toLocaleString('fa-IR')} گرم</TableCell>
                     <TableCell>
                       {Math.round(product.price / 10).toLocaleString('fa-IR')} تومان
                     </TableCell>
                     <TableCell>
-                      <Button size="small" onClick={() => open(product)}>
+                      <Button size="sm" variant="outline" onClick={() => open(product)}>
                         ویرایش
                       </Button>
-                      <Button size="small" color="error" onClick={() => remove(product)}>
+                      <Button size="sm" variant="destructive" onClick={() => remove(product)}>
                         حذف
                       </Button>
                     </TableCell>
@@ -292,126 +274,115 @@ function useTapinProductsView() {
                 ))}
               </TableBody>
             </Table>
-          </TableContainer>
-          <Stack direction="row" justifyContent="center" gap={1} p={2}>
-            <Button disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>
+            <div className="flex items-center justify-center gap-3 p-4">
+            <Button variant="outline" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)}>
               قبل
             </Button>
-            <Typography>صفحه {page.toLocaleString('fa-IR')}</Typography>
+            <p className="text-sm text-muted-foreground">صفحه {page.toLocaleString('fa-IR')}</p>
             <Button
+              variant="outline"
               disabled={page * 20 >= total || loading}
               onClick={() => setPage((value) => value + 1)}
             >
               بعد
             </Button>
-          </Stack>
+            </div>
+          </CardContent>
         </Card>
         <Dialog
           open={editing !== undefined}
-          onClose={() => setEditing(undefined)}
-          fullWidth
-          maxWidth="sm"
+          onOpenChange={(open) => {
+            if (!open) setEditing(undefined);
+          }}
         >
-          <DialogTitle>{editing ? 'ویرایش محصول تاپین' : 'محصول جدید تاپین'}</DialogTitle>
-          <DialogContent>
-            <Stack spacing={2} mt={1}>
-              <TextField
+          <DialogOverlay />
+          <DialogContent className="max-w-lg space-y-4">
+            <DialogTitle>{editing ? 'ویرایش محصول تاپین' : 'محصول جدید تاپین'}</DialogTitle>
+            <div className="space-y-4">
+              <TapinInput
                 label="نام"
                 value={form.title}
-                onChange={(event) => setForm({ ...form, title: event.target.value })}
+                onChange={(value) => setForm({ ...form, title: value })}
               />
-              <TextField
-                select
+              <TapinSelect
                 label="دسته‌بندی"
                 value={form.category_id}
-                onChange={(event) => setForm({ ...form, category_id: event.target.value })}
-              >
-                {categories.map((item) => (
-                  <MenuItem key={item.category_id} value={item.category_id}>
-                    {item.title}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
+                onChange={(value) => setForm({ ...form, category_id: value })}
+                options={categories.map((item) => ({ value: item.category_id, label: item.title }))}
+              />
+              <TapinInput
                 type="number"
                 label="وزن (گرم)"
-                value={form.weight}
-                onChange={(event) => setForm({ ...form, weight: Number(event.target.value) })}
+                value={String(form.weight)}
+                onChange={(value) => setForm({ ...form, weight: Number(value) })}
               />
-              <TextField
+              <TapinInput
                 type="number"
                 label="قیمت (تومان)"
-                value={form.priceToman}
-                onChange={(event) => setForm({ ...form, priceToman: Number(event.target.value) })}
+                value={String(form.priceToman)}
+                onChange={(value) => setForm({ ...form, priceToman: Number(value) })}
               />
-              <TextField
+              <TapinInput
                 multiline
                 minRows={3}
                 label="توضیحات"
                 value={form.description}
-                onChange={(event) => setForm({ ...form, description: event.target.value })}
+                onChange={(value) => setForm({ ...form, description: value })}
               />
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setEditing(undefined)}>انصراف</Button>
+            </div>
+            <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setEditing(undefined)}>انصراف</Button>
             <Button
-              variant="contained"
               disabled={loading || !form.title || !form.category_id || form.weight <= 0}
               onClick={save}
             >
               ذخیره
             </Button>
-          </DialogActions>
+            </div>
+          </DialogContent>
         </Dialog>
-        <Dialog open={catalogOpen} onClose={() => setCatalogOpen(false)} fullWidth maxWidth="lg">
-          <DialogTitle>همگام‌سازی واریانت‌های داخلی با تاپین</DialogTitle>
-          <DialogContent>
-            <Stack spacing={2} mt={1}>
-              <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-                <TextField
-                  size="small"
-                  fullWidth
+        <Dialog
+          open={catalogOpen}
+          onOpenChange={(open) => {
+            if (!open) setCatalogOpen(false);
+          }}
+        >
+          <DialogOverlay />
+          <DialogContent className="max-w-6xl space-y-4">
+            <DialogTitle>همگام‌سازی واریانت‌های داخلی با تاپین</DialogTitle>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(14rem,0.7fr)] sm:items-end">
+                <TapinInput
                   label="جست‌وجوی نام یا SKU"
                   value={catalogQuery}
-                  onChange={(event) => setCatalogQuery(event.target.value)}
+                  onChange={setCatalogQuery}
                 />
-                <Button onClick={() => void loadCatalog()}>جست‌وجو</Button>
-                <TextField
-                  select
-                  size="small"
+                <Button variant="outline" onClick={() => void loadCatalog()}>جست‌وجو</Button>
+                <TapinSelect
                   label="دسته‌بندی تاپین"
                   value={syncCategory}
-                  onChange={(event) => setSyncCategory(event.target.value)}
-                  sx={{ minWidth: 220 }}
-                >
-                  {categories.map((item) => (
-                    <MenuItem key={item.category_id} value={item.category_id}>
-                      {item.title}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Stack>
-              <Alert severity="info">
+                  onChange={setSyncCategory}
+                  options={categories.map((item) => ({ value: item.category_id, label: item.title }))}
+                />
+            </div>
+              <Alert className="border-sky-500/25 bg-sky-500/5 text-sky-900 dark:text-sky-100">
                 واریانت متصل، به‌روزرسانی و واریانت جدید در تاپین ساخته می‌شود. قیمت‌ها از تومان به
                 ریال تبدیل می‌شوند.
               </Alert>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
+              <Table className="min-w-[850px]">
+                  <TableHeader>
                     <TableRow>
-                      <TableCell padding="checkbox" />
-                      <TableCell>محصول</TableCell>
-                      <TableCell>SKU</TableCell>
-                      <TableCell>وزن</TableCell>
-                      <TableCell>قیمت</TableCell>
-                      <TableCell>اتصال تاپین</TableCell>
+                      <TableHead className="w-12 px-2" />
+                      <TableHead>محصول</TableHead>
+                      <TableHead>SKU</TableHead>
+                      <TableHead>وزن</TableHead>
+                      <TableHead>قیمت</TableHead>
+                      <TableHead>اتصال تاپین</TableHead>
                     </TableRow>
-                  </TableHead>
+                  </TableHeader>
                   <TableBody>
                     {catalogRows.map((row) => (
                       <TableRow key={row.variantId}>
-                        <TableCell padding="checkbox">
+                        <TableCell className="w-12 px-2">
                           <Checkbox
                             checked={selectedVariants.includes(row.variantId)}
                             disabled={!row.weight}
@@ -443,23 +414,19 @@ function useTapinProductsView() {
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
-              </TableContainer>
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setCatalogOpen(false)}>بستن</Button>
+              </Table>
+            <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCatalogOpen(false)}>بستن</Button>
             <Button
-              variant="contained"
               disabled={loading || !selectedVariants.length || !syncCategory}
               onClick={syncCatalog}
             >
               همگام‌سازی {selectedVariants.length.toLocaleString('fa-IR')} مورد
             </Button>
-          </DialogActions>
+            </div>
+          </DialogContent>
         </Dialog>
-      </Stack>
-    </Container>
+    </div>
   );
 }
 

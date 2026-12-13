@@ -2,29 +2,21 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  Tab,
-  Tabs,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  Typography,
-  TextField,
-  MenuItem,
-} from '@mui/material';
+} from '@/components/ui/table';
+import { TapinSelect } from '../tapin-ui';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 
 type Transaction = {
@@ -116,67 +108,63 @@ function useTapinHistoryView() {
   };
   const total = tab === 'transactions' ? transactions.total_count : tasks.total_count;
   return (
-    <Container maxWidth="lg" sx={{ py: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction="row" justifyContent="space-between">
-          <Typography variant="h4">تاریخچه تاپین</Typography>
-          <Button component={Link} href="/admin/tapin">
-            بازگشت
-          </Button>
-        </Stack>
-        {error && <Alert severity="error">{error}</Alert>}
+    <div className="mx-auto w-full max-w-[1200px] space-y-4 p-4 sm:px-6 lg:py-6">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold tracking-tight">تاریخچه تاپین</h1>
+        <Button variant="outline" asChild>
+          <Link href="/admin/tapin">بازگشت</Link>
+        </Button>
+      </header>
+        {error && <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">{error}</Alert>}
         <Card>
-          <CardContent>
+          <CardContent className="space-y-4">
             <Tabs
               value={tab}
-              onChange={(_, value) => {
-                setTab(value);
+              onValueChange={(value) => {
+                setTab(value as 'transactions' | 'tasks');
                 setPage(1);
               }}
             >
-              <Tab value="transactions" label="تراکنش‌ها" />
-              <Tab value="tasks" label="Taskها" />
+              <TabsList>
+                <TabsTrigger value="transactions">تراکنش‌ها</TabsTrigger>
+                <TabsTrigger value="tasks">Taskها</TabsTrigger>
+              </TabsList>
             </Tabs>
             {tab === 'transactions' && (
-              <TextField
-                select
-                size="small"
+              <TapinSelect
                 label="فروشگاه"
                 value={shopId}
-                onChange={(event) => {
-                  setShopId(event.target.value);
+                onChange={(value) => {
+                  setShopId(value);
                   setPage(1);
                 }}
-                sx={{ minWidth: 220, my: 2 }}
-              >
-                <MenuItem value="">پیش‌فرض</MenuItem>
-                {shops.map((shop) => (
-                  <MenuItem key={shop.id} value={shop.id}>
-                    {shop.title}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={[
+                  { value: '', label: 'پیش‌فرض' },
+                  ...shops.map((shop) => ({ value: shop.id, label: shop.title })),
+                ]}
+                className="my-2 max-w-xs"
+              />
             )}
-            <Table size="small">
-              <TableHead>
+            <Table className="min-w-[700px]">
+              <TableHeader>
                 <TableRow>
                   {tab === 'transactions' ? (
                     <>
-                      <TableCell>مبلغ</TableCell>
-                      <TableCell>روش</TableCell>
-                      <TableCell>وضعیت</TableCell>
-                      <TableCell>تاریخ</TableCell>
+                      <TableHead>مبلغ</TableHead>
+                      <TableHead>روش</TableHead>
+                      <TableHead>وضعیت</TableHead>
+                      <TableHead>تاریخ</TableHead>
                     </>
                   ) : (
                     <>
-                      <TableCell>نوع</TableCell>
-                      <TableCell>وضعیت</TableCell>
-                      <TableCell>تاریخ</TableCell>
-                      <TableCell>جزئیات</TableCell>
+                      <TableHead>نوع</TableHead>
+                      <TableHead>وضعیت</TableHead>
+                      <TableHead>تاریخ</TableHead>
+                      <TableHead>جزئیات</TableHead>
                     </>
                   )}
                 </TableRow>
-              </TableHead>
+              </TableHeader>
               <TableBody>
                 {tab === 'transactions'
                   ? transactions.list.map((item) => (
@@ -186,11 +174,12 @@ function useTapinHistoryView() {
                         </TableCell>
                         <TableCell>{item.pay_type_description}</TableCell>
                         <TableCell>
-                          <Chip
-                            size="small"
-                            color={item.status === 1 ? 'success' : 'default'}
-                            label={item.status_description}
-                          />
+                          <Badge
+                            variant="secondary"
+                            className={item.status === 1 ? 'border-transparent bg-emerald-600 text-white' : undefined}
+                          >
+                            {item.status_description}
+                          </Badge>
                         </TableCell>
                         <TableCell>{item.create_at}</TableCell>
                       </TableRow>
@@ -199,21 +188,16 @@ function useTapinHistoryView() {
                       <TableRow key={item.id}>
                         <TableCell>{taskTypes[item.task_type] ?? item.task_type}</TableCell>
                         <TableCell>
-                          <Chip
-                            size="small"
-                            color={
-                              item.task_status === 4
-                                ? 'error'
-                                : item.task_status === 3
-                                  ? 'success'
-                                  : 'default'
-                            }
-                            label={taskStatuses[item.task_status] ?? item.task_status}
-                          />
+                          <Badge
+                            variant={item.task_status === 4 ? 'destructive' : 'secondary'}
+                            className={item.task_status === 3 ? 'border-transparent bg-emerald-600 text-white' : undefined}
+                          >
+                            {taskStatuses[item.task_status] ?? item.task_status}
+                          </Badge>
                         </TableCell>
                         <TableCell>{item.created_at}</TableCell>
                         <TableCell>
-                          <Button size="small" onClick={() => void showTask(item.id)}>
+                          <Button size="sm" variant="outline" onClick={() => void showTask(item.id)}>
                             نمایش
                           </Button>
                         </TableCell>
@@ -222,41 +206,47 @@ function useTapinHistoryView() {
               </TableBody>
             </Table>
             {!loading && total === 0 && (
-              <Alert severity="info" sx={{ mt: 2 }}>
+              <Alert className="border-sky-500/25 bg-sky-500/5 text-sky-900 dark:text-sky-100">
                 رکوردی وجود ندارد.
               </Alert>
             )}
-            <Stack direction="row" justifyContent="center" alignItems="center" gap={1} mt={2}>
-              <Button disabled={loading || page === 1} onClick={() => setPage((old) => old - 1)}>
+            <div className="flex items-center justify-center gap-3">
+              <Button variant="outline" disabled={loading || page === 1} onClick={() => setPage((old) => old - 1)}>
                 قبلی
               </Button>
-              <Typography>
+              <p className="text-sm text-muted-foreground">
                 صفحه {page.toLocaleString('fa-IR')} از{' '}
                 {Math.max(1, Math.ceil(total / 20)).toLocaleString('fa-IR')}
-              </Typography>
+              </p>
               <Button
+                variant="outline"
                 disabled={loading || page * 20 >= total}
                 onClick={() => setPage((old) => old + 1)}
               >
                 بعدی
               </Button>
-            </Stack>
+            </div>
           </CardContent>
         </Card>
-        <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} fullWidth maxWidth="md">
-          <DialogTitle>جزئیات Task</DialogTitle>
-          <DialogContent>
-            <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+        <Dialog
+          open={Boolean(detail)}
+          onOpenChange={(open) => {
+            if (!open) setDetail(null);
+          }}
+        >
+          <DialogOverlay />
+          <DialogContent className="max-w-3xl space-y-4">
+            <DialogTitle>جزئیات Task</DialogTitle>
+            <pre className="whitespace-pre-wrap break-words rounded-md bg-muted p-4 text-xs">
               {JSON.stringify(detail, null, 2)}
             </pre>
+            <div className="flex justify-end gap-2">
+              <Button onClick={downloadDetail}>دریافت نتیجه</Button>
+              <Button variant="outline" onClick={() => setDetail(null)}>بستن</Button>
+            </div>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={downloadDetail}>دریافت نتیجه</Button>
-            <Button onClick={() => setDetail(null)}>بستن</Button>
-          </DialogActions>
         </Dialog>
-      </Stack>
-    </Container>
+    </div>
   );
 }
 

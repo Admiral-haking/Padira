@@ -1,29 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import Link from 'next/link';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Checkbox,
-  Container,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
+} from '@/components/ui/table';
 import { toast } from 'sonner';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import {
@@ -39,6 +33,39 @@ import { TapinDashboardAlerts } from './TapinDashboardAlerts';
 import { TapinDashboardFilters, type TapinFilterValues } from './TapinDashboardFilters';
 import { TapinDashboardDataSections } from './TapinDashboardDataSections';
 import { type TapinOverview } from './tapin-dashboard.types';
+
+function LabeledInput({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  placeholder,
+  className,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: 'text' | 'number';
+  placeholder?: string;
+  className?: string;
+}) {
+  const id = useId();
+  return (
+    <div className={`grid min-w-0 gap-1.5 ${className ?? ''}`}>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+      </Label>
+      <Input
+        id={id}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10"
+      />
+    </div>
+  );
+}
 
 function useTapinDashboardView() {
   const [data, setData] = useState<TapinOverview>();
@@ -222,8 +249,7 @@ function useTapinDashboardView() {
     else setTaskDetail(result.data);
   };
   return (
-    <Container maxWidth="xl" sx={{ py: 3 }}>
-      <Stack spacing={2}>
+    <div className="mx-auto w-full max-w-[1536px] space-y-4 p-4 sm:px-6 lg:py-6">
         <TapinDashboardHeader
           loading={loading}
           syncFailures={data?.syncFailures}
@@ -282,116 +308,116 @@ function useTapinDashboardView() {
           ]}
         />
         {data?.shop ? (
-          <Alert severity={data.shop.status_display === 'فعال' ? 'success' : 'warning'}>
+          <Alert
+            className={
+              data.shop.status_display === 'فعال'
+                ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-100'
+                : 'border-amber-500/30 bg-amber-500/5 text-amber-900 dark:text-amber-100'
+            }
+          >
             فروشگاه «{data.shop.title}» — {data.shop.status_display || 'وضعیت نامشخص'} — مدیر:{' '}
             {data.shop.owner_first_name} {data.shop.owner_last_name} ({data.shop.owner_mobile})
           </Alert>
         ) : null}
-        <Card variant="outlined">
-          <CardContent>
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} alignItems={{ sm: 'center' }}>
-              <Typography fontWeight={700}>افزایش اعتبار کیف پول</Typography>
-              <TextField
-                size="small"
+        <Card>
+          <CardContent className="flex flex-col items-start gap-3 py-5 sm:flex-row sm:items-end">
+              <p className="pb-2 font-semibold">افزایش اعتبار کیف پول</p>
+              <LabeledInput
                 type="number"
                 label="مبلغ (تومان)"
                 value={creditAmount}
-                onChange={(event) => setCreditAmount(event.target.value)}
+                onChange={setCreditAmount}
+                className="w-full sm:max-w-56"
               />
-              <Button variant="contained" onClick={createCreditPayment}>
+              <Button onClick={createCreditPayment}>
                 رفتن به درگاه تاپین
               </Button>
-            </Stack>
           </CardContent>
         </Card>
-        <Card variant="outlined">
-          <CardContent>
-            <Typography variant="h6" mb={2}>
-              آخرین مرسوله‌ها
-            </Typography>
-            <Stack direction="row" gap={1} mb={2} flexWrap="wrap">
+        <Card>
+          <CardHeader>
+            <CardTitle>آخرین مرسوله‌ها</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap gap-2">
               <Button
-                size="small"
+                size="sm"
                 disabled={!selected.length || loading}
                 onClick={() => bulkStatus(1)}
               >
                 آماده چاپ گروهی
               </Button>
               <Button
-                size="small"
+                size="sm"
                 disabled={!selected.length || loading}
                 onClick={() => bulkStatus(2)}
               >
                 آماده ارسال گروهی
               </Button>
               <Button
-                size="small"
-                color="error"
+                size="sm"
+                variant="destructive"
                 disabled={!selected.length || loading}
                 onClick={() => bulkStatus(80)}
               >
                 حذف گروهی
               </Button>
               <Button
-                size="small"
+                size="sm"
                 disabled={!selected.length}
                 onClick={() => void downloadExport('invoices')}
               >
                 فاکتور گروهی
               </Button>
               <Button
-                size="small"
+                size="sm"
                 disabled={!selected.length}
                 onClick={() => void querySelectedStatuses()}
               >
                 استعلام وضعیت انتخاب‌ها
               </Button>
-            </Stack>
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} mb={2}>
-              <TextField
-                size="small"
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <LabeledInput
                 label="از تاریخ شمسی"
-                placeholder="1404-01-01"
                 value={exportFrom}
-                onChange={(event) => setExportFrom(event.target.value)}
+                placeholder="1404-01-01"
+                onChange={setExportFrom}
               />
-              <TextField
-                size="small"
+              <LabeledInput
                 label="تا تاریخ شمسی"
-                placeholder="1404-01-31"
                 value={exportTo}
-                onChange={(event) => setExportTo(event.target.value)}
+                placeholder="1404-01-31"
+                onChange={setExportTo}
               />
-              <Button variant="outlined" onClick={() => void downloadExport('labels')}>
+              <Button variant="outline" onClick={() => void downloadExport('labels')}>
                 لیبل‌های بازه
               </Button>
-              <Button variant="outlined" onClick={() => void downloadExport('barcodes')}>
+              <Button variant="outline" onClick={() => void downloadExport('barcodes')}>
                 بارکدهای بازه
               </Button>
-              <Button variant="outlined" onClick={() => void showStatusReport()}>
+              <Button variant="outline" onClick={() => void showStatusReport()}>
                 گزارش تغییر وضعیت
               </Button>
-            </Stack>
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
+            </div>
+            <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell padding="checkbox" />
-                    <TableCell>شناسه</TableCell>
-                    <TableCell>گیرنده</TableCell>
-                    <TableCell>موبایل</TableCell>
-                    <TableCell>بارکد</TableCell>
-                    <TableCell>وضعیت</TableCell>
-                    <TableCell>تاریخ</TableCell>
-                    <TableCell>اقلام</TableCell>
+                    <TableHead className="w-12 px-2" />
+                    <TableHead>شناسه</TableHead>
+                    <TableHead>گیرنده</TableHead>
+                    <TableHead>موبایل</TableHead>
+                    <TableHead>بارکد</TableHead>
+                    <TableHead>وضعیت</TableHead>
+                    <TableHead>تاریخ</TableHead>
+                    <TableHead>اقلام</TableHead>
                   </TableRow>
-                </TableHead>
+                </TableHeader>
                 <TableBody>
                   {(data?.remote.list ?? []).map((order) => (
                     <TableRow key={order.id}>
-                      <TableCell padding="checkbox">
+                      <TableCell className="w-12 px-2">
                         <Checkbox
-                          size="small"
                           checked={selected.includes(order.id)}
                           onChange={(event) =>
                             setSelected((items) =>
@@ -409,42 +435,42 @@ function useTapinDashboardView() {
                       <TableCell dir="ltr">{order.mobile}</TableCell>
                       <TableCell dir="ltr">{order.barcode || '—'}</TableCell>
                       <TableCell>
-                        <Chip size="small" label={labels[order.status] ?? `کد ${order.status}`} />
+                        <Badge variant="secondary">{labels[order.status] ?? `کد ${order.status}`}</Badge>
                       </TableCell>
                       <TableCell>{order.created_at}</TableCell>
                       <TableCell>
-                        <Button
-                          size="small"
-                          component="a"
-                          target="_blank"
-                          href={`/api/admin/tapin/order-items/${order.order_id}`}
-                        >
-                          اقلام
+                        <Button size="sm" variant="outline" asChild>
+                          <a
+                            target="_blank"
+                            rel="noreferrer"
+                            href={`/api/admin/tapin/order-items/${order.order_id}`}
+                          >
+                            اقلام
+                          </a>
                         </Button>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
-            </TableContainer>
+            </Table>
             {!loading && !data?.remote.list.length ? (
-              <Alert severity="info" sx={{ mt: 2 }}>
+              <Alert className="mt-4 border-sky-500/25 bg-sky-500/5 text-sky-900 dark:text-sky-100">
                 مرسوله‌ای وجود ندارد. برای ثبت، از <Link href="/admin/orders">سفارش‌ها</Link> وارد
                 جزئیات سفارش شوید.
               </Alert>
             ) : null}
-            <Stack direction="row" justifyContent="center" alignItems="center" gap={1} mt={2}>
+            <div className="mt-4 flex items-center justify-center gap-2">
               <Button disabled={loading || page <= 1} onClick={() => setPage((value) => value - 1)}>
                 صفحه قبل
               </Button>
-              <Typography variant="body2">صفحه {page.toLocaleString('fa-IR')}</Typography>
+              <p className="text-sm text-muted-foreground">صفحه {page.toLocaleString('fa-IR')}</p>
               <Button
                 disabled={loading || page * 20 >= (data?.remote.total_count ?? 0)}
                 onClick={() => setPage((value) => value + 1)}
               >
                 صفحه بعد
               </Button>
-            </Stack>
+            </div>
           </CardContent>
         </Card>
         <TapinDashboardDataSections
@@ -454,26 +480,25 @@ function useTapinDashboardView() {
         />
         <Dialog
           open={Boolean(taskDetail)}
-          onClose={() => setTaskDetail(null)}
-          maxWidth="md"
-          fullWidth
+          onOpenChange={(open) => {
+            if (!open) setTaskDetail(null);
+          }}
         >
-          <DialogTitle>جزئیات Task تاپین</DialogTitle>
-          <DialogContent>
-            <Typography
-              component="pre"
+          <DialogOverlay />
+          <DialogContent className="max-w-3xl space-y-4">
+            <DialogTitle>جزئیات Task تاپین</DialogTitle>
+            <pre
               dir="ltr"
-              sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: 13 }}
+              className="whitespace-pre-wrap break-words rounded-md bg-muted p-4 text-xs"
             >
               {taskDetail ? JSON.stringify(taskDetail, null, 2) : ''}
-            </Typography>
+            </pre>
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={() => setTaskDetail(null)}>بستن</Button>
+            </div>
           </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setTaskDetail(null)}>بستن</Button>
-          </DialogActions>
         </Dialog>
-      </Stack>
-    </Container>
+    </div>
   );
 }
 

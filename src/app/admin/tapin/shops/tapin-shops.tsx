@@ -2,19 +2,12 @@
 
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Checkbox,
-  Container,
-  FormControlLabel,
-  Grid,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { TapinInput } from '../tapin-ui';
 import { toast } from 'sonner';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 
@@ -127,110 +120,81 @@ export default function TapinShops() {
   };
   const legal = form.is_legal_shop === 'true';
   return (
-    <Container maxWidth="lg" sx={{ py: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction="row" justifyContent="space-between">
-          <Typography variant="h4">فروشگاه‌های تاپین</Typography>
-          <Button component={Link} href="/admin/tapin">
-            بازگشت
-          </Button>
-        </Stack>
+    <div className="mx-auto w-full max-w-[1200px] space-y-4 p-4 sm:px-6 lg:py-6">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold tracking-tight">فروشگاه‌های تاپین</h1>
+        <Button variant="outline" asChild>
+          <Link href="/admin/tapin">بازگشت</Link>
+        </Button>
+      </header>
         <Card>
           <CardContent>
-            <Typography variant="h6" gutterBottom>
-              فروشگاه‌های متصل
-            </Typography>
-            <Stack direction="row" gap={1} flexWrap="wrap">
+            <h2 className="mb-3 text-lg font-semibold">فروشگاه‌های متصل</h2>
+            <div className="flex flex-wrap gap-2">
               {shops.map((shop) => (
-                <Button key={shop.id} variant="outlined" onClick={() => void show(shop.id)}>
+                <Button key={shop.id} variant="outline" onClick={() => void show(shop.id)}>
                   {shop.title}
                 </Button>
               ))}
-            </Stack>
+            </div>
             {detail && (
-              <Alert severity="info" sx={{ mt: 2 }}>
-                <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(detail, null, 2)}</pre>
+              <Alert className="mt-4 border-sky-500/25 bg-sky-500/5 text-sky-900 dark:text-sky-100">
+                <pre className="whitespace-pre-wrap break-words">{JSON.stringify(detail, null, 2)}</pre>
               </Alert>
             )}
           </CardContent>
         </Card>
         <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              ثبت فروشگاه جدید
-            </Typography>
-            <Grid container spacing={2}>
+          <CardContent className="space-y-4">
+            <h2 className="text-lg font-semibold">ثبت فروشگاه جدید</h2>
+            <div className="grid gap-4 md:grid-cols-2">
               {fields.map(([name, label]) => (
-                <Grid
+                <TapinInput
                   key={name}
-                  size={{ xs: 12, md: name === 'address' || name === 'shop_description' ? 12 : 6 }}
-                >
-                  <TextField
-                    fullWidth
-                    label={label}
-                    value={form[name] || ''}
-                    multiline={name === 'address' || name === 'shop_description'}
-                    onChange={(e) => setForm((old) => ({ ...old, [name]: e.target.value }))}
-                  />
-                </Grid>
-              ))}
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Button component="label" variant="outlined">
-                  انتخاب لوگو
-                  <input
-                    hidden
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => void setImage('logo_image', e)}
-                  />
-                </Button>
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Button component="label" variant="outlined">
-                  تصویر کارت ملی
-                  <input
-                    hidden
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => void setImage('id_cart_image', e)}
-                  />
-                </Button>
-              </Grid>
-              <Grid size={12}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={legal}
-                      onChange={(e) =>
-                        setForm((old) => ({ ...old, is_legal_shop: String(e.target.checked) }))
-                      }
-                    />
-                  }
-                  label="فروشگاه حقوقی است"
+                  label={label}
+                  value={form[name] || ''}
+                  multiline={name === 'address' || name === 'shop_description'}
+                  wrapperClassName={name === 'address' || name === 'shop_description' ? 'md:col-span-2' : undefined}
+                  onChange={(value) => setForm((old) => ({ ...old, [name]: value }))}
                 />
-              </Grid>
+              ))}
+              <div className="grid gap-1.5">
+                <Label htmlFor="tapin-logo-image" className="text-xs text-muted-foreground">لوگوی فروشگاه</Label>
+                <input id="tapin-logo-image" type="file" accept="image/*" className="block w-full text-sm file:me-3 file:rounded-md file:border file:bg-background file:px-3 file:py-2" onChange={(e) => void setImage('logo_image', e)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="tapin-id-card-image" className="text-xs text-muted-foreground">تصویر کارت ملی</Label>
+                <input id="tapin-id-card-image" type="file" accept="image/*" className="block w-full text-sm file:me-3 file:rounded-md file:border file:bg-background file:px-3 file:py-2" onChange={(e) => void setImage('id_cart_image', e)} />
+              </div>
+              <div className="flex items-center gap-2 md:col-span-2">
+                <Checkbox
+                  id="tapin-legal-shop"
+                  checked={legal}
+                  onChange={(e) =>
+                    setForm((old) => ({ ...old, is_legal_shop: String(e.target.checked) }))
+                  }
+                />
+                <Label htmlFor="tapin-legal-shop">فروشگاه حقوقی است</Label>
+              </div>
               {legalFields.map(
                 ([name, label]) =>
                   legal && (
-                    <Grid key={name} size={{ xs: 12, md: 6 }}>
-                      <TextField
-                        fullWidth
-                        label={label}
-                        value={form[name] || ''}
-                        onChange={(e) => setForm((old) => ({ ...old, [name]: e.target.value }))}
-                      />
-                    </Grid>
+                    <TapinInput
+                      key={name}
+                      label={label}
+                      value={form[name] || ''}
+                      onChange={(value) => setForm((old) => ({ ...old, [name]: value }))}
+                    />
                   ),
               )}
-              <Grid size={12}>
-                <Button variant="contained" disabled={busy} onClick={() => void submit()}>
+              <div className="md:col-span-2">
+                <Button disabled={busy} onClick={() => void submit()}>
                   ثبت فروشگاه
                 </Button>
-              </Grid>
-            </Grid>
+              </div>
+            </div>
           </CardContent>
         </Card>
-      </Stack>
-    </Container>
+    </div>
   );
 }

@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { Alert, Button, Card, CardContent, Container, Stack, Typography } from '@mui/material';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
 export async function generateMetadata() {
@@ -15,29 +17,36 @@ export default async function Page({
   const value = (key: string) => (typeof params[key] === 'string' ? params[key] : '');
   const success = value('success') === '1';
   return (
-    <Container maxWidth="sm" sx={{ py: 6 }}>
+    <div className="mx-auto w-full max-w-xl p-4 py-8 sm:px-6">
       <Card>
-        <CardContent>
-          <Stack spacing={2}>
-            <Typography variant="h5">نتیجه افزایش اعتبار تاپین</Typography>
-            <Alert severity={success ? 'success' : 'error'}>
+        <CardContent className="space-y-4">
+            <h1 className="text-xl font-bold">نتیجه افزایش اعتبار تاپین</h1>
+            <Alert
+              role={success ? 'status' : 'alert'}
+              className={
+                success
+                  ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-900 dark:text-emerald-100'
+                  : 'border-destructive/30 bg-destructive/5 text-destructive'
+              }
+            >
               {value('message') || (success ? 'پرداخت با موفقیت ثبت شد.' : 'پرداخت تکمیل نشد.')}
             </Alert>
             {success && (
-              <>
-                <Typography>فروشگاه: {value('shopTitle') || '—'}</Typography>
-                <Typography>
+              <div className="space-y-2">
+                <p>فروشگاه: {value('shopTitle') || '—'}</p>
+                <p>
                   مبلغ: {(Number(value('amount')) / 10 || 0).toLocaleString('fa-IR')} تومان
-                </Typography>
-                <Typography>شناسه پرداخت: {value('tranId') || '—'}</Typography>
-              </>
+                </p>
+                <p>شناسه پرداخت: {value('tranId') || '—'}</p>
+              </div>
             )}
-            <Button component={Link} href="/admin/tapin" variant="contained">
+            <Button asChild>
+              <Link href="/admin/tapin">
               بازگشت و بررسی تراکنش‌ها
+              </Link>
             </Button>
-          </Stack>
         </CardContent>
       </Card>
-    </Container>
+    </div>
   );
 }
