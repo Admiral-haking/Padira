@@ -1,13 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material';
-import {
-  ExpandMoreRounded,
-  Inventory2Rounded,
-  ManageAccountsRounded,
-  WarningAmberRounded,
-} from '@mui/icons-material';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ChevronDown, Package, TriangleAlert, UserRoundCog } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 import {
   EVENT_TYPE_LABELS,
@@ -18,16 +15,32 @@ import {
 } from '../inventory-events-types';
 
 const TYPE_ICONS = {
-  movement: Inventory2Rounded,
-  audit: ManageAccountsRounded,
-  alert: WarningAmberRounded,
+  movement: Package,
+  audit: UserRoundCog,
+  alert: TriangleAlert,
 } as const;
 
-const FACT_TONE_COLORS = {
-  default: 'text.secondary',
-  positive: 'success.main',
-  negative: 'error.main',
-  warning: 'warning.main',
+const FACT_TONE_CLASSES = {
+  default: 'text-muted-foreground',
+  positive: 'text-emerald-700 dark:text-emerald-300',
+  negative: 'text-destructive',
+  warning: 'text-amber-700 dark:text-amber-300',
+} as const;
+
+const MARKER_TONE_CLASSES = {
+  default: 'border-border text-muted-foreground',
+  info: 'border-sky-500 text-sky-700 dark:text-sky-300',
+  warning: 'border-amber-500 text-amber-700 dark:text-amber-300',
+  error: 'border-destructive text-destructive',
+  success: 'border-emerald-500 text-emerald-700 dark:text-emerald-300',
+} as const;
+
+const CARD_TONE_CLASSES = {
+  default: 'border-border',
+  info: 'border-sky-500/30',
+  warning: 'border-amber-500/40',
+  error: 'border-destructive/40',
+  success: 'border-emerald-500/30',
 } as const;
 
 function QuantityChange({
@@ -37,42 +50,34 @@ function QuantityChange({
 }) {
   const rising = quantity.delta > 0;
   return (
-    <Stack
-      direction="row"
-      spacing={0.75}
-      alignItems="center"
-      sx={{
-        px: 1,
-        py: 0.5,
-        borderRadius: 1.25,
-        border: 1,
-        borderColor: rising ? 'success.light' : 'error.light',
-        bgcolor: rising
-          ? 'rgba(var(--mui-palette-success-mainChannel) / 0.08)'
-          : 'rgba(var(--mui-palette-error-mainChannel) / 0.08)',
-        alignSelf: 'flex-start',
-      }}
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-x-2 gap-y-1 self-start rounded-md border px-3 py-1.5',
+        rising
+          ? 'border-emerald-500/30 bg-emerald-500/5'
+          : 'border-destructive/30 bg-destructive/5',
+      )}
     >
-      <Typography variant="caption" color="text.secondary">
-        موجودی اصلی
-      </Typography>
-      <Typography variant="body2" fontWeight={800} dir="ltr">
+      <span className="text-xs text-muted-foreground">موجودی اصلی</span>
+      <span className="text-sm font-bold" dir="ltr">
         {numberFormatter.format(quantity.before)} → {numberFormatter.format(quantity.after)}
-      </Typography>
-      <Chip
-        size="small"
-        color={rising ? 'success' : 'error'}
-        label={`${rising ? '+' : '−'}${numberFormatter.format(Math.abs(quantity.delta))}`}
-      />
+      </span>
+      <Badge
+        variant="outline"
+        className={
+          rising
+            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+            : 'border-destructive/40 bg-destructive/10 text-destructive'
+        }
+      >
+        {(rising ? '+' : '−') + numberFormatter.format(Math.abs(quantity.delta))}
+      </Badge>
       {quantity.shortfall ? (
-        <Chip
-          size="small"
-          color="error"
-          variant="outlined"
-          label={`کسری ${numberFormatter.format(quantity.shortfall)}`}
-        />
+        <Badge variant="outline" className="border-destructive/40 text-destructive">
+          کسری {numberFormatter.format(quantity.shortfall)}
+        </Badge>
       ) : null}
-    </Stack>
+    </div>
   );
 }
 
@@ -82,129 +87,84 @@ export default function TimelineEntry({ event }: { event: InventoryTimelineEvent
   const tone = severityColor(event.severity);
 
   return (
-    <Stack direction="row" spacing={1.5} sx={{ position: 'relative' }}>
+    <article className="relative flex min-w-0 gap-3">
       {/* Rail marker: the dot sits on the vertical line drawn by the parent. */}
-      <Box
-        sx={{
-          mt: 1.5,
-          width: 30,
-          height: 30,
-          flexShrink: 0,
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          border: 2,
-          borderColor: tone === 'default' ? 'divider' : `${tone}.main`,
-          bgcolor: 'background.paper',
-          color: tone === 'default' ? 'text.secondary' : `${tone}.main`,
-          zIndex: 1,
-        }}
+      <div
+        className={cn(
+          'z-10 mt-3 grid size-[30px] shrink-0 place-items-center rounded-full border-2 bg-background',
+          MARKER_TONE_CLASSES[tone],
+        )}
       >
-        <Icon sx={{ fontSize: 17 }} />
-      </Box>
+        <Icon aria-hidden="true" className="size-4" />
+      </div>
 
-      <Paper
-        elevation={0}
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          p: 1.5,
-          borderRadius: 2,
-          border: 1,
-          borderColor:
-            tone === 'error' ? 'error.light' : tone === 'warning' ? 'warning.light' : 'divider',
-        }}
+      <div
+        className={cn('min-w-0 flex-1 space-y-2 rounded-lg border p-3', CARD_TONE_CLASSES[tone])}
       >
-        <Stack spacing={0.9}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={0.75}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-          >
-            <Typography variant="subtitle2" fontWeight={900} sx={{ overflowWrap: 'anywhere' }}>
-              {event.title}
-            </Typography>
-            <Stack direction="row" spacing={0.5} alignItems="center" flexShrink={0}>
-              <Chip size="small" variant="outlined" label={EVENT_TYPE_LABELS[event.type]} />
-              <Typography variant="caption" color="text.secondary" dir="ltr">
-                {formatEventTime(event.at)}
-              </Typography>
-            </Stack>
-          </Stack>
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <h3 className="break-words text-sm font-black">{event.title}</h3>
+          <div className="flex shrink-0 items-center gap-2">
+            <Badge variant="outline">{EVENT_TYPE_LABELS[event.type]}</Badge>
+            <span className="text-xs text-muted-foreground" dir="ltr">
+              {formatEventTime(event.at)}
+            </span>
+          </div>
+        </div>
 
-          {event.quantity ? <QuantityChange quantity={event.quantity} /> : null}
+        {event.quantity ? <QuantityChange quantity={event.quantity} /> : null}
 
-          {event.facts.length ? (
-            <Stack direction="row" gap={0.75} flexWrap="wrap" useFlexGap>
-              {event.facts.map((fact, index) => (
-                <Typography
-                  key={`${fact.label}-${index}`}
-                  variant="caption"
-                  sx={{
-                    px: 0.85,
-                    py: 0.3,
-                    borderRadius: 1,
-                    bgcolor: 'action.hover',
-                    color: FACT_TONE_COLORS[fact.tone ?? 'default'],
-                  }}
-                >
-                  <Box component="span" sx={{ color: 'text.disabled', ml: 0.5 }}>
-                    {fact.label}:
-                  </Box>
-                  {fact.value}
-                </Typography>
-              ))}
-            </Stack>
-          ) : null}
-
-          {event.summary ? (
-            <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-              {event.summary}
-            </Typography>
-          ) : null}
-
-          <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-            {event.source ? (
-              <Typography variant="caption" color="text.disabled" dir="ltr" noWrap>
-                {event.source}
-              </Typography>
-            ) : (
-              <span />
-            )}
-            {event.raw ? (
-              <Button
-                size="small"
-                onClick={() => setShowRaw((current) => !current)}
-                endIcon={
-                  <ExpandMoreRounded
-                    sx={{ transform: showRaw ? 'rotate(180deg)' : 'none', transition: '0.2s' }}
-                  />
-                }
+        {event.facts.length ? (
+          <div className="flex flex-wrap gap-2">
+            {event.facts.map((fact, index) => (
+              <span
+                key={fact.label + '-' + index}
+                className={cn(
+                  'rounded-md bg-muted px-2 py-1 text-xs',
+                  FACT_TONE_CLASSES[fact.tone ?? 'default'],
+                )}
               >
-                جزئیات فنی
-              </Button>
-            ) : null}
-          </Stack>
+                <span className="me-1 text-muted-foreground">{fact.label}:</span>
+                {fact.value}
+              </span>
+            ))}
+          </div>
+        ) : null}
 
-          {showRaw && event.raw ? (
-            <Box
-              component="pre"
-              dir="ltr"
-              sx={{
-                m: 0,
-                p: 1,
-                borderRadius: 1.25,
-                bgcolor: 'action.hover',
-                fontSize: '0.7rem',
-                overflowX: 'auto',
-              }}
+        {event.summary ? (
+          <p className="break-words text-xs text-muted-foreground">{event.summary}</p>
+        ) : null}
+
+        <div className="flex items-center justify-between gap-2">
+          {event.source ? (
+            <span className="truncate text-xs text-muted-foreground" dir="ltr">
+              {event.source}
+            </span>
+          ) : (
+            <span />
+          )}
+          {event.raw ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setShowRaw((current) => !current)}
+              aria-expanded={showRaw}
             >
-              {JSON.stringify(event.raw, null, 2)}
-            </Box>
+              جزئیات فنی
+              <ChevronDown
+                aria-hidden="true"
+                className={cn('size-4 transition-transform', showRaw && 'rotate-180')}
+              />
+            </Button>
           ) : null}
-        </Stack>
-      </Paper>
-    </Stack>
+        </div>
+
+        {showRaw && event.raw ? (
+          <pre dir="ltr" className="m-0 overflow-x-auto rounded-md bg-muted p-3 text-xs">
+            {JSON.stringify(event.raw, null, 2)}
+          </pre>
+        ) : null}
+      </div>
+    </article>
   );
 }

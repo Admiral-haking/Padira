@@ -1,18 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Container,
-  LinearProgress,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
-import { ArrowBackRounded, RefreshRounded } from '@mui/icons-material';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 
 import TimelineEntry from './components/TimelineEntry';
 import { EVENT_TYPE_LABELS, type EventTypeFilter } from './inventory-events-types';
@@ -40,137 +33,129 @@ export function renderInventoryEvents(model: Model) {
   } = model;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack spacing={2.5}>
-        <Paper
-          elevation={0}
-          sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, border: 1, borderColor: 'divider' }}
-        >
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between">
-            <Box minWidth={0}>
-              <Typography variant="h4" fontWeight={950}>
-                تاریخچه موجودی
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                {variant?.title || variantId}
-              </Typography>
-              <Stack direction="row" gap={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1.25 }}>
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  label={`بارکد: ${variant?.barcode || 'N/A'}`}
-                />
-                <Chip size="small" variant="outlined" label={`SKU: ${variant?.sku || 'N/A'}`} />
-                <Chip
-                  size="small"
-                  color="info"
-                  variant="outlined"
-                  label={`نسخه: ${variant?.inventory?.inventoryVersion ?? 0}`}
-                />
+    <main className="mx-auto w-full max-w-[1200px] px-3 py-5 sm:px-4 md:px-6 md:py-8">
+      <div className="space-y-5">
+        <Card className="gap-0 border p-4 shadow-none sm:p-6">
+          <div className="flex flex-col justify-between gap-4 md:flex-row">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-black sm:text-3xl">تاریخچه موجودی</h1>
+              <p className="mt-2 text-sm text-muted-foreground">{variant?.title || variantId}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Badge variant="outline">بارکد: {variant?.barcode || 'N/A'}</Badge>
+                <Badge variant="outline">SKU: {variant?.sku || 'N/A'}</Badge>
+                <Badge
+                  variant="outline"
+                  className="border-sky-500/40 text-sky-700 dark:text-sky-300"
+                >
+                  نسخه: {variant?.inventory?.inventoryVersion ?? 0}
+                </Badge>
                 {variant?.inventory?.lastStockChangeReason ? (
-                  <Chip
-                    size="small"
-                    color="warning"
-                    variant="outlined"
-                    label={`آخرین علت: ${variant.inventory.lastStockChangeReason}`}
-                  />
+                  <Badge
+                    variant="outline"
+                    className="border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200"
+                  >
+                    آخرین علت: {variant.inventory.lastStockChangeReason}
+                  </Badge>
                 ) : null}
-              </Stack>
-            </Box>
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1} alignItems="flex-start">
-              <Button
-                variant="outlined"
-                startIcon={<RefreshRounded />}
-                disabled={isLoading}
-                onClick={refresh}
-              >
+              </div>
+            </div>
+            <div className="flex flex-wrap items-start gap-2">
+              <Button type="button" variant="outline" disabled={isLoading} onClick={refresh}>
+                <RefreshCw aria-hidden="true" className="size-4" />
                 به‌روزرسانی
               </Button>
-              <Button
-                component={Link}
-                href="/admin/inventory-risk"
-                startIcon={<ArrowBackRounded />}
-              >
-                برگشت به ریسک‌ها
+              <Button asChild>
+                <Link href="/admin/inventory-risk">
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                  برگشت به ریسک‌ها
+                </Link>
               </Button>
-            </Stack>
-          </Stack>
-        </Paper>
+            </div>
+          </div>
+        </Card>
 
-        <Stack direction="row" gap={0.75} flexWrap="wrap" useFlexGap alignItems="center">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="فیلتر نوع رویداد"
+        >
           {FILTERS.map((type) => (
-            <Chip
+            <Button
               key={type}
-              size="small"
-              clickable
-              color={types.includes(type) ? 'primary' : 'default'}
-              variant={types.includes(type) ? 'filled' : 'outlined'}
+              type="button"
+              size="sm"
+              variant={types.includes(type) ? 'default' : 'outline'}
+              aria-pressed={types.includes(type)}
               onClick={() => toggleType(type)}
-              label={
-                counts
-                  ? `${EVENT_TYPE_LABELS[type]} (${
-                      type === 'movement'
-                        ? counts.movements
-                        : type === 'audit'
-                          ? counts.audits
-                          : counts.alerts
-                    })`
-                  : EVENT_TYPE_LABELS[type]
-              }
-            />
+            >
+              {EVENT_TYPE_LABELS[type]}
+              {counts ? (
+                <span className="ms-1 rounded bg-background/20 px-1.5 py-0.5 text-[11px]">
+                  {type === 'movement'
+                    ? counts.movements
+                    : type === 'audit'
+                      ? counts.audits
+                      : counts.alerts}
+                </span>
+              ) : null}
+            </Button>
           ))}
-          <Typography variant="caption" color="text.secondary">
-            {events.length} رویداد بارگذاری شده
-          </Typography>
-        </Stack>
+          <p className="text-xs text-muted-foreground">{events.length} رویداد بارگذاری شده</p>
+        </div>
 
-        {error ? <Alert severity="error">{error}</Alert> : null}
-        {isLoading ? <LinearProgress /> : null}
+        {error ? (
+          <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+            {error}
+          </Alert>
+        ) : null}
+        {isLoading ? (
+          <div
+            role="progressbar"
+            aria-label="در حال بارگذاری رویدادها"
+            aria-valuetext="در حال بارگذاری"
+            className="h-1 w-full overflow-hidden rounded-full bg-primary/10"
+          >
+            <div
+              aria-hidden="true"
+              className="h-full w-1/3 animate-pulse rounded-full bg-primary"
+            />
+          </div>
+        ) : null}
 
         {groups.map((group) => (
-          <Stack key={group.day} spacing={1}>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <Chip size="small" label={group.label} sx={{ fontWeight: 700 }} />
-              <Box sx={{ flex: 1, height: '1px', bgcolor: 'divider' }} />
-            </Stack>
+          <section key={group.day} aria-label={group.label} className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Badge variant="secondary" className="font-bold">
+                {group.label}
+              </Badge>
+              <div aria-hidden="true" className="h-px flex-1 bg-border" />
+            </div>
             {/* The rail: a single line behind the markers of this day's entries. */}
-            <Stack
-              spacing={1.25}
-              sx={{
-                position: 'relative',
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  insetInlineStart: 15,
-                  top: 12,
-                  bottom: 12,
-                  width: '2px',
-                  bgcolor: 'divider',
-                },
-              }}
-            >
+            <div className="relative space-y-3">
+              <div aria-hidden="true" className="absolute inset-y-3 start-[15px] w-0.5 bg-border" />
               {group.events.map((event) => (
-                <TimelineEntry key={`${event.type}:${event.id}`} event={event} />
+                <TimelineEntry key={event.type + ':' + event.id} event={event} />
               ))}
-            </Stack>
-          </Stack>
+            </div>
+          </section>
         ))}
 
         {!isLoading && !events.length ? (
-          <Alert severity="info">هنوز رویدادی برای این تنوع ثبت نشده است.</Alert>
+          <Alert>هنوز رویدادی برای این تنوع ثبت نشده است.</Alert>
         ) : null}
 
         {hasMore ? (
           <Button
-            variant="outlined"
+            type="button"
+            variant="outline"
+            className="mx-auto"
             onClick={loadMore}
             disabled={isLoadingMore}
-            sx={{ alignSelf: 'center' }}
           >
             {isLoadingMore ? 'در حال بارگذاری…' : 'رویدادهای قدیمی‌تر'}
           </Button>
         ) : null}
-      </Stack>
-    </Container>
+      </div>
+    </main>
   );
 }
