@@ -1,27 +1,23 @@
 'use client';
 
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Container,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { AlertCircle, ArrowLeft, RotateCw, Scale, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
   COMPARE_KEY,
   COMPARE_LIMIT,
@@ -96,67 +92,53 @@ function CompareProductCard({
   onRemove,
 }: CompareRow & { onRemove: (id: string) => void }) {
   return (
-    <Card
-      variant="outlined"
-      sx={{ flex: { xs: '0 0 min(76vw, 300px)', md: '1 1 0' }, minWidth: 0 }}
-    >
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="start" gap={1}>
-          <Chip
-            size="small"
-            color={product.hasInventory ? 'success' : 'default'}
-            label={product.hasInventory ? 'موجود' : 'ناموجود'}
-          />
-          <Button
-            size="small"
-            color="inherit"
-            onClick={() => onRemove(product.id)}
-            startIcon={<DeleteOutlineRoundedIcon />}
+    <Card className="flex min-w-0 flex-[0_0_min(76vw,300px)] snap-start shadow-none md:flex-1">
+      <CardContent className="flex h-full flex-col gap-3 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <Badge
+            variant="outline"
+            className={
+              product.hasInventory
+                ? 'border-success/30 bg-success/10 text-success'
+                : 'border-border bg-muted text-muted-foreground'
+            }
           >
-            حذف
+            {product.hasInventory ? 'موجود' : 'ناموجود'}
+          </Badge>
+          <Button type="button" size="sm" variant="ghost" onClick={() => onRemove(product.id)}>
+            <Trash2 aria-hidden="true" /> حذف
           </Button>
-        </Stack>
-        <Box
-          sx={{
-            position: 'relative',
-            width: '100%',
-            maxWidth: 220,
-            aspectRatio: '1 / 1',
-            borderRadius: 1,
-            overflow: 'hidden',
-            bgcolor: 'grey.100',
-            mx: 'auto',
-          }}
-        >
+        </div>
+
+        <div className="relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-lg bg-muted">
           <Image
             src={productImage(product)}
             alt={product.title}
             fill
             sizes="220px"
-            style={{ objectFit: 'contain', padding: 6 }}
+            className="object-contain p-2"
           />
-        </Box>
-        <Typography
-          component={Link}
+        </div>
+
+        <Link
           href={`/product/${product.slug}`}
-          sx={{ textDecoration: 'none', color: 'text.primary', fontWeight: 800 }}
+          className="line-clamp-2 min-h-12 font-extrabold leading-6 text-foreground hover:text-primary"
         >
           {product.title}
-        </Typography>
-        {product.brand ? (
-          <Typography color="text.secondary">برند: {product.brand}</Typography>
-        ) : null}
-        <Typography variant="h6" fontWeight={900}>
-          {primaryVariant ? `${formatPrice(primaryVariant.finalPrice)} تومان` : 'بدون قیمت'}
-        </Typography>
-        {primaryVariant?.originalPrice &&
-        primaryVariant.originalPrice > primaryVariant.finalPrice ? (
-          <Typography color="text.secondary" sx={{ textDecoration: 'line-through' }}>
-            {formatPrice(primaryVariant.originalPrice)} تومان
-          </Typography>
-        ) : null}
-        <Button component={Link} href={`/product/${product.slug}`} variant="contained">
-          مشاهده صفحه کالا
+        </Link>
+        {product.brand ? <p className="text-sm text-muted-foreground">برند: {product.brand}</p> : null}
+        <div className="space-y-1">
+          <p className="text-lg font-black tabular-nums">
+            {primaryVariant ? `${formatPrice(primaryVariant.finalPrice)} تومان` : 'بدون قیمت'}
+          </p>
+          {primaryVariant?.originalPrice && primaryVariant.originalPrice > primaryVariant.finalPrice ? (
+            <p className="text-sm text-muted-foreground line-through">
+              {formatPrice(primaryVariant.originalPrice)} تومان
+            </p>
+          ) : null}
+        </div>
+        <Button asChild className="mt-auto w-full">
+          <Link href={`/product/${product.slug}`}>مشاهدهٔ محصول</Link>
         </Button>
       </CardContent>
     </Card>
@@ -164,67 +146,62 @@ function CompareProductCard({
 }
 
 function CompareDetailsTable({ rows }: { rows: CompareRow[] }) {
+  const fields: Array<{ label: string; getValue: (row: CompareRow) => ReactNode }> = [
+    { label: 'برند', getValue: ({ product }) => product.brand || '—' },
+    {
+      label: 'دسته‌بندی',
+      getValue: ({ product }) => product.categories?.map((category) => category.name).join(' / ') || '—',
+    },
+    {
+      label: 'وضعیت موجودی',
+      getValue: ({ primaryVariant }) =>
+        primaryVariant
+          ? primaryVariant.inventoryQuantity > 0
+            ? `${primaryVariant.inventoryQuantity} عدد`
+            : 'ناموجود'
+          : 'بدون تنوع',
+    },
+    {
+      label: 'قیمت فعلی',
+      getValue: ({ primaryVariant }) =>
+        primaryVariant ? `${formatPrice(primaryVariant.finalPrice)} تومان` : '—',
+    },
+    {
+      label: 'ویژگی‌های اصلی',
+      getValue: ({ primaryVariant }) => primaryVariant?.attributesSummary || '—',
+    },
+  ];
+
   return (
-    <Card variant="outlined">
-      <CardContent sx={{ p: 0, overflowX: 'auto' }}>
-        <Table sx={{ minWidth: 760 }}>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 900, whiteSpace: 'nowrap' }}>ویژگی</TableCell>
-              {rows.map(({ product }) => (
-                <TableCell key={product.id} sx={{ fontWeight: 900, minWidth: 220 }}>
-                  {product.title}
-                </TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <TableRow>
-              <TableCell>برند</TableCell>
-              {rows.map(({ product }) => (
-                <TableCell key={product.id}>{product.brand || '—'}</TableCell>
-              ))}
-            </TableRow>
-            <TableRow>
-              <TableCell>دسته‌بندی</TableCell>
-              {rows.map(({ product }) => (
-                <TableCell key={product.id}>
-                  {product.categories?.map((category) => category.name).join(' / ') || '—'}
-                </TableCell>
-              ))}
-            </TableRow>
-            <TableRow>
-              <TableCell>وضعیت موجودی</TableCell>
-              {rows.map(({ primaryVariant, product }) => (
-                <TableCell key={product.id}>
-                  {primaryVariant
-                    ? primaryVariant.inventoryQuantity > 0
-                      ? `${primaryVariant.inventoryQuantity} عدد`
-                      : 'ناموجود'
-                    : 'بدون تنوع'}
-                </TableCell>
-              ))}
-            </TableRow>
-            {[
-              [
-                'قیمت فعلی',
-                (row: CompareRow) =>
-                  row.primaryVariant ? `${formatPrice(row.primaryVariant.finalPrice)} تومان` : '—',
-              ],
-              ['ویژگی‌های اصلی', (row: CompareRow) => row.primaryVariant?.attributesSummary || '—'],
-            ].map(([label, getter]) => (
-              <TableRow key={String(label)}>
-                <TableCell>{String(label)}</TableCell>
-                {rows.map((row) => (
-                  <TableCell key={row.product.id}>
-                    {(getter as (row: CompareRow) => ReactNode)(row)}
-                  </TableCell>
-                ))}
-              </TableRow>
+    <Card className="gap-0 overflow-hidden p-0 shadow-none">
+      <Table className="min-w-[760px]">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="sticky right-0 z-10 min-w-32 bg-card font-black text-foreground">
+              ویژگی
+            </TableHead>
+            {rows.map(({ product }) => (
+              <TableHead key={product.id} className="min-w-[220px] font-black text-foreground">
+                {product.title}
+              </TableHead>
             ))}
-          </TableBody>
-        </Table>
-      </CardContent>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {fields.map((field) => (
+            <TableRow key={field.label}>
+              <TableHead className="sticky right-0 z-10 bg-card font-semibold text-foreground">
+                {field.label}
+              </TableHead>
+              {rows.map((row) => (
+                <TableCell key={row.product.id} className="align-top leading-6">
+                  {field.getValue(row)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </Card>
   );
 }
@@ -294,70 +271,80 @@ export default function CompareView() {
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 } }}>
-      <Stack spacing={3}>
-        <Stack direction={{ xs: 'column', md: 'row' }} gap={2} justifyContent="space-between">
-          <Box>
-            <Typography component="h1" variant="h4" fontWeight={900} gutterBottom>
-              مقایسه کالاها
-            </Typography>
-            <Typography color="text.secondary">
-              تا {COMPARE_LIMIT} کالا را کنار هم ببینید و سریع‌تر تصمیم بگیرید.
-            </Typography>
-          </Box>
-          <Stack direction="row" gap={1} flexWrap="wrap">
-            <Button component={Link} href="/store" variant="outlined">
-              افزودن کالا
+    <main dir="rtl" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-10">
+      <div className="space-y-5">
+        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Scale aria-hidden="true" className="size-5 text-primary" />
+              <h1 className="text-xl font-black sm:text-2xl">مقایسهٔ محصولات</h1>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              تا {COMPARE_LIMIT} محصول را کنار هم ببینید و ویژگی‌هایشان را مقایسه کنید.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/store">افزودن محصول</Link>
             </Button>
             <Button
-              color="inherit"
-              variant="outlined"
+              type="button"
+              variant="outline"
               onClick={clearAll}
               disabled={ids.length === 0}
             >
-              پاک‌کردن همه
+              <Trash2 aria-hidden="true" /> پاک‌کردن همه
             </Button>
-          </Stack>
-        </Stack>
+          </div>
+        </header>
 
         {loadError ? (
-          <Alert
-            severity="error"
-            action={
-              <Button color="inherit" onClick={() => setReloadKey((value) => value + 1)}>
-                تلاش دوباره
+          <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+            <AlertCircle aria-hidden="true" className="size-4" />
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-foreground">
+              <span>دریافت اطلاعات محصولات مقایسه‌شده انجام نشد.</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setReloadKey((value) => value + 1)}
+              >
+                <RotateCw aria-hidden="true" /> تلاش دوباره
               </Button>
-            }
-          >
-            دریافت اطلاعات کالاهای مقایسه‌شده انجام نشد.
+            </AlertDescription>
           </Alert>
         ) : loading ? (
-          <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 260 }}>
-            <CircularProgress />
-          </Stack>
+          <div role="status" aria-label="در حال بارگذاری محصولات مقایسه‌شده" className="space-y-4">
+            <span className="sr-only">در حال بارگذاری محصولات مقایسه‌شده</span>
+            <div className="flex snap-x gap-3 overflow-hidden">
+              {Array.from({ length: 3 }, (_, index) => (
+                <Card key={index} className="w-[min(76vw,300px)] shrink-0 shadow-none">
+                  <CardContent className="space-y-3 p-4">
+                    <Skeleton className="aspect-square w-full rounded-lg" />
+                    <Skeleton className="h-5 w-4/5" />
+                    <Skeleton className="h-5 w-2/5" />
+                    <Skeleton className="h-9 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+            <Skeleton className="h-56 w-full rounded-xl" />
+          </div>
         ) : rows.length < 2 ? (
-          <Alert
-            severity="info"
-            action={
-              <Button component={Link} href="/store" color="inherit">
-                انتخاب کالا
+          <Alert className="border-primary/20 bg-primary/[0.04] text-foreground">
+            <Scale aria-hidden="true" className="size-4 text-primary" />
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-3 text-foreground">
+              <span>برای مقایسه، حداقل دو محصول انتخاب کنید.</span>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/store">
+                  انتخاب محصول <ArrowLeft aria-hidden="true" />
+                </Link>
               </Button>
-            }
-          >
-            برای مقایسه حداقل دو کالا انتخاب کنید.
+            </AlertDescription>
           </Alert>
         ) : (
-          <Stack spacing={2}>
-            <Stack
-              direction="row"
-              gap={1.5}
-              sx={{
-                overflowX: 'auto',
-                scrollSnapType: 'x proximity',
-                pb: 1,
-                '& > *': { scrollSnapAlign: 'start' },
-              }}
-            >
+          <div className="space-y-4">
+            <section aria-label="کارت‌های محصولات برای مقایسه" className="flex snap-x snap-proximity gap-3 overflow-x-auto pb-2">
               {rows.map(({ product, primaryVariant }) => (
                 <CompareProductCard
                   key={product.id}
@@ -366,12 +353,13 @@ export default function CompareView() {
                   onRemove={removeProduct}
                 />
               ))}
-            </Stack>
-
-            <CompareDetailsTable rows={rows} />
-          </Stack>
+            </section>
+            <section aria-label="جدول مقایسه ویژگی‌ها">
+              <CompareDetailsTable rows={rows} />
+            </section>
+          </div>
         )}
-      </Stack>
-    </Container>
+      </div>
+    </main>
   );
 }
