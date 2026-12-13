@@ -1,6 +1,7 @@
 'use client';
-import { ReactNode, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { Box, Button, CircularProgress, Divider, Stack, Typography } from '@mui/material';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import type { ReactNode } from 'react';
+import Image from 'next/image';
 import {
   priceCartAction,
   checkoutAndPayAction,
@@ -404,7 +405,6 @@ export function useCartSummaryController({ show, action }: { show: boolean; acti
     subtitle: string;
     icon: ReactNode;
     accent: string;
-    accentCh: string;
     disabled?: boolean;
   }> = [
     {
@@ -412,106 +412,74 @@ export function useCartSummaryController({ show, action }: { show: boolean; acti
       title: 'کارت بانکی',
       subtitle: 'پرداخت امن از درگاه زرین‌پال',
       icon: (
-        <Box
-          component="img"
+        <Image
           src="/payment-logos/zarinpal.jpeg"
-          alt="Zarinpal"
-          sx={{
-            width: 44,
-            height: 44,
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          alt="زرین‌پال"
+          width={44}
+          height={44}
+          className="block size-11 object-contain"
         />
       ),
-      accent: 'var(--mui-palette-warning-main)',
-      accentCh: 'var(--mui-palette-warning-mainChannel)',
+      accent: '#d97706',
     },
     {
       value: 'bajetpay',
       title: 'باجت‌پی',
       subtitle: 'پرداخت امن با باجت‌پی',
       icon: (
-        <Box
+        <span
           aria-label="باجت‌پی"
-          sx={{
-            width: 44,
-            height: 44,
-            borderRadius: 2,
-            display: 'grid',
-            placeItems: 'center',
-            color: '#6d28d9',
-            bgcolor: '#ede9fe',
-            fontSize: 11,
-            fontWeight: 800,
-            letterSpacing: -0.4,
-          }}
+          className="grid size-11 place-items-center rounded-lg bg-violet-100 text-[11px] font-extrabold tracking-tight text-violet-700"
         >
           باج
-        </Box>
+        </span>
       ),
       accent: '#7c3aed',
-      accentCh: '124 58 237',
     },
     {
       value: 'torob',
       title: 'ترب‌پی',
       subtitle: 'پرداخت با اعتبار ترب',
       icon: (
-        <Box
-          component="img"
+        <Image
           src="/payment-logos/torob.jpeg"
-          alt="Torob"
-          sx={{
-            width: 44,
-            height: 44,
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          alt="ترب"
+          width={44}
+          height={44}
+          className="block size-11 object-contain"
         />
       ),
-      accent: 'var(--mui-palette-error-main)',
-      accentCh: 'var(--mui-palette-error-mainChannel)',
+      accent: '#dc2626',
     },
     {
       value: 'digipay',
       title: 'دیجی‌پی',
       subtitle: 'پرداخت آنلاین با دیجی‌پی',
       icon: (
-        <Box
-          component="img"
+        <Image
           src="/payment-logos/dg.png"
-          alt="Digipay"
-          sx={{
-            width: 44,
-            height: 44,
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          alt="دیجی‌پی"
+          width={44}
+          height={44}
+          className="block size-11 object-contain"
         />
       ),
-      accent: 'var(--mui-palette-primary-main)',
-      accentCh: 'var(--mui-palette-primary-mainChannel)',
+      accent: '#2563eb',
     },
     {
       value: 'azkivam',
       title: 'ازکی‌وام',
       subtitle: 'خرید اعتباری یا قسطی',
       icon: (
-        <Box
-          component="img"
+        <Image
           src="/payment-logos/azkivam-logo.webp"
-          alt="Azkivam"
-          sx={{
-            width: 44,
-            height: 44,
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          alt="ازکی‌وام"
+          width={44}
+          height={44}
+          className="block size-11 object-contain"
         />
       ),
-      accent: 'var(--mui-palette-secondary-main)',
-      accentCh: 'var(--mui-palette-secondary-mainChannel)',
+      accent: '#7c3aed',
     },
   ];
   const torobPayEnabled =
@@ -541,20 +509,15 @@ export function useCartSummaryController({ show, action }: { show: boolean; acti
       title: snappTitle,
       subtitle: snappSubtitle,
       icon: (
-        <Box
-          component="img"
+        <Image
           src="/payment-logos/snapppay.svg"
-          alt="SnappPay"
-          sx={{
-            width: 44,
-            height: 44,
-            objectFit: 'contain',
-            display: 'block',
-          }}
+          alt="اسنپ‌پی"
+          width={44}
+          height={44}
+          className="block size-11 object-contain"
         />
       ),
-      accent: 'var(--mui-palette-success-main)',
-      accentCh: 'var(--mui-palette-success-mainChannel)',
+      accent: '#16a34a',
     });
   }
 
