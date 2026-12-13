@@ -1,81 +1,66 @@
-import type { CheckboxProps } from '@mui/material/Checkbox';
-import type { FormControlLabelProps } from '@mui/material/FormControlLabel';
-import type { FormGroupProps } from '@mui/material/FormGroup';
-import type { FormHelperTextProps } from '@mui/material/FormHelperText';
-import type { FormLabelProps } from '@mui/material/FormLabel';
-import type { Theme } from '@mui/material/styles';
-import type { SxProps } from '@mui/material/styles';
+import type { ReactNode } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import Box from '@mui/material/Box';
-import Checkbox from '@mui/material/Checkbox';
-import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormGroup from '@mui/material/FormGroup';
-import FormHelperText from '@mui/material/FormHelperText';
-import FormLabel from '@mui/material/FormLabel';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
-type RHFCheckboxProps = Omit<FormControlLabelProps, 'control'> & {
+type RHFCheckboxProps = {
   name: string;
-  helperText?: React.ReactNode;
-  slotProps?: {
-    wrapper?: SxProps<Theme>;
-    checkbox?: CheckboxProps;
-    helperText?: FormHelperTextProps;
-  };
+  label?: ReactNode;
+  helperText?: ReactNode;
+  disabled?: boolean;
+  className?: string;
 };
 
-export function RHFCheckbox({ name, helperText, slotProps, ...labelProps }: RHFCheckboxProps) {
+export function RHFCheckbox({ name, label, helperText, disabled, className }: RHFCheckboxProps) {
   const { control } = useFormContext();
-  const checkboxSlot = slotProps?.checkbox;
-  const { onChange: slotOnChange, ...checkboxSlotProps } = checkboxSlot ?? {};
+  const id = `field-${name.replaceAll('.', '-')}`;
 
   return (
     <Controller
       name={name}
       control={control}
-      render={({ field, fieldState: { error } }) => (
-        <Box sx={slotProps?.wrapper}>
-          <FormControlLabel
-            {...labelProps}
-            control={
+      render={({ field, fieldState: { error } }) => {
+        const message = error?.message ?? helperText;
+        return (
+          <div className={cn('grid gap-1.5', className)}>
+            <div className="flex items-center gap-2">
               <Checkbox
-                {...checkboxSlotProps}
+                id={id}
+                name={field.name}
                 checked={!!field.value}
-                onChange={(event, checked) => {
-                  field.onChange(checked);
-                  slotOnChange?.(event, checked);
-                }}
+                disabled={disabled}
+                onBlur={field.onBlur}
+                aria-invalid={!!error}
+                aria-describedby={message ? `${id}-message` : undefined}
+                onChange={(event) => field.onChange(event.target.checked)}
               />
-            }
-          />
-
-          {(!!error || helperText) && (
-            <FormHelperText error={!!error} {...slotProps?.helperText}>
-              {error?.message ?? helperText}
-            </FormHelperText>
-          )}
-        </Box>
-      )}
+              {label ? <Label htmlFor={id}>{label}</Label> : null}
+            </div>
+            {message ? (
+              <p
+                id={`${id}-message`}
+                className={cn('text-xs text-muted-foreground', error && 'text-destructive')}
+              >
+                {message}
+              </p>
+            ) : null}
+          </div>
+        );
+      }}
     />
   );
 }
 
-type MultiCheckboxOption = {
-  label: string;
-  value: string;
-};
+type MultiCheckboxOption = { label: string; value: string };
 
-type RHFMultiCheckboxProps = Omit<FormGroupProps, 'defaultValue'> & {
+type RHFMultiCheckboxProps = {
   name: string;
-  label?: string;
-  helperText?: React.ReactNode;
+  label?: ReactNode;
+  helperText?: ReactNode;
   options: MultiCheckboxOption[];
-  slotProps?: {
-    wrapper?: SxProps<Theme>;
-    checkbox?: CheckboxProps;
-    label?: FormLabelProps;
-    helperText?: FormHelperTextProps;
-  };
+  disabled?: boolean;
+  className?: string;
 };
 
 export function RHFMultiCheckbox({
@@ -83,12 +68,11 @@ export function RHFMultiCheckbox({
   label,
   helperText,
   options,
-  slotProps,
-  ...formGroupProps
+  disabled,
+  className,
 }: RHFMultiCheckboxProps) {
   const { control } = useFormContext();
-  const checkboxSlot = slotProps?.checkbox;
-  const { onChange: slotOnChange, ...checkboxSlotProps } = checkboxSlot ?? {};
+  const id = `field-${name.replaceAll('.', '-')}`;
 
   return (
     <Controller
@@ -96,47 +80,42 @@ export function RHFMultiCheckbox({
       control={control}
       render={({ field, fieldState: { error } }) => {
         const value: string[] = Array.isArray(field.value) ? field.value : [];
-        const toggle = (optionValue: string) => {
-          if (value.includes(optionValue)) {
-            field.onChange(value.filter((item) => item !== optionValue));
-          } else {
-            field.onChange([...value, optionValue]);
-          }
-        };
-
+        const message = error?.message ?? helperText;
         return (
-          <FormControl component="fieldset" sx={slotProps?.wrapper} error={!!error}>
-            {label && (
-              <FormLabel {...slotProps?.label} sx={{ mb: 1, ...slotProps?.label?.sx }}>
-                {label}
-              </FormLabel>
-            )}
-
-            <FormGroup {...formGroupProps}>
-              {options.map((option) => (
-                <FormControlLabel
-                  key={option.value}
-                  label={option.label}
-                  control={
+          <fieldset className={cn('grid gap-2', className)}>
+            {label ? <legend className="text-sm font-medium">{label}</legend> : null}
+            <div className="grid gap-2">
+              {options.map((option, index) => {
+                const optionId = `${id}-${index}`;
+                return (
+                  <div key={option.value} className="flex items-center gap-2">
                     <Checkbox
-                      {...checkboxSlotProps}
+                      id={optionId}
                       checked={value.includes(option.value)}
-                      onChange={(event, checked) => {
-                        toggle(option.value);
-                        slotOnChange?.(event, checked);
+                      disabled={disabled}
+                      onBlur={field.onBlur}
+                      onChange={(event) => {
+                        field.onChange(
+                          event.target.checked
+                            ? [...value, option.value]
+                            : value.filter((item) => item !== option.value),
+                        );
                       }}
                     />
-                  }
-                />
-              ))}
-            </FormGroup>
-
-            {(!!error || helperText) && (
-              <FormHelperText {...slotProps?.helperText} error={!!error}>
-                {error?.message ?? helperText}
-              </FormHelperText>
-            )}
-          </FormControl>
+                    <Label htmlFor={optionId}>{option.label}</Label>
+                  </div>
+                );
+              })}
+            </div>
+            {message ? (
+              <p
+                id={`${id}-message`}
+                className={cn('text-xs text-muted-foreground', error && 'text-destructive')}
+              >
+                {message}
+              </p>
+            ) : null}
+          </fieldset>
         );
       }}
     />

@@ -1,32 +1,19 @@
-import type { FormControlProps } from '@mui/material/FormControl';
-import type { FormHelperTextProps } from '@mui/material/FormHelperText';
-import type { FormLabelProps } from '@mui/material/FormLabel';
-import type { RadioGroupProps } from '@mui/material/RadioGroup';
-import type { RadioProps } from '@mui/material/Radio';
+import type { ChangeEvent, ReactNode } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormHelperText from '@mui/material/FormHelperText';
-import FormLabel from '@mui/material/FormLabel';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { cn } from '@/lib/utils';
 
-type Option = {
-  label: string;
-  value: string;
-};
+type Option = { label: string; value: string };
 
-type RHFRadioGroupProps = Omit<RadioGroupProps, 'defaultValue'> & {
+type RHFRadioGroupProps = {
   name: string;
   options: Option[];
-  label?: string;
-  helperText?: React.ReactNode;
-  formControlProps?: FormControlProps;
-  slotProps?: {
-    radio?: RadioProps;
-    formLabel?: FormLabelProps;
-    helperText?: FormHelperTextProps;
-  };
+  label?: ReactNode;
+  helperText?: ReactNode;
+  disabled?: boolean;
+  className?: string;
+  onChange?: (event: ChangeEvent<HTMLInputElement>, value: string) => void;
 };
 
 export function RHFRadioGroup({
@@ -34,50 +21,58 @@ export function RHFRadioGroup({
   options,
   label,
   helperText,
-  formControlProps,
-  slotProps,
-  ...radioGroupProps
+  disabled,
+  className,
+  onChange: externalChange,
 }: RHFRadioGroupProps) {
   const { control } = useFormContext();
+  const id = `field-${name.replaceAll('.', '-')}`;
 
   return (
     <Controller
       name={name}
       control={control}
-      render={({ field, fieldState: { error } }) => (
-        <FormControl {...formControlProps} error={!!error}>
-          {label && (
-            <FormLabel {...slotProps?.formLabel} sx={{ mb: 1, ...slotProps?.formLabel?.sx }}>
-              {label}
-            </FormLabel>
-          )}
-
-          <RadioGroup
-            {...field}
-            {...radioGroupProps}
-            value={field.value ?? ''}
-            onChange={(event, newValue) => {
-              field.onChange(newValue);
-              radioGroupProps.onChange?.(event, newValue);
-            }}
-          >
-            {options.map((option) => (
-              <FormControlLabel
-                key={option.value}
-                value={option.value}
-                label={option.label}
-                control={<Radio {...slotProps?.radio} />}
-              />
-            ))}
-          </RadioGroup>
-
-          {(!!error || helperText) && (
-            <FormHelperText error={!!error} {...slotProps?.helperText}>
-              {error?.message ?? helperText}
-            </FormHelperText>
-          )}
-        </FormControl>
-      )}
+      render={({ field, fieldState: { error } }) => {
+        const message = error?.message ?? helperText;
+        return (
+          <div className={cn('grid gap-2', className)}>
+            {label ? <div id={`${id}-label`} className="text-sm font-medium">{label}</div> : null}
+            <RadioGroup
+              name={field.name}
+              value={field.value == null ? '' : String(field.value)}
+              aria-labelledby={label ? `${id}-label` : undefined}
+              aria-invalid={!!error}
+              aria-describedby={message ? `${id}-message` : undefined}
+              className="gap-2"
+              onValueChange={(next) => field.onChange(next)}
+              onBlur={field.onBlur}
+            >
+              {options.map((option, index) => {
+                const optionId = `${id}-${index}`;
+                return (
+                  <div key={option.value} className="flex items-center gap-2">
+                    <RadioGroupItem
+                      id={optionId}
+                      value={option.value}
+                      disabled={disabled}
+                      onChange={(event) => externalChange?.(event, option.value)}
+                    />
+                    <Label htmlFor={optionId}>{option.label}</Label>
+                  </div>
+                );
+              })}
+            </RadioGroup>
+            {message ? (
+              <p
+                id={`${id}-message`}
+                className={cn('text-xs text-muted-foreground', error && 'text-destructive')}
+              >
+                {message}
+              </p>
+            ) : null}
+          </div>
+        );
+      }}
     />
   );
 }

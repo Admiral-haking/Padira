@@ -28,7 +28,6 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { toast } from 'sonner';
-import MenuItem from '@mui/material/MenuItem';
 import { Form, Field } from '@/components/hook-form';
 import Splash from '@/components/splash';
 import Chip from '@mui/material/Chip';
@@ -164,9 +163,9 @@ export function renderSlideAdminView(model: Model) {
               <Grid size={{ xs: 12, md: 6 }}>
                 <Field.Select name="placement" label="جایگاه نمایش *" fullWidth>
                   {SLIDE_PLACEMENT_KEYS.map((key) => (
-                    <MenuItem key={key} value={key}>
+                    <option key={key} value={key}>
                       {SLIDE_PLACEMENTS[key].label}
-                    </MenuItem>
+                    </option>
                   ))}
                 </Field.Select>
               </Grid>
@@ -182,9 +181,9 @@ export function renderSlideAdminView(model: Model) {
                   helperText={activeDevice.hint}
                 >
                   {SLIDE_DEVICE_KEYS.map((key) => (
-                    <MenuItem key={key} value={key}>
+                    <option key={key} value={key}>
                       {SLIDE_DEVICES[key].label}
-                    </MenuItem>
+                    </option>
                   ))}
                 </Field.Select>
               </Grid>
