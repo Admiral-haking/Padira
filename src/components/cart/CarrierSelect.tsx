@@ -1,10 +1,6 @@
 'use client';
 
-import CreditCardRoundedIcon from '@mui/icons-material/CreditCardRounded';
-import LocalPostOfficeRoundedIcon from '@mui/icons-material/LocalPostOfficeRounded';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
-import PaymentsRoundedIcon from '@mui/icons-material/PaymentsRounded';
-import { CircularProgress, Stack, Typography } from '@mui/material';
+import { Banknote, CreditCard, LoaderCircle, Mail, Truck } from 'lucide-react';
 import { useEffect } from 'react';
 import { Alert as ShadcnAlert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -20,13 +16,13 @@ const shippingPaymentOptions = [
     value: 'online',
     label: 'همراه مبلغ کالا',
     helper: 'هزینه ارسال هم در پرداخت نهایی محاسبه می‌شود.',
-    icon: <CreditCardRoundedIcon fontSize="small" />,
+    icon: <CreditCard className="size-4" aria-hidden="true" />,
   },
   {
     value: 'on_delivery',
     label: 'به مأمور ارسال',
     helper: 'فقط هزینه ارسال را هنگام تحویل می‌پردازید.',
-    icon: <PaymentsRoundedIcon fontSize="small" />,
+    icon: <Banknote className="size-4" aria-hidden="true" />,
   },
 ] as const;
 
@@ -71,21 +67,19 @@ function CarrierOptionList({
               }`}
             >
               {isPost ? (
-                <LocalPostOfficeRoundedIcon fontSize="small" />
+                <Mail className="size-4" aria-hidden="true" />
               ) : (
-                <LocalShippingRoundedIcon fontSize="small" />
+                <Truck className="size-4" aria-hidden="true" />
               )}
             </span>
-            <Stack minWidth={0} flex={1} spacing={0.2}>
-              <Typography variant="body2" fontWeight={850} noWrap>
-                {carrier.name}
-              </Typography>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-extrabold">{carrier.name}</span>
               {selected && !singleOption ? (
-                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                   روش انتخاب‌شده برای ارسال
-                </Typography>
+                </span>
               ) : null}
-            </Stack>
+            </span>
             {singleOption ? (
               <Badge variant="outline" className="border-emerald-600/50 text-emerald-700">
                 خودکار
@@ -107,15 +101,13 @@ function ShippingPaymentList({
 }) {
   return (
     <fieldset className="w-full border-0 p-0">
-      <Stack spacing={0.25} sx={{ mb: 0.75 }}>
-        <Typography variant="body2" fontWeight={850}>
-          زمان پرداخت هزینه ارسال
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
+      <div className="mb-2 space-y-1">
+        <p className="text-sm font-extrabold">زمان پرداخت هزینه ارسال</p>
+        <p className="text-xs leading-5 text-muted-foreground">
           این انتخاب فقط مربوط به هزینه ارسال است؛ درگاه پرداخت مبلغ کالا در مرحله بعد انتخاب
           می‌شود.
-        </Typography>
-      </Stack>
+        </p>
+      </div>
       <RadioGroup
         value={paymentMethod}
         onValueChange={(value) => onSelect(value as ShippingPaymentMethod)}
@@ -146,14 +138,12 @@ function ShippingPaymentList({
               >
                 {option.icon}
               </span>
-              <Stack spacing={0.25} minWidth={0} flex={1}>
-                <Typography variant="body2" fontWeight={850} sx={{ lineHeight: 1.45 }}>
-                  {option.label}
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.65 }}>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold leading-5">{option.label}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                   {option.helper}
-                </Typography>
-              </Stack>
+                </span>
+              </span>
             </label>
           );
         })}
@@ -184,29 +174,19 @@ export default function CarrierSelect() {
 
   if (isLoading) {
     return (
-      <Stack
+      <div
         role="status"
         aria-live="polite"
-        direction="row"
-        spacing={1}
-        alignItems="center"
-        color="text.secondary"
-        sx={{
-          p: 1.25,
-          borderRadius: 1.5,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.default',
-        }}
+        className="flex items-center gap-2 rounded-xl border border-border bg-muted/30 p-3 text-sm text-muted-foreground"
       >
-        <CircularProgress size={18} />
-        <Typography variant="caption">در حال دریافت روش‌های ارسال...</Typography>
-      </Stack>
+        <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+        <span>در حال دریافت روش‌های ارسال...</span>
+      </div>
     );
   }
 
   return (
-    <Stack spacing={0.75}>
+    <div className="space-y-3">
       {error ? (
         <ShadcnAlert
           role="alert"
@@ -233,6 +213,6 @@ export default function CarrierSelect() {
           onSelect={(method) => setShippingPaymentMethod(method)}
         />
       ) : null}
-    </Stack>
+    </div>
   );
 }

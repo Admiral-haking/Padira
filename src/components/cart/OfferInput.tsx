@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Stack } from '@mui/material';
-import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import { Check, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -124,12 +122,15 @@ export default function OfferInput() {
   };
 
   return (
-    <Stack spacing={1} sx={{ p: { xs: 0, sm: 0.5 } }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems="stretch">
+    <div className="space-y-3 sm:p-1">
+      <div className="flex flex-col items-stretch gap-3 sm:flex-row">
         <div className="min-w-0 flex-1">
           <Label htmlFor="offer-code-input">کد تخفیف</Label>
           <div className="relative mt-2">
-            <LocalOfferRoundedIcon className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Tag
+              className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               id="offer-code-input"
               placeholder="مثلاً OFF10"
@@ -154,7 +155,7 @@ export default function OfferInput() {
           onClick={handleApply}
           className="min-h-12 font-extrabold sm:min-w-28"
         >
-          <CheckRoundedIcon />
+          <Check className="size-4" aria-hidden="true" />
           اعمال
         </Button>
         {state.offerCode ? (
@@ -168,8 +169,8 @@ export default function OfferInput() {
             حذف
           </Button>
         ) : null}
-      </Stack>
+      </div>
       <OfferCodeStatus result={check} isChecking={isChecking} onRemove={handleRemove} />
-    </Stack>
+    </div>
   );
 }

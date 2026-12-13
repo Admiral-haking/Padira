@@ -1,10 +1,10 @@
 'use client';
 
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
-import { Box, Button, Chip, CircularProgress, Stack, Typography } from '@mui/material';
+import { CheckCircle2, CircleAlert, Info, LoaderCircle, Truck } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import type { OfferCodeCheckResult } from '@/app/(public)/cart/actions';
 
@@ -14,35 +14,35 @@ type OfferCodeStatusProps = {
   onRemove: () => void;
 };
 
+const restrictionTone = {
+  success: 'border-emerald-600/30 bg-emerald-600/5 text-emerald-800 dark:text-emerald-300',
+  warning: 'border-amber-600/30 bg-amber-500/5 text-amber-900 dark:text-amber-200',
+};
+
+const statusTone = {
+  success: 'border-emerald-600/30 bg-emerald-600/5 text-emerald-800 dark:text-emerald-300',
+  warning: 'border-amber-600/30 bg-amber-500/5 text-amber-900 dark:text-amber-200',
+  error: 'border-destructive/30 bg-destructive/5 text-destructive',
+};
+
 /** The rules of the code, as wrapping chips so a long list never overflows on a phone. */
 function RestrictionChips({ labels, tone }: { labels: string[]; tone: 'success' | 'warning' }) {
   if (!labels.length) return null;
   return (
-    <Stack direction="row" flexWrap="wrap" gap={0.5} sx={{ mt: 0.75 }}>
+    <div className="mt-2 flex flex-wrap gap-1.5">
       {labels.map((label) => (
-        <Chip
+        <Badge
           key={label}
-          label={label}
-          size="small"
-          variant="outlined"
-          sx={{
-            height: 'auto',
-            maxWidth: '100%',
-            borderColor: `rgba(var(--mui-palette-${tone}-mainChannel) / 0.4)`,
-            color: `${tone}.main`,
-            bgcolor: `rgba(var(--mui-palette-${tone}-mainChannel) / 0.08)`,
-            '& .MuiChip-label': {
-              px: 0.85,
-              py: 0.4,
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              whiteSpace: 'normal',
-              lineHeight: 1.6,
-            },
-          }}
-        />
+          variant="outline"
+          className={cn(
+            'h-auto max-w-full whitespace-normal rounded-lg px-2 py-1 text-[11px] leading-5',
+            restrictionTone[tone],
+          )}
+        >
+          {label}
+        </Badge>
       ))}
-    </Stack>
+    </div>
   );
 }
 
@@ -53,28 +53,23 @@ function StatusShell({
   children,
 }: {
   tone: 'success' | 'warning' | 'error';
-  icon: React.ReactNode;
+  icon: ReactNode;
   stale?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <Stack
-      direction="row"
-      gap={1}
-      sx={{
-        mt: 1,
-        p: { xs: 1, sm: 1.15 },
-        borderRadius: 1.5,
-        border: '1px solid',
-        borderColor: `rgba(var(--mui-palette-${tone}-mainChannel) / 0.3)`,
-        bgcolor: `rgba(var(--mui-palette-${tone}-mainChannel) / 0.08)`,
-        opacity: stale ? 0.55 : 1,
-        transition: 'opacity 150ms ease',
-      }}
+    <div
+      className={cn(
+        'mt-3 flex gap-3 rounded-xl border p-3 transition-opacity',
+        statusTone[tone],
+        stale && 'opacity-55',
+      )}
     >
-      <Box sx={{ color: `${tone}.main`, display: 'flex', pt: 0.15 }}>{icon}</Box>
-      <Box sx={{ minWidth: 0, flex: 1 }}>{children}</Box>
-    </Stack>
+      <span className="flex shrink-0 pt-0.5" aria-hidden="true">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
   );
 }
 
@@ -83,12 +78,14 @@ export default function OfferCodeStatus({ result, isChecking, onRemove }: OfferC
   // with a spinner on every quantity tick would make the panel flash.
   if (isChecking && result.status === 'idle') {
     return (
-      <Stack direction="row" alignItems="center" gap={0.75} sx={{ mt: 1 }}>
-        <CircularProgress size={14} />
-        <Typography variant="caption" color="text.secondary">
-          در حال بررسی کد تخفیف...
-        </Typography>
-      </Stack>
+      <div
+        role="status"
+        aria-live="polite"
+        className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"
+      >
+        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+        <span>در حال بررسی کد تخفیف...</span>
+      </div>
     );
   }
 
@@ -96,40 +93,26 @@ export default function OfferCodeStatus({ result, isChecking, onRemove }: OfferC
 
   if (result.status === 'error') {
     return (
-      <StatusShell
-        tone="error"
-        stale={isChecking}
-        icon={<ErrorOutlineRoundedIcon fontSize="small" />}
-      >
-        <Typography variant="caption" fontWeight={700} color="error.main" display="block">
-          {result.message}
-        </Typography>
+      <StatusShell tone="error" stale={isChecking} icon={<CircleAlert className="size-4" />}>
+        <p className="text-xs font-bold">{result.message}</p>
       </StatusShell>
     );
   }
 
   if (result.status === 'applied') {
     return (
-      <StatusShell
-        tone="success"
-        stale={isChecking}
-        icon={<CheckCircleRoundedIcon fontSize="small" />}
-      >
-        <Typography variant="caption" fontWeight={800} color="success.main" display="block">
-          کد «{result.code}» اعمال شد.
-        </Typography>
+      <StatusShell tone="success" stale={isChecking} icon={<CheckCircle2 className="size-4" />}>
+        <p className="text-xs font-extrabold">کد «{result.code}» اعمال شد.</p>
         {result.discountLabel ? (
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
             {result.discountLabel} از مبلغ سفارش کم شد.
-          </Typography>
+          </p>
         ) : null}
         {result.transportFree ? (
-          <Stack direction="row" alignItems="center" gap={0.5} sx={{ mt: 0.25 }}>
-            <LocalShippingRoundedIcon sx={{ fontSize: 14 }} color="success" />
-            <Typography variant="caption" color="text.secondary">
-              هزینه ارسال رایگان شد.
-            </Typography>
-          </Stack>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Truck className="size-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+            هزینه ارسال رایگان شد.
+          </p>
         ) : null}
         <RestrictionChips labels={result.restrictions} tone="success" />
       </StatusShell>
@@ -137,22 +120,18 @@ export default function OfferCodeStatus({ result, isChecking, onRemove }: OfferC
   }
 
   return (
-    <StatusShell tone="warning" stale={isChecking} icon={<InfoOutlinedIcon fontSize="small" />}>
-      <Typography variant="caption" fontWeight={800} color="warning.main" display="block">
-        {result.message}
-      </Typography>
+    <StatusShell tone="warning" stale={isChecking} icon={<Info className="size-4" />}>
+      <p className="text-xs font-extrabold">{result.message}</p>
       {result.hint ? (
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
-          {result.hint}
-        </Typography>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{result.hint}</p>
       ) : null}
       <RestrictionChips labels={result.restrictions} tone="warning" />
       <Button
         type="button"
-        size="small"
-        color="inherit"
+        variant="ghost"
+        size="sm"
         onClick={onRemove}
-        sx={{ mt: 0.5, minWidth: 0, px: 1, fontWeight: 700 }}
+        className="mt-1 min-h-10 px-2 font-bold"
       >
         حذف کد
       </Button>

@@ -1,7 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { Autocomplete, Grid, TextField } from '@mui/material';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 import { useCart, type CartAddress } from '@/hooks/cart/useCart';
 import { useAuth } from '@/auth';
@@ -26,7 +35,7 @@ function normalizeDigits(value: string): string {
 
 type AddressChangeHandler = (
   field: keyof CartAddress,
-) => (event: ChangeEvent<HTMLInputElement>) => void;
+) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 
 function AddressFields({
   values,
@@ -42,121 +51,127 @@ function AddressFields({
   onCitySelect: (_: unknown, newValue: string | null) => void;
 }) {
   return (
-    <Grid
-      container
-      spacing={0.75}
-      sx={{
-        '& .MuiFormHelperText-root': {
-          mx: 0,
-          lineHeight: 1.6,
-        },
-      }}
-    >
-      <Grid size={{ xs: 6 }}>
-        <TextField
-          label="نام"
+    <div className="grid grid-cols-2 gap-3">
+      <div className="space-y-1.5">
+        <Label htmlFor="address-fname">
+          نام <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="address-fname"
           value={values.fname}
           onChange={onChange('fname')}
-          fullWidth
-          size="small"
           required
           autoComplete="given-name"
         />
-      </Grid>
+      </div>
 
-      <Grid size={{ xs: 6 }}>
-        <TextField
-          label="نام خانوادگی"
+      <div className="space-y-1.5">
+        <Label htmlFor="address-lname">
+          نام خانوادگی <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="address-lname"
           value={values.lname}
           onChange={onChange('lname')}
-          fullWidth
-          size="small"
           required
           autoComplete="family-name"
         />
-      </Grid>
+      </div>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          label="شماره تماس"
+      <div className="col-span-2 space-y-1.5 sm:col-span-1">
+        <Label htmlFor="address-phone">
+          شماره تماس <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="address-phone"
           value={values.phone}
           onChange={onChange('phone')}
-          fullWidth
-          size="small"
           required
-          helperText="برای هماهنگی ارسال"
-          inputProps={{ dir: 'ltr', inputMode: 'tel' }}
+          dir="ltr"
+          inputMode="tel"
           autoComplete="tel"
         />
-      </Grid>
+        <p className="text-xs leading-5 text-muted-foreground">برای هماهنگی ارسال</p>
+      </div>
 
-      <Grid size={{ xs: 6 }}>
-        <Autocomplete
-          options={PROVINCE_NAMES}
-          value={values.state || null}
-          onChange={onStateSelect}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="استان"
-              fullWidth
-              size="small"
-              required
-              autoComplete="address-level1"
-            />
-          )}
-        />
-      </Grid>
+      <div className="space-y-1.5">
+        <Label htmlFor="address-state">
+          استان <span className="text-destructive">*</span>
+        </Label>
+        <Select
+          className="w-full"
+          value={values.state || undefined}
+          onValueChange={(value) => onStateSelect(null, value)}
+        >
+          <SelectTrigger id="address-state" className="h-10 w-full">
+            <SelectValue placeholder="انتخاب استان" />
+          </SelectTrigger>
+          <SelectContent>
+            {PROVINCE_NAMES.map((province) => (
+              <SelectItem key={province} value={province}>
+                {province}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Grid size={{ xs: 6 }}>
-        <Autocomplete
-          options={cityOptions}
-          value={values.city || null}
-          onChange={onCitySelect}
-          disabled={!values.state}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="شهر"
-              fullWidth
-              size="small"
-              required
-              autoComplete="address-level2"
-            />
-          )}
-        />
-      </Grid>
+      <div className="space-y-1.5">
+        <Label htmlFor="address-city">
+          شهر <span className="text-destructive">*</span>
+        </Label>
+        <Select
+          className="w-full"
+          value={values.city || undefined}
+          onValueChange={(value) => onCitySelect(null, value)}
+        >
+          <SelectTrigger id="address-city" className="h-10 w-full" disabled={!values.state}>
+            <SelectValue placeholder={values.state ? 'انتخاب شهر' : 'ابتدا استان را انتخاب کنید'} />
+          </SelectTrigger>
+          <SelectContent>
+            {cityOptions.map((city) => (
+              <SelectItem key={city} value={city}>
+                {city}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Grid size={{ xs: 12 }}>
-        <TextField
-          label="آدرس کامل"
+      <div className="col-span-2 space-y-1.5">
+        <Label htmlFor="address-full">
+          آدرس کامل <span className="text-destructive">*</span>
+        </Label>
+        <Textarea
+          id="address-full"
           value={values.address ?? ''}
           onChange={onChange('address')}
-          fullWidth
-          size="small"
           required
-          multiline
-          minRows={2}
-          maxRows={4}
-          helperText="خیابان، پلاک و واحد را دقیق وارد کنید"
+          rows={2}
           autoComplete="street-address"
         />
-      </Grid>
+        <p className="text-xs leading-5 text-muted-foreground">
+          خیابان، پلاک و واحد را دقیق وارد کنید
+        </p>
+      </div>
 
-      <Grid size={{ xs: 12, sm: 6 }}>
-        <TextField
-          label="کد پستی"
+      <div className="col-span-2 space-y-1.5 sm:col-span-1">
+        <Label htmlFor="address-postal-code">
+          کد پستی <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="address-postal-code"
           value={values.postalCode ?? ''}
           onChange={onChange('postalCode')}
-          fullWidth
-          size="small"
           required
-          helperText="کد پستی ۱۰ رقمی را وارد کنید"
-          inputProps={{ dir: 'ltr', inputMode: 'numeric', maxLength: 10 }}
+          dir="ltr"
+          inputMode="numeric"
+          maxLength={10}
           autoComplete="postal-code"
         />
-      </Grid>
-    </Grid>
+        <p className="text-xs leading-5 text-muted-foreground">کد پستی ۱۰ رقمی را وارد کنید</p>
+      </div>
+    </div>
   );
 }
 
@@ -263,17 +278,18 @@ export default function AddressForm() {
     values.postalCode,
   ]);
 
-  const handleChange = (field: keyof CartAddress) => (event: ChangeEvent<HTMLInputElement>) => {
-    const rawValue = event.target.value;
-    const normalizedValue =
-      field === 'phone'
-        ? normalizeDigits(rawValue).replace(/[^\d+]/g, '')
-        : field === 'postalCode'
-          ? normalizeDigits(rawValue).replace(/\D/g, '')
-          : rawValue;
-    dirtyFieldsRef.current.add(field);
-    setValues((prev) => ({ ...prev, [field]: normalizedValue }));
-  };
+  const handleChange =
+    (field: keyof CartAddress) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const rawValue = event.target.value;
+      const normalizedValue =
+        field === 'phone'
+          ? normalizeDigits(rawValue).replace(/[^\d+]/g, '')
+          : field === 'postalCode'
+            ? normalizeDigits(rawValue).replace(/\D/g, '')
+            : rawValue;
+      dirtyFieldsRef.current.add(field);
+      setValues((prev) => ({ ...prev, [field]: normalizedValue }));
+    };
 
   const handleStateSelect = (_: unknown, newValue: string | null) => {
     dirtyFieldsRef.current.add('state');
