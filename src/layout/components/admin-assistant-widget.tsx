@@ -1,33 +1,7 @@
 'use client';
 import { useAdminAssistantWidgetController } from './admin-assistant-widget.admin-assistant-widget-controller';
 import { renderAdminAssistantWidget } from './admin-assistant-widget.admin-assistant-widget-view';
-
-import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  Paper,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  CloseRounded,
-  DragIndicatorRounded,
-  Inventory2Rounded,
-  QrCodeScannerRounded,
-  ReceiptLongRounded,
-  SearchRounded,
-  SmartToyRounded,
-  TrackChangesRounded,
-  TroubleshootRounded,
-} from '@mui/icons-material';
-import { visibleAdminMenu } from './admin-menu';
+import { Activity, Package, Receipt, Route } from 'lucide-react';
 
 export const STORAGE_KEY = 'admin-assistant-position-v2';
 export const BUTTON_SIZE = 58;
@@ -36,18 +10,10 @@ export const PANEL_WIDTH = 330;
 export const defaultPosition = { x: 20, y: 150 };
 export const defaultPanelSize = { width: PANEL_WIDTH, height: 360 };
 export const quickLinks = [
-  { title: 'سفارش‌ها', href: '/admin/orders', icon: <ReceiptLongRounded fontSize="small" /> },
-  { title: 'پیگیری', href: '/admin/tracking', icon: <TrackChangesRounded fontSize="small" /> },
-  {
-    title: 'موجودی',
-    href: '/admin/inventory-comparison',
-    icon: <Inventory2Rounded fontSize="small" />,
-  },
-  {
-    title: 'سلامت',
-    href: '/admin/marketplace-health',
-    icon: <TroubleshootRounded fontSize="small" />,
-  },
+  { title: 'سفارش‌ها', href: '/admin/orders', icon: <Receipt aria-hidden="true" /> },
+  { title: 'پیگیری', href: '/admin/tracking', icon: <Route aria-hidden="true" /> },
+  { title: 'موجودی', href: '/admin/inventory-comparison', icon: <Package aria-hidden="true" /> },
+  { title: 'سلامت', href: '/admin/marketplace-health', icon: <Activity aria-hidden="true" /> },
 ];
 
 export type Point = { x: number; y: number };

@@ -1,29 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  Paper,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  CloseRounded,
-  DragIndicatorRounded,
-  Inventory2Rounded,
-  QrCodeScannerRounded,
-  ReceiptLongRounded,
-  SearchRounded,
-  SmartToyRounded,
-  TrackChangesRounded,
-  TroubleshootRounded,
-} from '@mui/icons-material';
 import { visibleAdminMenu } from './admin-menu';
 import {
   STORAGE_KEY,
