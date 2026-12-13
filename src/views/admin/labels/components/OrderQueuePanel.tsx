@@ -1,24 +1,12 @@
 'use client';
 
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  Paper,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  DeleteOutlineRounded,
-  DeleteSweepRounded,
-  DownloadRounded,
-  PrintRounded,
-} from '@mui/icons-material';
+import { Download, Printer, Trash2, Trash } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { OrderLabelRow, OrderQueueItem } from '../labels-types';
 
 type Props = {
@@ -39,114 +27,109 @@ function fa(value: number) {
 
 export default function OrderQueuePanel(props: Props) {
   const { queue, issues } = props;
-
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: { xs: 1.5, md: 2 }, borderRadius: 2, border: 1, borderColor: 'divider' }}
-    >
-      <Stack spacing={1.5}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Box>
-            <Typography variant="subtitle1" fontWeight={800}>
-              صف چاپ بارنامه
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
+    <div className="rounded-xl border bg-card p-4">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">صف چاپ بارنامه</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
               {fa(queue.length)} سفارش · {fa(props.totalLabels)} بارنامه
-            </Typography>
-          </Box>
+            </p>
+          </div>
           <Button
-            size="small"
-            color="error"
-            startIcon={<DeleteSweepRounded />}
+            size="sm"
+            variant="outline"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
             disabled={!queue.length}
             onClick={props.clearQueue}
           >
+            <Trash className="size-4" />
             خالی کردن
           </Button>
-        </Stack>
+        </div>
 
-        {issues.length > 0 && (
-          <Alert severity="warning" variant="outlined">
-            <Typography variant="caption">
-              {fa(issues.length)} سفارش نشانی یا نام گیرنده ندارد (مثلاً {issues[0].number}) — روی
-              بارنامه جای گیرنده خالی می‌ماند.
-            </Typography>
+        {issues.length ? (
+          <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            <p className="font-semibold">{fa(issues.length)} سفارش نشانی یا نام گیرنده ندارد</p>
+            <p className="mt-1 text-xs leading-5">
+              مثلاً {issues[0].number} — روی بارنامه جای گیرنده خالی می‌ماند.
+            </p>
           </Alert>
-        )}
+        ) : null}
 
-        <Stack spacing={1} sx={{ pl: 0.5 }}>
-          {queue.map((entry) => (
-            <Stack
-              key={entry.order.orderId}
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              sx={{ px: 1.25, py: 1, borderRadius: 1.5, border: 1, borderColor: 'divider' }}
-            >
-              <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography variant="body2" fontWeight={700} sx={{ direction: 'ltr' }}>
-                  {entry.order.number}
-                </Typography>
-                <Typography variant="caption" color="text.secondary" display="block">
-                  {entry.order.recipient.name || '—'}
-                </Typography>
-              </Box>
-              {entry.order.payOnDelivery && (
-                <Chip size="small" color="warning" label="COD" sx={{ height: 20, fontSize: 11 }} />
-              )}
-              <TextField
-                size="small"
-                type="number"
-                value={entry.copies}
-                onChange={(event) =>
-                  props.setCopies(entry.order.orderId, Number(event.target.value))
-                }
-                inputProps={{ min: 1, max: 99, style: { textAlign: 'center', width: 46 } }}
-                label="تعداد"
-                sx={{ '& .MuiInputBase-input': { py: 0.75 } }}
-              />
-              <Tooltip title="حذف از صف">
-                <IconButton
-                  size="small"
-                  color="error"
+        <div className="space-y-2">
+          {queue.map((entry) => {
+            const copiesId = `order-label-copies-${entry.order.orderId}`;
+            return (
+              <div
+                key={entry.order.orderId}
+                className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold [direction:ltr]">{entry.order.number}</p>
+                  <p className="mt-1 truncate text-xs text-muted-foreground">
+                    {entry.order.recipient.name || '—'}
+                  </p>
+                </div>
+                {entry.order.payOnDelivery ? (
+                  <Badge className="border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                    COD
+                  </Badge>
+                ) : null}
+                <div className="grid w-24 gap-1">
+                  <Label htmlFor={copiesId} className="text-xs">تعداد</Label>
+                  <Input
+                    id={copiesId}
+                    className="h-9 text-center"
+                    type="number"
+                    value={entry.copies}
+                    min={1}
+                    max={99}
+                    onChange={(event) =>
+                      props.setCopies(entry.order.orderId, Number(event.target.value))
+                    }
+                  />
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`حذف سفارش ${entry.order.number} از صف`}
                   onClick={() => props.removeFromQueue(entry.order.orderId)}
                 >
-                  <DeleteOutlineRounded fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            </Stack>
-          ))}
-          {queue.length === 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+            );
+          })}
+          {queue.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
               از فهرست سفارش‌ها انتخاب کنید.
-            </Typography>
-          )}
-        </Stack>
+            </p>
+          ) : null}
+        </div>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+        <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
           <Button
-            variant="contained"
-            size="large"
-            fullWidth
-            startIcon={<PrintRounded />}
+            size="lg"
             disabled={!props.totalLabels || props.printing}
             onClick={props.print}
           >
+            <Printer className="size-4" />
             چاپ {props.totalLabels ? `${fa(props.totalLabels)} بارنامه` : ''}
           </Button>
           <Button
-            variant="outlined"
-            size="large"
-            startIcon={<DownloadRounded />}
+            size="lg"
+            variant="outline"
+            className="whitespace-nowrap"
             disabled={!props.totalLabels}
             onClick={props.downloadHtml}
-            sx={{ whiteSpace: 'nowrap' }}
           >
+            <Download className="size-4" />
             ذخیرهٔ فایل
           </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -2,40 +2,16 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
+import { Check, ListPlus, Package2, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
 
-import {
-  Alert,
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Chip,
-  FormControlLabel,
-  IconButton,
-  InputAdornment,
-  LinearProgress,
-  Paper,
-  Pagination,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  AddRounded,
-  DoneAllRounded,
-  PlaylistAddRounded,
-  RefreshRounded,
-  SearchRounded,
-  Inventory2Rounded,
-  ExpandMoreRounded,
-  EditRounded,
-} from '@mui/icons-material';
-
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import ZoomableImage from '@/components/zoomable-image';
-
 import type { LabelVariantRow } from '../labels-types';
 
 type Props = {
@@ -75,183 +51,103 @@ function ResultRow({
   onAdd: () => void;
   index: number;
 }) {
-  const traits = [item.colorName, ...item.attributes.map((attr) => attr.value)]
+  const traits = [item.colorName, ...item.attributes.map((attribute) => attribute.value)]
     .filter(Boolean)
     .join(' · ');
 
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      spacing={1.5}
-      alignItems="center"
-      sx={{
-        width: '100%',
-        minWidth: 0,
-        overflow: 'visible',
-        flexShrink: 0,
-        position: 'relative',
-        px: { xs: 1, sm: 1.5 },
-        py: { xs: 1.25, sm: 1.5 },
-        minHeight: 92,
-        bgcolor: queued ? 'action.selected' : 'background.paper',
-        borderRadius: 1,
-        border: 1,
-        borderColor: queued ? 'primary.light' : 'divider',
-        alignItems: 'flex-start',
-        transition: 'border-color 150ms, box-shadow 150ms',
-        '&:hover': { borderColor: 'primary.main', boxShadow: 1 },
-      }}
+    <div
+      className={`flex min-w-0 flex-col gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-start ${queued ? 'border-primary/40 bg-primary/5' : 'bg-card hover:border-primary/40'}`}
     >
-      <Box sx={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere', width: '100%' }}>
-        <Typography variant="caption" color="primary.main" fontWeight={800}>
-          واریانت {fa(index + 1)}
-        </Typography>
-        <Typography
-          variant="body2"
-          color="text.primary"
-          component="div"
-          sx={{ mt: 0.25, fontWeight: 700 }}
-        >
+      <div className="min-w-0 flex-1 break-words">
+        <p className="text-xs font-bold text-primary">واریانت {fa(index + 1)}</p>
+        <p className="mt-1 text-sm font-semibold">
           {traits || 'واریانت بدون ویژگی ثبت‌شده'}
-        </Typography>
-        {item.attributes.length > 0 && (
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-              gap: 0.5,
-              mt: 0.75,
-            }}
-          >
+        </p>
+        {item.attributes.length ? (
+          <div className="mt-2 grid gap-1 sm:grid-cols-2">
             {item.attributes.map((attribute, attributeIndex) => (
-              <Typography
-                key={`${attribute.key}-${attributeIndex}`}
-                variant="caption"
-                color="text.secondary"
-                sx={{ overflowWrap: 'anywhere' }}
-              >
+              <p key={`${attribute.key}-${attributeIndex}`} className="text-xs text-muted-foreground">
                 {attribute.key}:{' '}
-                <Box component="span" color="text.primary" fontWeight={700}>
-                  {attribute.value}
-                </Box>
-              </Typography>
+                <span className="font-semibold text-foreground">{attribute.value}</span>
+              </p>
             ))}
-          </Box>
-        )}
-        <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" sx={{ mt: 0.5 }}>
-          <Chip
-            size="small"
-            variant="outlined"
-            label={item.barcode ? `بارکد ${item.barcode}` : 'بدون بارکد'}
-            color={item.barcode ? 'default' : 'warning'}
-            sx={{
-              height: 'auto',
-              minHeight: 22,
-              maxWidth: '100%',
-              fontSize: 11,
-              direction: 'ltr',
-              '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-            }}
-          />
-          {item.sku && (
-            <Chip
-              size="small"
-              variant="outlined"
-              label={`SKU ${item.sku}`}
-              sx={{
-                height: 'auto',
-                minHeight: 22,
-                maxWidth: '100%',
-                fontSize: 11,
-                direction: 'ltr',
-                '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-              }}
-            />
-          )}
-          {item.sellerCodes.map((seller) => (
-            <Chip
-              key={seller.service}
-              size="small"
-              color="info"
-              variant="outlined"
-              label={`${seller.service === 'digikala' ? 'دیجی' : seller.service === 'snapp' ? 'اسنپ' : 'باسلام'} ${seller.code || seller.serviceVariantId || '—'}`}
-              sx={{
-                height: 'auto',
-                minHeight: 22,
-                maxWidth: '100%',
-                fontSize: 11,
-                '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-              }}
-            />
-          ))}
-        </Stack>
-        <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} sx={{ mt: 1 }}>
-          <Typography
-            variant="caption"
-            color={item.quantity > 0 ? 'success.main' : 'text.secondary'}
+          </div>
+        ) : null}
+
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <Badge
+            variant="outline"
+            className={`max-w-full break-all [direction:ltr] ${item.barcode ? '' : 'border-amber-300 text-amber-800'}`}
           >
+            {item.barcode ? `بارکد ${item.barcode}` : 'بدون بارکد'}
+          </Badge>
+          {item.sku ? (
+            <Badge variant="outline" className="max-w-full break-all [direction:ltr]">
+              SKU {item.sku}
+            </Badge>
+          ) : null}
+          {item.sellerCodes.map((seller) => (
+            <Badge key={seller.service} variant="outline" className="max-w-full break-all">
+              {seller.service === 'digikala'
+                ? 'دیجی'
+                : seller.service === 'snapp'
+                  ? 'اسنپ'
+                  : 'باسلام'}{' '}
+              {seller.code || seller.serviceVariantId || '—'}
+            </Badge>
+          ))}
+        </div>
+
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          <span className={item.quantity > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}>
             موجودی: {fa(item.quantity)} عدد
-          </Typography>
-          <Typography variant="caption" fontWeight={700}>
-            قیمت نهایی: {fa(item.finalPrice)} تومان
-          </Typography>
-          {item.price !== item.finalPrice && (
-            <Typography variant="caption" color="text.secondary">
-              قیمت پایه: {fa(item.price)} تومان
-            </Typography>
-          )}
-          {item.brand && <Typography variant="caption">برند: {item.brand}</Typography>}
-          {(!item.active || item.productStatus !== 'active') && (
-            <Typography variant="caption" color="warning.main">
-              غیرفعال
-            </Typography>
-          )}
-          {queued && (
-            <Typography variant="caption" color="primary.main">
-              در صف چاپ
-            </Typography>
-          )}
-        </Stack>
-      </Box>
-      <Stack
-        direction="row"
-        spacing={0.25}
-        sx={{ flexShrink: 0, alignSelf: { xs: 'flex-end', sm: 'flex-start' } }}
-      >
-        <Tooltip title="ویرایش بارکد این تنوع">
-          <IconButton
-            component={Link}
+          </span>
+          <span className="font-semibold">قیمت نهایی: {fa(item.finalPrice)} تومان</span>
+          {item.price !== item.finalPrice ? (
+            <span className="text-muted-foreground">قیمت پایه: {fa(item.price)} تومان</span>
+          ) : null}
+          {item.brand ? <span>برند: {item.brand}</span> : null}
+          {!item.active || item.productStatus !== 'active' ? (
+            <span className="text-amber-700 dark:text-amber-400">غیرفعال</span>
+          ) : null}
+          {queued ? <span className="font-semibold text-primary">در صف چاپ</span> : null}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
+        <Button asChild size="icon" variant="ghost">
+          <Link
             href={`/admin/catalog/variants?q=${encodeURIComponent(item.barcode || item.sku)}`}
             target="_blank"
             aria-label={`ویرایش بارکد ${item.title}`}
-            size="small"
           >
-            <EditRounded fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title={queued ? 'یک نسخهٔ دیگر به صف اضافه کن' : 'افزودن به صف چاپ'}>
-          <IconButton
-            aria-label={`افزودن ${item.title} به صف چاپ`}
-            size="small"
-            color={queued ? 'primary' : 'default'}
-            onClick={onAdd}
-          >
-            {queued ? <DoneAllRounded fontSize="small" /> : <AddRounded fontSize="small" />}
-          </IconButton>
-        </Tooltip>
-      </Stack>
-    </Stack>
+            <Pencil className="size-4" />
+          </Link>
+        </Button>
+        <Button
+          size="icon"
+          variant={queued ? 'secondary' : 'ghost'}
+          aria-label={`افزودن ${item.title} به صف چاپ`}
+          onClick={onAdd}
+        >
+          {queued ? <Check className="size-4" /> : <Plus className="size-4" />}
+        </Button>
+      </div>
+    </div>
   );
 }
 
 function ProductGroup({
   title,
+  productId,
   items,
   queuedIds,
   addToQueue,
   addManyToQueue,
 }: {
   title: string;
+  productId: string;
   items: LabelVariantRow[];
   queuedIds: Set<string>;
   addToQueue: (item: LabelVariantRow) => void;
@@ -260,88 +156,45 @@ function ProductGroup({
   const queued = items.filter((item) => queuedIds.has(item.variantId)).length;
   const withBarcode = items.filter((item) => Boolean(item.barcode)).length;
   return (
-    <Accordion
-      disableGutters
-      elevation={0}
-      defaultExpanded={false}
-      sx={{
-        width: '100%',
-        minWidth: 0,
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: '10px !important',
-        overflow: 'hidden',
-        '&:before': { display: 'none' },
-        '& .MuiAccordionSummary-content': { minWidth: 0, overflow: 'hidden' },
-      }}
-    >
-      <AccordionSummary
-        expandIcon={<ExpandMoreRounded />}
-        sx={{
-          bgcolor: 'action.hover',
-          minHeight: 80,
-          minWidth: 0,
-          '& .MuiAccordionSummary-content': { my: 1 },
-        }}
-      >
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          spacing={1}
-          sx={{ minWidth: 0, width: '100%' }}
-        >
+    <AccordionItem value={productId} className="overflow-hidden rounded-lg border-b-0">
+      <div className="flex min-w-0 items-center gap-3 bg-muted/40 px-3">
           <ZoomableImage
             src={items[0]?.imageId ? `/api/media/${items[0].imageId}` : undefined}
             alt={title}
             width={68}
             height={68}
-            style={{ objectFit: 'cover', borderRadius: 4, border: '1px solid var(--border)' }}
+            style={{ objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border)' }}
           />
-          <Inventory2Rounded color="primary" fontSize="small" />
-          <Typography
-            fontWeight={800}
-            variant="body2"
-            sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}
-          >
-            {title}
-          </Typography>
-          <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-            <Chip
-              size="small"
-              label={`${fa(items.length)} تنوع`}
-              color="primary"
-              variant="outlined"
-            />
-            <Chip
-              size="small"
-              label={`${fa(withBarcode)} بارکد`}
-              color={withBarcode === items.length ? 'success' : 'default'}
-              variant="outlined"
-            />
-            {queued > 0 && <Chip size="small" label={`${fa(queued)} در صف`} color="success" />}
-          </Stack>
-        </Stack>
-      </AccordionSummary>
-      <AccordionDetails sx={{ p: { xs: 1, md: 1.5 }, bgcolor: 'background.default' }}>
-        <Stack spacing={1}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            sx={{ px: 0.25 }}
-          >
-            <Typography variant="caption" color="text.secondary">
+        <AccordionTrigger className="min-h-20 min-w-0 flex-1 px-0 text-start hover:no-underline">
+          <span className="flex min-w-0 w-full flex-col gap-3 sm:flex-row sm:items-center">
+          <Package2 className="size-4 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1 break-words text-sm font-bold">{title}</span>
+          <span className="flex flex-wrap gap-1.5">
+            <Badge variant="outline">{fa(items.length)} تنوع</Badge>
+            <Badge variant={withBarcode === items.length ? 'secondary' : 'outline'}>
+              {fa(withBarcode)} بارکد
+            </Badge>
+            {queued > 0 ? <Badge>{fa(queued)} در صف</Badge> : null}
+          </span>
+          </span>
+        </AccordionTrigger>
+      </div>
+      <AccordionContent className="bg-muted/20 px-3">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-xs text-muted-foreground">
               واریانت‌ها زیر همین کالا هستند؛ هر ردیف را جداگانه یا همه را یک‌جا به صف اضافه کنید.
-            </Typography>
+            </p>
             <Button
-              size="small"
-              startIcon={<PlaylistAddRounded />}
+              size="sm"
+              variant="outline"
               onClick={() => addManyToQueue(items)}
               aria-label={`افزودن همهٔ تنوع‌های ${title} به صف چاپ`}
             >
+              <ListPlus className="size-4" />
               افزودن همه
             </Button>
-          </Stack>
+          </div>
           {items.map((item, index) => (
             <ResultRow
               key={item.variantId}
@@ -351,9 +204,9 @@ function ProductGroup({
               onAdd={() => addToQueue(item)}
             />
           ))}
-        </Stack>
-      </AccordionDetails>
-    </Accordion>
+        </div>
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -367,78 +220,76 @@ export default function LabelSearchPanel(props: Props) {
         groups.set(item.productId, [...current, item]);
       }
     }
-    return Array.from(groups.values());
+    return Array.from(groups.entries());
   }, [results]);
+  const pageCount = Math.ceil(props.total / props.pageSize);
 
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: { xs: 1.5, md: 2 }, borderRadius: 2, border: 1, borderColor: 'divider' }}
-    >
-      <Stack spacing={1.5}>
-        <Typography variant="subtitle1" fontWeight={800}>
-          انتخاب کالا برای چاپ لیبل
-        </Typography>
-        <TextField
-          size="small"
-          fullWidth
-          value={props.query}
-          onChange={(event) => props.setQuery(event.target.value)}
-          placeholder="نام کالا، برند، SKU یا بارکد…"
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchRounded fontSize="small" />
-              </InputAdornment>
-            ),
-          }}
-        />
-
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-          <FormControlLabel
-            control={
-              <Switch
-                size="small"
-                checked={props.onlyWithBarcode}
-                onChange={(event) => props.setOnlyWithBarcode(event.target.checked)}
-              />
-            }
-            label={<Typography variant="body2">فقط دارای بارکد</Typography>}
+    <div className="rounded-xl border bg-card p-4">
+      <div className="space-y-4">
+        <h2 className="font-semibold">انتخاب کالا برای چاپ لیبل</h2>
+        <div className="relative">
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="ps-9"
+            aria-label="جستجوی کالا"
+            value={props.query}
+            onChange={(event) => props.setQuery(event.target.value)}
+            placeholder="نام کالا، برند، SKU یا بارکد…"
           />
-          <Box sx={{ flex: 1 }} />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Switch
+              id="label-only-with-barcode"
+              checked={props.onlyWithBarcode}
+              onChange={(event) => props.setOnlyWithBarcode(event.target.checked)}
+            />
+            <Label htmlFor="label-only-with-barcode">فقط دارای بارکد</Label>
+          </div>
+          <div className="flex-1" />
           <Button
-            size="small"
-            startIcon={<PlaylistAddRounded />}
+            size="sm"
+            variant="outline"
             disabled={!results.length}
             onClick={() => addManyToQueue(results)}
           >
+            <ListPlus className="size-4" />
             افزودن کالاهای این صفحه
           </Button>
-          <Tooltip title="بارگذاری دوباره">
-            <span>
-              <IconButton size="small" onClick={props.refresh} disabled={props.isValidating}>
-                <RefreshRounded fontSize="small" />
-              </IconButton>
-            </span>
-          </Tooltip>
-        </Stack>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="بارگذاری دوبارهٔ کالاها"
+            onClick={props.refresh}
+            disabled={props.isValidating}
+          >
+            <RefreshCw className={`size-4 ${props.isValidating ? 'animate-spin' : ''}`} />
+          </Button>
+        </div>
 
-        {(props.isLoading || props.isValidating) && <LinearProgress />}
-        {Boolean(props.error) && (
-          <Alert severity="error">
+        {props.isLoading || props.isValidating ? (
+          <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+          </div>
+        ) : null}
+        {Boolean(props.error) ? (
+          <Alert className="border-destructive/40 text-destructive">
             {(props.error as Error)?.message ?? 'خطا در دریافت کالاها.'}
           </Alert>
-        )}
+        ) : null}
 
-        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+        <p className="text-sm font-semibold text-muted-foreground">
           {fa(productGroups.length)} کالا و {fa(results.length)} واریانت در این صفحه · نتیجهٔ
           جست‌وجو: {fa(props.total)} کالا / {fa(props.variantTotal)} تنوع
-        </Typography>
+        </p>
 
-        <Stack key={props.page} spacing={1.5} sx={{ px: 0.25 }}>
-          {productGroups.map((items) => (
+        <Accordion type="multiple" className="space-y-2 px-0.5" key={props.page}>
+          {productGroups.map(([productId, items]) => (
             <ProductGroup
-              key={`${items[0].productId}-${items.map((item) => item.variantId).join('-')}`}
+              key={`${productId}-${items.map((item) => item.variantId).join('-')}`}
+              productId={productId}
               title={items[0].title}
               items={items}
               queuedIds={queuedIds}
@@ -446,30 +297,42 @@ export default function LabelSearchPanel(props: Props) {
               addManyToQueue={addManyToQueue}
             />
           ))}
-          {!props.isLoading && !props.error && results.length === 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-              کالایی با این مشخصات پیدا نشد.
-            </Typography>
-          )}
-          {!props.isLoading && !props.error && results.length > 0 && productGroups.length === 0 && (
-            <Alert severity="warning">
-              دادهٔ کالا دریافت شد اما گروه‌بندی قابل نمایش نیست. دوباره بارگذاری کنید.
-            </Alert>
-          )}
-        </Stack>
-        {props.total > props.pageSize && (
-          <Pagination
-            page={props.page}
-            count={Math.ceil(props.total / props.pageSize)}
-            onChange={(_, page) => props.setPage(page)}
-            disabled={props.isLoading || props.isValidating}
-            color="primary"
-            size="small"
-            siblingCount={0}
-            sx={{ alignSelf: 'center' }}
-          />
-        )}
-      </Stack>
-    </Paper>
+        </Accordion>
+        {!props.isLoading && !props.error && results.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            کالایی با این مشخصات پیدا نشد.
+          </p>
+        ) : null}
+        {!props.isLoading && !props.error && results.length > 0 && productGroups.length === 0 ? (
+          <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            دادهٔ کالا دریافت شد اما گروه‌بندی قابل نمایش نیست. دوباره بارگذاری کنید.
+          </Alert>
+        ) : null}
+
+        {pageCount > 1 ? (
+          <nav aria-label="صفحه‌بندی کالاها" className="flex items-center justify-center gap-3">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={props.page <= 1 || props.isLoading || props.isValidating}
+              onClick={() => props.setPage(props.page - 1)}
+            >
+              قبلی
+            </Button>
+            <span className="text-xs text-muted-foreground">
+              صفحهٔ {fa(props.page)} از {fa(pageCount)}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={props.page >= pageCount || props.isLoading || props.isValidating}
+              onClick={() => props.setPage(props.page + 1)}
+            >
+              بعدی
+            </Button>
+          </nav>
+        ) : null}
+      </div>
+    </div>
   );
 }

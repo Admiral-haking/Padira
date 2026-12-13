@@ -1,9 +1,11 @@
 'use client';
 
-import { Box, Button, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
-import { AddRounded, EditRounded, QrCodeScannerRounded } from '@mui/icons-material';
 import Link from 'next/link';
+import { Pencil, Plus, QrCode } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import type { LabelVariantRow } from '../labels-types';
 
 const MARKET_LABELS: Record<string, string> = {
@@ -13,23 +15,17 @@ const MARKET_LABELS: Record<string, string> = {
 };
 
 function fa(value: number | string) {
-  return String(value).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  return String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
 }
 
 function Field({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   return (
-    <Box>
-      <Typography variant="caption" color="text.secondary" display="block">
-        {label}
-      </Typography>
-      <Typography
-        variant="body2"
-        fontWeight={700}
-        sx={{ direction: ltr ? 'ltr' : 'rtl', textAlign: 'start', wordBreak: 'break-all' }}
-      >
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={`mt-1 break-all text-sm font-semibold ${ltr ? '[direction:ltr] text-start' : ''}`}>
         {value || '—'}
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }
 
@@ -47,39 +43,22 @@ export default function ScannerResultCard({
     .join(' · ');
 
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: 2, borderRadius: 2, border: 2, borderColor: 'success.light', bgcolor: 'success.50' }}
-    >
-      <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1} alignItems="flex-start" justifyContent="space-between">
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={900} sx={{ lineHeight: 1.35 }}>
-              {item.title}
-            </Typography>
-            {traits && (
-              <Typography variant="body2" color="text.secondary">
-                {traits}
-              </Typography>
-            )}
-          </Box>
-          <Chip
-            size="small"
-            icon={<QrCodeScannerRounded />}
-            label={scannedCode}
-            sx={{ direction: 'ltr', fontFamily: 'monospace' }}
-          />
-        </Stack>
+    <div className="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold leading-snug">{item.title}</h2>
+            {traits ? <p className="mt-1 text-sm text-muted-foreground">{traits}</p> : null}
+          </div>
+          <Badge variant="outline" className="max-w-[45%] break-all font-mono [direction:ltr]">
+            <QrCode className="size-3" />
+            {scannedCode}
+          </Badge>
+        </div>
 
-        <Divider />
+        <Separator />
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' },
-            gap: 1.5,
-          }}
-        >
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Field label="بارکد سایت" value={item.barcode ?? ''} ltr />
           <Field label="SKU" value={item.sku} ltr />
           <Field label="موجودی" value={fa(item.quantity)} />
@@ -87,54 +66,46 @@ export default function ScannerResultCard({
             label="قیمت"
             value={item.finalPrice ? `${item.finalPrice.toLocaleString('fa-IR')} تومان` : ''}
           />
-        </Box>
+        </div>
 
-        <Box>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-            کدهای فروشندگی
-          </Typography>
-          <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-            {item.sellerCodes.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
-                این تنوع روی هیچ مارکت‌پلیسی ثبت نشده است.
-              </Typography>
+        <div>
+          <p className="mb-2 text-xs text-muted-foreground">کدهای فروشندگی</p>
+          <div className="flex flex-wrap gap-2">
+            {item.sellerCodes.length === 0 ? (
+              <span className="text-sm text-muted-foreground">این تنوع کد فروشندگی ثبت‌شده ندارد.</span>
+            ) : (
+              item.sellerCodes.map((seller) => (
+                <Badge key={seller.service} variant="outline" className="break-all">
+                  {MARKET_LABELS[seller.service] ?? seller.service}:{' '}
+                  {seller.code || seller.serviceVariantId || '—'}
+                </Badge>
+              ))
             )}
-            {item.sellerCodes.map((seller) => (
-              <Chip
-                key={seller.service}
-                size="small"
-                color="info"
-                variant="outlined"
-                label={`${MARKET_LABELS[seller.service] ?? seller.service}: ${seller.code || seller.serviceVariantId || '—'}`}
-              />
-            ))}
-          </Stack>
-        </Box>
+          </div>
+        </div>
 
-        <Stack direction="row" spacing={1}>
-          <Button variant="contained" startIcon={<AddRounded />} onClick={onAdd}>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={onAdd}>
+            <Plus className="size-4" />
             افزودن به صف چاپ
           </Button>
-          <Button
-            component={Link}
-            href={`/admin/catalog/products/save?id=${item.productId}`}
-            target="_blank"
-            variant="outlined"
-            startIcon={<EditRounded />}
-          >
-            ویرایش کالا
+          <Button asChild variant="outline">
+            <Link href={`/admin/catalog/products/save?id=${item.productId}`} target="_blank">
+              <Pencil className="size-4" />
+              ویرایش کالا
+            </Link>
           </Button>
-          <Button
-            component={Link}
-            href={`/admin/catalog/variants?q=${encodeURIComponent(item.barcode || item.sku)}`}
-            target="_blank"
-            variant="outlined"
-            startIcon={<EditRounded />}
-          >
-            ویرایش بارکد
+          <Button asChild variant="outline">
+            <Link
+              href={`/admin/catalog/variants?q=${encodeURIComponent(item.barcode || item.sku)}`}
+              target="_blank"
+            >
+              <Pencil className="size-4" />
+              ویرایش بارکد
+            </Link>
           </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+      </div>
+    </div>
   );
 }

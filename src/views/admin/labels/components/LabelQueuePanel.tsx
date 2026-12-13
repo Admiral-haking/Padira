@@ -1,25 +1,12 @@
 'use client';
 
-import {
-  Alert,
-  AlertTitle,
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  Paper,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  DeleteOutlineRounded,
-  DeleteSweepRounded,
-  DownloadRounded,
-  PrintRounded,
-} from '@mui/icons-material';
+import { Download, Printer, Trash2, Trash } from 'lucide-react';
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { resolveLabelCode } from '../label-markup';
 import { CODE_SOURCE_LABELS } from '../label-presets';
 import type { LabelQueueItem, LabelSettings, LabelVariantRow } from '../labels-types';
@@ -61,125 +48,88 @@ function QueueRow({
   onRemove: () => void;
 }) {
   const traits = variantTraits(entry.item);
+  const copiesId = `label-copies-${entry.item.variantId}`;
 
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      spacing={1}
-      alignItems={{ xs: 'stretch', sm: 'center' }}
-      sx={{
-        px: 1.25,
-        py: 1,
-        borderRadius: 1.5,
-        border: 1,
-        borderColor: 'divider',
-        minWidth: 0,
-      }}
-    >
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography variant="body2" fontWeight={700} title={entry.item.title}>
+    <div className="flex min-w-0 flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold" title={entry.item.title}>
           {entry.item.title}
-        </Typography>
-        <Typography
-          variant="caption"
-          color={traits ? 'text.secondary' : 'warning.main'}
-          sx={{ display: 'block', mt: 0.35, overflowWrap: 'anywhere', lineHeight: 1.6 }}
-        >
+        </p>
+        <p className={`mt-1 text-xs leading-5 ${traits ? 'text-muted-foreground' : 'text-amber-700'}`}>
           {traits || 'واریانت بدون ویژگی ثبت‌شده'}
-        </Typography>
-        <Stack direction="row" useFlexGap flexWrap="wrap" spacing={0.5} sx={{ mt: 0.5 }}>
-          <Chip
-            size="small"
-            variant="outlined"
-            color={code ? 'default' : 'error'}
-            label={code || 'کد ندارد'}
-            sx={{
-              height: 'auto',
-              minHeight: 20,
-              fontSize: 11,
-              direction: 'ltr',
-              '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-            }}
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <Badge
+            variant="outline"
+            className={`max-w-full break-all [direction:ltr] ${code ? '' : 'border-destructive text-destructive'}`}
+          >
+            {code || 'کد ندارد'}
+          </Badge>
+          {entry.item.sku ? (
+            <Badge variant="outline" className="max-w-full break-all [direction:ltr]">
+              SKU {entry.item.sku}
+            </Badge>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-end gap-2">
+        <div className="grid w-24 gap-1">
+          <Label htmlFor={copiesId} className="text-xs">تعداد</Label>
+          <Input
+            id={copiesId}
+            className="h-9 text-center"
+            type="number"
+            value={entry.copies}
+            min={1}
+            max={999}
+            onChange={(event) => onCopies(Number(event.target.value))}
           />
-          {entry.item.sku && (
-            <Chip
-              size="small"
-              variant="outlined"
-              label={`SKU ${entry.item.sku}`}
-              sx={{
-                height: 'auto',
-                minHeight: 20,
-                fontSize: 11,
-                direction: 'ltr',
-                '& .MuiChip-label': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-              }}
-            />
-          )}
-        </Stack>
-      </Box>
-      <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end">
-        <TextField
-          size="small"
-          type="number"
-          value={entry.copies}
-          onChange={(event) => onCopies(Number(event.target.value))}
-          inputProps={{ min: 1, max: 999, style: { textAlign: 'center', width: 52 } }}
-          label="تعداد"
-          sx={{ '& .MuiInputBase-input': { py: 0.75 } }}
-        />
-        <Tooltip title="حذف از صف">
-          <IconButton size="small" color="error" onClick={onRemove}>
-            <DeleteOutlineRounded fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </Stack>
-    </Stack>
+        </div>
+        <Button size="icon" variant="ghost" aria-label="حذف از صف" onClick={onRemove}>
+          <Trash2 className="size-4 text-destructive" />
+        </Button>
+      </div>
+    </div>
   );
 }
 
 export default function LabelQueuePanel(props: Props) {
   const { queue, settings, issues } = props;
-
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: { xs: 1.5, md: 2 }, borderRadius: 2, border: 1, borderColor: 'divider' }}
-    >
-      <Stack spacing={1.5}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Box>
-            <Typography variant="subtitle1" fontWeight={800}>
-              صف چاپ
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
+    <div className="rounded-xl border bg-card p-4">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">صف چاپ</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
               {fa(queue.length)} قلم · {fa(props.totalLabels)} لیبل · کد:{' '}
               {CODE_SOURCE_LABELS[settings.codeSource]}
-            </Typography>
-          </Box>
+            </p>
+          </div>
           <Button
-            size="small"
-            color="error"
-            startIcon={<DeleteSweepRounded />}
+            size="sm"
+            variant="outline"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
             disabled={!queue.length}
             onClick={props.clearQueue}
           >
+            <Trash className="size-4" />
             خالی کردن
           </Button>
-        </Stack>
+        </div>
 
-        {issues.length > 0 && (
-          <Alert severity="warning" variant="outlined">
-            <AlertTitle sx={{ fontSize: 13, fontWeight: 800 }}>
-              {fa(issues.length)} قلم بدون کد قابل چاپ
-            </AlertTitle>
-            <Typography variant="caption" component="div">
+        {issues.length ? (
+          <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            <AlertTitle>{fa(issues.length)} قلم بدون کد قابل چاپ</AlertTitle>
+            <AlertDescription>
               {issues[0].issue} — مثلاً «{issues[0].item.title}». می‌توانید منبع کد را عوض کنید یا
               این اقلام را از صف بردارید؛ بقیه بدون مشکل چاپ می‌شوند.
-            </Typography>
+            </AlertDescription>
           </Alert>
-        )}
+        ) : null}
 
-        <Stack spacing={1} sx={{ pl: 0.5 }}>
+        <div className="space-y-2">
           {queue.map((entry) => (
             <QueueRow
               key={entry.item.variantId}
@@ -189,36 +139,30 @@ export default function LabelQueuePanel(props: Props) {
               onRemove={() => props.removeFromQueue(entry.item.variantId)}
             />
           ))}
-          {queue.length === 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
+          {queue.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
               از فهرست سمت راست کالا اضافه کنید یا از تب «لیبل‌خوان» بارکد بزنید.
-            </Typography>
-          )}
-        </Stack>
+            </p>
+          ) : null}
+        </div>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <Button
-            variant="contained"
-            size="large"
-            fullWidth
-            startIcon={<PrintRounded />}
-            disabled={!props.totalLabels || props.printing}
-            onClick={props.print}
-          >
+        <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+          <Button size="lg" disabled={!props.totalLabels || props.printing} onClick={props.print}>
+            <Printer className="size-4" />
             چاپ {props.totalLabels ? `${fa(props.totalLabels)} لیبل` : ''}
           </Button>
           <Button
-            variant="outlined"
-            size="large"
-            startIcon={<DownloadRounded />}
+            size="lg"
+            variant="outline"
+            className="whitespace-nowrap"
             disabled={!props.totalLabels}
             onClick={props.downloadHtml}
-            sx={{ whiteSpace: 'nowrap' }}
           >
+            <Download className="size-4" />
             ذخیرهٔ فایل
           </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+      </div>
+    </div>
   );
 }
