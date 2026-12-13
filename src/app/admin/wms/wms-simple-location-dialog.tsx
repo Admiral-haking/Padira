@@ -2,27 +2,6 @@
 import { useWmsSimpleLocationDialogController } from './wms-simple-location-dialog.wms-simple-location-dialog-controller';
 import { renderWmsSimpleLocationDialog } from './wms-simple-location-dialog.wms-simple-location-dialog-view';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-
 export type EditableLocation = {
   _id: string;
   warehouseCode: string;

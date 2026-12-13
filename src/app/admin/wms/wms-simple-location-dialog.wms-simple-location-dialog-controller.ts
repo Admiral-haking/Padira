@@ -2,26 +2,8 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useState, type FormEvent } from 'react';
-import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-import { EditableLocation, locationTypes, sizes, emptyForm } from './wms-simple-location-dialog';
+import { sizes, emptyForm } from './wms-simple-location-dialog';
+import type { EditableLocation } from './wms-simple-location-dialog';
 
 export function useWmsSimpleLocationDialogController({
   open,

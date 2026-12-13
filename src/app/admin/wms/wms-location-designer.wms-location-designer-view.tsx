@@ -1,39 +1,21 @@
 'use client';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+
+import { MapPinPlus, Pencil, RefreshCw, SlidersHorizontal, Trash2, Warehouse } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
-  TableContainer,
-  Alert,
-  Button,
-  Chip,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  AddLocationAltRounded,
-  DeleteRounded,
-  EditLocationAltRounded,
-  RefreshRounded,
-  TuneRounded,
-  ViewInArRounded,
-} from '@mui/icons-material';
+} from '@/components/ui/table';
 import WmsSimpleLocationDialog, { type EditableLocation } from './wms-simple-location-dialog';
-import {
-  LocationRow,
-  LocationResponse,
-  numberFormatter,
-  locationTypes,
-} from './wms-location-designer';
-
+import { locationTypes, numberFormatter } from './wms-location-designer';
 import type { useWmsLocationDesignerController } from './wms-location-designer.wms-location-designer-controller';
 
 type Model = ReturnType<typeof useWmsLocationDesignerController>;
@@ -75,11 +57,8 @@ export function renderWmsLocationDesigner(model: Model) {
     q,
     setQ,
     data,
-    setData,
     loading,
-    setLoading,
     saving,
-    setSaving,
     advanced,
     setAdvanced,
     manualOpen,
@@ -87,233 +66,230 @@ export function renderWmsLocationDesigner(model: Model) {
     editingLocation,
     setEditingLocation,
     message,
-    setMessage,
-    url,
     load,
-    refreshMap,
     afterManualSave,
     submit,
     remove,
   } = model;
+
+  const generatedFields = [
+    ['تعداد قفسه', racks, setRacks],
+    ['تعداد ستون/Bay', bays, setBays],
+    ['تعداد طبقه', tiers, setTiers],
+    ['شروع X', startX, setStartX],
+    ['شروع Z', startZ, setStartZ],
+    ['فاصله قفسه', rackSpacing, setRackSpacing],
+    ['فاصله طبقه', tierSpacing, setTierSpacing],
+    ['عرض خانه', width, setWidth],
+    ['ارتفاع خانه', height, setHeight],
+    ['عمق خانه', depth, setDepth],
+  ] as const;
+
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Stack spacing={2} sx={{ p: 2 }}>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} justifyContent="space-between">
-          <Stack spacing={0.5}>
-            <Typography variant="h6" fontWeight={900}>
-              طراح ساختار سالن، راهرو و قفسه
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
-              برای شروع فقط نام سالن، راهرو، تعداد قفسه‌ها و طبقه‌ها را وارد کنید.
-            </Typography>
-          </Stack>
-          <Stack direction="row" spacing={1}>
-            <Button
-              variant="contained"
-              startIcon={<AddLocationAltRounded />}
-              onClick={() => {
-                setEditingLocation(null);
-                setManualOpen(true);
-              }}
-            >
-              یک جای جدید
-            </Button>
-            <Button startIcon={<RefreshRounded />} onClick={load} disabled={loading}>
-              بروزرسانی
-            </Button>
-          </Stack>
-        </Stack>
-        {message && <Alert severity={message.type}>{message.text}</Alert>}
-        <Stack component="form" spacing={1.5} onSubmit={submit}>
-          <Grid container spacing={1.5}>
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-              <TextField
-                label="نام سالن"
-                value={warehouseCode}
-                onChange={(event) => setWarehouseCode(event.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-              <TextField
-                label="بخش انبار"
-                value={zoneCode}
-                onChange={(event) => setZoneCode(event.target.value)}
-                fullWidth
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-              <TextField
-                label="راهرو"
-                value={aisleCode}
-                onChange={(event) => setAisleCode(event.target.value)}
-                fullWidth
-              />
-            </Grid>
+    <Card className="overflow-hidden py-0" dir="rtl">
+      <CardHeader className="flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-lg font-black">طراح ساختار سالن، راهرو و قفسه</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            برای شروع فقط نام سالن، راهرو، تعداد قفسه‌ها و طبقه‌ها را وارد کنید.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            onClick={() => {
+              setEditingLocation(null);
+              setManualOpen(true);
+            }}
+          >
+            <MapPinPlus aria-hidden="true" />
+            یک جای جدید
+          </Button>
+          <Button type="button" variant="outline" onClick={load} disabled={loading}>
+            <RefreshCw aria-hidden="true" className={loading ? 'animate-spin' : undefined} />
+            بروزرسانی
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4 p-4">
+        {message && (
+          <Alert
+            role={message.type === 'error' ? 'alert' : 'status'}
+            className={
+              message.type === 'error'
+                ? 'border-destructive/40 bg-destructive/5 text-destructive'
+                : 'border-emerald-600/30 bg-emerald-600/5 text-emerald-800'
+            }
+          >
+            {message.text}
+          </Alert>
+        )}
+
+        <form onSubmit={submit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+            <label className="col-span-2 space-y-1.5 text-sm font-medium sm:col-span-1">
+              <span>نام سالن</span>
+              <Input value={warehouseCode} onChange={(event) => setWarehouseCode(event.target.value)} />
+            </label>
+            <label className="col-span-2 space-y-1.5 text-sm font-medium sm:col-span-1">
+              <span>بخش انبار</span>
+              <Input value={zoneCode} onChange={(event) => setZoneCode(event.target.value)} />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              <span>راهرو</span>
+              <Input value={aisleCode} onChange={(event) => setAisleCode(event.target.value)} />
+            </label>
             {advanced && (
-              <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-                <TextField
-                  label="پیشوند قفسه"
-                  value={rackPrefix}
-                  onChange={(event) => setRackPrefix(event.target.value)}
-                  fullWidth
-                />
-              </Grid>
+              <label className="space-y-1.5 text-sm font-medium">
+                <span>پیشوند قفسه</span>
+                <Input value={rackPrefix} onChange={(event) => setRackPrefix(event.target.value)} />
+              </label>
             )}
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-              <TextField
-                select
-                label="نوع مکان"
+            <label className="space-y-1.5 text-sm font-medium">
+              <span>نوع مکان</span>
+              <select
+                className="h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                 value={type}
                 onChange={(event) => setType(event.target.value)}
-                fullWidth
               >
                 {locationTypes.map((item) => (
-                  <MenuItem key={item.value} value={item.value}>
+                  <option key={item.value} value={item.value}>
                     {item.label}
-                  </MenuItem>
+                  </option>
                 ))}
-              </TextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-              <TextField
-                label="چند کالا در هر خانه؟"
+              </select>
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              <span>ظرفیت هر خانه</span>
+              <Input
                 type="number"
                 value={capacity}
                 onChange={(event) => setCapacity(Number(event.target.value))}
-                fullWidth
               />
-            </Grid>
-            {[
-              ['تعداد قفسه', racks, setRacks],
-              ['تعداد ستون/Bay', bays, setBays],
-              ['تعداد طبقه', tiers, setTiers],
-              ['شروع X', startX, setStartX],
-              ['شروع Z', startZ, setStartZ],
-              ['فاصله قفسه', rackSpacing, setRackSpacing],
-              ['فاصله طبقه', tierSpacing, setTierSpacing],
-              ['عرض خانه', width, setWidth],
-              ['ارتفاع خانه', height, setHeight],
-              ['عمق خانه', depth, setDepth],
-            ]
-              .filter(([label]) => advanced || ['تعداد قفسه', 'تعداد طبقه'].includes(String(label)))
+            </label>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {generatedFields
+              .filter(([label]) => advanced || ['تعداد قفسه', 'تعداد طبقه'].includes(label))
               .map(([label, value, setter]) => (
-                <Grid key={String(label)} size={{ xs: 6, sm: 4, md: 2 }}>
-                  <TextField
-                    label={String(label)}
+                <label key={label} className="space-y-1.5 text-sm font-medium">
+                  <span>{label}</span>
+                  <Input
                     type="number"
-                    value={value as number}
-                    onChange={(event) =>
-                      (setter as (next: number) => void)(Number(event.target.value))
-                    }
-                    fullWidth
+                    step="any"
+                    value={value}
+                    onChange={(event) => setter(Number(event.target.value))}
                   />
-                </Grid>
+                </label>
               ))}
-            <Grid size={{ xs: 12, md: 2 }}>
-              <Button
-                type="button"
-                startIcon={<TuneRounded />}
-                onClick={() => setAdvanced((value) => !value)}
-                fullWidth
-                sx={{ minHeight: 56 }}
-              >
-                {advanced ? 'بستن تنظیمات دقیق' : 'تنظیمات دقیق'}
-              </Button>
-            </Grid>
-            <Grid size={{ xs: 12, md: 2 }}>
-              <Button
-                type="submit"
-                variant="contained"
-                startIcon={<ViewInArRounded />}
-                disabled={saving}
-                fullWidth
-                sx={{ minHeight: 56 }}
-              >
-                ساخت سریع
-              </Button>
-            </Grid>
-          </Grid>
-        </Stack>
-        <TextField
-          label="پیدا کردن یک جای انبار"
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAdvanced((value) => !value)}
+            >
+              <SlidersHorizontal aria-hidden="true" />
+              {advanced ? 'بستن تنظیمات دقیق' : 'تنظیمات دقیق'}
+            </Button>
+            <Button type="submit" disabled={saving}>
+              <Warehouse aria-hidden="true" />
+              {saving ? 'در حال ساخت…' : 'ساخت سریع'}
+            </Button>
+          </div>
+        </form>
+
+        <Input
+          aria-label="پیدا کردن یک جای انبار"
+          placeholder="پیدا کردن یک جای انبار"
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          fullWidth
         />
-      </Stack>
-      {loading && <LinearProgress />}
-      <TableContainer>
+        {loading && (
+          <div className="h-1 w-full overflow-hidden rounded bg-muted" aria-label="در حال بارگذاری">
+            <div className="h-full w-1/3 animate-pulse bg-primary" />
+          </div>
+        )}
+      </CardContent>
+
+      <CardContent className="p-0">
         <Table>
-          <TableHead>
+          <TableHeader>
             <TableRow>
-              <TableCell>نام مکان</TableCell>
-              <TableCell>جای آن</TableCell>
-              <TableCell>نوع</TableCell>
-              <TableCell>جای دقیق (متر)</TableCell>
-              <TableCell>اندازه</TableCell>
-              <TableCell>ظرفیت</TableCell>
-              <TableCell />
+              <TableHead>نام مکان</TableHead>
+              <TableHead>جای آن</TableHead>
+              <TableHead>نوع</TableHead>
+              <TableHead>جای دقیق (متر)</TableHead>
+              <TableHead>اندازه</TableHead>
+              <TableHead>ظرفیت</TableHead>
+              <TableHead>عملیات</TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
             {(data?.items ?? []).map((item) => (
-              <TableRow key={item._id} hover>
+              <TableRow key={item._id}>
                 <TableCell>
-                  <Typography fontWeight={800}>{item.binCode}</Typography>
-                  <Typography color="text.secondary" variant="body2">
-                    {item.warehouseCode}
-                  </Typography>
+                  <div className="font-extrabold">{item.binCode}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">{item.warehouseCode}</div>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {item.zoneCode} / {item.aisleCode} / {item.rackCode} / {item.bayCode} / {item.tierCode}
                 </TableCell>
                 <TableCell>
-                  {item.zoneCode} / {item.aisleCode} / {item.rackCode} / {item.bayCode} /{' '}
-                  {item.tierCode}
+                  <Badge variant="secondary">
+                    {locationTypes.find((locationType) => locationType.value === item.type)?.label ??
+                      item.type}
+                  </Badge>
                 </TableCell>
-                <TableCell>
-                  <Chip
-                    label={
-                      locationTypes.find((typeItem) => typeItem.value === item.type)?.label ??
-                      item.type
-                    }
-                    size="small"
-                  />
-                </TableCell>
-                <TableCell>
-                  {numberFormatter.format(item.position.x)}،{' '}
-                  {numberFormatter.format(item.position.y)}،{' '}
+                <TableCell className="whitespace-nowrap">
+                  {numberFormatter.format(item.position.x)}، {numberFormatter.format(item.position.y)}،{' '}
                   {numberFormatter.format(item.position.z)}
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   {item.dimensions.width} × {item.dimensions.height} × {item.dimensions.depth}
                 </TableCell>
                 <TableCell>{numberFormatter.format(item.capacity?.maxUnits ?? 0)}</TableCell>
-                <TableCell align="right">
-                  <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                <TableCell>
+                  <div className="flex flex-wrap gap-2">
                     <Button
-                      size="small"
-                      startIcon={<EditLocationAltRounded />}
+                      type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => {
-                        setEditingLocation(item);
+                        setEditingLocation(item as EditableLocation);
                         setManualOpen(true);
                       }}
                     >
+                      <Pencil aria-hidden="true" />
                       ویرایش
                     </Button>
                     <Button
-                      color="error"
-                      size="small"
-                      startIcon={<DeleteRounded />}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="border-destructive/40 text-destructive hover:bg-destructive/10"
                       onClick={() => void remove(item._id)}
                     >
+                      <Trash2 aria-hidden="true" />
                       حذف
                     </Button>
-                  </Stack>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
+            {!loading && (data?.items?.length ?? 0) === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  مکانی برای این فیلتر پیدا نشد.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
-      </TableContainer>
+      </CardContent>
+
       <WmsSimpleLocationDialog
         open={manualOpen}
         location={editingLocation}
@@ -321,6 +297,6 @@ export function renderWmsLocationDesigner(model: Model) {
         onClose={() => setManualOpen(false)}
         onSaved={afterManualSave}
       />
-    </Paper>
+    </Card>
   );
 }

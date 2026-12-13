@@ -1,163 +1,131 @@
 'use client';
-import { useEffect, useState, type FormEvent } from 'react';
-import ExpandMoreRounded from '@mui/icons-material/ExpandMoreRounded';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-import { EditableLocation, locationTypes, sizes, emptyForm } from './wms-simple-location-dialog';
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { locationTypes, sizes } from './wms-simple-location-dialog';
 import type { useWmsSimpleLocationDialogController } from './wms-simple-location-dialog.wms-simple-location-dialog-controller';
+
 type Model = ReturnType<typeof useWmsSimpleLocationDialogController>;
+
 export function renderWmsSimpleLocationDialog(model: Model) {
-  const {
-    open,
-    location,
-    defaultWarehouseCode,
-    onClose,
-    onSaved,
-    form,
-    setForm,
-    size,
-    setSize,
-    saving,
-    setSaving,
-    error,
-    setError,
-    change,
-    chooseSize,
-    submit,
-  } = model;
+  const { open, location, onClose, form, size, saving, error, change, chooseSize, submit } = model;
+
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="sm" fullWidth>
-      <Stack component="form" onSubmit={submit}>
-        <DialogTitle>{location ? 'ویرایش جای کالا' : 'یک جای جدید بساز'}</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2.5} sx={{ pt: 1 }}>
-            <Typography color="text.secondary">
-              فقط بگویید این جای کالا کجاست و چه اندازه‌ای دارد.
-            </Typography>
-            {error && <Alert severity="error">{error}</Alert>}
-            <TextField
-              select
-              label="این محل برای چیست؟"
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !saving) onClose();
+      }}
+    >
+      <DialogOverlay />
+      <DialogContent className="max-w-3xl" dir="rtl">
+        <div className="mb-5">
+          <DialogTitle className="text-xl font-black">
+            {location ? 'ویرایش جای کالا' : 'یک جای جدید بساز'}
+          </DialogTitle>
+          <DialogDescription className="mt-2">
+            فقط بگویید این جای کالا کجاست و چه اندازه‌ای دارد.
+          </DialogDescription>
+        </div>
+
+        <form onSubmit={submit} className="space-y-5">
+          {error && (
+            <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+              {error}
+            </Alert>
+          )}
+
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>این محل برای چیست؟</span>
+            <select
+              className="h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
               value={form.type}
               onChange={(event) => change('type', event.target.value)}
-              fullWidth
             >
               {locationTypes.map(([value, label]) => (
-                <MenuItem key={value} value={value}>
+                <option key={value} value={value}>
                   {label}
-                </MenuItem>
+                </option>
               ))}
-            </TextField>
-            <Grid container spacing={1.5}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  label="راهرو"
-                  helperText="مثلاً A"
-                  value={form.aisleCode}
-                  onChange={(event) => change('aisleCode', event.target.value)}
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  label="قفسه"
-                  helperText="مثلاً قفسه ۱"
-                  value={form.rackCode}
-                  onChange={(event) => change('rackCode', event.target.value)}
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  label="طبقه"
-                  helperText="مثلاً ۲"
-                  value={form.tierCode}
-                  onChange={(event) => change('tierCode', event.target.value)}
-                  fullWidth
-                />
-              </Grid>
-            </Grid>
-            <Stack spacing={1}>
-              <Typography fontWeight={800}>اندازه این محل</Typography>
-              <ToggleButtonGroup
-                value={size}
-                exclusive
-                onChange={(_, value) => value && chooseSize(value)}
-                fullWidth
-              >
-                {Object.entries(sizes).map(([value, item]) => (
-                  <ToggleButton key={value} value={value}>
-                    {item.label}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            </Stack>
-            <Grid container spacing={1.5}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  label="فاصله از سمت چپ"
+            </select>
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                ['aisleCode', 'راهرو', 'مثلاً A'],
+                ['rackCode', 'قفسه', 'مثلاً قفسه ۱'],
+                ['tierCode', 'طبقه', 'مثلاً ۲'],
+              ] as const
+            ).map(([key, label, hint]) => (
+              <label key={key} className="space-y-1.5 text-sm font-medium">
+                <span>{label}</span>
+                <Input value={form[key]} onChange={(event) => change(key, event.target.value)} />
+                <span className="block text-xs font-normal text-muted-foreground">{hint}</span>
+              </label>
+            ))}
+          </div>
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-bold">اندازه این محل</legend>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="اندازه این محل">
+              {Object.entries(sizes).map(([value, item]) => (
+                <Button
+                  key={value}
+                  type="button"
+                  variant={size === value ? 'default' : 'outline'}
+                  aria-pressed={size === value}
+                  onClick={() => chooseSize(value as keyof typeof sizes)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                ['x', 'فاصله از سمت چپ'],
+                ['z', 'فاصله از ورودی'],
+                ['y', 'ارتفاع از زمین'],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="space-y-1.5 text-sm font-medium">
+                <span>{label} (متر)</span>
+                <Input
                   type="number"
-                  helperText="به متر"
-                  value={form.x}
-                  onChange={(event) => change('x', Number(event.target.value))}
-                  fullWidth
+                  step="any"
+                  value={form[key]}
+                  onChange={(event) => change(key, Number(event.target.value))}
                 />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  label="فاصله از ورودی"
-                  type="number"
-                  helperText="به متر"
-                  value={form.z}
-                  onChange={(event) => change('z', Number(event.target.value))}
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  label="ارتفاع از زمین"
-                  type="number"
-                  helperText="به متر"
-                  value={form.y}
-                  onChange={(event) => change('y', Number(event.target.value))}
-                  fullWidth
-                />
-              </Grid>
-            </Grid>
-            <TextField
-              label="چند کالا جا می‌شود؟"
+              </label>
+            ))}
+          </div>
+
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>چند کالا جا می‌شود؟</span>
+            <Input
               type="number"
               value={form.maxUnits}
               onChange={(event) => change('maxUnits', Number(event.target.value))}
-              fullWidth
             />
-            <Accordion
-              disableGutters
-              elevation={0}
-              sx={{ border: '1px solid', borderColor: 'divider' }}
-            >
-              <AccordionSummary expandIcon={<ExpandMoreRounded />}>
-                <Typography fontWeight={800}>تنظیمات پیشرفته</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Grid container spacing={1.5}>
+          </label>
+
+          <Accordion type="single" collapsible className="rounded-lg border px-4">
+            <AccordionItem value="advanced" className="border-0">
+              <AccordionTrigger className="py-3">تنظیمات پیشرفته</AccordionTrigger>
+              <AccordionContent>
+                <div className="grid gap-3 sm:grid-cols-2">
                   {(
                     [
                       ['warehouseCode', 'کد سالن'],
@@ -166,15 +134,13 @@ export function renderWmsSimpleLocationDialog(model: Model) {
                       ['binCode', 'کد دستی'],
                     ] as const
                   ).map(([key, label]) => (
-                    <Grid key={key} size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        label={label}
-                        value={form[key]}
-                        onChange={(event) => change(key, event.target.value)}
-                        fullWidth
-                      />
-                    </Grid>
+                    <label key={key} className="space-y-1.5 text-sm font-medium">
+                      <span>{label}</span>
+                      <Input value={form[key]} onChange={(event) => change(key, event.target.value)} />
+                    </label>
                   ))}
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {(
                     [
                       ['width', 'عرض دقیق'],
@@ -184,30 +150,31 @@ export function renderWmsSimpleLocationDialog(model: Model) {
                       ['maxWeightKg', 'حداکثر وزن'],
                     ] as const
                   ).map(([key, label]) => (
-                    <Grid key={key} size={{ xs: 6, sm: 3 }}>
-                      <TextField
-                        label={label}
+                    <label key={key} className="space-y-1.5 text-sm font-medium">
+                      <span>{label}</span>
+                      <Input
                         type="number"
+                        step="any"
                         value={form[key]}
                         onChange={(event) => change(key, Number(event.target.value))}
-                        fullWidth
                       />
-                    </Grid>
+                    </label>
                   ))}
-                </Grid>
-              </AccordionDetails>
-            </Accordion>
-          </Stack>
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={onClose} disabled={saving}>
-            بی‌خیال
-          </Button>
-          <Button type="submit" variant="contained" disabled={saving}>
-            ذخیره کن
-          </Button>
-        </DialogActions>
-      </Stack>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+
+          <div className="flex justify-end gap-2 border-t pt-4">
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+              بی‌خیال
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? 'در حال ذخیره…' : 'ذخیره کن'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

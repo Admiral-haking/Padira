@@ -2,38 +2,8 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  Alert,
-  Button,
-  Chip,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  AddLocationAltRounded,
-  DeleteRounded,
-  EditLocationAltRounded,
-  RefreshRounded,
-  TuneRounded,
-  ViewInArRounded,
-} from '@mui/icons-material';
-import WmsSimpleLocationDialog, { type EditableLocation } from './wms-simple-location-dialog';
-import {
-  LocationRow,
-  LocationResponse,
-  numberFormatter,
-  locationTypes,
-} from './wms-location-designer';
+import type { EditableLocation } from './wms-simple-location-dialog';
+import type { LocationRow, LocationResponse } from './wms-location-designer';
 
 export function useWmsLocationDesignerController() {
   const [warehouseCode, setWarehouseCode] = useState('MAIN');
