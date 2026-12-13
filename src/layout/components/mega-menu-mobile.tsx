@@ -1,9 +1,9 @@
 'use client';
-import { CategoryDocument } from '@/business/model-access/catalog/Category';
+import type { CategoryDocument } from '@/business/model-access/catalog/Category';
 import CategoryIconFrame from '@/components/category/category-icon-frame';
-import { Box, Button, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ChevronLeft, X } from 'lucide-react';
 import { Button as ShadcnButton } from '@/components/ui/button';
 import {
   Drawer,
@@ -65,26 +65,21 @@ export default function MegaMenuMobile({ categories }: Props) {
             strokeLinecap="round"
             strokeWidth={1.5}
             d="M4 7h3m13 0h-9m9 10h-3M4 17h9m-9-5h16"
-          ></path>
+          />
         </svg>
       </ShadcnButton>
 
       <Drawer open={open} onOpenChange={(next) => (next ? setOpen(true) : closeMenu())}>
         <DrawerOverlay className="bg-foreground/30" />
-        <DrawerContent className="fixed inset-x-2 bottom-[calc(12px+env(safe-area-inset-bottom))] top-auto z-50 mx-auto max-h-[82dvh] w-full max-w-[480px] translate-y-0 overflow-hidden rounded-2xl border bg-card p-0 text-card-foreground shadow-lg outline-none">
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            gap={1}
-            sx={{
-              px: 2,
-              py: 1,
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-            }}
-          >
-            <DrawerTitle className="text-lg font-extrabold leading-snug">
+        <DrawerContent
+          aria-labelledby="mobile-mega-menu-title"
+          className="fixed inset-x-2 bottom-[calc(12px+env(safe-area-inset-bottom))] top-auto z-50 mx-auto max-h-[82dvh] w-full max-w-[480px] translate-y-0 overflow-hidden rounded-2xl border bg-card p-0 text-card-foreground shadow-lg outline-none"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+            <DrawerTitle
+              id="mobile-mega-menu-title"
+              className="text-lg font-extrabold leading-snug"
+            >
               {selected ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌ها'}
             </DrawerTitle>
 
@@ -95,29 +90,19 @@ export default function MegaMenuMobile({ categories }: Props) {
                 size="icon"
                 className="h-11 w-11 rounded-lg border-input bg-background text-foreground hover:bg-muted"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
-                  <path
-                    fill="currentColor"
-                    d="m6.4 19l-1.4-1.4l5.6-5.6l-5.6-5.6l1.4-1.4l5.6 5.6l5.6-5.6l1.4 1.4l-5.6 5.6l5.6 5.6l-1.4 1.4l-5.6-5.6z"
-                  />
-                </svg>
+                <X size={20} />
               </ShadcnButton>
             </DrawerClose>
-          </Stack>
+          </div>
           <div className="max-h-[calc(82dvh-64px)] overflow-y-auto p-4 sm:p-5">
-            <Box sx={{ mb: 1 }}>
-              <Button
-                onClick={closeMenu}
-                LinkComponent={Link}
-                href="/store"
-                startIcon={storeIcon}
-                variant="outlined"
-                fullWidth
-                sx={{ minHeight: 48, fontSize: 14, fontWeight: 750 }}
-              >
-                مشاهده همه محصولات
-              </Button>
-            </Box>
+            <div className="mb-3">
+              <ShadcnButton asChild variant="outline" className="h-12 w-full text-sm font-bold">
+                <Link href="/store" onClick={closeMenu}>
+                  {storeIcon}
+                  مشاهده همه محصولات
+                </Link>
+              </ShadcnButton>
+            </div>
             {!selected ? (
               <MobileRootCategories roots={roots} setSelected={setSelected} />
             ) : (
@@ -206,59 +191,21 @@ function MobileRootCategories({
   setSelected: (id: string) => void;
 }) {
   return (
-    <Box
-      sx={{
-        mt: 1,
-        display: 'grid',
-        gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))' },
-        gap: 1,
-      }}
-    >
+    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
       {roots.map((item) => (
-        <Box
+        <button
           key={`${item._id}`}
-          component="button"
           type="button"
           onClick={() => setSelected(`${item._id}`)}
-          sx={{
-            minWidth: 0,
-            minHeight: { xs: 116, sm: 112 },
-            p: 1,
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 1.25,
-            bgcolor: 'background.paper',
-            cursor: 'pointer',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 0.75,
-            transition: 'border-color .15s ease, background-color .15s ease',
-            '&:hover': { borderColor: 'secondary.main', bgcolor: 'grey.100' },
-          }}
+          className="flex min-h-[116px] min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-background p-2 text-foreground transition-colors hover:border-secondary hover:bg-muted sm:min-h-28"
         >
           <CategoryIcon item={item} />
-          <Typography
-            component="span"
-            sx={{
-              width: '100%',
-              fontSize: 13,
-              fontWeight: 750,
-              lineHeight: 1.45,
-              color: 'text.primary',
-              textAlign: 'center',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }}
-          >
+          <span className="line-clamp-2 w-full text-center text-[13px] font-bold leading-[1.45]">
             {item.name}
-          </Typography>
-        </Box>
+          </span>
+        </button>
       ))}
-    </Box>
+    </div>
   );
 }
 
@@ -277,127 +224,69 @@ function MobileSubcategories({
   setSelected: (id: string) => void;
   closeMenu: () => void;
 }) {
+  const selectedRoot = roots.find((item) => `${item._id}` === selected);
+
   return (
-    <Box sx={{ mt: 0.75 }}>
-      <Box sx={{ mb: 1 }}>
-        <Button onClick={() => setSelected('')} sx={{ minHeight: 44, px: 1.25, fontSize: 14 }}>
+    <div className="mt-3">
+      <div className="mb-3">
+        <ShadcnButton
+          type="button"
+          variant="ghost"
+          onClick={() => setSelected('')}
+          className="min-h-11 gap-2 px-3 text-sm"
+        >
+          <ChevronLeft size={17} />
           بازگشت به دسته‌ها
-        </Button>
-      </Box>
-      <Stack gap={1}>
+        </ShadcnButton>
+      </div>
+      <div className="space-y-3">
         {subs.map((item) => (
-          <Box
-            key={item.path}
-            sx={{
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 1.5,
-              overflow: 'hidden',
-            }}
-          >
-            <Button
-              fullWidth
-              startIcon={<CategoryIcon item={item} size={48} />}
-              onClick={closeMenu}
-              LinkComponent={Link}
-              href={`/store/${item.path}`}
-              sx={{ minHeight: 56, justifyContent: 'flex-start', px: 1.25, minWidth: 0 }}
+          <section key={item.path} className="overflow-hidden rounded-xl border border-border">
+            <ShadcnButton
+              asChild
+              variant="ghost"
+              className="h-auto min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2 text-foreground"
             >
-              <Typography
-                component="span"
-                sx={{
-                  minWidth: 0,
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                  fontSize: 14,
-                  fontWeight: 750,
-                  lineHeight: 1.45,
-                }}
-              >
-                {item.name}
-              </Typography>
-            </Button>
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: 0.75,
-                px: 1,
-                pb: 1,
-              }}
-            >
+              <Link href={`/store/${item.path}`} onClick={closeMenu}>
+                <CategoryIcon item={item} size={48} />
+                <span className="line-clamp-2 min-w-0 text-start text-sm font-bold leading-[1.45]">
+                  {item.name}
+                </span>
+              </Link>
+            </ShadcnButton>
+            <div className="grid grid-cols-2 gap-2 px-2 pb-2">
               {categories
                 .filter((x) => `${x.parentId}` === `${item._id}`)
                 .map((x) => (
-                  <Button
+                  <ShadcnButton
                     key={x.path}
-                    size="small"
-                    onClick={closeMenu}
-                    LinkComponent={Link}
-                    href={`/store/${x.path}`}
-                    sx={{
-                      justifyContent: 'flex-start',
-                      minWidth: 0,
-                      minHeight: 44,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: 'grey.50',
-                      color: 'text.secondary',
-                      fontSize: 13,
-                    }}
+                    asChild
+                    variant="outline"
+                    className="h-auto min-h-11 min-w-0 justify-start border-border bg-muted/40 px-2 text-start text-[13px] font-normal text-muted-foreground"
                   >
-                    <Typography
-                      component="span"
-                      sx={{
-                        minWidth: 0,
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      {x.name}
-                    </Typography>
-                  </Button>
+                    <Link href={`/store/${x.path}`} onClick={closeMenu}>
+                      <span className="line-clamp-2 min-w-0 leading-[1.45]">{x.name}</span>
+                    </Link>
+                  </ShadcnButton>
                 ))}
-            </Box>
-          </Box>
+            </div>
+          </section>
         ))}
-      </Stack>
+      </div>
       {subs.length === 0 ? (
-        <Box
-          component={Link}
-          href={`/store/${roots.find((item) => `${item._id}` === selected)?.path ?? ''}`}
+        <Link
+          href={`/store/${selectedRoot?.path ?? ''}`}
           onClick={closeMenu}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            p: 1.5,
-            minHeight: 64,
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 2,
-            textDecoration: 'none',
-            color: 'text.primary',
-          }}
+          className="mt-3 flex min-h-16 items-center gap-3 rounded-xl border border-border p-3 text-foreground"
         >
-          {roots.find((item) => `${item._id}` === selected) ? (
+          {selectedRoot ? (
             <>
-              <CategoryIcon
-                item={roots.find((item) => `${item._id}` === selected) as CategoryDocument}
-                size={48}
-              />
-              <Typography sx={{ fontSize: 14, fontWeight: 750 }}>
-                مشاهده محصولات این دسته
-              </Typography>
+              <CategoryIcon item={selectedRoot} size={48} />
+              <span className="text-sm font-bold">مشاهده محصولات این دسته</span>
             </>
           ) : null}
-        </Box>
+        </Link>
       ) : null}
-    </Box>
+    </div>
   );
 }
