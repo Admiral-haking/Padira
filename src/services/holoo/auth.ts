@@ -10,6 +10,7 @@ import {
 import { holooError } from '@/holoo/constants/errors';
 import { holooRoutes } from '@/holoo/constants/routes';
 import type { HolooLoginResponse } from '@/holoo/types';
+import { isPadiraSystemDisabled, padiraDisabledSystemMessage } from '@/config/padira';
 
 type CachedToken = {
   token: string;
@@ -22,6 +23,9 @@ type CachedToken = {
  * (handled by the request client), rather than tracking an expiry.
  */
 export async function holooLogin(): Promise<string> {
+  if (isPadiraSystemDisabled('holoo')) {
+    throw holooError(null, padiraDisabledSystemMessage('holoo'), { status: 503 });
+  }
   const { baseUrl, username, password, dbname } = getHolooConfig();
 
   const res = await POST<HolooLoginResponse>(`${baseUrl}${holooRoutes.login}`, {

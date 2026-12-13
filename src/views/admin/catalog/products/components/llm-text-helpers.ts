@@ -34,8 +34,6 @@ const FUNCTION_LABELS: Record<string, string> = {
   check_errors: 'بررسی خطاهای فرم',
   set_variant_mediaIds: 'انتخاب تصویر',
   set_variant_primary_media: 'انتخاب تصویر اصلی واریانت',
-  read_marketplace_connections: 'بررسی اتصال مارکت‌پلیس‌ها',
-  read_digikala_parent_product: 'خواندن کالای مادر دیجی‌کالا',
 };
 
 // Matched longest-name-first so `set_values` isn't mangled into "ثبت مقدارs" by

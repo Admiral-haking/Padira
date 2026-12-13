@@ -15,6 +15,7 @@ import {
   getInventoryReservations,
 } from '@/lib/inventory-state';
 import { matchImportedLocalVariant } from '@/services/digikala/import-linkage';
+import { PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED } from '@/config/padira';
 
 export const runtime = 'nodejs';
 
@@ -306,7 +307,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const dgkImport = extractDgkImport(payload);
+    const dgkImport = PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED ? null : extractDgkImport(payload);
     const product = await createProduct(payload);
     const dgkImportLinkage = await linkDgkImportToProduct(product, dgkImport);
     const created = product as unknown as Record<string, unknown>;

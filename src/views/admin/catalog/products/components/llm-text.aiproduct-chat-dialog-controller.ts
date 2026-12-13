@@ -7,7 +7,6 @@ import useLocalStorage from '@/hooks/use-localStorage';
 import { type AIProductChatDialogProps, summarizeProductForm } from './llm-text-helpers';
 import { summarizeValidation } from '../../product-types/components/llm-text-helpers';
 import { compactCategoriesForPrompt, compactProductTypeForPrompt } from '@/ai/prompt-payloads';
-import { readDigikalaParentProducts, readMarketplaceContext } from '../ai-product-data-api';
 import { buildSafeProductTypeValueUpdate } from '../product-type-safe-update';
 import { normalizeAIProductFormValue } from '../ai-form-value-normalizer';
 import { colorLookupToken } from '../ai-product-attribute-utils';
@@ -198,31 +197,6 @@ export function useAIProductChatDialogController(props: AIProductChatDialogProps
       return changes.length
         ? `${validation}\nاصلاح خودکار از روی نوع محصول:\n${changes.join('\n')}`
         : validation;
-    },
-    type: 'auto',
-  });
-
-  llm.registerTool('read_marketplace_connections', {
-    desc: 'read-only: inspect every saved Digikala, Basalam and Snapp connection for this product. The response includes matches found by product id, variant id or barcode, Digikala parent product ids, vendor rows, prices, stock and linkage issues. Always use before answering marketplace questions; never changes the form.',
-    func: async () => {
-      const productId = getValues('id') || getValues('_id');
-      if (!productId) return JSON.stringify({ error: 'product_not_saved_yet' });
-      return readMarketplaceContext(String(productId));
-    },
-    type: 'auto',
-  });
-
-  llm.registerTool('read_digikala_parent_product', {
-    desc: 'read-only: after read_marketplace_connections, load the public Digikala parent product data for its linked dgkProductId values. Use this to compare the parent product and variants with the current form. It does not mutate stock or prices.',
-    props: {
-      dgkProductIds: {
-        type: 'array',
-        desc: 'Digikala parent product ids returned by read_marketplace_connections; maximum 3 ids',
-        required: true,
-      },
-    },
-    func: async ({ dgkProductIds }) => {
-      return readDigikalaParentProducts(dgkProductIds);
     },
     type: 'auto',
   });

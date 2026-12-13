@@ -10,6 +10,7 @@ import {
 import { latinizeHolooPayload } from '@/holoo/utils/digits';
 import type { HolooSuccess } from '@/holoo/types';
 import { getHolooToken, holooLogin } from './auth';
+import { isPadiraSystemDisabled, padiraDisabledSystemMessage } from '@/config/padira';
 
 type QueryValue = string | number | boolean | undefined | null;
 
@@ -122,6 +123,9 @@ function normalizeError(err: any): HolooError {
  * "Invalid Token", which is how it actually reports an expired token).
  */
 export async function holooRequest<T = any>(opts: HolooRequestOptions): Promise<T> {
+  if (isPadiraSystemDisabled('holoo')) {
+    throw holooError(null, padiraDisabledSystemMessage('holoo'), { status: 503 });
+  }
   const { baseUrl } = getHolooConfig();
   const token = await getHolooToken();
   const url = buildUrl(baseUrl, opts.path, opts.query);

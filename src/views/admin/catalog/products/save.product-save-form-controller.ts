@@ -32,9 +32,7 @@ import { productSchema } from './save-schema';
 import { attributeDefaultValue } from './save-attribute-helpers';
 import { buildProductSavePayload } from './product-save-payload-builder';
 import { buildDefaultValues, createEmptyVariant } from './save-form-helpers';
-import { useManualDigikalaImport } from './use-manual-digikala-import';
 import { useProductFormLifecycle } from './use-product-form-lifecycle';
-import { useProductPromptCopy } from './use-product-prompt-copy';
 import { buildBundleProductOptions, buildOfferDialogVariants } from './product-save-derived';
 import { saveProductRequest } from './product-save-api';
 import { buildProductOfferFieldUpdates } from './product-offer-field-updates';
@@ -55,8 +53,6 @@ export function useProductSaveFormController({
   const [wizard, setWizard] = useState(false);
 
   const [price, setPrice] = useState(1000);
-  const [digikalaPromptSource, setDigikalaPromptSource] = useState('');
-  const [digikalaImportContext, setDigikalaImportContext] = useState<unknown>(null);
 
   const methods = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema as any),
@@ -135,20 +131,6 @@ export function useProductSaveFormController({
     setOfferDialogOpen(false);
   };
 
-  const { copyingProductPrompt, handleCopyProductPrompt } = useProductPromptCopy({
-    source: digikalaPromptSource,
-    productTypes,
-    categories,
-    getCurrentForm: methods.getValues,
-  });
-
-  const { manualImporting, handleManualDigikalaImport } = useManualDigikalaImport({
-    source: digikalaPromptSource,
-    productTypes,
-    methods,
-    setImportContext: setDigikalaImportContext,
-  });
-
   const previousProductTypeIdRef = useProductFormLifecycle({
     methods,
     defaultValues,
@@ -177,7 +159,7 @@ export function useProductSaveFormController({
     const { hasError, payload } = buildProductSavePayload({
       values,
       productType: selectedProductType,
-      importContext: digikalaImportContext ?? obj?.dgkImport,
+      importContext: obj?.dgkImport,
       onError: (field, message) => {
         setError(field as keyof ProductFormValues, { type: 'manual', message });
       },
@@ -225,13 +207,6 @@ export function useProductSaveFormController({
     setWizard,
     price,
     setPrice,
-    digikalaPromptSource,
-    setDigikalaPromptSource,
-    copyingProductPrompt,
-    manualImporting,
-    digikalaImportContext,
-    handleCopyProductPrompt,
-    handleManualDigikalaImport,
     methods,
     control,
     handleSubmit,

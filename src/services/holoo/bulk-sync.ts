@@ -6,6 +6,7 @@ import { InvoiceModel } from '@/business/model-access/orders/Invoice';
 import ServiceInfoModel from '@/business/model-access/settings/serviceInfo';
 import { connectMongoose } from '@/lib/mongoose';
 import { holooVariantName } from '@/services/holoo/variant-name';
+import { isPadiraSystemDisabled } from '@/config/padira';
 import {
   getHolooSyncFailureNotes,
   holooRetryPolicy,
@@ -16,6 +17,9 @@ const toRial = (toman: number) => Math.round((Number(toman) || 0) * 10);
 const MAX_INVOICE_BATCH = 25;
 
 export async function runSiteHolooProductBatch(payload: Record<string, unknown>) {
+  if (isPadiraSystemDisabled('holoo')) {
+    return { processed: 0, succeeded: 0, failed: 0, results: [], skipped: 'integration_disabled' };
+  }
   await connectMongoose();
   let items: HolooBatchProductItem[] = [];
   if (Array.isArray(payload.items) && payload.items.length) {
@@ -92,6 +96,9 @@ const ids = (value: unknown, max = 500) =>
     : [];
 
 export async function runSiteHolooInvoiceBulk(payload: Record<string, unknown>) {
+  if (isPadiraSystemDisabled('holoo')) {
+    return { processed: 0, succeeded: 0, results: [], done: true, skipped: 'integration_disabled' };
+  }
   await connectMongoose();
   let invoiceIds = ids(payload.invoiceIds, MAX_INVOICE_BATCH);
   const excluded = ids(payload.excludeInvoiceIds);

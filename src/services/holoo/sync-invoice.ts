@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 
 import { connectMongoose } from '@/lib/mongoose';
 import { logErrorLater } from '@/observability/error-log';
+import { isPadiraSystemDisabled } from '@/config/padira';
 import { enqueueStandaloneJob } from '@/services/sync/worker-control-client';
 import { InvoiceModel, type InvoiceDocument } from '@/models/orders/Invoice';
 import { getServiceInfo, setServiceInfo } from '@/services/settings/servicesService';
@@ -62,7 +63,17 @@ function trackerUnitPrice(total: number, items: unknown[], qty: number, item?: u
 
 /** Auto-sync is on whenever Holoo is configured, unless explicitly disabled. */
 export function isHolooAutoSyncEnabled(): boolean {
-  return isHolooConfigured() && process.env.HOLOO_AUTO_SYNC !== 'false';
+  return (
+    !isPadiraSystemDisabled('holoo') &&
+    isHolooConfigured() &&
+    process.env.HOLOO_AUTO_SYNC !== 'false'
+  );
+}
+
+function holooUnavailableReason(): string | null {
+  if (isPadiraSystemDisabled('holoo')) return 'integration_disabled';
+  if (!isHolooConfigured()) return 'not_configured';
+  return null;
 }
 
 function trackerMarkerKey(serviceId: string, vendorId: string, orderId: string) {
@@ -82,7 +93,8 @@ function trackerReturnMarkerKey(serviceId: string, vendorId: string, orderId: st
  * Best-effort and idempotent.
  */
 export async function syncInvoiceToHoloo(invoiceId: string): Promise<SyncInvoiceResult> {
-  if (!isHolooConfigured()) return { ok: false, skipped: 'not_configured' };
+  const unavailable = holooUnavailableReason();
+  if (unavailable) return { ok: false, skipped: unavailable };
 
   await connectMongoose();
   const invoice = await InvoiceModel.findById(invoiceId);
@@ -271,7 +283,8 @@ export async function syncInvoiceToHoloo(invoiceId: string): Promise<SyncInvoice
  * the normal path. Idempotency for the *new* document is provided by Holoo's id.
  */
 export async function resyncInvoiceToHoloo(invoiceId: string): Promise<SyncInvoiceResult> {
-  if (!isHolooConfigured()) return { ok: false, skipped: 'not_configured' };
+  const unavailable = holooUnavailableReason();
+  if (unavailable) return { ok: false, skipped: unavailable };
 
   await connectMongoose();
   const invoice = await InvoiceModel.findById(invoiceId);
@@ -396,7 +409,8 @@ export async function resyncInvoiceToHoloo(invoiceId: string): Promise<SyncInvoi
  * (Type=2) to Holoo to reverse the original transaction.
  */
 export async function syncReturnToHoloo(invoiceId: string): Promise<SyncInvoiceResult> {
-  if (!isHolooConfigured()) return { ok: false, skipped: 'not_configured' };
+  const unavailable = holooUnavailableReason();
+  if (unavailable) return { ok: false, skipped: unavailable };
 
   await connectMongoose();
   const invoice = await InvoiceModel.findById(invoiceId);
@@ -552,7 +566,8 @@ export async function syncReturnToHoloo(invoiceId: string): Promise<SyncInvoiceR
  *   → Sales invoice in Holoo
  */
 export async function syncTrackerToHoloo(trackerId: string): Promise<SyncInvoiceResult> {
-  if (!isHolooConfigured()) return { ok: false, skipped: 'not_configured' };
+  const unavailable = holooUnavailableReason();
+  if (unavailable) return { ok: false, skipped: unavailable };
 
   await connectMongoose();
   const tracker = await TrackerModel.findById(trackerId);
@@ -752,7 +767,8 @@ const TRACKER_CANCELED_STATUSES = new Set(['canceled', 'cancelled', 'refunded', 
  * erpcode), so we never create a phantom return with no original sale.
  */
 export async function syncTrackerReturnToHoloo(trackerId: string): Promise<SyncInvoiceResult> {
-  if (!isHolooConfigured()) return { ok: false, skipped: 'not_configured' };
+  const unavailable = holooUnavailableReason();
+  if (unavailable) return { ok: false, skipped: unavailable };
 
   await connectMongoose();
   const tracker = await TrackerModel.findById(trackerId);

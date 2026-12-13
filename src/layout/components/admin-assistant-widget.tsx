@@ -1,7 +1,7 @@
 'use client';
 import { useAdminAssistantWidgetController } from './admin-assistant-widget.admin-assistant-widget-controller';
 import { renderAdminAssistantWidget } from './admin-assistant-widget.admin-assistant-widget-view';
-import { Activity, Package, Receipt, Route } from 'lucide-react';
+import { Receipt, Route } from 'lucide-react';
 
 export const STORAGE_KEY = 'admin-assistant-position-v2';
 export const BUTTON_SIZE = 58;
@@ -12,8 +12,6 @@ export const defaultPanelSize = { width: PANEL_WIDTH, height: 360 };
 export const quickLinks = [
   { title: 'سفارش‌ها', href: '/admin/orders', icon: <Receipt aria-hidden="true" /> },
   { title: 'پیگیری', href: '/admin/tracking', icon: <Route aria-hidden="true" /> },
-  { title: 'موجودی', href: '/admin/inventory-comparison', icon: <Package aria-hidden="true" /> },
-  { title: 'سلامت', href: '/admin/marketplace-health', icon: <Activity aria-hidden="true" /> },
 ];
 
 export type Point = { x: number; y: number };
