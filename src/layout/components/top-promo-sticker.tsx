@@ -1,10 +1,9 @@
 'use client';
 
-import { Box, IconButton, Stack, Typography } from '@mui/material';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
+import { Button } from '@/components/ui/button';
+import { Truck, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { SLIDE_PLACEMENTS } from '@/content/slide-placements';
 
 const PROMO_HEIGHT_MOBILE = 32;
@@ -134,90 +133,56 @@ export default function TopPromoSticker({
   );
 
   return (
-    <Box
+    <div
       id="top-promo-sticker"
       data-visible={visible ? 'true' : 'false'}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      sx={{
-        position: 'relative',
-        zIndex: 1110,
-        width: '100%',
-        height: { xs: PROMO_HEIGHT_MOBILE, lg: PROMO_HEIGHT_DESKTOP },
-        overflow: 'hidden',
-        transition: 'height .2s ease',
-        bgcolor: 'secondary.dark',
-        '@keyframes promoArtworkIn': {
-          from: { opacity: 0.35 },
-          to: { opacity: 1 },
-        },
-        '@media (prefers-reduced-motion: reduce)': {
-          '& img': { animation: 'none' },
-        },
-      }}
+      className="relative z-[1110] h-8 w-full overflow-hidden bg-secondary transition-[height] duration-200 min-[1200px]:h-10 motion-reduce:transition-none"
     >
       {/* Nothing rendered once dismissed — a clipped 40px subtree still costs
           layout and keeps its images in the document. */}
       {visible ? (
-        <Box
-          sx={{
-            position: 'relative',
-            width: '100%',
-            height: '100%',
-            overflow: 'hidden',
-            // Only a backdrop for the text fallback; an image covers it entirely.
-            bgcolor: {
-              xs: hasMobileImage ? 'grey.100' : fallbackBackground,
-              lg: hasDesktopImage ? 'grey.100' : fallbackBackground,
-            },
-            background: {
-              xs: hasMobileImage ? undefined : fallbackBackground,
-              lg: hasDesktopImage ? undefined : fallbackBackground,
-            },
-            color: 'common.white',
-          }}
+        <div
+          className="relative h-full w-full overflow-hidden text-white [background:var(--promo-bg-mobile)] min-[1200px]:[background:var(--promo-bg-desktop)]"
+          style={
+            {
+              '--promo-bg-mobile': hasMobileImage ? '#f5f5f5' : fallbackBackground,
+              '--promo-bg-desktop': hasDesktopImage ? '#f5f5f5' : fallbackBackground,
+            } as CSSProperties
+          }
         >
           {artwork}
           {mobileHref ? (
-            <Box
-              component={Link}
+            <Link
               href={mobileHref}
               aria-label={config.alt || 'مشاهده کمپین'}
-              sx={{ position: 'absolute', inset: 0, display: { xs: 'block', md: 'none' } }}
+              className="absolute inset-0 block min-[900px]:hidden"
             />
           ) : null}
           {desktopHref ? (
-            <Box
-              component={Link}
+            <Link
               href={desktopHref}
               aria-label={config.alt || 'مشاهده کمپین'}
-              sx={{ position: 'absolute', inset: 0, display: { xs: 'none', md: 'block' } }}
+              className="absolute inset-0 hidden min-[900px]:block"
             />
           ) : null}
 
-          <IconButton
+          <Button
+            type="button"
             aria-label="بستن نوار تبلیغاتی"
             onClick={dismiss}
-            sx={{
-              position: 'absolute',
-              insetInlineEnd: { xs: 4, sm: 10 },
-              top: '50%',
-              transform: 'translateY(-50%)',
-              width: 36,
-              height: 36,
-              color: 'common.white',
-              bgcolor: 'rgba(16,16,16,.28)',
-              backdropFilter: 'blur(3px)',
-              '&:hover': { bgcolor: 'rgba(16,16,16,.46)' },
-            }}
+            variant="ghost"
+            size="icon"
+            className="absolute end-1 top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-black/30 text-white backdrop-blur-[3px] hover:bg-black/45 hover:text-white min-[600px]:end-2.5"
           >
-            <CloseRoundedIcon sx={{ fontSize: 20 }} />
-          </IconButton>
-        </Box>
+            <X size={20} />
+          </Button>
+        </div>
       ) : null}
-    </Box>
+    </div>
   );
 }
 
@@ -231,42 +196,16 @@ function PromoTextArtwork({
   messageCount: number;
 }) {
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="center"
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        '@keyframes promoMessage': {
-          '0%': { opacity: 0, transform: 'translateY(5px)' },
-          '8%, 29%': { opacity: 1, transform: 'translateY(0)' },
-          '34%, 100%': { opacity: 0, transform: 'translateY(-5px)' },
-        },
-        '@keyframes promoSlide': {
-          '0%': { opacity: 0, transform: 'translateY(100%)' },
-          '8%, 29%': { opacity: 1, transform: 'translateY(0)' },
-          '34%, 100%': { opacity: 0, transform: 'translateY(-100%)' },
-        },
-        '@keyframes promoTicker': {
-          '0%': { opacity: 1, transform: 'translateX(110%)' },
-          '100%': { opacity: 1, transform: 'translateX(-110%)' },
-        },
-      }}
-    >
+    <div className="absolute inset-0 flex items-center justify-center">
       {animatedMessages.map((message, index) => (
-        <Stack
+        <div
           key={message}
-          direction="row"
-          alignItems="center"
-          justifyContent="center"
-          gap={1}
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            px: 6,
-            minWidth: 0,
-            overflow: textStyle === 'ticker' ? 'visible' : 'hidden',
+          data-promo-message="true"
+          data-index={index}
+          className={`absolute inset-0 flex min-w-0 items-center justify-center gap-2 px-12 ${
+            textStyle === 'ticker' ? 'overflow-visible' : 'overflow-hidden'
+          }`}
+          style={{
             opacity: animatedMessages.length === 1 && textStyle !== 'ticker' ? 1 : 0,
             animation:
               animatedMessages.length === 1 && textStyle !== 'ticker'
@@ -278,33 +217,23 @@ function PromoTextArtwork({
                     : `promoMessage ${messageCount * 4}s ease-in-out infinite`,
             animationDelay: `${index * 4 - 0.9}s`,
             animationFillMode: 'forwards',
-            '@media (prefers-reduced-motion: reduce)': {
-              animation: 'none',
-              opacity: index === 0 ? 1 : 0,
-              transform: 'none',
-            },
           }}
         >
-          <LocalShippingOutlinedIcon sx={{ fontSize: 18 }} />
-          <Typography
+          <Truck size={18} className="shrink-0" aria-hidden="true" />
+          <span
             title={message}
-            sx={{
-              minWidth: 0,
+            className="block min-w-0 overflow-hidden whitespace-nowrap text-[11.5px] font-semibold leading-[1.4] min-[900px]:text-[13px]"
+            style={{
               maxWidth: textStyle === 'ticker' ? 'unset' : '100%',
               flexShrink: textStyle === 'ticker' ? 0 : 1,
-              overflow: 'hidden',
               textOverflow: textStyle === 'ticker' ? 'clip' : 'ellipsis',
-              whiteSpace: 'nowrap',
-              fontSize: { xs: 11.5, md: 13 },
-              fontWeight: 600,
-              lineHeight: 1.4,
             }}
           >
             {message}
-          </Typography>
-        </Stack>
+          </span>
+        </div>
       ))}
-    </Stack>
+    </div>
   );
 }
 
@@ -317,7 +246,7 @@ function PromoArtwork({
   alt,
   onImageError,
 }: {
-  textArtwork: React.ReactNode;
+  textArtwork: ReactNode;
   usableMobileImage: string | null;
   usableDesktopImage: string | null;
   mobileSlideId?: string;
@@ -326,49 +255,29 @@ function PromoArtwork({
   onImageError: (src: string) => void;
 }) {
   return (
-    <Box sx={{ position: 'absolute', inset: 0 }}>
+    <div className="absolute inset-0">
       {textArtwork}
       {usableMobileImage ? (
-        <Box
+        <img
           key={`mobile-${mobileSlideId ?? usableMobileImage}`}
-          component="img"
           src={usableMobileImage}
           onError={() => onImageError(usableMobileImage)}
           alt={alt}
           loading="eager"
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            display: { xs: 'block', lg: 'none' },
-            width: '100%',
-            height: '100%',
-            // The promo contract is intentionally non-cropping. Letterboxing
-            // is preferable to cutting campaign text or product artwork.
-            objectFit: 'contain',
-            animation: 'promoArtworkIn 300ms ease-out',
-          }}
+          className="padira-promo-artwork absolute inset-0 block h-full w-full object-contain min-[1200px]:hidden"
         />
       ) : null}
       {usableDesktopImage ? (
-        <Box
+        <img
           key={`desktop-${desktopSlideId ?? usableDesktopImage}`}
-          component="img"
           src={usableDesktopImage}
           onError={() => onImageError(usableDesktopImage)}
           alt={alt}
           loading="eager"
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            display: { xs: 'none', lg: 'block' },
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            animation: 'promoArtworkIn 300ms ease-out',
-          }}
+          className="padira-promo-artwork absolute inset-0 hidden h-full w-full object-contain min-[1200px]:block"
         />
       ) : null}
-    </Box>
+    </div>
   );
 }
 

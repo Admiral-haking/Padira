@@ -51,6 +51,76 @@
   }
 }
 
+@keyframes promoArtworkIn {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes promoMessage {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  8%,
+  29% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes promoSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  8%,
+  29% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes promoTicker {
+  0% {
+    opacity: 1;
+    transform: translateX(110%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .padira-promo-artwork,
+  [data-promo-message='true'] {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  [data-promo-message='true'][data-index='0'] {
+    opacity: 1 !important;
+  }
+
+  [data-promo-message='true']:not([data-index='0']) {
+    opacity: 0 !important;
+  }
+}
+
 @theme {
   --font-sans: var(--font-default), Peyda, Tahoma, sans-serif;
   --color-background: var(--background);
