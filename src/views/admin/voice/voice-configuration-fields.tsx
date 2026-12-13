@@ -1,16 +1,13 @@
 'use client';
 
-import {
-  Checkbox,
-  Chip,
-  FormControlLabel,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 export type VoiceConfigForm = {
   asterisk: {
@@ -150,41 +147,34 @@ export function numberOrUndefined(value: string) {
   return Number.isFinite(number) ? number : undefined;
 }
 
-export function VoiceConfigurationFields({
-  form,
-  safeConfig,
-  update,
-}: {
-  form: VoiceConfigForm;
-  safeConfig: SafeConfig;
-  update: UpdateVoiceConfig;
-}) {
+type Props = { form: VoiceConfigForm; safeConfig: SafeConfig; update: UpdateVoiceConfig };
+
+export function VoiceConfigurationFields({ form, safeConfig, update }: Props) {
   return (
-    <Stack spacing={2}>
+    <div className="space-y-4">
       <AsteriskFields form={form} safeConfig={safeConfig} update={update} />
       <NexfonFields form={form} safeConfig={safeConfig} update={update} />
       <FaratamasFields form={form} safeConfig={safeConfig} update={update} />
-    </Stack>
+    </div>
   );
 }
 
 function AsteriskFields({ form, safeConfig, update }: Props) {
   return (
     <Section title="اتصال Asterisk / ARI">
-      <TextField
+      <VoiceTextField
         label="آدرس ARI"
         value={form.asterisk.baseUrl}
-        onChange={(e) => update('asterisk', { baseUrl: e.target.value })}
+        onChange={(value) => update('asterisk', { baseUrl: value })}
         placeholder="http://127.0.0.1:8088/ari"
-        inputProps={{ dir: 'ltr' }}
-        fullWidth
+        dir="ltr"
+        wide
       />
-      <TextField
+      <VoiceTextField
         label="نام کاربری ARI"
         value={form.asterisk.username}
-        onChange={(e) => update('asterisk', { username: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
-        fullWidth
+        onChange={(value) => update('asterisk', { username: value })}
+        dir="ltr"
       />
       <SecretField
         label="رمز ARI جدید"
@@ -192,51 +182,42 @@ function AsteriskFields({ form, safeConfig, update }: Props) {
         value={form.asterisk.password}
         onChange={(value) => update('asterisk', { password: value })}
       />
-      <TextField
+      <VoiceTextField
         label="نام application"
         value={form.asterisk.application}
-        onChange={(e) => update('asterisk', { application: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
-        fullWidth
+        onChange={(value) => update('asterisk', { application: value })}
+        dir="ltr"
       />
-      <TextField
+      <VoiceTextField
         label="timeout (ms)"
         type="number"
         value={form.asterisk.timeoutMs}
-        onChange={(e) => update('asterisk', { timeoutMs: e.target.value })}
-        inputProps={{ min: 1000, max: 30000, dir: 'ltr' }}
+        onChange={(value) => update('asterisk', { timeoutMs: value })}
+        min={1000}
+        max={30000}
+        dir="ltr"
       />
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={form.asterisk.allowInsecureLocal}
-            onChange={(e) => update('asterisk', { allowInsecureLocal: e.target.checked })}
-          />
-        }
+      <VoiceToggleField
         label="HTTP فقط برای ARI محلی (در production خاموش باشد)"
+        checked={form.asterisk.allowInsecureLocal}
+        onCheckedChange={(checked) => update('asterisk', { allowInsecureLocal: checked })}
+        wide
       />
-      <TextField
+      <VoiceTextField
         label="کدک‌های صوتی"
         value={form.nexfon.codecs}
-        onChange={(e) => update('nexfon', { codecs: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { codecs: value })}
+        dir="ltr"
         helperText="فقط کدک‌های تأییدشدهٔ Nexfon را وارد کنید؛ پیش‌فرض alaw,ulaw است."
-        fullWidth
       />
-      <TextField
-        select
+      <VoiceSelectField
         label="حالت DTMF"
         value={form.nexfon.dtmfMode}
-        onChange={(e) =>
-          update('nexfon', { dtmfMode: e.target.value as VoiceConfigForm['nexfon']['dtmfMode'] })
+        onValueChange={(value) =>
+          update('nexfon', { dtmfMode: value as VoiceConfigForm['nexfon']['dtmfMode'] })
         }
-      >
-        {['rfc4733', 'inband', 'info'].map((value) => (
-          <MenuItem key={value} value={value}>
-            {value}
-          </MenuItem>
-        ))}
-      </TextField>
+        options={['rfc4733', 'inband', 'info'].map((value) => ({ value, label: value }))}
+      />
     </Section>
   );
 }
@@ -244,56 +225,54 @@ function AsteriskFields({ form, safeConfig, update }: Props) {
 function NexfonFields({ form, safeConfig, update }: Props) {
   return (
     <Section title="حساب SIP / Nexfon">
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={form.nexfon.enabled}
-            onChange={(e) => update('nexfon', { enabled: e.target.checked })}
-          />
-        }
+      <VoiceToggleField
         label="حساب SIP فعال باشد"
+        checked={form.nexfon.enabled}
+        onCheckedChange={(checked) => update('nexfon', { enabled: checked })}
+        wide
       />
-      <TextField
+      <VoiceTextField
         label="دامنه SIP"
         value={form.nexfon.sipDomain}
-        onChange={(e) => update('nexfon', { sipDomain: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
-        fullWidth
+        onChange={(value) => update('nexfon', { sipDomain: value })}
+        dir="ltr"
+        wide
       />
-      <TextField
-        select
+      <VoiceSelectField
         label="Transport"
         value={form.nexfon.transport}
-        onChange={(e) =>
-          update('nexfon', { transport: e.target.value as VoiceConfigForm['nexfon']['transport'] })
+        onValueChange={(value) =>
+          update('nexfon', { transport: value as VoiceConfigForm['nexfon']['transport'] })
         }
-      >
-        {['udp', 'tcp', 'tls', 'ws', 'wss'].map((value) => (
-          <MenuItem key={value} value={value}>
-            {value.toUpperCase()}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
+        options={['udp', 'tcp', 'tls', 'ws', 'wss'].map((value) => ({
+          value,
+          label: value.toUpperCase(),
+        }))}
+      />
+      <VoiceTextField
         label="پورت SIP"
         type="number"
         value={form.nexfon.port}
-        onChange={(e) => update('nexfon', { port: e.target.value })}
-        inputProps={{ min: 1, max: 65535, dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { port: value })}
+        min={1}
+        max={65535}
+        dir="ltr"
       />
-      <TextField
+      <VoiceTextField
         label="پورت محلی PJSIP"
         type="number"
         value={form.nexfon.localPort}
-        onChange={(e) => update('nexfon', { localPort: e.target.value })}
-        inputProps={{ min: 1, max: 65535, dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { localPort: value })}
+        min={1}
+        max={65535}
+        dir="ltr"
         helperText="پورت مقصد SIP جدا از پورت محلی Asterisk است؛ در صورت فعال‌بودن chan_sip معمولاً 5062 استفاده می‌شود."
       />
-      <TextField
+      <VoiceTextField
         label="نام کاربری SIP"
         value={form.nexfon.username}
-        onChange={(e) => update('nexfon', { username: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { username: value })}
+        dir="ltr"
       />
       <SecretField
         label="رمز SIP جدید"
@@ -301,53 +280,51 @@ function NexfonFields({ form, safeConfig, update }: Props) {
         value={form.nexfon.password}
         onChange={(value) => update('nexfon', { password: value })}
       />
-      <TextField
+      <VoiceTextField
         label="داخلی"
         value={form.nexfon.extension}
-        onChange={(e) => update('nexfon', { extension: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { extension: value })}
+        dir="ltr"
       />
-      <TextField
+      <VoiceTextField
         label="نام endpoint در Asterisk"
         value={form.nexfon.endpointName}
-        onChange={(e) => update('nexfon', { endpointName: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { endpointName: value })}
+        dir="ltr"
         helperText="باید با endpoint ساخته‌شده در PJSIP یکسان باشد؛ مقدار پیش‌فرض nexfon-outbound است."
-        fullWidth
+        wide
       />
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={form.nexfon.directOutbound}
-            onChange={(e) => update('nexfon', { directOutbound: e.target.checked })}
-          />
-        }
+      <VoiceToggleField
         label="تماس مستقیم از trunk (بدون داخلی ثبت‌شده)"
+        checked={form.nexfon.directOutbound}
+        onCheckedChange={(checked) => update('nexfon', { directOutbound: checked })}
+        wide
       />
-      <TextField
+      <VoiceTextField
         label="نام نمایشی داخلی"
         value={form.nexfon.displayName}
-        onChange={(e) => update('nexfon', { displayName: e.target.value })}
-        fullWidth
+        onChange={(value) => update('nexfon', { displayName: value })}
       />
-      <TextField
+      <VoiceTextField
         label="Caller ID"
         value={form.nexfon.callerId}
-        onChange={(e) => update('nexfon', { callerId: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { callerId: value })}
+        dir="ltr"
       />
-      <TextField
+      <VoiceTextField
         label="پیش‌شماره خروجی"
         value={form.nexfon.outboundPrefix}
-        onChange={(e) => update('nexfon', { outboundPrefix: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { outboundPrefix: value })}
+        dir="ltr"
       />
-      <TextField
+      <VoiceTextField
         label="انقضای registration (ثانیه)"
         type="number"
         value={form.nexfon.registrationExpirySeconds}
-        onChange={(e) => update('nexfon', { registrationExpirySeconds: e.target.value })}
-        inputProps={{ min: 60, max: 86400, dir: 'ltr' }}
+        onChange={(value) => update('nexfon', { registrationExpirySeconds: value })}
+        min={60}
+        max={86400}
+        dir="ltr"
       />
     </Section>
   );
@@ -356,21 +333,18 @@ function NexfonFields({ form, safeConfig, update }: Props) {
 function FaratamasFields({ form, safeConfig, update }: Props) {
   return (
     <Section title="فراتماس">
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={form.faratamas.enabled}
-            onChange={(e) => update('faratamas', { enabled: e.target.checked })}
-          />
-        }
+      <VoiceToggleField
         label="فراتماس فعال باشد"
+        checked={form.faratamas.enabled}
+        onCheckedChange={(checked) => update('faratamas', { enabled: checked })}
+        wide
       />
-      <TextField
+      <VoiceTextField
         label="آدرس API"
         value={form.faratamas.baseUrl}
-        onChange={(e) => update('faratamas', { baseUrl: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
-        fullWidth
+        onChange={(value) => update('faratamas', { baseUrl: value })}
+        dir="ltr"
+        wide
       />
       <SecretField
         label="API key جدید"
@@ -384,33 +358,130 @@ function FaratamasFields({ form, safeConfig, update }: Props) {
         value={form.faratamas.webhookSecret}
         onChange={(value) => update('faratamas', { webhookSecret: value })}
       />
-      <TextField
+      <VoiceTextField
         label="شماره/شناسه مبدأ"
         value={form.faratamas.from}
-        onChange={(e) => update('faratamas', { from: e.target.value })}
-        inputProps={{ dir: 'ltr' }}
+        onChange={(value) => update('faratamas', { from: value })}
+        dir="ltr"
       />
-      <TextField
+      <VoiceTextField
         label="timeout (ms)"
         type="number"
         value={form.faratamas.timeoutMs}
-        onChange={(e) => update('faratamas', { timeoutMs: e.target.value })}
-        inputProps={{ min: 1000, max: 30000, dir: 'ltr' }}
+        onChange={(value) => update('faratamas', { timeoutMs: value })}
+        min={1000}
+        max={30000}
+        dir="ltr"
       />
     </Section>
   );
 }
 
-type Props = { form: VoiceConfigForm; safeConfig: SafeConfig; update: UpdateVoiceConfig };
-
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Stack spacing={1.25} sx={{ p: 1.5, border: 1, borderColor: 'divider', borderRadius: 2 }}>
-      <Typography fontWeight={800}>{title}</Typography>
-      <Grid container spacing={1.25}>
-        {children}
-      </Grid>
-    </Stack>
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardHeader className="border-b px-4 py-4 sm:px-5">
+        <CardTitle className="text-base font-bold">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">{children}</CardContent>
+    </Card>
+  );
+}
+
+function VoiceTextField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  helperText,
+  type = 'text',
+  min,
+  max,
+  dir,
+  wide = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  helperText?: string;
+  type?: 'text' | 'number';
+  min?: number;
+  max?: number;
+  dir?: 'ltr' | 'rtl';
+  wide?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div className={`min-w-0 space-y-2 ${wide ? 'sm:col-span-2' : ''}`}>
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        min={min}
+        max={max}
+        dir={dir}
+      />
+      {helperText ? <p className="text-xs leading-6 text-muted-foreground">{helperText}</p> : null}
+    </div>
+  );
+}
+
+function VoiceSelectField({
+  label,
+  value,
+  onValueChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  options: Array<{ value: string; label: string }>;
+}) {
+  const id = useId();
+  return (
+    <div className="min-w-0 space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Select value={value} onValueChange={onValueChange}>
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function VoiceToggleField({
+  label,
+  checked,
+  onCheckedChange,
+  wide = false,
+}: {
+  label: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  wide?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div
+      className={`flex min-h-12 items-center justify-between gap-4 rounded-lg border bg-background px-3 py-2 ${wide ? 'sm:col-span-2' : ''}`}
+    >
+      <Label htmlFor={id} className="cursor-pointer leading-6">
+        {label}
+      </Label>
+      <Switch id={id} checked={checked} onChange={(event) => onCheckedChange(event.target.checked)} />
+    </div>
   );
 }
 
@@ -425,26 +496,26 @@ function SecretField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const id = useId();
   return (
-    <Stack spacing={0.5} sx={{ gridColumn: { xs: 'span 12', md: 'span 6' } }}>
-      <TextField
-        fullWidth
+    <div className="min-w-0 space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
         type="password"
-        label={label}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(event) => onChange(event.target.value)}
         autoComplete="new-password"
-        inputProps={{ dir: 'ltr' }}
-        helperText="مقدار فعلی نمایش داده نمی‌شود؛ فقط در صورت تغییر وارد کنید."
+        dir="ltr"
       />
+      <p className="text-xs leading-6 text-muted-foreground">
+        مقدار فعلی نمایش داده نمی‌شود؛ فقط در صورت تغییر وارد کنید.
+      </p>
       {configured ? (
-        <Chip
-          size="small"
-          color="success"
-          label="مقدار قبلی تنظیم شده است"
-          sx={{ alignSelf: 'flex-start' }}
-        />
+        <Badge variant="outline" className="border-success/40 text-success">
+          مقدار قبلی تنظیم شده است
+        </Badge>
       ) : null}
-    </Stack>
+    </div>
   );
 }
