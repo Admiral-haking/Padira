@@ -4,19 +4,11 @@ import { axiosRequest } from '@/utils/axios-request';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Container,
-  Divider,
-  LinearProgress,
-  Stack,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import PageMetrics from './components/PageMetrics';
 import PageStatusFilters from './components/PageStatusFilters';
 import PageTable from './components/PageTable';
@@ -163,91 +155,76 @@ export default function PagesAdminView() {
   }, []);
 
   return (
-    <Container maxWidth="xl" sx={{ py: 6 }}>
-      <Stack spacing={4}>
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          alignItems={{ xs: 'flex-start', md: 'center' }}
-          justifyContent="space-between"
-          spacing={2}
-        >
-          <Stack spacing={1}>
-            <Typography variant="h4" sx={{ fontWeight: 800 }}>
-              مدیریت صفحات
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              صفحات ثابت سایت را مدیریت، انتشار و بهینه‌سازی کنید. در مجموع{' '}
-              {meta.total.toLocaleString('fa-IR')} نتیجه مطابق فیلترهای فعلی یافت شد.
-            </Typography>
-          </Stack>
-          <Button
-            LinkComponent={Link}
-            href="/admin/pages/save"
-            variant="contained"
-            size="large"
-            sx={{ borderRadius: 3, px: 3.5, py: 1.25 }}
-          >
-            صفحه جدید
-          </Button>
-        </Stack>
+    <main className="mx-auto max-w-screen-2xl space-y-6 px-4 py-8">
+      <header className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">مدیریت صفحات</h1>
+          <p className="max-w-3xl text-sm text-muted-foreground">
+            صفحات ثابت سایت را مدیریت، انتشار و بهینه‌سازی کنید. در مجموع{' '}
+            {meta.total.toLocaleString('fa-IR')} نتیجه مطابق فیلترهای فعلی یافت شد.
+          </p>
+        </div>
+        <Button asChild size="lg" className="shrink-0">
+          <Link href="/admin/pages/save">صفحه جدید</Link>
+        </Button>
+      </header>
 
-        {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <Alert className="border-destructive/40 bg-destructive/5 text-destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
-        {loading && (
-          <Card variant="outlined" sx={{ borderRadius: 4 }}>
-            <LinearProgress />
-          </Card>
-        )}
+      {loading && (
+        <div className="space-y-2" aria-label="در حال بارگذاری صفحات">
+          <Skeleton className="h-2 w-full" />
+          <Skeleton className="h-2 w-2/3" />
+        </div>
+      )}
 
-        <Card variant="outlined" sx={{ borderRadius: 4, overflow: 'hidden' }}>
-          <CardContent>
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 7, lg: 8 }}>
-                <PageMetrics
-                  statusBuckets={meta.statusCounts}
-                  total={meta.total}
-                  latestPublishedAt={meta.latestPublishedAt}
-                  publishedLastWeek={meta.publishedLastWeek}
+      <Card>
+        <CardContent className="p-4 sm:p-6">
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <PageMetrics
+              statusBuckets={meta.statusCounts}
+              total={meta.total}
+              latestPublishedAt={meta.latestPublishedAt}
+              publishedLastWeek={meta.publishedLastWeek}
+            />
+            <Card className="h-fit">
+              <CardHeader>
+                <CardTitle className="text-base">جست‌وجوی سریع</CardTitle>
+                <CardDescription>صفحات را با عنوان، اسلاگ یا توضیحات سئو پیدا کنید.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <SearchBox
+                  onSearchUrl="/admin/pages"
+                  initialQuery={query ?? undefined}
+                  preserveQueryParams
+                  placeholder="عنوان، اسلاگ یا توضیحات سئو"
                 />
-              </Grid>
-              <Grid size={{ xs: 12, md: 5, lg: 4 }}>
-                <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
-                  <CardContent>
-                    <Stack spacing={2}>
-                      <Typography variant="subtitle1" fontWeight={700}>
-                        جست‌وجوی سریع
-                      </Typography>
-                      <SearchBox
-                        onSearchUrl="/admin/pages"
-                        initialQuery={query ?? undefined}
-                        preserveQueryParams
-                        placeholder="جست‌وجو بر اساس عنوان، اسلاگ یا توضیحات سئو"
-                      />
-                      <Divider />
-                      <PageStatusFilters
-                        currentStatuses={statuses}
-                        q={query ?? undefined}
-                        counts={meta.statusCounts}
-                      />
-                    </Stack>
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
-          </CardContent>
-        </Card>
+                <div className="h-px bg-border" />
+                <PageStatusFilters
+                  currentStatuses={statuses}
+                  q={query ?? undefined}
+                  counts={meta.statusCounts}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </CardContent>
+      </Card>
 
-        <PageTable
-          pages={pages}
-          loading={loading}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          currentStatuses={statuses}
-          query={query ?? undefined}
-          totalResults={meta.total}
-          onRefresh={handleRefresh}
-        />
-      </Stack>
-    </Container>
+      <PageTable
+        pages={pages}
+        loading={loading}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        currentStatuses={statuses}
+        query={query ?? undefined}
+        totalResults={meta.total}
+        onRefresh={handleRefresh}
+      />
+    </main>
   );
 }

@@ -1,36 +1,30 @@
 'use client';
-import { useState, type ChangeEvent } from 'react';
+
 import Link from 'next/link';
-import { PageJumper } from '@/components/search/pagination';
+import { Archive, ExternalLink, FileText, LoaderCircle, Pencil } from 'lucide-react';
+
+import AppPagination from '@/components/search/pagination';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  IconButton,
-  Pagination,
-  Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import type { PageListItem, PageStatus } from '..';
-import { PageTableProps, STATUS_LABELS, STATUS_COLORS, buildPageHref } from './PageTable';
-
+} from '@/components/ui/table';
+import { STATUS_LABELS } from './PageTable';
 import type { usePageTableController } from './PageTable.page-table-controller';
-import { adminCardSx } from '@/components/admin/admin-tokens';
 
 type Model = ReturnType<typeof usePageTableController>;
+
+const STATUS_STYLES = {
+  published: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  draft: 'border-amber-200 bg-amber-50 text-amber-900',
+  archived: 'border-border bg-muted text-muted-foreground',
+} as const;
 
 export function renderPageTable(model: Model) {
   const {
@@ -38,273 +32,152 @@ export function renderPageTable(model: Model) {
     loading,
     currentPage,
     totalPages,
-    currentStatuses,
-    query,
     totalResults,
-    onRefresh,
-    router,
     deletingId,
-    setDeletingId,
     handlePageChange,
     handleDelete,
   } = model;
+
   return (
-    <Card variant="outlined" sx={adminCardSx}>
-      <CardContent>
-        <Stack spacing={3}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={2}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-          >
-            <Typography variant="h6" fontWeight={700}>
-              لیست صفحات
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {totalResults > 0
-                ? `${totalResults.toLocaleString('fa-IR')} نتیجه پیدا شد`
-                : 'نتیجه‌ای مطابق فیلترهای فعلی یافت نشد'}
-            </Typography>
-          </Stack>
-
-          <TableContainer>
-            <Table>
-              <TableHead>
+    <Card>
+      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <CardTitle className="text-lg">لیست صفحات</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {totalResults > 0
+            ? totalResults.toLocaleString('fa-IR') + ' نتیجه پیدا شد'
+            : 'نتیجه‌ای مطابق فیلترهای فعلی یافت نشد'}
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="overflow-x-auto rounded-lg border">
+          <Table className="min-w-[900px]">
+            <TableHeader>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead>عنوان</TableHead>
+                <TableHead>اسلاگ</TableHead>
+                <TableHead>وضعیت</TableHead>
+                <TableHead>انتشار</TableHead>
+                <TableHead>آخرین به‌روزرسانی</TableHead>
+                <TableHead className="text-end">عملیات</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading && pages.length === 0 && (
                 <TableRow>
-                  <TableCell>عنوان</TableCell>
-                  <TableCell>اسلاگ</TableCell>
-                  <TableCell>وضعیت</TableCell>
-                  <TableCell>انتشار</TableCell>
-                  <TableCell>آخرین به‌روزرسانی</TableCell>
-                  <TableCell align="right">عملیات</TableCell>
+                  <TableCell colSpan={6} className="py-12 text-center">
+                    <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                      <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                      در حال بارگذاری صفحات...
+                    </span>
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {loading && pages.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} align="center">
-                      <Stack spacing={2} alignItems="center" py={4}>
-                        <CircularProgress size={24} />
-                        <Typography variant="body2" color="text.secondary">
-                          در حال بارگذاری صفحات...
-                        </Typography>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                )}
-                {pages.map((page) => (
-                  <TableRow
-                    key={page.id}
-                    hover
-                    sx={{
-                      transition: 'all .2s ease',
-                      '&:hover': { bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)' },
-                    }}
-                  >
-                    <TableCell>
-                      <Stack direction="row" spacing={2} alignItems="center">
-                        <Avatar
-                          sx={{
-                            bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.12)',
-                            color: 'primary.main',
-                            fontWeight: 700,
-                          }}
+              )}
+              {pages.map((page) => (
+                <TableRow key={page.id}>
+                  <TableCell>
+                    <div className="flex min-w-64 items-center gap-3">
+                      <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                        {page.title.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <p className="font-semibold">{page.title}</p>
+                        {page.seoTitle ? (
+                          <p className="truncate text-xs text-muted-foreground">عنوان سئو: {page.seoTitle}</p>
+                        ) : null}
+                        <p className="line-clamp-2 text-xs text-muted-foreground">
+                          {page.excerpt || 'بدون توضیح'}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <code dir="ltr" className="font-mono text-xs">/{page.slug}</code>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={STATUS_STYLES[page.status]}>
+                      {STATUS_LABELS[page.status]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                      <p className="text-sm">{page.publishedAtLabel}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {page.publishedAt ? 'دارای تاریخ انتشار' : 'در انتظار انتشار'}
+                      </p>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-sm">{page.updatedAtLabel}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center justify-end gap-1">
+                      <Button asChild size="icon" variant="ghost" title="مشاهده در سایت">
+                        <Link
+                          href={'/page/' + page.slug}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="مشاهده در سایت"
                         >
-                          {page.title.slice(0, 2).toUpperCase()}
-                        </Avatar>
-                        <Stack spacing={0.5}>
-                          <Typography fontWeight={700}>{page.title}</Typography>
-                          {page.seoTitle && (
-                            <Typography variant="caption" color="text.secondary">
-                              عنوان سئو: {page.seoTitle}
-                            </Typography>
-                          )}
-                          <Typography variant="caption" color="text.secondary">
-                            {page.excerpt || 'بدون توضیح'}
-                          </Typography>
-                        </Stack>
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" fontFamily="monospace">
-                        /{page.slug}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={STATUS_LABELS[page.status]}
-                        color={STATUS_COLORS[page.status].color}
-                        variant={page.status === 'archived' ? 'outlined' : 'filled'}
-                        sx={{
-                          borderColor: STATUS_COLORS[page.status].border,
-                          fontWeight: 600,
-                          borderRadius: 2,
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Stack spacing={0.5}>
-                        <Typography variant="body2">{page.publishedAtLabel}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {page.publishedAt ? 'دارای تاریخ انتشار' : 'در انتظار انتشار'}
-                        </Typography>
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{page.updatedAtLabel}</Typography>
-                    </TableCell>
-                    <TableCell align="right">
-                      <Stack direction="row" spacing={1} justifyContent="flex-end">
-                        <Tooltip title="مشاهده در سایت">
-                          <IconButton
-                            LinkComponent={Link}
-                            href={`/page/${page.slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            size="small"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width={22}
-                              height={22}
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                fill="currentColor"
-                                d="M15 2v2h3.59l-9 9L11 14.41l9-9V9h2V2z"
-                              ></path>
-                              <path
-                                fill="currentColor"
-                                d="M5 5h5V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-5h-2v5H5z"
-                              ></path>
-                            </svg>
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="ویرایش">
-                          <IconButton
-                            LinkComponent={Link}
-                            href={`/admin/pages/save?id=${page.id}`}
-                            size="small"
-                            sx={{ bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)' }}
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width={22}
-                              height={22}
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                fill="currentColor"
-                                d="M3 17.25V21h3.75l11.04-11.04l-3.75-3.75z"
-                              ></path>
-                              <path
-                                fill="currentColor"
-                                d="M20.71 7.04a1.004 1.004 0 0 0 0-1.42l-2.34-2.34a1.004 1.004 0 0 0-1.42 0l-1.83 1.83l3.75 3.75z"
-                              ></path>
-                            </svg>
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="انتقال به آرشیو">
-                          <span>
-                            <IconButton
-                              size="small"
-                              onClick={() => handleDelete(page)}
-                              disabled={loading || deletingId === page.id}
-                              sx={{
-                                bgcolor: 'rgba(var(--mui-palette-error-mainChannel) / 0.08)',
-                                color: 'error.main',
-                              }}
-                            >
-                              {deletingId === page.id ? (
-                                <CircularProgress size={18} />
-                              ) : (
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  width={20}
-                                  height={20}
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    fill="currentColor"
-                                    d="M15.535 4L14.06 2.525A1.988 1.988 0 0 0 12.636 2h-1.272c-.53 0-1.039.211-1.414.586L8.475 4H5a1 1 0 0 0 0 2h.159l.674 12.123A2 2 0 0 0 7.83 20h8.34a2 2 0 0 0 1.997-1.877L18.841 6H19a1 1 0 1 0 0-2zM12 17a1 1 0 0 1-1-1v-5a1 1 0 1 1 2 0v5a1 1 0 0 1-1 1"
-                                  ></path>
-                                </svg>
-                              )}
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {pages.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} align="center">
-                      <Stack spacing={2} alignItems="center" py={6}>
-                        <Box
-                          sx={{
-                            width: 64,
-                            height: 64,
-                            borderRadius: '50%',
-                            bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-                            display: 'grid',
-                            placeItems: 'center',
-                          }}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width={32}
-                            height={32}
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              fill="currentColor"
-                              d="M19 3H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l-1 3l4-3h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-7 10H7v-2h5zm5-4H7V7h10z"
-                            ></path>
-                          </svg>
-                        </Box>
-                        <Typography variant="subtitle1" fontWeight={600}>
-                          صفحه‌ای برای نمایش وجود ندارد
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          فیلترها را تغییر دهید یا صفحه جدیدی بسازید.
-                        </Typography>
-                        <Button LinkComponent={Link} href="/admin/pages/save" variant="contained">
-                          ایجاد صفحه جدید
-                        </Button>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                          <ExternalLink />
+                        </Link>
+                      </Button>
+                      <Button asChild size="icon" variant="ghost" title="ویرایش">
+                        <Link href={'/admin/pages/save?id=' + page.id} aria-label="ویرایش">
+                          <Pencil />
+                        </Link>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        title="انتقال به آرشیو"
+                        aria-label="انتقال به آرشیو"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => handleDelete(page)}
+                        disabled={loading || deletingId === page.id}
+                      >
+                        {deletingId === page.id ? (
+                          <LoaderCircle className="animate-spin" />
+                        ) : (
+                          <Archive />
+                        )}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {pages.length === 0 && !loading && (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-14 text-center">
+                    <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
+                      <div className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
+                        <FileText className="size-6" aria-hidden="true" />
+                      </div>
+                      <p className="font-semibold">صفحه‌ای برای نمایش وجود ندارد</p>
+                      <p className="text-sm text-muted-foreground">
+                        فیلترها را تغییر دهید یا صفحه جدیدی بسازید.
+                      </p>
+                      <Button asChild variant="outline">
+                        <Link href="/admin/pages/save">ایجاد صفحه جدید</Link>
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
 
-          {pages.length > 0 && totalPages > 1 && (
-            <Stack direction="row" alignItems="center" justifyContent="space-between">
-              <Typography variant="caption" color="text.secondary">
-                صفحه {currentPage.toLocaleString('fa-IR')} از {totalPages.toLocaleString('fa-IR')}
-              </Typography>
-              <Pagination
-                count={totalPages}
-                page={currentPage}
-                onChange={handlePageChange}
-                shape="rounded"
-                color="primary"
-                sx={{
-                  '& .MuiPaginationItem-root': {
-                    borderRadius: 2,
-                  },
-                }}
-              />
-              <PageJumper
-                pages={totalPages}
-                onJump={(p) => handlePageChange({} as ChangeEvent<unknown>, p)}
-              />
-            </Stack>
-          )}
-        </Stack>
+        {pages.length > 0 && totalPages > 1 && (
+          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+            <p className="text-xs text-muted-foreground">
+              صفحه {currentPage.toLocaleString('fa-IR')} از {totalPages.toLocaleString('fa-IR')}
+            </p>
+            <AppPagination
+              pages={totalPages}
+              page={currentPage}
+              onChange={(page) => handlePageChange(page)}
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
   );

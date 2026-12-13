@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Chip, Stack, Typography } from '@mui/material';
 
+import { Button } from '@/components/ui/button';
 import type { PageStatus } from '..';
 
 const STATUS_LABELS: Record<PageStatus, string> = {
@@ -22,63 +22,52 @@ interface PageStatusFiltersProps {
 function buildHref(statuses: PageStatus[], q?: string): string {
   const params = new URLSearchParams();
   statuses.forEach((status) => params.append('status', status));
-  if (q && q.trim()) {
-    params.set('q', q.trim());
-  }
+  if (q?.trim()) params.set('q', q.trim());
   const query = params.toString();
-  return query ? `/admin/pages?${query}` : '/admin/pages';
+  return query ? '/admin/pages?' + query : '/admin/pages';
 }
 
 export default function PageStatusFilters({ currentStatuses, q, counts }: PageStatusFiltersProps) {
   const active = new Set(currentStatuses);
-  const hasFilter = active.size > 0;
 
   return (
-    <Stack spacing={1.5}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <Typography variant="subtitle1" fontWeight={700}>
-          فیلتر وضعیت
-        </Typography>
-        {hasFilter && (
-          <Chip
-            label="حذف فیلترها"
-            variant="outlined"
-            size="small"
-            component={Link}
-            href={buildHref([], q)}
-            clickable
-          />
+    <section className="space-y-3" aria-label="فیلتر وضعیت">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold">فیلتر وضعیت</h3>
+        {active.size > 0 && (
+          <Button asChild size="sm" variant="ghost" className="h-8">
+            <Link href={buildHref([], q)}>حذف فیلترها</Link>
+          </Button>
         )}
-      </Stack>
-
-      <Stack direction="row" flexWrap="wrap" gap={1}>
+      </div>
+      <div className="flex flex-wrap gap-2">
         {STATUS_ORDER.map((status) => {
           const next = new Set(active);
-          if (next.has(status)) {
-            next.delete(status);
-          } else {
-            next.add(status);
-          }
-          const nextStatuses = Array.from(next);
+          if (next.has(status)) next.delete(status);
+          else next.add(status);
+          const selected = active.has(status);
 
           return (
-            <Chip
+            <Button
               key={status}
-              label={
-                counts
-                  ? `${STATUS_LABELS[status]} • ${(counts[status] ?? 0).toLocaleString('fa-IR')}`
-                  : STATUS_LABELS[status]
-              }
-              color={active.has(status) ? 'primary' : 'default'}
-              variant={active.has(status) ? 'filled' : 'outlined'}
-              component={Link}
-              href={buildHref(nextStatuses, q)}
-              clickable
-              sx={{ borderRadius: 2 }}
-            />
+              asChild
+              size="sm"
+              variant={selected ? 'secondary' : 'outline'}
+              aria-pressed={selected}
+              className={selected ? 'border-primary/20 bg-primary/10 text-primary hover:bg-primary/15' : ''}
+            >
+              <Link href={buildHref(Array.from(next), q)}>
+                {STATUS_LABELS[status]}
+                {counts ? (
+                  <span className="ms-1 text-xs opacity-70">
+                    {counts[status].toLocaleString('fa-IR')}
+                  </span>
+                ) : null}
+              </Link>
+            </Button>
           );
         })}
-      </Stack>
-    </Stack>
+      </div>
+    </section>
   );
 }

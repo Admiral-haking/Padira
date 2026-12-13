@@ -1,5 +1,7 @@
-import { Box, Chip, Divider, LinearProgress, Stack, Typography } from '@mui/material';
+import { Archive, CheckCircle2, Clock3, FileText } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { PageStatus } from '..';
 
 interface PageMetricsProps {
@@ -14,23 +16,31 @@ const STATUS_META: Record<
   {
     label: string;
     description: string;
-    accent: 'success' | 'warning' | 'default';
+    icon: typeof CheckCircle2;
+    badgeClassName: string;
+    iconClassName: string;
   }
 > = {
   published: {
     label: 'منتشر شده',
     description: 'در وب‌سایت در دسترس بازدیدکنندگان است.',
-    accent: 'success',
+    icon: CheckCircle2,
+    badgeClassName: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    iconClassName: 'text-emerald-700',
   },
   draft: {
     label: 'پیش‌نویس',
     description: 'در حال تکمیل و آماده‌سازی است.',
-    accent: 'warning',
+    icon: Clock3,
+    badgeClassName: 'border-amber-200 bg-amber-50 text-amber-900',
+    iconClassName: 'text-amber-700',
   },
   archived: {
     label: 'آرشیوشده',
     description: 'برای استناد داخلی نگهداری می‌شود.',
-    accent: 'default',
+    icon: Archive,
+    badgeClassName: 'border-border bg-muted text-muted-foreground',
+    iconClassName: 'text-muted-foreground',
   },
 };
 
@@ -50,160 +60,97 @@ export default function PageMetrics({
   const ratioPublished = total > 0 ? Math.round((published / total) * 100) : 0;
 
   return (
-    <Stack spacing={3}>
-      <Box
-        sx={{
-          borderRadius: 1,
-          p: 3,
-          bgcolor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Stack spacing={2}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            spacing={2}
+    <div className="space-y-4">
+      <Card>
+        <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <CardDescription>وضعیت کلی انتشار</CardDescription>
+            <CardTitle className="flex items-center gap-2 text-2xl">
+              <FileText className="size-5 text-muted-foreground" aria-hidden="true" />
+              {formatNumber(total)} صفحه
+            </CardTitle>
+          </div>
+          <Badge
+            variant="outline"
+            className={ratioPublished > 60 ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : ''}
           >
-            <Stack spacing={0.75}>
-              <Typography variant="subtitle2" color="text.secondary">
-                وضعیت کلی انتشار
-              </Typography>
-              <Typography variant="h4" fontWeight={800}>
-                {formatNumber(total)} صفحه
-              </Typography>
-            </Stack>
-
-            <Chip
-              label={`نرخ انتشار: ${formatNumber(ratioPublished)}٪`}
-              color={ratioPublished > 60 ? 'success' : ratioPublished > 30 ? 'warning' : 'default'}
-              variant={ratioPublished > 60 ? 'filled' : 'outlined'}
-              sx={{ px: 1.5, fontWeight: 600 }}
+            نرخ انتشار: {formatNumber(ratioPublished)}٪
+          </Badge>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div
+            role="progressbar"
+            aria-label="نرخ انتشار صفحات"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={ratioPublished}
+            className="h-2 overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width]"
+              style={{ width: ratioPublished + '%' }}
             />
-          </Stack>
+          </div>
+          <div className="flex flex-col justify-between gap-1 text-xs text-muted-foreground sm:flex-row">
+            <span>آخرین انتشار: {latestPublishedAt ?? '—'}</span>
+            <span>
+              {publishedLastWeek > 0
+                ? formatNumber(publishedLastWeek) + ' صفحه در هفت روز گذشته منتشر شده'
+                : 'در هفته گذشته صفحه‌ای منتشر نشده است'}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
 
-          <Stack spacing={1}>
-            <LinearProgress
-              variant="determinate"
-              value={ratioPublished}
-              sx={{
-                height: 8,
-                borderRadius: 4,
-                bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-                '& .MuiLinearProgress-bar': {
-                  borderRadius: 4,
-                  bgcolor: 'primary.main',
-                },
-              }}
-            />
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={2}
-              justifyContent="space-between"
-              alignItems={{ xs: 'flex-start', sm: 'center' }}
-            >
-              <Typography variant="caption" color="text.secondary">
-                {`آخرین انتشار: ${latestPublishedAt ?? '—'}`}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {publishedLastWeek > 0
-                  ? `${formatNumber(publishedLastWeek)} صفحه در هفت روز گذشته منتشر شده`
-                  : 'در هفته گذشته صفحه‌ای منتشر نشده است'}
-              </Typography>
-            </Stack>
-          </Stack>
-        </Stack>
-      </Box>
-
-      <Stack direction={{ xs: 'column', lg: 'row' }} spacing={2}>
+      <div className="grid gap-3 lg:grid-cols-3">
         {(Object.keys(STATUS_META) as PageStatus[]).map((status) => {
           const meta = STATUS_META[status];
+          const Icon = meta.icon;
           const count = statusBuckets[status] ?? 0;
+          const ratio = total > 0 ? Math.round((count / total) * 100) : null;
+
           return (
-            <Box
-              key={status}
-              sx={{
-                flex: 1,
-                borderRadius: 1,
-                p: 2.5,
-                border: '1px solid rgba(var(--mui-palette-dividerChannel) / 0.6)',
-                bgcolor: 'background.paper',
-                minHeight: 140,
-              }}
-            >
-              <Stack spacing={1.5}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            <Card key={status} className="h-full">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between gap-3">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Icon className={'size-4 ' + meta.iconClassName} aria-hidden="true" />
                     {meta.label}
-                  </Typography>
-                  <Chip
-                    label={formatNumber(count)}
-                    color={meta.accent}
-                    variant={meta.accent === 'default' ? 'outlined' : 'filled'}
-                    size="small"
-                  />
-                </Stack>
-                <Typography variant="body2" color="text.secondary">
-                  {meta.description}
-                </Typography>
-                <Divider
-                  flexItem
-                  light
-                  sx={{
-                    borderStyle: 'dashed',
-                    borderColor: 'rgba(var(--mui-palette-dividerChannel) / 0.5)',
-                  }}
-                />
-                <Typography variant="caption" color="text.secondary">
-                  سهم: {total > 0 ? `${formatNumber(Math.round((count / total) * 100))}٪` : '—'}
-                </Typography>
-              </Stack>
-            </Box>
+                  </CardTitle>
+                  <Badge variant="outline" className={meta.badgeClassName}>
+                    {formatNumber(count)}
+                  </Badge>
+                </div>
+                <CardDescription>{meta.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="border-t pt-4 text-xs text-muted-foreground">
+                سهم از کل: {ratio === null ? '—' : formatNumber(ratio) + '٪'}
+              </CardContent>
+            </Card>
           );
         })}
-      </Stack>
+      </div>
 
-      <Box
-        sx={{
-          borderRadius: 1,
-          p: 2.5,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-        }}
-      >
-        <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-          وضعیت فعلی
-        </Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-          <Stack spacing={0.5} flex={1}>
-            <Typography variant="body1" fontWeight={600}>
-              {formatNumber(published)} صفحه منتشر شده
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              برای اطمینان از به‌روزرسانی محتوا، روند انتشار را حفظ کنید.
-            </Typography>
-          </Stack>
-          <Stack spacing={0.5} flex={1}>
-            <Typography variant="body1" fontWeight={600}>
-              {formatNumber(draft)} پیش‌نویس فعال
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              پیشنهاد می‌شود برنامه‌ریزی انتشار برای پیش‌نویس‌ها انجام شود.
-            </Typography>
-          </Stack>
-          <Stack spacing={0.5} flex={1}>
-            <Typography variant="body1" fontWeight={600}>
-              {formatNumber(archived)} صفحه در آرشیو
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              برای جلوگیری از ازدحام، آرشیو را به صورت دوره‌ای بازبینی کنید.
-            </Typography>
-          </Stack>
-        </Stack>
-      </Box>
-    </Stack>
+      <Card>
+        <CardHeader className="pb-4">
+          <CardTitle className="text-base">وضعیت فعلی</CardTitle>
+          <CardDescription>مروری سریع بر انتشار محتوای سایت</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 border-t pt-4 md:grid-cols-3">
+          <div className="space-y-1">
+            <p className="font-semibold">{formatNumber(published)} صفحه منتشر شده</p>
+            <p className="text-sm text-muted-foreground">روند انتشار صفحات را دنبال کنید.</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-semibold">{formatNumber(draft)} پیش‌نویس فعال</p>
+            <p className="text-sm text-muted-foreground">پیش‌نویس‌ها را برای انتشار آماده کنید.</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-semibold">{formatNumber(archived)} صفحه در آرشیو</p>
+            <p className="text-sm text-muted-foreground">آرشیو را به صورت دوره‌ای بازبینی کنید.</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
