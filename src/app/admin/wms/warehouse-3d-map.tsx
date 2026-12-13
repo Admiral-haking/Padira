@@ -1,14 +1,7 @@
 'use client';
 import { useWarehouse3DMapController } from './warehouse-3d-map.warehouse3-dmap-controller';
 import { renderWarehouse3DMap } from './warehouse-3d-map.warehouse3-dmap-view';
-
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
-import { ThreeDRotationRounded } from '@mui/icons-material';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import WmsBinActions from './wms-bin-actions';
-import WmsLabelPrintButton from './wms-label-print';
 
 export type WarehouseMapContent = {
   title?: string;
@@ -92,12 +85,11 @@ export type WarehouseMapResponse = {
 export const numberFormatter = new Intl.NumberFormat('fa-IR');
 
 /**
- * Read MUI palette CSS variables at runtime and convert them to numeric colors for
- * Three.js (which can't consume CSS vars directly). Keeps the scene's status colors
- * in sync with the active theme instead of hardcoding hex values.
+ * Read the shadcn semantic color tokens and convert them to numeric colors for
+ * Three.js, which can't consume CSS vars directly.
  */
 export function readPalette() {
-  const fallback = { error: 0xef4444, warning: 0xf59e0b, success: 0x22c55e, muted: 0x64748b };
+  const fallback = { error: 0x8f2638, warning: 0xe5b94f, success: 0x8fa477, muted: 0x6e5148 };
   if (typeof window === 'undefined') return fallback;
   const styles = getComputedStyle(document.documentElement);
   const toHex = (varName: string, def: number) => {
@@ -110,10 +102,10 @@ export function readPalette() {
     }
   };
   return {
-    error: toHex('--mui-palette-error-main', fallback.error),
-    warning: toHex('--mui-palette-warning-main', fallback.warning),
-    success: toHex('--mui-palette-success-main', fallback.success),
-    muted: toHex('--mui-palette-grey-500', fallback.muted),
+    error: toHex('--destructive', fallback.error),
+    warning: toHex('--warning', fallback.warning),
+    success: toHex('--success', fallback.success),
+    muted: toHex('--muted-foreground', fallback.muted),
   };
 }
 
@@ -264,10 +256,10 @@ export function addBox(
 }
 
 export const LEGEND = [
-  { color: 'error.main', label: 'پُری بالای ۸۵٪' },
-  { color: 'warning.main', label: 'پُری ۵۵–۸۵٪' },
-  { color: 'success.main', label: 'پُری تا ۵۵٪' },
-  { color: 'grey.500', label: 'خالی' },
+  { color: '#8f2638', label: 'پُری بالای ۸۵٪' },
+  { color: '#e5b94f', label: 'پُری ۵۵–۸۵٪' },
+  { color: '#8fa477', label: 'پُری تا ۵۵٪' },
+  { color: '#6e5148', label: 'خالی' },
 ];
 
 export default function Warehouse3DMap() {

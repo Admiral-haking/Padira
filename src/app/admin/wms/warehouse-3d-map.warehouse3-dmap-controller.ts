@@ -2,17 +2,9 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
-import { ThreeDRotationRounded } from '@mui/icons-material';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import WmsBinActions from './wms-bin-actions';
-import WmsLabelPrintButton from './wms-label-print';
 import {
-  WarehouseMapContent,
-  WarehouseMapBin,
-  WarehouseMapResponse,
-  numberFormatter,
   readPalette,
   fillColor,
   structureColor,
@@ -21,8 +13,8 @@ import {
   makeMetalTexture,
   disposeScene,
   addBox,
-  LEGEND,
 } from './warehouse-3d-map';
+import type { WarehouseMapBin, WarehouseMapResponse } from './warehouse-3d-map';
 
 export function useWarehouse3DMapController() {
   const hostRef = useRef<HTMLDivElement | null>(null);
