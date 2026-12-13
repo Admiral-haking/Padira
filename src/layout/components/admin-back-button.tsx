@@ -1,7 +1,6 @@
 'use client';
 
-import { ArrowForwardRounded } from '@mui/icons-material';
-import { Tooltip } from '@mui/material';
+import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 
@@ -21,16 +20,15 @@ export default function AdminBackButton({ compact = false }: { compact?: boolean
     else router.push('/admin');
   };
   return (
-    <Tooltip title="بازگشت">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={goBack}
-        aria-label="بازگشت"
-        className={compact ? 'size-9' : 'size-10'}
-      >
-        <ArrowForwardRounded />
-      </Button>
-    </Tooltip>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={goBack}
+      aria-label="بازگشت"
+      title="بازگشت"
+      className={compact ? 'size-9' : 'size-10'}
+    >
+      <ArrowRight aria-hidden="true" />
+    </Button>
   );
 }

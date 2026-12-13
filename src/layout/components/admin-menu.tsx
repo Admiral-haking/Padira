@@ -2,24 +2,24 @@
 
 import { usePathname } from 'next/navigation';
 import {
-  AssessmentRounded,
-  AutoAwesomeRounded,
-  Category,
-  CodeRounded,
-  CreditCardRounded,
-  DialpadRounded,
-  HistoryRounded,
-  Inventory2Rounded,
-  LocalOfferRounded,
-  LocalShippingRounded,
-  LinkRounded,
-  NotificationsActiveRounded,
-  HubRounded,
-  ReportProblemRounded,
-  SchoolRounded,
-  TrendingUpRounded,
-  WarehouseRounded,
-} from '@mui/icons-material';
+  Activity,
+  BellRing,
+  Code,
+  CreditCard,
+  GraduationCap,
+  Grid2X2,
+  History,
+  Layers,
+  Link,
+  Network,
+  Package,
+  Sparkles,
+  Tag,
+  TrendingUp,
+  TriangleAlert,
+  Truck,
+  Warehouse,
+} from 'lucide-react';
 import { developerProtectedPageHrefs } from '@/lib/developer-access';
 import { useAuth } from '@/auth';
 import { WMS_ENABLED } from '@/lib/feature-flags';
@@ -65,66 +65,66 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'مرکز کنترل موجودی',
     href: '/admin/inventory-comparison',
-    icon: <Inventory2Rounded />,
+    icon: <Package />,
   },
   {
     title: 'ریسک موجودی',
     href: '/admin/inventory-risk',
-    icon: <ReportProblemRounded />,
+    icon: <TriangleAlert />,
   },
   {
     title: 'گزارش فروش',
     href: '/admin/sales-reports',
-    icon: <AssessmentRounded />,
+    icon: <Activity />,
   },
   {
     title: 'اتصال مارکت‌پلیس‌ها',
     href: '/admin/marketplace-linkage',
-    icon: <CodeRounded />,
+    icon: <Code />,
   },
   {
     title: 'اتصال هوش مصنوعی',
     href: '/admin/integrations/ai',
-    icon: <LinkRounded />,
+    icon: <Link />,
   },
   {
     title: 'دستیار ساخت محصول با هوش مصنوعی',
     href: '/admin/ai/marketplace-agent',
-    icon: <AutoAwesomeRounded />,
+    icon: <Sparkles />,
   },
   ...(WMS_ENABLED
     ? [
         {
           title: 'مدیریت انبار WMS',
           href: '/admin/wms',
-          icon: <WarehouseRounded />,
+          icon: <Warehouse />,
         },
       ]
     : []),
   {
     title: 'لیبل و بارکد',
     href: '/admin/labels',
-    icon: <LocalOfferRounded />,
+    icon: <Tag />,
   },
   {
     title: 'لینک خرید کمپین',
     href: '/admin/campaign-links',
-    icon: <LinkRounded />,
+    icon: <Link />,
   },
   {
     title: 'موتور سئوی خودکار',
     href: '/admin/seo',
-    icon: <TrendingUpRounded />,
+    icon: <TrendingUp />,
   },
   {
     title: 'آموزش پنل',
     href: '/admin/help',
-    icon: <SchoolRounded />,
+    icon: <GraduationCap />,
   },
   {
     title: 'کنترل کیفیت پرداخت‌ها',
     href: '/admin/payment-quality',
-    icon: <CreditCardRounded />,
+    icon: <CreditCard />,
   },
   {
     title: 'لاگ خطاها',
@@ -142,17 +142,17 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'فعالیت کاربران',
     href: '/admin/audit-logs',
-    icon: <HistoryRounded />,
+    icon: <History />,
   },
   {
     title: 'گزارش تماس فراتماس',
     href: '/admin/faratamas',
-    icon: <DialpadRounded />,
+    icon: <Grid2X2 />,
   },
   {
     title: 'مرکز تماس',
     href: '/admin/voice',
-    icon: <DialpadRounded />,
+    icon: <Grid2X2 />,
   },
   {
     title: 'کاربران',
@@ -202,17 +202,17 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'ثبت کالای جدید در مارکت‌پلیس',
     href: '/admin/marketplace-product-creation',
-    icon: <LocalOfferRounded />,
+    icon: <Tag />,
   },
   {
     title: 'اطلاع موجودی',
     href: '/admin/stock-notifications',
-    icon: <NotificationsActiveRounded />,
+    icon: <BellRing />,
   },
   {
     title: 'فلوهای اعلان',
     href: '/admin/notification-flows',
-    icon: <HubRounded />,
+    icon: <Network />,
   },
   {
     title: 'انواع محصول',
@@ -245,7 +245,7 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'تنوع محصول',
     href: '/admin/catalog/variants',
-    icon: <Category />,
+    icon: <Layers />,
   },
   {
     title: 'دسته‌بندی‌ها',
@@ -299,7 +299,7 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'تپسی‌شاپ',
     href: '/admin/tapsishop',
-    icon: <LocalShippingRounded />,
+    icon: <Truck />,
   },
   {
     title: 'پیگیری سفارش‌ها',
@@ -371,7 +371,7 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'مدیریت تاپین',
     href: '/admin/tapin',
-    icon: <LocalShippingRounded />,
+    icon: <Truck />,
   },
   {
     title: 'پیشنهادها و تخفیف‌ها',
@@ -588,7 +588,7 @@ export const menu: AdminMenuItem[] = [
   {
     title: 'توسعه دهنده',
     href: '/admin/developer',
-    icon: <CodeRounded />,
+    icon: <Code />,
   },
 ];
 

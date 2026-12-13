@@ -1,6 +1,6 @@
 'use client';
 
-import { SearchRounded } from '@mui/icons-material';
+import { Search } from 'lucide-react';
 import { memo } from 'react';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
@@ -37,10 +37,9 @@ export const AdminMenuView = memo(function AdminMenuView({
     <nav aria-label="منوی مدیریت" data-ui="admin-navigation" className="space-y-2">
       {!collapsed ? (
         <div className="relative mb-3">
-          <SearchRounded
-            fontSize="small"
-            aria-hidden
-            className="pointer-events-none absolute end-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground"
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute end-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             value={query}

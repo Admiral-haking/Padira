@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Chip, Tooltip } from '@mui/material';
 
+import { Badge } from '@/components/ui/badge';
 import { axiosRequest } from '@/utils/axios-request';
 
 type RiskCounts = { total: number; critical: number; warning: number };
@@ -43,20 +43,20 @@ export default function AdminMenuRiskBadge() {
 
   const critical = counts.critical > 0;
   return (
-    <Tooltip
+    <Badge
+      variant={critical ? 'destructive' : 'outline'}
       title={
         critical
           ? `${counts.critical} مورد بحرانی و ${counts.warning} هشدار موجودی باز است.`
           : `${counts.warning} هشدار موجودی باز است.`
       }
-      arrow
+      className={
+        critical
+          ? 'h-5 px-1.5 font-extrabold'
+          : 'h-5 border-amber-500/40 bg-amber-500/10 px-1.5 font-extrabold text-amber-700 dark:text-amber-300'
+      }
     >
-      <Chip
-        size="small"
-        color={critical ? 'error' : 'warning'}
-        label={counts.total.toLocaleString('fa-IR')}
-        sx={{ height: 20, fontWeight: 800, '& .MuiChip-label': { px: 0.75 } }}
-      />
-    </Tooltip>
+      {counts.total.toLocaleString('fa-IR')}
+    </Badge>
   );
 }

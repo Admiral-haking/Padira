@@ -1,5 +1,4 @@
-import { Box, Collapse, Tooltip } from '@mui/material';
-import { ExpandLessRounded, ExpandMoreRounded } from '@mui/icons-material';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import Link from 'next/link';
 import { forwardRef, type ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
@@ -31,7 +30,7 @@ export function AdminMenuSection({
 }) {
   if (!items.length) return null;
   return (
-    <Box component="li" sx={{ listStyle: 'none' }}>
+    <section aria-label={title} className="space-y-1">
       <button
         type="button"
         onClick={onToggle}
@@ -44,53 +43,55 @@ export function AdminMenuSection({
       >
         {title}
         {sectionCollapsed ? (
-          <ExpandMoreRounded fontSize="small" />
+          <ChevronDown aria-hidden="true" className="size-4" />
         ) : (
-          <ExpandLessRounded fontSize="small" />
+          <ChevronUp aria-hidden="true" className="size-4" />
         )}
       </button>
-      <Collapse
+      <div
         id={`admin-nav-section-${title.replace(/\s+/g, '-')}`}
-        in={!sectionCollapsed}
-        timeout="auto"
-        unmountOnExit
+        aria-hidden={sectionCollapsed || undefined}
+        inert={sectionCollapsed || undefined}
+        className={cn(
+          'grid transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none',
+          sectionCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
+        )}
       >
-        <div className="space-y-1">
+        <div className="min-h-0 overflow-hidden space-y-1">
           {items.map((item) => {
             const active = isAdminNavigationRouteActive(pathname, item.href);
             return (
-              <Tooltip key={item.href} title={collapsed ? item.title : ''} placement="left">
-                <Button
-                  asChild
-                  variant={active ? 'secondary' : 'ghost'}
-                  className={cn(
-                    'min-h-[46px] w-full justify-start rounded-lg px-3 text-start transition-colors',
-                    active && 'font-extrabold text-primary',
-                    collapsed && 'justify-center px-2',
-                  )}
+              <Button
+                asChild
+                key={item.href}
+                variant={active ? 'secondary' : 'ghost'}
+                className={cn(
+                  'min-h-[46px] w-full justify-start rounded-lg px-3 text-start transition-colors',
+                  active && 'font-extrabold text-primary',
+                  collapsed && 'justify-center px-2',
+                )}
+              >
+                <AdminNavLink
+                  href={item.href}
+                  aria-label={item.title}
+                  aria-current={active ? 'page' : undefined}
+                  title={collapsed ? item.title : undefined}
                 >
-                  <AdminNavLink
-                    href={item.href}
-                    aria-label={item.title}
-                    aria-current={active ? 'page' : undefined}
-                    title={collapsed ? item.title : undefined}
-                  >
-                    {item.icon ? (
-                      <span className="flex shrink-0 items-center">{item.icon}</span>
-                    ) : null}
-                    {!collapsed ? (
-                      <span className="min-w-0 flex-1 truncate text-start">{item.title}</span>
-                    ) : null}
-                    {!collapsed && item.href === '/admin/inventory-risk' ? (
-                      <AdminMenuRiskBadge />
-                    ) : null}
-                  </AdminNavLink>
-                </Button>
-              </Tooltip>
+                  {item.icon ? (
+                    <span className="flex shrink-0 items-center">{item.icon}</span>
+                  ) : null}
+                  {!collapsed ? (
+                    <span className="min-w-0 flex-1 truncate text-start">{item.title}</span>
+                  ) : null}
+                  {!collapsed && item.href === '/admin/inventory-risk' ? (
+                    <AdminMenuRiskBadge />
+                  ) : null}
+                </AdminNavLink>
+              </Button>
             );
           })}
         </div>
-      </Collapse>
-    </Box>
+      </div>
+    </section>
   );
 }

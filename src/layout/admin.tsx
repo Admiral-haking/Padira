@@ -1,4 +1,3 @@
-import { Box, Container } from '@mui/material';
 import AdminHeaderDesktop from './core/admin-header';
 import AdminDrawer from './core/admin-drawer';
 import AdminHeaderMobile from './core/admin-header-mobile';
@@ -10,22 +9,19 @@ import { AdminShadcnBridge } from '@/components/admin/admin-shadcn-bridge';
 export function LayoutAdmin({ children }: ChildrenProps) {
   return (
     <AdminShadcnBridge>
-      <Box
-        position="relative"
-        sx={{ minHeight: '100dvh', overflowX: 'clip', overflowY: 'visible', pb: { xs: 10, md: 3 } }}
-      >
-        <Box>
-          <Container maxWidth="lg" sx={{ display: { xs: 'none', md: 'block' } }}>
+      <div className="relative min-h-dvh overflow-x-clip overflow-y-visible pb-10 md:pb-3">
+        <div>
+          <div className="mx-auto hidden w-full max-w-[1200px] px-6 md:block">
             <AdminHeaderDesktop />
-          </Container>
+          </div>
           <AdminBreadcrumbs />
           {children}
-        </Box>
+        </div>
         <AdminHeaderMobile />
         <AdminAssistantWidget />
         <AdminAlertStack />
         <AdminDrawer />
-      </Box>
+      </div>
     </AdminShadcnBridge>
   );
 }
