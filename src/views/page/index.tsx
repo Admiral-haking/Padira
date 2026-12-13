@@ -1,4 +1,4 @@
-import { Container, Paper, Stack, Typography, Box } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
 import type { PageDocument } from '@/business/model-access/content/Page';
 import { sanitizeRichHtml } from '@/utils/sanitize-html';
 
@@ -35,84 +35,6 @@ function formatDate(value: SerializableDate, withTime = false): string | null {
   return withTime ? TIME_FORMATTER.format(date) : DATE_FORMATTER.format(date);
 }
 
-const proseStyles = {
-  '& > *': {
-    marginBlock: 0,
-  },
-  '& > * + *': {
-    marginBlockStart: { xs: 2, md: 3 },
-  },
-  '& h1': {
-    fontSize: { xs: '2rem', md: '2.5rem' },
-    fontWeight: 700,
-  },
-  '& h2': {
-    fontSize: { xs: '1.75rem', md: '2rem' },
-    fontWeight: 600,
-  },
-  '& h3': {
-    fontSize: { xs: '1.5rem', md: '1.75rem' },
-    fontWeight: 600,
-  },
-  '& h4, & h5, & h6': {
-    fontWeight: 600,
-  },
-  '& p': {
-    lineHeight: 1.9,
-    fontSize: { xs: '1rem', md: '1.05rem' },
-  },
-  '& ul, & ol': {
-    paddingInlineStart: { xs: 3, md: 4 },
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-  },
-  '& li': {
-    lineHeight: 1.9,
-  },
-  '& blockquote': {
-    paddingInlineStart: 3,
-    borderInlineStart: '4px solid rgba(var(--mui-palette-primary-mainChannel) / 0.18)',
-    fontStyle: 'italic',
-    color: 'text.secondary',
-  },
-  '& a': {
-    color: 'primary.main',
-    textDecoration: 'underline',
-    textUnderlineOffset: '0.35em',
-  },
-  '& img': {
-    maxWidth: '100%',
-    borderRadius: 2,
-    boxShadow: 1,
-  },
-  '& code': {
-    fontFamily: "'JetBrains Mono', monospace",
-    padding: '2px 6px',
-    borderRadius: 1,
-    backgroundColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-    fontSize: '0.875rem',
-  },
-  '& pre': {
-    padding: 3,
-    borderRadius: 2,
-    overflowX: 'auto',
-    backgroundColor: 'rgba(var(--mui-palette-text-primaryChannel) / 0.92)',
-    color: 'common.white',
-    fontSize: '0.9rem',
-    '& code': {
-      padding: 0,
-      backgroundColor: 'transparent',
-      display: 'block',
-    },
-  },
-  '& hr': {
-    border: 'none',
-    borderBottom: '1px solid',
-    borderColor: 'divider',
-  },
-} as const;
-
 function serializeJsonLd(value: unknown): string | null {
   if (!value) return null;
   if (typeof value === 'string') {
@@ -126,6 +48,25 @@ function serializeJsonLd(value: unknown): string | null {
   }
 }
 
+const richContentClassName = [
+  'text-foreground [&>*]:m-0 [&>*+*]:mt-5 md:[&>*+*]:mt-7',
+  '[&_h1]:text-3xl [&_h1]:font-bold md:[&_h1]:text-4xl',
+  '[&_h2]:text-2xl [&_h2]:font-semibold md:[&_h2]:text-3xl',
+  '[&_h3]:text-xl [&_h3]:font-semibold md:[&_h3]:text-2xl',
+  '[&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold',
+  '[&_p]:text-base [&_p]:leading-8 md:[&_p]:text-[1.05rem]',
+  '[&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:ps-6',
+  '[&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:ps-6',
+  '[&_li]:leading-8',
+  '[&_blockquote]:border-s-4 [&_blockquote]:border-primary/20 [&_blockquote]:ps-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground',
+  '[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4',
+  '[&_img]:max-w-full [&_img]:rounded-lg [&_img]:shadow-sm',
+  '[&_code]:rounded [&_code]:bg-primary/10 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm',
+  '[&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-foreground [&_pre]:p-5 [&_pre]:text-sm [&_pre]:text-background',
+  '[&_pre_code]:block [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit',
+  '[&_hr]:border-0 [&_hr]:border-b [&_hr]:border-border',
+].join(' ');
+
 export default function PageView({ page, jsonLd }: PageViewProps) {
   const publishedLabel = formatDate(page.publishedAt);
   const updatedLabel = formatDate(page.updatedAt, true);
@@ -133,56 +74,33 @@ export default function PageView({ page, jsonLd }: PageViewProps) {
   const serializedJsonLd = serializeJsonLd(jsonLd);
 
   return (
-    <Container component="article" maxWidth="md" sx={{ py: { xs: 6, md: 8 } }}>
-      <Stack spacing={4}>
-        <Stack spacing={1}>
-          <Typography component="h1" variant="h3" fontWeight={800}>
-            {page.title}
-          </Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0.5, sm: 2 }}>
-            {publishedLabel && (
-              <Typography variant="body2" color="text.secondary">
-                تاریخ انتشار: {publishedLabel}
-              </Typography>
-            )}
-            {updatedLabel && (
-              <Typography variant="body2" color="text.secondary">
-                آخرین به‌روزرسانی: {updatedLabel}
-              </Typography>
-            )}
-            {!publishedLabel && createdLabel && (
-              <Typography variant="body2" color="text.secondary">
-                ایجاد شده در: {createdLabel}
-              </Typography>
-            )}
-          </Stack>
-        </Stack>
+    <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 md:py-14">
+      <div className="space-y-6">
+        <header className="space-y-3">
+          <h1 className="text-3xl font-black sm:text-4xl">{page.title}</h1>
+          <div className="flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-5">
+            {publishedLabel ? <p>تاریخ انتشار: {publishedLabel}</p> : null}
+            {updatedLabel ? <p>آخرین به‌روزرسانی: {updatedLabel}</p> : null}
+            {!publishedLabel && createdLabel ? <p>ایجاد شده در: {createdLabel}</p> : null}
+          </div>
+        </header>
 
-        <Paper
-          elevation={0}
-          sx={{
-            px: { xs: 2.5, md: 4 },
-            py: { xs: 3, md: 5 },
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            backgroundImage: 'none',
-          }}
-        >
-          <Box
-            sx={proseStyles}
-            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(page.content) }}
-          />
-        </Paper>
-      </Stack>
-      {serializedJsonLd && (
-        <Box
-          component="script"
+        <Card className="shadow-none">
+          <CardContent className="px-5 py-6 sm:px-8 sm:py-10">
+            <div
+              className={richContentClassName}
+              dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(page.content) }}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      {serializedJsonLd ? (
+        <script
           type="application/ld+json"
-          sx={{ display: 'none' }}
           dangerouslySetInnerHTML={{ __html: serializedJsonLd }}
         />
-      )}
-    </Container>
+      ) : null}
+    </article>
   );
 }
