@@ -2,16 +2,9 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useRef, useState } from 'react';
-import {
-  Button,
-  IconButton,
-  InputAdornment,
-  MenuItem,
-  Stack,
-  TextField,
-  Tooltip,
-} from '@mui/material';
-import { ContentCopyRounded } from '@mui/icons-material';
+import { Copy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { hasSupportedInventoryPrecision } from '@/lib/inventory-state';
 import { useWmsFeedback } from './wms-context';
 import { prepareWmsIdempotentRequest, type PendingWmsAttempt } from './wms-idempotency';
@@ -76,8 +69,7 @@ export default function WmsBinActions({ binCode, defaultBarcode, onDone }: Props
               toBinCode: toBinCode.trim(),
             };
       const request = prepareWmsIdempotentRequest(payload, pendingAttemptRef.current);
-      // Set synchronously before the network call. A timeout/manual retry of the
-      // same payload reuses both this key and the byte-identical serialized body.
+      // Reuse the idempotency key and serialized body for a retry of the same operation.
       pendingAttemptRef.current = request.attempt;
       const res = await axiosRequest('/api/admin/wms/movements', {
         method: 'POST',
@@ -99,62 +91,68 @@ export default function WmsBinActions({ binCode, defaultBarcode, onDone }: Props
   }
 
   return (
-    <Stack spacing={1.25}>
-      <TextField
-        select
-        size="small"
-        label="عملیات"
-        value={op}
-        onChange={(e) => setOp(e.target.value as 'adjust' | 'transfer')}
-      >
-        <MenuItem value="adjust">تعدیل موجودی (+/-)</MenuItem>
-        <MenuItem value="transfer">انتقال به مکان دیگر</MenuItem>
-      </TextField>
-      <TextField
-        size="small"
-        label="بارکد"
-        value={barcode}
-        onChange={(e) => setBarcode(normalizeBarcodeInput(e.target.value))}
-        slotProps={{
-          input: {
-            endAdornment: barcode ? (
-              <InputAdornment position="end">
-                <Tooltip title="کپی بارکد">
-                  <IconButton
-                    size="small"
-                    onClick={() =>
-                      copyTextToClipboard(barcode)
-                        .then(() => notify('بارکد کپی شد.', 'success'))
-                        .catch(() => notify('کپی بارکد ممکن نشد.', 'error'))
-                    }
-                  >
-                    <ContentCopyRounded fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              </InputAdornment>
-            ) : undefined,
-          },
-        }}
-      />
-      <TextField
-        size="small"
-        type="number"
-        label={op === 'adjust' ? 'تغییر (مثبت/منفی)' : 'تعداد انتقال'}
-        value={quantity}
-        onChange={(e) => setQuantity(Number(e.target.value))}
-        inputProps={{ step: 0.001, ...(op === 'transfer' ? { min: 0.001 } : {}) }}
-      />
-      {op === 'transfer' && (
-        <TextField
-          size="small"
-          label="به مکان (binCode)"
-          value={toBinCode}
-          onChange={(e) => setToBinCode(e.target.value)}
+    <div className="space-y-3" dir="rtl">
+      <label className="block space-y-1.5 text-sm font-medium">
+        <span>عملیات</span>
+        <select
+          className="flex h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+          value={op}
+          onChange={(event) => setOp(event.target.value as 'adjust' | 'transfer')}
+        >
+          <option value="adjust">تعدیل موجودی (+/-)</option>
+          <option value="transfer">انتقال به مکان دیگر</option>
+        </select>
+      </label>
+
+      <label className="block space-y-1.5 text-sm font-medium">
+        <span>بارکد</span>
+        <span className="relative block">
+          <Input
+            className="pe-11"
+            value={barcode}
+            onChange={(event) => setBarcode(normalizeBarcodeInput(event.target.value))}
+          />
+          {barcode && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="absolute inset-y-1 end-1 size-9"
+              title="کپی بارکد"
+              aria-label="کپی بارکد"
+              onClick={() =>
+                copyTextToClipboard(barcode)
+                  .then(() => notify('بارکد کپی شد.', 'success'))
+                  .catch(() => notify('کپی بارکد ممکن نشد.', 'error'))
+              }
+            >
+              <Copy aria-hidden="true" />
+            </Button>
+          )}
+        </span>
+      </label>
+
+      <label className="block space-y-1.5 text-sm font-medium">
+        <span>{op === 'adjust' ? 'تغییر (مثبت/منفی)' : 'تعداد انتقال'}</span>
+        <Input
+          type="number"
+          step={0.001}
+          min={op === 'transfer' ? 0.001 : undefined}
+          value={quantity}
+          onChange={(event) => setQuantity(Number(event.target.value))}
         />
+      </label>
+
+      {op === 'transfer' && (
+        <label className="block space-y-1.5 text-sm font-medium">
+          <span>به مکان (binCode)</span>
+          <Input value={toBinCode} onChange={(event) => setToBinCode(event.target.value)} />
+        </label>
       )}
-      <Button variant="contained" size="small" onClick={submit} disabled={busy}>
-        ثبت
+
+      <Button size="sm" onClick={submit} disabled={busy}>
+        {busy ? 'در حال ثبت…' : 'ثبت'}
       </Button>
-    </Stack>
+    </div>
   );
 }

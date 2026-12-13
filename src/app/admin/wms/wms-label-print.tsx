@@ -1,7 +1,7 @@
 'use client';
 
-import { Button } from '@mui/material';
-import { PrintRounded } from '@mui/icons-material';
+import { Button } from '@/components/ui/button';
+import { Printer } from 'lucide-react';
 import { code128bSvg } from '@/wms/lib/code128';
 
 export type LabelItem = { code: string; title?: string; sub?: string };
@@ -50,11 +50,11 @@ export default function WmsLabelPrintButton({
 }) {
   return (
     <Button
-      size={size}
-      startIcon={<PrintRounded />}
+      size={size === 'small' ? 'sm' : size === 'large' ? 'lg' : 'default'}
       onClick={() => printLabels(items)}
       disabled={!items.some((i) => i.code)}
     >
+      <Printer aria-hidden="true" />
       {label}
     </Button>
   );

@@ -2,51 +2,20 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useState } from 'react';
-import { Grid, Paper, Skeleton, Stack, Typography } from '@mui/material';
-import {
-  Inventory2Rounded,
-  WarehouseRounded,
-  WarningAmberRounded,
-  EventBusyRounded,
-} from '@mui/icons-material';
+import { Boxes, CalendarClock, TriangleAlert, Warehouse } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const numberFormatter = new Intl.NumberFormat('fa-IR');
 
 type Totals = { totalSkus: number; totalUnits: number; lowStock: number };
 
-function StatCard({
-  icon,
-  label,
-  value,
-  color,
-  loading,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  color: string;
-  loading: boolean;
-}) {
-  return (
-    <Paper sx={{ p: 2, height: '100%', borderInlineStart: '4px solid', borderColor: color }}>
-      <Stack direction="row" alignItems="center" spacing={1.5}>
-        {icon}
-        <Stack>
-          <Typography color="text.secondary" variant="body2">
-            {label}
-          </Typography>
-          {loading ? (
-            <Skeleton width={64} height={40} />
-          ) : (
-            <Typography variant="h4" fontWeight={900}>
-              {numberFormatter.format(value)}
-            </Typography>
-          )}
-        </Stack>
-      </Stack>
-    </Paper>
-  );
-}
+const cards = [
+  { key: 'skus', label: 'کل SKU‌ها', icon: Warehouse, color: 'border-s-primary text-primary' },
+  { key: 'units', label: 'مجموع موجودی', icon: Boxes, color: 'border-s-emerald-600 text-emerald-700' },
+  { key: 'low', label: 'هشدار کمبود موجودی', icon: TriangleAlert, color: 'border-s-amber-500 text-amber-700' },
+  { key: 'expiring', label: 'نزدیک انقضا (۳۰ روز)', icon: CalendarClock, color: 'border-s-destructive text-destructive' },
+] as const;
 
 export default function WmsStatCards({ refreshSignal = 0 }: { refreshSignal?: number }) {
   const [totals, setTotals] = useState<Totals | null>(null);
@@ -76,44 +45,34 @@ export default function WmsStatCards({ refreshSignal = 0 }: { refreshSignal?: nu
     };
   }, [refreshSignal]);
 
+  const values = {
+    skus: totals?.totalSkus ?? 0,
+    units: totals?.totalUnits ?? 0,
+    low: totals?.lowStock ?? 0,
+    expiring: expiring ?? 0,
+  };
+
   return (
-    <Grid container spacing={2}>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <StatCard
-          icon={<WarehouseRounded color="primary" fontSize="large" />}
-          label="کل SKU‌ها"
-          value={totals?.totalSkus ?? 0}
-          color="primary.main"
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <StatCard
-          icon={<Inventory2Rounded color="success" fontSize="large" />}
-          label="مجموع موجودی"
-          value={totals?.totalUnits ?? 0}
-          color="success.main"
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <StatCard
-          icon={<WarningAmberRounded color="warning" fontSize="large" />}
-          label="هشدار کمبود موجودی"
-          value={totals?.lowStock ?? 0}
-          color="warning.main"
-          loading={loading}
-        />
-      </Grid>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <StatCard
-          icon={<EventBusyRounded color="error" fontSize="large" />}
-          label="نزدیک انقضا (۳۰ روز)"
-          value={expiring ?? 0}
-          color="error.main"
-          loading={loading}
-        />
-      </Grid>
-    </Grid>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {cards.map(({ key, label, icon: Icon, color }) => (
+        <Card key={key} className={`h-full border-s-4 p-4 ${color}`}>
+          <CardContent className="p-0">
+            <div className="flex items-center gap-3">
+              <Icon aria-hidden="true" className="size-7 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
+                {loading ? (
+                  <Skeleton className="mt-2 h-8 w-16" />
+                ) : (
+                  <p className="mt-1 text-2xl font-black text-foreground">
+                    {numberFormatter.format(values[key])}
+                  </p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
   );
 }

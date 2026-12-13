@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { Box, CircularProgress, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { WmsFeedbackProvider } from './wms-context';
 import WmsStatCards from './wms-stat-cards';
 import WmsReceiveForm from './wms-receive-form';
@@ -11,9 +12,9 @@ import WmsInventoryTable from './wms-inventory-table';
 // Heavy panels are loaded only when their tab is first opened, keeping the initial
 // bundle (and the WebGL scene especially) out of the critical path.
 const loading = () => (
-  <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-    <CircularProgress />
-  </Box>
+  <div className="flex justify-center py-12">
+    <Skeleton className="h-10 w-10 rounded-full" />
+  </div>
 );
 const Warehouse3DMap = dynamic(() => import('./warehouse-3d-map'), { ssr: false, loading });
 const WmsAiAssistant = dynamic(() => import('./wms-ai-assistant'), { loading });
@@ -41,67 +42,78 @@ const TABS = [
 export default function WmsAdminView() {
   const [tab, setTab] = useState(0);
   const [refreshSignal, setRefreshSignal] = useState(0);
-  // Track which tabs have been opened so we keep them mounted (preserving state)
-  // but never mount a tab the operator hasn't visited.
+  // Keep visited tabs mounted to preserve panel state while avoiding unvisited work.
   const [seen, setSeen] = useState<Set<number>>(() => new Set([0]));
 
   useEffect(() => {
     setSeen((prev) => (prev.has(tab) ? prev : new Set(prev).add(tab)));
   }, [tab]);
 
-  // Light auto-refresh for the dashboard tab (every 60s) so multiple operators see
-  // fresh numbers without manual reloads.
+  // Refresh dashboard totals every minute while its tab is active.
   useEffect(() => {
     if (tab !== 0) return;
     const id = setInterval(() => setRefreshSignal((value) => value + 1), 60_000);
     return () => clearInterval(id);
   }, [tab]);
 
-  const panel = (index: number, node: React.ReactNode) => (
-    <Box key={index} hidden={tab !== index} sx={{ display: tab === index ? 'block' : 'none' }}>
+  const panel = (index: number, node: ReactNode) => (
+    <div
+      key={index}
+      id={`wms-panel-${index}`}
+      role="tabpanel"
+      aria-labelledby={`wms-tab-${index}`}
+      tabIndex={0}
+      hidden={tab !== index}
+      className={tab === index ? 'block' : 'hidden'}
+    >
       {seen.has(index) ? node : null}
-    </Box>
+    </div>
   );
 
   return (
     <WmsFeedbackProvider>
-      <Stack spacing={3} dir="rtl">
-        <Box>
-          <Typography variant="h4" fontWeight={900}>
-            مدیریت انبار WMS
-          </Typography>
-          <Typography color="text.secondary" mt={1}>
+      <div className="space-y-6" dir="rtl">
+        <header>
+          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">مدیریت انبار WMS</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             دریافت با بارکد، نقشه چیدمان، عملیات انبار و موجودی لحظه‌ای — یکپارچه با موجودی فروشگاه
-          </Typography>
-        </Box>
+          </p>
+        </header>
 
         <WmsStatCards refreshSignal={refreshSignal} />
 
-        <Tabs
-          value={tab}
-          onChange={(_, value) => setTab(value)}
-          variant="scrollable"
-          scrollButtons="auto"
-        >
-          {TABS.map((label) => (
-            <Tab key={label} label={label} />
-          ))}
-        </Tabs>
+        <div className="overflow-x-auto rounded-lg border bg-card p-1">
+          <Tabs value={String(tab)} onValueChange={(value) => setTab(Number(value))}>
+            <TabsList aria-label="بخش‌های مدیریت انبار" className="h-auto w-max min-w-full justify-start">
+              {TABS.map((label, index) => (
+                <TabsTrigger
+                  key={label}
+                  id={`wms-tab-${index}`}
+                  value={String(index)}
+                  aria-controls={`wms-panel-${index}`}
+                  className="h-9 shrink-0"
+                >
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
 
         {panel(
           0,
-          <Stack spacing={3}>
+          <div className="space-y-6">
             <WmsReceiveForm onReceipt={() => setRefreshSignal((value) => value + 1)} />
             <WmsInventoryTable refreshSignal={refreshSignal} />
-          </Stack>,
+          </div>,
         )}
         {panel(1, <Warehouse3DMap />)}
         {panel(
           2,
-          <Stack spacing={3}>
+          <div className="space-y-6">
             <WmsCapabilityCenter />
             <WmsWorkflowBoard />
-          </Stack>,
+          </div>,
         )}
         {panel(3, <WmsLocationInventory />)}
         {panel(4, <WmsVariantCatalog />)}
@@ -110,12 +122,12 @@ export default function WmsAdminView() {
         {panel(7, <WmsAiAssistant />)}
         {panel(
           8,
-          <Stack spacing={3}>
+          <div className="space-y-6">
             <WmsVisualFloorDesigner />
             <WmsLocationDesigner />
-          </Stack>,
+          </div>,
         )}
-      </Stack>
+      </div>
     </WmsFeedbackProvider>
   );
 }
