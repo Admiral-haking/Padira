@@ -1,36 +1,52 @@
 'use client';
 
 import {
-  AutoAwesomeRounded,
-  BuildRounded,
-  CreditScoreRounded,
-  HubRounded,
-  LockRounded,
-  NetworkCheckRounded,
-  PublicRounded,
-  ReceiptRounded,
-  StorageRounded,
-} from '@mui/icons-material';
-import { Alert, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
+  BrainCircuit,
+  CreditCard,
+  Database,
+  Globe,
+  Hammer,
+  LockKeyhole,
+  MessageSquare,
+  Network,
+  Phone,
+  Wifi,
+  type LucideIcon,
+} from 'lucide-react';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import type { EnvVariableSummary } from '@/hooks/admin/site-settings/hooks';
+
+type Tone = 'primary' | 'secondary' | 'success' | 'warning' | 'info';
 
 export type EnvironmentCategoryMeta = {
   label: string;
-  icon: React.ElementType;
-  tone: 'primary' | 'secondary' | 'success' | 'warning' | 'info';
+  icon: LucideIcon;
+  tone: Tone;
 };
 
 export const ENV_CATEGORY_META: Record<string, EnvironmentCategoryMeta> = {
-  core: { label: 'پیکربندی عمومی', icon: PublicRounded, tone: 'primary' },
-  database: { label: 'دیتابیس', icon: StorageRounded, tone: 'secondary' },
-  auth: { label: 'احراز هویت', icon: LockRounded, tone: 'warning' },
-  payments: { label: 'پرداخت', icon: CreditScoreRounded, tone: 'success' },
-  marketplaces: { label: 'مارکت‌پلیس‌ها', icon: HubRounded, tone: 'info' },
-  notifications: { label: 'پیامک و اعلان', icon: ReceiptRounded, tone: 'info' },
-  ai: { label: 'هوش مصنوعی', icon: AutoAwesomeRounded, tone: 'secondary' },
-  voice: { label: 'تماس و مرکز تلفن', icon: ReceiptRounded, tone: 'secondary' },
-  network: { label: 'شبکه و پروکسی', icon: NetworkCheckRounded, tone: 'secondary' },
-  operations: { label: 'عملیات و استقرار', icon: BuildRounded, tone: 'warning' },
+  core: { label: 'پیکربندی عمومی', icon: Globe, tone: 'primary' },
+  database: { label: 'دیتابیس', icon: Database, tone: 'secondary' },
+  auth: { label: 'احراز هویت', icon: LockKeyhole, tone: 'warning' },
+  payments: { label: 'پرداخت', icon: CreditCard, tone: 'success' },
+  marketplaces: { label: 'مارکت‌پلیس‌ها', icon: Network, tone: 'info' },
+  notifications: { label: 'پیامک و اعلان', icon: MessageSquare, tone: 'info' },
+  ai: { label: 'هوش مصنوعی', icon: BrainCircuit, tone: 'secondary' },
+  voice: { label: 'تماس و مرکز تلفن', icon: Phone, tone: 'secondary' },
+  network: { label: 'شبکه و پروکسی', icon: Wifi, tone: 'secondary' },
+  operations: { label: 'عملیات و استقرار', icon: Hammer, tone: 'warning' },
+};
+
+const toneClasses: Record<Tone, string> = {
+  primary: 'bg-primary/10 text-primary',
+  secondary: 'bg-secondary text-secondary-foreground',
+  success: 'bg-success/10 text-success',
+  warning: 'bg-warning/10 text-warning-foreground',
+  info: 'bg-accent/10 text-accent-foreground',
 };
 
 interface EnvironmentCardSectionProps {
@@ -43,88 +59,90 @@ export default function EnvironmentCardSection({ category, items }: EnvironmentC
   const Icon = meta.icon;
 
   return (
-    <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
-      <Stack direction="row" spacing={1} alignItems="center" mb={1.5}>
-        <Icon color={meta.tone} fontSize="small" />
-        <Typography variant="subtitle1" fontWeight={600}>
-          {meta.label}
-        </Typography>
-      </Stack>
-      <Stack spacing={1.25}>
+    <Card className="h-full gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardHeader className="flex flex-row items-center gap-2 px-4 py-4">
+        <span className={`grid size-9 place-items-center rounded-lg ${toneClasses[meta.tone]}`}>
+          <Icon aria-hidden="true" className="size-[18px]" />
+        </span>
+        <CardTitle className="text-sm font-bold">{meta.label}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4 px-4 pb-4">
         {items.map((env) => {
           const status = env.status ?? (env.present ? 'ok' : 'error');
-          const statusColor =
-            status === 'error' ? 'error' : status === 'warning' ? 'warning' : 'success';
+          const isError = status === 'error';
+          const isWarning = status === 'warning';
+          const statusClass = isError
+            ? 'border-destructive/40 text-destructive'
+            : isWarning
+              ? 'border-warning/40 text-warning-foreground'
+              : 'border-success/40 text-success';
+
           return (
-            <Stack
-              key={env.key}
-              spacing={0.75}
-              sx={{ borderLeft: 3, borderColor: `${statusColor}.light`, pl: 1.5 }}
-            >
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="body1" fontWeight={600}>
-                  {env.label}
-                </Typography>
-                <Chip
-                  size="small"
-                  color={statusColor}
-                  label={
-                    status === 'error' ? 'نیاز به اصلاح' : status === 'warning' ? 'هشدار' : 'سالم'
-                  }
-                />
-                {env.optional ? <Chip size="small" variant="outlined" label="اختیاری" /> : null}
-              </Stack>
-              <Typography variant="body2" color="text.secondary">
-                {env.description}
-              </Typography>
+            <section key={env.key} className="space-y-2 border-s-2 border-border ps-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-semibold">{env.label}</h3>
+                <Badge variant="outline" className={statusClass}>
+                  {isError ? 'نیاز به اصلاح' : isWarning ? 'هشدار' : 'سالم'}
+                </Badge>
+                {env.optional ? (
+                  <Badge variant="outline" className="text-muted-foreground">
+                    اختیاری
+                  </Badge>
+                ) : null}
+              </div>
+
+              <p className="text-sm leading-6 text-muted-foreground">{env.description}</p>
+
               {env.issues?.length ? (
-                <Alert severity={status === 'error' ? 'error' : 'warning'} sx={{ py: 0.25 }}>
+                <Alert
+                  role="alert"
+                  className={
+                    isError
+                      ? 'border-destructive/40 bg-destructive/5 py-2 text-destructive'
+                      : 'border-warning/40 bg-warning/5 py-2 text-warning-foreground'
+                  }
+                >
                   {env.issues.join(' ')}
                 </Alert>
               ) : null}
+
               {env.example ? (
-                <Typography variant="caption" color="text.secondary">
-                  مثال: {env.example}
-                </Typography>
+                <p className="text-xs leading-5 text-muted-foreground">مثال: {env.example}</p>
               ) : null}
               {env.aliases?.length ? (
-                <Typography variant="caption" color="text.secondary" sx={{ direction: 'ltr' }}>
+                <p dir="ltr" className="break-all text-start text-xs text-muted-foreground">
                   aliases: {env.aliases.join(', ')}
-                </Typography>
+                </p>
               ) : null}
               {env.sourceKey && env.sourceKey !== env.key ? (
-                <Typography variant="caption" color="warning.main" sx={{ direction: 'ltr' }}>
+                <p dir="ltr" className="break-all text-start text-xs text-warning-foreground">
                   active source: {env.sourceKey}
-                </Typography>
+                </p>
               ) : null}
               {env.callbackUrl ? (
-                <Typography
-                  variant="caption"
-                  color="primary"
-                  sx={{ direction: 'ltr', wordBreak: 'break-all' }}
-                >
+                <p dir="ltr" className="break-all text-start text-xs text-primary">
                   callback: {env.callbackUrl}
-                </Typography>
+                </p>
               ) : null}
               {env.secret ? (
-                <Typography variant="caption" sx={{ direction: 'ltr' }}>
+                <p dir="ltr" className="break-all text-start font-mono text-xs">
                   {env.maskedValue ?? '***'}
-                </Typography>
+                </p>
               ) : env.value ? (
-                <Typography variant="caption" sx={{ direction: 'ltr' }}>
+                <p dir="ltr" className="break-all text-start font-mono text-xs">
                   {env.value}
-                </Typography>
+                </p>
               ) : null}
-              <Typography variant="caption" color="text.secondary">
+              <p className="text-xs leading-5 text-muted-foreground">
                 {env.secret || env.editPolicy === 'secret-store'
                   ? 'نحوهٔ تنظیم: فقط secret store سرور'
                   : 'نحوهٔ تنظیم: ENV سرور؛ اعمال پس از راه‌اندازی مجدد'}
-              </Typography>
-            </Stack>
+              </p>
+            </section>
           );
         })}
-      </Stack>
-      <Divider sx={{ mt: 1.5 }} />
-    </Paper>
+        <Separator />
+      </CardContent>
+    </Card>
   );
 }

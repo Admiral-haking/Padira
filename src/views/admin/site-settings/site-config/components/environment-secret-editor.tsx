@@ -1,17 +1,14 @@
 'use client';
 
-import { LockRounded, SaveRounded } from '@mui/icons-material';
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useState } from 'react';
+import { LockKeyhole, Save } from 'lucide-react';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { EnvVariableSummary } from '@/hooks/admin/site-settings/hooks';
 import { axiosRequest } from '@/utils/axios-request';
 
@@ -72,76 +69,99 @@ export default function EnvironmentSecretEditor({
   }
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack spacing={2}>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <LockRounded color="warning" />
-            <Typography variant="h6">ویرایش امن تنظیمات و مقدارهای حساس</Typography>
-          </Stack>
-          <Alert severity="warning">
-            مقدار فعلی secret هرگز نمایش داده نمی‌شود. تنظیمات runtime و مقدارهای غیرحساس بلافاصله
-            ذخیره می‌شوند؛ secretها فقط به‌صورت جایگزینی و رمزنگاری‌شده نگهداری می‌شوند.
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardHeader className="flex flex-row items-center gap-3 border-b px-4 py-4 sm:px-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-warning/10 text-warning-foreground">
+          <LockKeyhole aria-hidden="true" className="size-5" />
+        </span>
+        <CardTitle className="text-base font-bold">ویرایش امن تنظیمات و مقدارهای حساس</CardTitle>
+      </CardHeader>
+
+      <CardContent className="space-y-4 p-4 sm:p-5">
+        <Alert
+          role="note"
+          className="border-warning/40 bg-warning/5 leading-7 text-warning-foreground"
+        >
+          مقدار فعلی secret هرگز نمایش داده نمی‌شود. تنظیمات runtime و مقدارهای غیرحساس بلافاصله
+          ذخیره می‌شوند؛ secretها فقط به‌صورت جایگزینی و رمزنگاری‌شده نگهداری می‌شوند.
+        </Alert>
+        {message ? (
+          <Alert role="status" className="border-success/40 bg-success/5 text-success">
+            {message}
           </Alert>
-          {message ? <Alert severity="success">{message}</Alert> : null}
-          {error ? <Alert severity="error">{error}</Alert> : null}
-          {editableItems.map((item) => (
-            <Stack
+        ) : null}
+        {error ? (
+          <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+            {error}
+          </Alert>
+        ) : null}
+
+        {editableItems.map((item) => {
+          const fieldId = `environment-secret-${item.key}`;
+          const isSaving = savingKey === item.key;
+
+          return (
+            <section
               key={item.key}
-              spacing={1}
-              sx={{ p: 1.5, border: 1, borderColor: 'divider', borderRadius: 1.5 }}
+              aria-busy={isSaving || undefined}
+              className="space-y-3 rounded-xl border bg-background p-3 sm:p-4"
             >
-              <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1}>
-                <Stack spacing={0.5}>
-                  <Typography fontWeight={700} sx={{ direction: 'ltr', textAlign: 'left' }}>
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                <div className="min-w-0 space-y-1">
+                  <h3 dir="ltr" className="break-all text-start font-mono text-sm font-bold">
                     {item.key}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
+                  </h3>
+                  <p className="text-sm leading-6 text-muted-foreground">
                     {item.label} — {item.description}
-                  </Typography>
-                </Stack>
-                <Chip
-                  size="small"
-                  label={item.present ? 'تنظیم‌شده' : 'تنظیم‌نشده'}
-                  color={item.present ? 'success' : 'warning'}
-                />
-              </Stack>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={1}
-                alignItems={{ sm: 'flex-start' }}
-              >
-                <TextField
-                  fullWidth
-                  size="small"
-                  type={item.secret ? 'password' : 'text'}
-                  autoComplete="new-password"
-                  label="مقدار جدید"
-                  value={values[item.key] ?? ''}
-                  onChange={(event) =>
-                    setValues((current) => ({ ...current, [item.key]: event.target.value }))
+                  </p>
+                </div>
+                <Badge
+                  variant="outline"
+                  className={
+                    item.present
+                      ? 'shrink-0 border-success/40 text-success'
+                      : 'shrink-0 border-warning/40 text-warning-foreground'
                   }
-                  disabled={!canEdit || savingKey !== null}
-                  helperText={
-                    item.secret
+                >
+                  {item.present ? 'تنظیم‌شده' : 'تنظیم‌نشده'}
+                </Badge>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor={fieldId}>مقدار جدید</Label>
+                  <Input
+                    id={fieldId}
+                    dir="ltr"
+                    type={item.secret ? 'password' : 'text'}
+                    autoComplete="new-password"
+                    value={values[item.key] ?? ''}
+                    onChange={(event) =>
+                      setValues((current) => ({ ...current, [item.key]: event.target.value }))
+                    }
+                    disabled={!canEdit || savingKey !== null}
+                    aria-label={`مقدار جدید ${item.label}`}
+                  />
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    {item.secret
                       ? 'مقدار قبلی قابل مشاهده نیست؛ خالی‌گذاشتن یعنی بدون تغییر.'
-                      : `مقدار فعلی: ${item.value || 'تنظیم نشده'}`
-                  }
-                  inputProps={{ dir: 'ltr' }}
-                />
+                      : `مقدار فعلی: ${item.value || 'تنظیم نشده'}`}
+                  </p>
+                </div>
                 <Button
-                  variant="contained"
-                  startIcon={<SaveRounded />}
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 sm:min-w-[170px]"
                   onClick={() => void save(item.key)}
                   disabled={!canEdit || savingKey !== null || !values[item.key]?.trim()}
-                  sx={{ minWidth: 170, minHeight: 44 }}
                 >
-                  ذخیره مقدار جدید
+                  <Save aria-hidden="true" className="size-4" />
+                  {isSaving ? 'در حال ذخیره...' : 'ذخیره مقدار جدید'}
                 </Button>
-              </Stack>
-            </Stack>
-          ))}
-        </Stack>
+              </div>
+            </section>
+          );
+        })}
       </CardContent>
     </Card>
   );
