@@ -1,111 +1,52 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Divider,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  ExpandMoreRounded,
-  SettingsRounded,
-  SmsRounded,
-  SmartToyRounded,
-} from '@mui/icons-material';
+
+import { Controller } from 'react-hook-form';
+import { LoaderCircle, MessageSquareText, RotateCcw, Settings2, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { toast } from 'sonner';
-import { Form, RHFSwitch } from '@/components/hook-form';
-import type {
-  SiteConfigDTO,
-  SmsTemplateSettingsMap,
-  SmsTemplateKind,
-  EnvHealthSummary,
-  EnvVariableSummary,
-} from '@/hooks/admin/site-settings/hooks';
+
+import { Alert } from '@/components/ui/alert';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { Form } from '@/components/hook-form';
+import { AdminFormErrorSummary, AdminSubmitButton } from '@/components/admin/form-system';
+import type { useSiteConfigFormController } from './site-config-form.site-config-form-controller';
 import SmsTemplatesField from './components/sms-templates-field';
 import SmartPopupField from './components/smart-popup-field';
-import { SMS_TEMPLATE_KINDS } from './sms-template-presets';
 import EnvironmentVariablesCard from './components/environment-card';
 import EnvironmentSecretEditor from './components/environment-secret-editor';
 import EssentialConfigFieldset from './components/essential-config-fieldset';
-import {
-  configFieldsSchema,
-  CONFIG_FIELD_DEFAULTS,
-  type ConfigFieldValues,
-  REQUIRED_CONFIG_FIELD_KEYS,
-} from './config-field-presets';
-import { useAuth } from '@/auth/auth-context';
-import { userHasPermission } from '@/auth/permissions';
-import useLocalStorage from '@/hooks/use-localStorage';
-import {
-  smsTemplateVariableSchema,
-  smsTemplateEntrySchema,
-  smsTemplatesSchema,
-  smartPopupStepSchema,
-  smartPopupSchema,
-  formSchema,
-  SiteConfigFormValues,
-  SmsTemplateVariableFormValue,
-  SmsTemplateEntryFormValue,
-  SmsTemplatesFormValue,
-  SmartPopupStepFormValue,
-  SmartPopupFormValue,
-  createEmptySmsTemplates,
-  createEmptyConfigFields,
-  createEmptySmartPopupStep,
-  createEmptySmartPopup,
-  EMPTY_VALUES,
-  cleanText,
-  toSmartPopupFormValues,
-  toFormValues,
-  buildPayload,
-  SiteConfigFormProps,
-} from './site-config-form';
-
-import type { useSiteConfigFormController } from './site-config-form.site-config-form-controller';
-import { AdminFormErrorSummary, AdminSubmitButton } from '@/components/admin/form-system';
 
 type Model = ReturnType<typeof useSiteConfigFormController>;
 
 export function renderSiteConfigForm(model: Model) {
   const {
-    data,
     envSummary,
     envHealth,
     loading,
     error,
     refresh,
     methods,
-    user,
     canEdit,
     saving,
-    setSaving,
     testingBale,
-    setTestingBale,
     settingBaleWebhook,
-    setSettingBaleWebhook,
     sendingBaleSummary,
-    setSendingBaleSummary,
     hasDataLoadedRef,
     llmURL,
     setLlmURL,
     gtpURL,
     setGptURL,
-    initialValues,
     envLookup,
     handleSubmit,
     handleReset,
@@ -114,182 +55,227 @@ export function renderSiteConfigForm(model: Model) {
     handleSendBaleSummary,
     handleSetBaleWebhook,
   } = model;
+
   if (loading && !hasDataLoadedRef.current) {
     return (
-      <Card>
-        <CardContent>
-          <Box display="flex" alignItems="center" justifyContent="center" minHeight={200}>
-            <CircularProgress size={28} />
-          </Box>
+      <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+        <CardContent className="grid min-h-52 place-items-center p-8">
+          <LoaderCircle aria-label="در حال بارگذاری تنظیمات" className="size-7 animate-spin text-primary" />
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card variant="outlined">
-      <CardHeader
-        title="تنظیمات سایت"
-        subheader="تنظیمات اصلی را باز کنید؛ بخش‌های پیشرفته به‌صورت جمع‌شده‌اند."
-      />
-      <Divider />
-      <CardContent>
-        <Stack spacing={3}>
-          {error ? (
-            <Alert
-              severity="error"
-              action={
-                <Button color="inherit" size="small" onClick={() => refresh()}>
-                  تلاش مجدد
-                </Button>
-              }
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardHeader className="gap-1 border-b px-4 py-4 sm:px-6">
+        <CardTitle className="text-lg font-bold">تنظیمات سایت</CardTitle>
+        <CardDescription className="text-sm leading-7">
+          تنظیمات اصلی را باز کنید؛ بخش‌های پیشرفته به‌صورت جمع‌شده‌اند.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent className="space-y-6 p-4 sm:p-6">
+        {error ? (
+          <Alert
+            role="alert"
+            className="flex items-center justify-between gap-3 border-destructive/30 bg-destructive/5 text-destructive"
+          >
+            <span>{error}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => void refresh()}
             >
-              {error}
-            </Alert>
-          ) : null}
+              تلاش مجدد
+            </Button>
+          </Alert>
+        ) : null}
 
-          {!canEdit ? (
-            <Alert severity="info">
-              شما تنها مجاز به مشاهده تنظیمات هستید. برای ویرایش با مدیر سیستم هماهنگ شوید.
-            </Alert>
-          ) : null}
+        {!canEdit ? (
+          <Alert className="border-warning/40 bg-warning/5 leading-7 text-warning-foreground">
+            شما تنها مجاز به مشاهده تنظیمات هستید. برای ویرایش با مدیر سیستم هماهنگ شوید.
+          </Alert>
+        ) : null}
 
-          {envSummary.length ? (
-            <>
-              <EnvironmentVariablesCard envSummary={envSummary} envHealth={envHealth} />
-              <EnvironmentSecretEditor items={envSummary} canEdit={canEdit} onSaved={refresh} />
-            </>
-          ) : null}
+        {envSummary.length ? (
+          <div className="space-y-4">
+            <EnvironmentVariablesCard envSummary={envSummary} envHealth={envHealth} />
+            <EnvironmentSecretEditor items={envSummary} canEdit={canEdit} onSaved={refresh} />
+          </div>
+        ) : null}
 
-          <Form methods={methods as any} onSubmit={handleSubmit}>
-            <AdminFormErrorSummary error={error} />
-            <Stack spacing={3}>
-              <Accordion defaultExpanded disableGutters variant="outlined">
-                <AccordionSummary expandIcon={<ExpandMoreRounded />}>
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <SettingsRounded color="primary" fontSize="small" />
-                    <Box>
-                      <Typography fontWeight={700}>تنظیمات پایه و زمان‌بندی</Typography>
-                      <Typography variant="caption" color="text.secondary">
+        <Form methods={methods as any} onSubmit={handleSubmit}>
+          <AdminFormErrorSummary error={error} />
+          <div className="space-y-4">
+            <Accordion type="multiple" defaultValue={['base']} className="space-y-3">
+              <AccordionItem value="base" className="overflow-hidden rounded-xl border px-4">
+                <AccordionTrigger className="text-right hover:no-underline">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Settings2 aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-bold">تنظیمات پایه و زمان‌بندی</p>
+                      <p className="text-xs font-normal leading-6 text-muted-foreground">
                         راه‌اندازی، سرویس‌های هوش مصنوعی و زمان‌بندی‌ها
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <Stack spacing={2}>
-                    <RHFSwitch
+                      </p>
+                    </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-4">
+                    <Controller
+                      control={methods.control}
                       name="isOnboardingComplete"
-                      label="فرآیند راه‌اندازی کامل شده است"
-                      slotProps={{ wrapper: { display: 'flex', alignItems: 'center' } }}
-                      disabled={saving || !canEdit}
+                      render={({ field }) => (
+                        <div className="flex min-h-12 items-center justify-between gap-4 rounded-lg border bg-background px-3 py-2">
+                          <Label htmlFor="site-config-onboarding" className="cursor-pointer leading-6">
+                            فرآیند راه‌اندازی کامل شده است
+                          </Label>
+                          <Switch
+                            id="site-config-onboarding"
+                            name={field.name}
+                            checked={Boolean(field.value)}
+                            onChange={(event) => field.onChange(event.currentTarget.checked)}
+                            onBlur={field.onBlur}
+                            ref={field.ref}
+                            disabled={saving || !canEdit}
+                          />
+                        </div>
+                      )}
                     />
-                    <TextField
-                      size="small"
-                      label="نشانی اتصال DeepSeek"
-                      onChange={(e) => setLlmURL(e.target.value)}
-                      value={llmURL}
-                    />
-                    <TextField
-                      size="small"
-                      label="نشانی اتصال GPT تصویر"
-                      onChange={(e) => setGptURL(e.target.value)}
-                      value={gtpURL}
-                    />
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="site-config-deepseek-url">نشانی اتصال DeepSeek</Label>
+                        <Input
+                          id="site-config-deepseek-url"
+                          type="url"
+                          dir="ltr"
+                          value={llmURL ?? ''}
+                          onChange={(event) => setLlmURL(event.target.value)}
+                          disabled={saving || !canEdit}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="site-config-image-gpt-url">نشانی اتصال GPT تصویر</Label>
+                        <Input
+                          id="site-config-image-gpt-url"
+                          type="url"
+                          dir="ltr"
+                          value={gtpURL ?? ''}
+                          onChange={(event) => setGptURL(event.target.value)}
+                          disabled={saving || !canEdit}
+                        />
+                      </div>
+                    </div>
+
                     <EssentialConfigFieldset disabled={saving || !canEdit} envLookup={envLookup} />
-                    <Box>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        disabled={saving || !canEdit}
-                        onClick={handleApplyRecommendedSchedules}
-                      >
-                        اعمال زمان‌بندی پیشنهادی
-                      </Button>
-                    </Box>
-                  </Stack>
-                </AccordionDetails>
-              </Accordion>
-              <Accordion disableGutters variant="outlined">
-                <AccordionSummary expandIcon={<ExpandMoreRounded />}>
-                  <Typography fontWeight={700}>ربات بله و اعلان مدیریتی</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                     <Button
-                      variant="outlined"
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={saving || !canEdit}
+                      onClick={handleApplyRecommendedSchedules}
+                    >
+                      اعمال زمان‌بندی پیشنهادی
+                    </Button>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="bale" className="overflow-hidden rounded-xl border px-4">
+                <AccordionTrigger className="text-right hover:no-underline">
+                  <span className="font-bold">ربات بله و اعلان مدیریتی</span>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <Button
+                      type="button"
+                      variant="outline"
                       disabled={saving || testingBale || !canEdit}
                       onClick={handleTestBale}
-                      startIcon={testingBale ? <CircularProgress size={18} /> : null}
                     >
+                      {testingBale ? <LoaderCircle className="animate-spin" /> : null}
                       تست ربات بله
                     </Button>
                     <Button
-                      variant="outlined"
+                      type="button"
+                      variant="outline"
                       disabled={saving || sendingBaleSummary || !canEdit}
                       onClick={handleSendBaleSummary}
-                      startIcon={sendingBaleSummary ? <CircularProgress size={18} /> : null}
                     >
+                      {sendingBaleSummary ? <LoaderCircle className="animate-spin" /> : null}
                       ارسال خلاصه فروش امروز
                     </Button>
                     <Button
-                      variant="outlined"
+                      type="button"
+                      variant="outline"
                       disabled={saving || settingBaleWebhook || !canEdit}
                       onClick={handleSetBaleWebhook}
-                      startIcon={settingBaleWebhook ? <CircularProgress size={18} /> : null}
                     >
+                      {settingBaleWebhook ? <LoaderCircle className="animate-spin" /> : null}
                       ثبت وبهوک بله
                     </Button>
-                    <Button component={Link} href="/admin/bale" variant="text">
-                      پنل کامل ربات بله
+                    <Button asChild type="button" variant="ghost">
+                      <Link href="/admin/bale">پنل کامل ربات بله</Link>
                     </Button>
-                  </Stack>
-                </AccordionDetails>
-              </Accordion>
-              <Accordion disableGutters variant="outlined">
-                <AccordionSummary expandIcon={<ExpandMoreRounded />}>
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <SmsRounded color="primary" fontSize="small" />
-                    <Box>
-                      <Typography fontWeight={700}>پیامک‌ها و متن‌های قابل ویرایش</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        فقط پیامک‌هایی را که استفاده می‌کنید باز و فعال کنید
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <SmsTemplatesField disabled={saving || !canEdit} />
-                </AccordionDetails>
-              </Accordion>
-              <Accordion disableGutters variant="outlined">
-                <AccordionSummary expandIcon={<ExpandMoreRounded />}>
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <SmartToyRounded color="primary" fontSize="small" />
-                    <Typography fontWeight={700}>پاپ‌آپ هوشمند</Typography>
-                  </Stack>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <SmartPopupField disabled={saving || !canEdit} />
-                </AccordionDetails>
-              </Accordion>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
 
-              <CardActions sx={{ px: 0 }}>
-                <AdminSubmitButton
-                  variant="default"
-                  submitting={saving}
-                  disabled={!canEdit}
-                  startIcon={saving ? <CircularProgress size={18} color="inherit" /> : null}
-                >
-                  ذخیره تغییرات
-                </AdminSubmitButton>
-                <Button variant="text" onClick={handleReset} disabled={saving}>
-                  بازنشانی
-                </Button>
-              </CardActions>
-            </Stack>
-          </Form>
-        </Stack>
+              <AccordionItem value="sms" className="overflow-hidden rounded-xl border px-4">
+                <AccordionTrigger className="text-right hover:no-underline">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <MessageSquareText aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                    <div className="min-w-0 space-y-1">
+                      <p className="font-bold">پیامک‌ها و متن‌های قابل ویرایش</p>
+                      <p className="text-xs font-normal leading-6 text-muted-foreground">
+                        فقط پیامک‌هایی را که استفاده می‌کنید باز و فعال کنید
+                      </p>
+                    </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <SmsTemplatesField disabled={saving || !canEdit} />
+                </AccordionContent>
+              </AccordionItem>
+
+              <AccordionItem value="smart-popup" className="overflow-hidden rounded-xl border px-4">
+                <AccordionTrigger className="text-right hover:no-underline">
+                  <div className="flex items-center gap-3">
+                    <Sparkles aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                    <span className="font-bold">پاپ‌آپ هوشمند</span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <SmartPopupField disabled={saving || !canEdit} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
+            <Separator />
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <AdminSubmitButton
+                submitting={saving}
+                disabled={!canEdit}
+                startIcon={saving ? <LoaderCircle className="animate-spin" /> : null}
+              >
+                ذخیره تغییرات
+              </AdminSubmitButton>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={handleReset}
+              >
+                <RotateCcw aria-hidden="true" />
+                بازنشانی
+              </Button>
+            </div>
+          </div>
+        </Form>
       </CardContent>
     </Card>
   );

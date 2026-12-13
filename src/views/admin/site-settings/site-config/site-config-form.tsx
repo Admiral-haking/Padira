@@ -1,27 +1,8 @@
 'use client';
+
 import { useSiteConfigFormController } from './site-config-form.site-config-form-controller';
 import { renderSiteConfigForm } from './site-config-form.site-config-form-view';
-
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Divider,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { toast } from 'sonner';
-import { Form, RHFSwitch } from '@/components/hook-form';
 import type {
   SiteConfigDTO,
   SmsTemplateSettingsMap,
@@ -29,20 +10,13 @@ import type {
   EnvHealthSummary,
   EnvVariableSummary,
 } from '@/hooks/admin/site-settings/hooks';
-import SmsTemplatesField from './components/sms-templates-field';
-import SmartPopupField from './components/smart-popup-field';
 import { SMS_TEMPLATE_KINDS, SMS_TEMPLATE_PRESET_MAP } from './sms-template-presets';
-import EnvironmentVariablesCard from './components/environment-card';
-import EssentialConfigFieldset from './components/essential-config-fieldset';
 import {
   configFieldsSchema,
   CONFIG_FIELD_DEFAULTS,
   type ConfigFieldValues,
   REQUIRED_CONFIG_FIELD_KEYS,
 } from './config-field-presets';
-import { useAuth } from '@/auth/auth-context';
-import { userHasPermission } from '@/auth/permissions';
-import useLocalStorage from '@/hooks/use-localStorage';
 
 export const smsTemplateVariableSchema = z.object({
   value: z.string().trim(),

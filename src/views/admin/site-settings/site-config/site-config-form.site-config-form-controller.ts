@@ -2,69 +2,19 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Divider,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { toast } from 'sonner';
-import { Form, RHFSwitch } from '@/components/hook-form';
-import type {
-  SiteConfigDTO,
-  SmsTemplateSettingsMap,
-  SmsTemplateKind,
-  EnvHealthSummary,
-  EnvVariableSummary,
-} from '@/hooks/admin/site-settings/hooks';
-import SmsTemplatesField from './components/sms-templates-field';
-import SmartPopupField from './components/smart-popup-field';
-import { SMS_TEMPLATE_KINDS } from './sms-template-presets';
-import EnvironmentVariablesCard from './components/environment-card';
-import EssentialConfigFieldset from './components/essential-config-fieldset';
-import {
-  configFieldsSchema,
-  CONFIG_FIELD_DEFAULTS,
-  type ConfigFieldValues,
-  REQUIRED_CONFIG_FIELD_KEYS,
-} from './config-field-presets';
+import type { EnvVariableSummary } from '@/hooks/admin/site-settings/hooks';
 import { useAuth } from '@/auth/auth-context';
 import { userHasPermission } from '@/auth/permissions';
 import useLocalStorage from '@/hooks/use-localStorage';
 import {
-  smsTemplateVariableSchema,
-  smsTemplateEntrySchema,
-  smsTemplatesSchema,
-  smartPopupStepSchema,
-  smartPopupSchema,
   formSchema,
-  SiteConfigFormValues,
-  SmsTemplateVariableFormValue,
-  SmsTemplateEntryFormValue,
-  SmsTemplatesFormValue,
-  SmartPopupStepFormValue,
-  SmartPopupFormValue,
-  createEmptySmsTemplates,
-  createEmptyConfigFields,
-  createEmptySmartPopupStep,
-  createEmptySmartPopup,
   EMPTY_VALUES,
-  cleanText,
-  toSmartPopupFormValues,
   toFormValues,
   buildPayload,
-  SiteConfigFormProps,
+  type SiteConfigFormProps,
 } from './site-config-form';
 import { RECOMMENDED_SCHEDULE_CONFIG } from './config-field-presets';
 import { useAdminUnsavedChangesGuard } from '@/components/admin/form-system';
