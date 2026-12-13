@@ -1,6 +1,5 @@
 'use server';
 
-import { Box, Divider } from '@mui/material';
 import { Suspense } from 'react';
 import HeaderDesktop from './core/desktop-header';
 import HeaderMobile from './core/mobile-header';
@@ -11,13 +10,9 @@ import { loadSiteInfo, loadSlides } from '@/lib/cache';
 import LazyMount from '@/components/lazy-mount';
 import BackToTop from '@/components/back-to-top';
 import { showsOnDesktop, showsOnMobile } from '@/content/slide-placements';
-import {
-  SHELL_HEADER_DESKTOP_TOTAL,
-  SHELL_HEADER_MOBILE,
-  SHELL_HEADER_Z_INDEX,
-} from '@/theme/shell-tokens';
 import { StorefrontHeader } from '@/components/storefront/storefront-primitives';
 import { PadiraPublicShell } from '@/components/padira/public-shell';
+import { Separator } from '@/components/ui/separator';
 
 function readCustomData(source: unknown): Record<string, unknown> {
   return source && typeof source === 'object' ? (source as Record<string, unknown>) : {};
@@ -88,36 +83,21 @@ export default async function Layout({ children }: ChildrenProps) {
     <PadiraPublicShell
       id="main-content"
       header={
-        <Box
-          sx={{
-            width: '100%',
-            // Default to zero and opt *in* when the strip is actually on screen.
-            '--top-promo-height': '0px',
-            '&:has(#top-promo-sticker[data-visible="true"])': {
-              '--top-promo-height': { xs: '32px', lg: '40px' },
-            },
-          }}
-        >
+        <div className="padira-header-stack w-full">
           <TopPromoSticker config={topPromo} />
           <StorefrontHeader>
-            <Box
-              sx={{
-                minHeight: { xs: SHELL_HEADER_MOBILE, lg: SHELL_HEADER_DESKTOP_TOTAL },
-                position: 'relative',
-                zIndex: SHELL_HEADER_Z_INDEX,
-              }}
-            >
+            <div className="relative z-[1100] min-h-14 min-[1200px]:min-h-[100px]">
               <Suspense fallback={null}>
                 <HeaderDesktop />
                 <HeaderMobile />
               </Suspense>
-            </Box>
+            </div>
           </StorefrontHeader>
-        </Box>
+        </div>
       }
       footer={
         <>
-          <Divider sx={{ mt: 5, mb: 0, borderColor: 'divider' }} />
+          <Separator className="mt-5" />
           <LazyMount minHeight={{ xs: 320, md: 280 }}>
             <Footer />
           </LazyMount>
@@ -127,15 +107,9 @@ export default async function Layout({ children }: ChildrenProps) {
         </>
       }
     >
-      <Box
-        sx={{
-          position: 'relative',
-          display: 'block',
-          pb: { xs: 'calc(56px + env(safe-area-inset-bottom))', lg: 0 },
-        }}
-      >
+      <div className="relative block pb-[calc(56px_+_env(safe-area-inset-bottom))] min-[1200px]:pb-0">
         {children}
-      </Box>
+      </div>
     </PadiraPublicShell>
   );
 }

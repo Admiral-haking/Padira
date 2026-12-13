@@ -1,13 +1,5 @@
-import { Box, Container } from '@mui/material';
-
 import { loadCategoryTree, loadSlides, loadTopBrands } from '@/lib/cache';
 import { showsOnDesktop } from '@/content/slide-placements';
-import {
-  SHELL_BREAKPOINT,
-  SHELL_HEADER_Z_INDEX,
-  shellIconButtonSx,
-  shellSurfaceSx,
-} from '@/theme/shell-tokens';
 import HeaderNavRow from './header-nav-row';
 import HeaderPrimaryRow from './header-primary-row';
 
@@ -38,40 +30,17 @@ export default async function HeaderDesktop() {
     : undefined;
 
   return (
-    <Box
-      component="header"
-      sx={{
-        display: { xs: 'none', [SHELL_BREAKPOINT]: 'block' },
-        position: 'relative',
-        zIndex: SHELL_HEADER_Z_INDEX,
-        ...shellSurfaceSx,
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        '& a': { color: 'inherit', textDecoration: 'none' },
-        '& .MuiIconButton-root': shellIconButtonSx,
-      }}
-    >
+    <header className="relative z-[1100] hidden w-full border-b border-border bg-background text-foreground min-[1200px]:block">
       {/* No rule between the two rows: the header is one white block, and its
           only edge is the hairline underneath it. An inner divider cut the
           block in half and made the nav row look like a separate toolbar. */}
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: '1440px',
-          px: 2,
-          pt: 1,
-          pb: 0.25,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
-        }}
-      >
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 pb-0.5 pt-2">
         <HeaderPrimaryRow searchPromo={searchPromo} />
         <HeaderNavRow
           categories={JSON.parse(JSON.stringify(categories as never))}
           brands={brands}
         />
-      </Container>
-    </Box>
+      </div>
+    </header>
   );
 }

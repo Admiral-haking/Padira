@@ -1,4 +1,3 @@
-import { Stack } from '@mui/material';
 import Link from 'next/link';
 
 import {
@@ -41,31 +40,10 @@ export default function HeaderNavRow({
   brands: { name: string; count: number }[];
 }) {
   return (
-    <Stack
-      component="nav"
+    <nav
       aria-label="ناوبری اصلی"
-      direction="row"
-      alignItems="center"
-      gap={SHELL_NAV_LINK_GAP}
-      sx={{
-        minHeight: SHELL_HEADER_NAV_ROW,
-        width: '100%',
-        minWidth: 0,
-        overflowX: 'auto',
-        overflowY: 'hidden',
-        scrollbarWidth: 'thin',
-        '&::-webkit-scrollbar': { height: 5 },
-        '& .MuiButton-root': {
-          minWidth: 'auto',
-          flexShrink: 0,
-          px: 1,
-          fontWeight: SHELL_NAV_LINK_FONT_WEIGHT,
-          fontSize: SHELL_NAV_LINK_FONT_SIZE,
-          color: 'text.primary',
-          whiteSpace: 'nowrap',
-          '&:hover': { bgcolor: 'action.hover' },
-        },
-      }}
+      style={{ minHeight: SHELL_HEADER_NAV_ROW, gap: SHELL_NAV_LINK_GAP * 8 }}
+      className="flex w-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1"
     >
       <MegaMenu categories={categories as never} brands={brands} />
 
@@ -77,6 +55,10 @@ export default function HeaderNavRow({
                 asChild
                 variant="ghost"
                 size="sm"
+                style={{
+                  fontSize: SHELL_NAV_LINK_FONT_SIZE,
+                  fontWeight: SHELL_NAV_LINK_FONT_WEIGHT,
+                }}
                 className="h-10 rounded-lg px-3 text-foreground hover:bg-muted hover:text-foreground"
               >
                 <Link href={link.href}>{link.label}</Link>
@@ -85,6 +67,6 @@ export default function HeaderNavRow({
           ))}
         </NavigationMenuList>
       </NavigationMenu>
-    </Stack>
+    </nav>
   );
 }

@@ -1,13 +1,6 @@
-import { Box } from '@mui/material';
 import StorefrontSearch from '@/components/search/storefront-search';
 import { loadSlides } from '@/lib/cache';
 import { showsOnMobile } from '@/content/slide-placements';
-import {
-  SHELL_BREAKPOINT,
-  SHELL_HEADER_MOBILE,
-  SHELL_HEADER_Z_INDEX,
-  shellSurfaceSx,
-} from '@/theme/shell-tokens';
 
 /**
  * Compact header, theme-driven.
@@ -30,24 +23,8 @@ export default async function HeaderMobile() {
     : undefined;
 
   return (
-    <Box
-      component="header"
-      sx={{
-        display: { xs: 'block', [SHELL_BREAKPOINT]: 'none' },
-        position: 'sticky',
-        top: 'var(--top-promo-height, 0px)',
-        zIndex: SHELL_HEADER_Z_INDEX,
-        ...shellSurfaceSx,
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        px: 1.5,
-        py: 0.75,
-        height: SHELL_HEADER_MOBILE,
-        minHeight: SHELL_HEADER_MOBILE,
-        boxSizing: 'border-box',
-      }}
-    >
+    <header className="sticky top-[var(--top-promo-height,0px)] z-[1100] box-border h-14 min-h-14 border-b border-border bg-background px-3 py-1.5 text-foreground min-[1200px]:hidden">
       <StorefrontSearch placeholder="جست‌وجو در پادیرا..." promo={searchPromo} />
-    </Box>
+    </header>
   );
 }

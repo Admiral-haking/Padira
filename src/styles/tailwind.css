@@ -37,6 +37,20 @@
   --padira-control-focus-color: var(--ring);
 }
 
+.padira-header-stack {
+  --top-promo-height: 0px;
+}
+
+.padira-header-stack:has(#top-promo-sticker[data-visible='true']) {
+  --top-promo-height: 32px;
+}
+
+@media (min-width: 1200px) {
+  .padira-header-stack:has(#top-promo-sticker[data-visible='true']) {
+    --top-promo-height: 40px;
+  }
+}
+
 @theme {
   --font-sans: var(--font-default), Peyda, Tahoma, sans-serif;
   --color-background: var(--background);

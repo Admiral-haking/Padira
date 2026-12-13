@@ -1,5 +1,3 @@
-import { Box, Stack } from '@mui/material';
-
 import Logo from '@/components/logo';
 import StorefrontSearch, {
   type StorefrontSearchPromo,
@@ -19,25 +17,20 @@ import UserButton from '../components/user-button';
  */
 export default function HeaderPrimaryRow({ searchPromo }: { searchPromo?: StorefrontSearchPromo }) {
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      gap={2}
-      sx={{ minHeight: SHELL_HEADER_PRIMARY_ROW, width: '100%' }}
-    >
-      <Stack direction="row" alignItems="center" gap={1} sx={{ flexShrink: 0 }}>
+    <div style={{ minHeight: SHELL_HEADER_PRIMARY_ROW }} className="flex w-full items-center gap-4">
+      <div className="flex shrink-0 items-center gap-2">
         <CartButton />
         <UserButton />
-      </Stack>
+      </div>
 
       {/* Search owns the slack: it is the primary way people reach a product. */}
-      <Box sx={{ flex: '1 1 0%', minWidth: 0, display: 'flex', justifyContent: 'center' }}>
+      <div className="flex min-w-0 flex-1 justify-center">
         <StorefrontSearch placeholder="جست‌وجوی کالا، برند یا دسته‌بندی..." promo={searchPromo} />
-      </Box>
+      </div>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+      <div className="flex shrink-0 items-center">
         <Logo size={36} showName />
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }
