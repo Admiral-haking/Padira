@@ -1,27 +1,34 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, Dialog, IconButton, Portal } from '@mui/material';
+import { createPortal } from 'react-dom';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { X } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogOverlay,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 type Props = {
   src?: string | null;
   alt?: string;
   width?: number;
   height?: number;
-  /** Size (px) of the floating zoom preview / modal max. */
+  /** Size (px) of the floating zoom preview. */
   zoom?: number;
-  sx?: object;
   style?: CSSProperties;
 };
 
 const FALLBACK = '/placeholder.jpg';
 
 /**
- * A thumbnail that magnifies on hover (desktop) or opens a full-screen modal on
- * tap (touch). The hover preview loads the full image, is rendered in a body
- * portal (so table-cell overflow never clips it), and is positioned so it never
- * runs off the screen edges. Reusable everywhere a variant image is shown.
+ * A thumbnail that magnifies on hover (desktop) and opens a full-screen image
+ * on touch. The hover preview is portaled to the body so table overflow cannot
+ * clip it, and its position is kept inside the viewport.
  */
 export default function ZoomableImage({
   src,
@@ -29,18 +36,17 @@ export default function ZoomableImage({
   width = 40,
   height = 40,
   zoom = 320,
-  sx,
   style,
 }: Props) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLImageElement | null>(null);
   const [hovering, setHovering] = useState(false);
-  const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+  const [pos, setPos] = useState({ left: 0, top: 0 });
   const [open, setOpen] = useState(false);
   const [canHover, setCanHover] = useState(true);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const dialogTitleId = useId();
 
   useEffect(() => {
-    // Touch devices report "hover: none" → use tap-to-modal instead of preview.
     setCanHover(window.matchMedia('(hover: hover)').matches);
   }, []);
 
@@ -52,143 +58,108 @@ export default function ZoomableImage({
     if (!rect) return;
     const margin = 12;
     let left = rect.right + margin;
-    if (left + zoom > window.innerWidth) left = rect.left - zoom - margin; // flip to the other side
+    if (left + zoom > window.innerWidth) left = rect.left - zoom - margin;
     if (left < margin) left = Math.max(margin, (window.innerWidth - zoom) / 2);
     let top = rect.top + rect.height / 2 - zoom / 2;
     top = Math.min(Math.max(margin, top), window.innerHeight - zoom - margin);
     setPos({ left, top });
   }
 
-  function handleEnter() {
-    if (!canHover) return;
-    computePos();
-    setHovering(true);
+  function openOnTouch() {
+    if (!canHover) setOpen(true);
   }
+
+  const preview =
+    hovering && canHover && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed z-[1500] overflow-hidden rounded-xl border-2 border-card bg-card shadow-2xl"
+            style={{ left: pos.left, top: pos.top, width: zoom, height: zoom }}
+          >
+            <img src={url} alt="" className="size-full bg-background object-contain" />
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <>
-      <Box
+      <img
         ref={ref}
-        component="img"
         src={url}
         onError={() => {
           if (url !== FALLBACK) setFailedSrc(requestedUrl);
         }}
         loading="lazy"
         alt={alt}
-        onMouseEnter={handleEnter}
-        onMouseLeave={() => setHovering(false)}
-        onClick={(e) => {
-          if (!canHover) {
-            e.preventDefault();
-            e.stopPropagation();
-            setOpen(true);
-          }
-        }}
         width={width}
         height={height}
-        style={style}
-        sx={{ borderRadius: 0.6, objectFit: 'cover', cursor: 'zoom-in', flexShrink: 0, ...sx }}
+        style={{
+          width,
+          height,
+          borderRadius: 6,
+          objectFit: 'cover',
+          cursor: 'zoom-in',
+          flexShrink: 0,
+          ...style,
+        }}
+        onMouseEnter={() => {
+          if (!canHover) return;
+          computePos();
+          setHovering(true);
+        }}
+        onMouseLeave={() => setHovering(false)}
+        onClick={(event) => {
+          if (!canHover) {
+            event.preventDefault();
+            event.stopPropagation();
+            openOnTouch();
+          }
+        }}
+        onKeyDown={(event) => {
+          if (!canHover && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            openOnTouch();
+          }
+        }}
+        role={canHover ? undefined : 'button'}
+        tabIndex={canHover ? undefined : 0}
+        aria-label={!canHover ? `نمایش بزرگ‌تر ${alt || 'تصویر'}` : undefined}
       />
 
-      {hovering && canHover && (
-        <Portal>
-          <Box
-            sx={{
-              position: 'fixed',
-              left: pos.left,
-              top: pos.top,
-              width: zoom,
-              height: zoom,
-              zIndex: (t) => t.zIndex.tooltip + 1,
-              borderRadius: 1.5,
-              overflow: 'hidden',
-              boxShadow: 8,
-              border: 2,
-              borderColor: 'background.paper',
-              bgcolor: 'background.paper',
-              pointerEvents: 'none',
-            }}
-          >
-            <Box
-              component="img"
-              src={url}
-              alt={alt}
-              sx={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                bgcolor: 'background.default',
-              }}
-            />
-          </Box>
-        </Portal>
-      )}
+      {preview}
 
-      {!canHover && (
-        <Dialog
-          open={open}
-          onClose={() => setOpen(false)}
-          maxWidth={false}
-          slotProps={{
-            backdrop: {
-              sx: {
-                bgcolor: 'rgba(16,16,16,.34)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-              },
-            },
-            paper: {
-              sx: {
-                width: 'min(calc(100vw - 24px), 560px)',
-                m: 1.5,
-                borderRadius: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-                boxShadow: '0 28px 80px rgba(16,16,16,.24)',
-                overflow: 'hidden',
-                backgroundImage: 'none',
-              },
-            },
-          }}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogOverlay className="bg-foreground/35 backdrop-blur-[3px]" />
+        <DialogContent
+          aria-labelledby={dialogTitleId}
+          className="w-[calc(100%-2rem)] max-w-[560px] overflow-hidden p-2 sm:p-3"
         >
-          <Box sx={{ position: 'relative', lineHeight: 0, bgcolor: 'background.paper', p: 1 }}>
-            <Box
-              component="img"
+          <DialogTitle id={dialogTitleId} className="sr-only">
+            نمایش تصویر {alt || 'محصول'}
+          </DialogTitle>
+          <div className="relative rounded-lg bg-background p-1">
+            <img
               src={url}
               alt={alt}
               onClick={() => setOpen(false)}
-              sx={{
-                width: '100%',
-                height: 'auto',
-                display: 'block',
-                cursor: 'zoom-out',
-                bgcolor: 'background.default',
-              }}
+              className="block max-h-[78dvh] w-full cursor-zoom-out object-contain"
             />
-            {/* Tapping the image already closed this, but nothing said so. On a
-                phone a full-bleed photo with no visible exit reads as a dead end,
-                so the affordance is now explicit as well as implicit. */}
-            <IconButton
-              aria-label="بستن تصویر"
-              onClick={() => setOpen(false)}
-              sx={{
-                position: 'absolute',
-                top: 8,
-                insetInlineEnd: 8,
-                width: 44,
-                height: 44,
-                bgcolor: 'rgba(255, 255, 255, 0.92)',
-                border: '1px solid',
-                borderColor: 'divider',
-                '&:hover': { bgcolor: 'common.white' },
-              }}
-            >
-              <CloseRoundedIcon sx={{ fontSize: 20 }} />
-            </IconButton>
-          </Box>
-        </Dialog>
-      )}
+            <DialogClose asChild>
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon"
+                aria-label="بستن تصویر"
+                className="absolute end-3 top-3 size-11 rounded-full border bg-card/95 shadow-sm hover:bg-card"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </Button>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -91,7 +91,7 @@ export function renderVariantRow(model: Model) {
               width={48}
               height={48}
               alt={v.title}
-              sx={{ mt: 0.25 }}
+              style={{ marginTop: 2 }}
             />
             <Stack spacing={0.2}>
               <Typography

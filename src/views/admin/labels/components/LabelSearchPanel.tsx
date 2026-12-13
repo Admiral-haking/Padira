@@ -295,7 +295,7 @@ function ProductGroup({
             alt={title}
             width={68}
             height={68}
-            sx={{ objectFit: 'cover', borderRadius: 1, border: 1, borderColor: 'divider' }}
+            style={{ objectFit: 'cover', borderRadius: 4, border: '1px solid var(--border)' }}
           />
           <Inventory2Rounded color="primary" fontSize="small" />
           <Typography
