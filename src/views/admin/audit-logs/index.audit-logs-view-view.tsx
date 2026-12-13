@@ -1,40 +1,29 @@
 'use client';
+
 import {
-  Box,
-  Button,
-  Chip,
-  Container,
-  FormControl,
-  Grid,
-  InputLabel,
-  LinearProgress,
-  MenuItem,
-  Pagination,
-  Paper,
-  Select,
-  Stack,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import {
-  AddCircleRounded,
-  DeleteRounded,
-  DownloadRounded,
-  EditRounded,
-  HistoryRounded,
-  VisibilityRounded,
-  WarningRounded,
-} from '@mui/icons-material';
-import { useEffect, useMemo, useState } from 'react';
-import useRequestCache from '@/hooks/use-request-cache';
+  Activity,
+  AlertTriangle,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CirclePlus,
+  Download,
+  Eye,
+  History,
+  Pencil,
+  Search,
+  ShieldAlert,
+  Trash2,
+} from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { AuditAction, AuditLogItem, AuditSeverity } from './audit-logs-types';
 import {
   actionMeta,
@@ -42,20 +31,160 @@ import {
   dateRangeOptions,
   entityLabel,
   entityLabels,
-  fetcher,
   formatDate,
   formatRelativeDate,
   humanFieldLabel,
   metaString,
   roleLabels,
-  resolveDateRange,
 } from './audit-logs-helpers';
 import DetailDialog from './components/DetailDialog';
-import { StatCard, TopActors, DailyActivity, AlertsPanel } from './components/AuditPanels';
+import { AlertsPanel, DailyActivity, StatCard, TopActors } from './components/AuditPanels';
 
 import type { useAuditLogsViewController } from './index.audit-logs-view-controller';
 
 type Model = ReturnType<typeof useAuditLogsViewController>;
+type FilterOption = { value: string; label: string };
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+  className,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: FilterOption[];
+  className?: string;
+}) {
+  const id = `audit-filter-${label.replace(/\s+/g, '-')}`;
+  const emptyValue = '__audit_empty_filter__';
+  const selectedLabel = options.find((option) => option.value === value)?.label ?? label;
+
+  return (
+    <div className={`min-w-0 space-y-1.5 ${className ?? ''}`}>
+      <Label htmlFor={id}>{label}</Label>
+      <Select
+        value={value || emptyValue}
+        onValueChange={(selected) => onChange(selected === emptyValue ? '' : selected)}
+      >
+        <SelectTrigger id={id} className="h-10">
+          <SelectValue>{selectedLabel}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value || emptyValue} value={option.value || emptyValue}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function FilterText({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  dir,
+  placeholder,
+  className,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: 'text' | 'date';
+  dir?: 'ltr' | 'rtl';
+  placeholder?: string;
+  className?: string;
+}) {
+  const id = `audit-filter-${label.replace(/\s+/g, '-')}`;
+  return (
+    <div className={`min-w-0 space-y-1.5 ${className ?? ''}`}>
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        dir={dir}
+        placeholder={placeholder}
+        className="h-10"
+      />
+    </div>
+  );
+}
+
+function actionBadgeClass(color: string) {
+  if (color === 'success') return 'border-success/40 bg-success/10 text-success';
+  if (color === 'info') return 'border-sky-600/30 bg-sky-600/10 text-sky-700';
+  if (color === 'warning') return 'border-warning/40 bg-warning/20 text-warning-foreground';
+  if (color === 'error') return 'border-destructive/30 bg-destructive/10 text-destructive';
+  return 'border-border bg-secondary text-secondary-foreground';
+}
+
+function PaginationControls({
+  page,
+  totalPages,
+  onPageChange,
+}: {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+}) {
+  const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+  const end = Math.min(totalPages, Math.max(page + 2, 5));
+  const visiblePages = Array.from({ length: Math.max(0, end - start + 1) }, (_, index) => start + index);
+  if (!visiblePages.includes(1)) visiblePages.unshift(1);
+  if (!visiblePages.includes(totalPages)) visiblePages.push(totalPages);
+
+  return (
+    <nav aria-label="صفحه‌های گزارش فعالیت" className="flex flex-wrap items-center justify-center gap-1">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-label="صفحهٔ قبل"
+        disabled={page <= 1}
+        onClick={() => onPageChange(page - 1)}
+      >
+        <ChevronRight aria-hidden="true" />
+        قبلی
+      </Button>
+      {visiblePages.map((number, index) => (
+        <span key={number} className="contents">
+          {index > 0 && number - visiblePages[index - 1] > 1 ? (
+            <span aria-hidden="true" className="px-1 text-muted-foreground">…</span>
+          ) : null}
+          <Button
+            type="button"
+            variant={number === page ? 'default' : 'outline'}
+            size="sm"
+            aria-label={`صفحه ${number}`}
+            aria-current={number === page ? 'page' : undefined}
+            onClick={() => onPageChange(number)}
+          >
+            {number}
+          </Button>
+        </span>
+      ))}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-label="صفحهٔ بعد"
+        disabled={page >= totalPages}
+        onClick={() => onPageChange(page + 1)}
+      >
+        بعدی
+        <ChevronLeft aria-hidden="true" />
+      </Button>
+    </nav>
+  );
+}
 
 export function renderAuditLogsView(model: Model) {
   const {
@@ -63,8 +192,6 @@ export function renderAuditLogsView(model: Model) {
     setPage,
     q,
     setQ,
-    debouncedQ,
-    setDebouncedQ,
     action,
     setAction,
     entity,
@@ -93,7 +220,6 @@ export function renderAuditLogsView(model: Model) {
     setSuspiciousOnly,
     selected,
     setSelected,
-    url,
     data,
     error,
     isLoading,
@@ -108,15 +234,29 @@ export function renderAuditLogsView(model: Model) {
     loadPreset,
     deletePreset,
   } = model;
+
   const entityOptions = new Map<string, string>(Object.entries(entityLabels));
   (data?.entities ?? []).forEach((item) => {
     if (item.entity) entityOptions.set(item.entity, entityLabel(item.entity));
   });
+  const actionOptions = (Object.keys(actionMeta) as AuditAction[]).map((key) => ({
+    value: key,
+    label: actionMeta[key].label,
+  }));
+  const entityFilterOptions = Array.from(entityOptions.entries()).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  const severityOptions = (Object.keys(severityMeta) as AuditSeverity[]).map((key) => ({
+    value: key,
+    label: severityMeta[key].label,
+  }));
+  const allOption = { value: '', label: 'همه' };
 
   return (
-    <Container
-      maxWidth="xl"
+    <main
       dir="rtl"
+      className="container mx-auto max-w-screen-2xl space-y-5 px-4 py-6"
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;
         const isTyping =
@@ -130,534 +270,283 @@ export function renderAuditLogsView(model: Model) {
         if (event.key === 'Escape' && document.activeElement instanceof HTMLElement)
           document.activeElement.blur();
       }}
-      sx={{
-        py: 3,
-        color: 'text.primary',
-        '& .MuiTypography-root': { color: 'text.primary' },
-        '& .MuiTypography-colorTextSecondary': { color: 'text.secondary' },
-        '& .MuiTableCell-root': { color: 'text.primary', fontWeight: 650 },
-        '& .MuiInputBase-root, & .MuiInputLabel-root': { color: 'text.primary' },
-        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(20, 28, 45, 0.32)' },
-      }}
     >
-      <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
-        <HistoryRounded color="primary" />
-        <Typography variant="h5" fontWeight={900}>
-          گزارش فعالیت کاربران
-        </Typography>
-        <Box sx={{ flex: 1 }} />
-        <Button href={exportUrl} variant="outlined" startIcon={<DownloadRounded />}>
-          خروجی CSV
-        </Button>
-        <Button
-          href={exportUrl.replace('export=csv', 'export=json')}
-          variant="outlined"
-          startIcon={<DownloadRounded />}
-        >
-          خروجی JSON
-        </Button>
-        <Button
-          href={exportUrl.replace('export=csv', 'export=text')}
-          variant="outlined"
-          startIcon={<DownloadRounded />}
-        >
-          خروجی متن
-        </Button>
-        <Button variant="outlined" onClick={shareFilters}>
-          اشتراک فیلترها
-        </Button>
-        <Button variant="outlined" onClick={saveCurrentPreset}>
-          ذخیرهٔ فیلتر
-        </Button>
-        <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>فیلترهای ذخیره‌شده</InputLabel>
-          <Select
-            label="فیلترهای ذخیره‌شده"
-            value=""
-            onChange={(event) => {
-              const preset = savedPresets.find((item) => item.name === event.target.value);
-              if (preset) loadPreset(preset.query);
-            }}
-          >
-            {savedPresets.map((preset) => (
-              <MenuItem key={preset.name} value={preset.name}>
-                <Stack direction="row" justifyContent="space-between" width="100%">
-                  <span>{preset.name}</span>
-                  <Button
-                    size="small"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      deletePreset(preset.name);
-                    }}
-                  >
-                    حذف
-                  </Button>
-                </Stack>
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Stack direction="row" alignItems="center" spacing={0.5}>
-          <Typography variant="body2" fontWeight={800}>
-            نمای زنده
-          </Typography>
-          <Switch
-            checked={liveTail}
-            onChange={(event) => setLiveTail(event.target.checked)}
-            inputProps={{ 'aria-label': 'به‌روزرسانی زندهٔ فعالیت کاربران' }}
-          />
-        </Stack>
-        <Button variant="text" onClick={resetFilters}>
-          پاک‌کردن فیلترها
-        </Button>
-      </Stack>
+      <header className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex items-center gap-2">
+          <History aria-hidden="true" className="size-5 text-primary" />
+          <div>
+            <h1 className="text-xl font-black">گزارش فعالیت کاربران</h1>
+            <p className="text-sm text-muted-foreground">جست‌وجو و بررسی تغییرهای انجام‌شده در پنل</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <a href={exportUrl}>
+              <Download aria-hidden="true" /> خروجی CSV
+            </a>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <a href={exportUrl.replace('export=csv', 'export=json')}>
+              <Download aria-hidden="true" /> خروجی JSON
+            </a>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <a href={exportUrl.replace('export=csv', 'export=text')}>
+              <Download aria-hidden="true" /> خروجی متن
+            </a>
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={shareFilters}>
+            اشتراک فیلترها
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={saveCurrentPreset}>
+            ذخیرهٔ فیلتر
+          </Button>
+          <details className="relative">
+            <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium hover:bg-accent">
+              فیلترهای ذخیره‌شده
+              <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+            </summary>
+            <div className="absolute end-0 top-full z-30 mt-1 min-w-56 rounded-md border bg-card p-1 shadow-lg">
+              {savedPresets.length ? (
+                savedPresets.map((preset) => (
+                  <div key={preset.name} className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 truncate rounded-sm px-3 py-2 text-start text-sm hover:bg-accent"
+                      onClick={() => loadPreset(preset.query)}
+                    >
+                      {preset.name}
+                    </button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`حذف فیلتر ${preset.name}`}
+                      onClick={() => deletePreset(preset.name)}
+                    >
+                      <Trash2 aria-hidden="true" className="size-4 text-destructive" />
+                    </Button>
+                  </div>
+                ))
+              ) : (
+                <p className="px-3 py-2 text-sm text-muted-foreground">فیلتری ذخیره نشده است.</p>
+              )}
+            </div>
+          </details>
+          <div className="flex items-center gap-2 rounded-md border px-3 py-1.5">
+            <Label htmlFor="audit-live-tail" className="cursor-pointer text-sm">
+              نمای زنده
+            </Label>
+            <Switch
+              id="audit-live-tail"
+              checked={liveTail}
+              onChange={(event) => setLiveTail(event.currentTarget.checked)}
+              aria-label="به‌روزرسانی زندهٔ فعالیت کاربران"
+            />
+          </div>
+          <Button type="button" size="sm" variant="ghost" onClick={resetFilters}>
+            پاک‌کردن فیلترها
+          </Button>
+        </div>
+      </header>
 
-      <Grid container spacing={2} sx={{ mb: 2 }}>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            title="کل فعالیت‌ها"
-            value={stats.total}
-            colorKey="primary"
-            icon={<HistoryRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            title="افزودن"
-            value={stats.create}
-            colorKey="success"
-            icon={<AddCircleRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard title="ویرایش" value={stats.update} colorKey="info" icon={<EditRounded />} />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard title="حذف" value={stats.delete} colorKey="error" icon={<DeleteRounded />} />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            title="هشدارها"
-            value={stats.suspicious}
-            colorKey="warning"
-            icon={<WarningRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            title="اهمیت بالا"
-            value={stats.high ?? 0}
-            colorKey="warning"
-            icon={<WarningRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            title="بحرانی"
-            value={stats.critical}
-            colorKey="error"
-            icon={<WarningRounded />}
-          />
-        </Grid>
-      </Grid>
+      <section aria-label="خلاصهٔ فعالیت‌ها" className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+        <StatCard title="کل فعالیت‌ها" value={stats.total} colorKey="primary" icon={<Activity aria-hidden="true" />} />
+        <StatCard title="افزودن" value={stats.create} colorKey="success" icon={<CirclePlus aria-hidden="true" />} />
+        <StatCard title="ویرایش" value={stats.update} colorKey="info" icon={<Pencil aria-hidden="true" />} />
+        <StatCard title="حذف" value={stats.delete} colorKey="error" icon={<Trash2 aria-hidden="true" />} />
+        <StatCard title="هشدارها" value={stats.suspicious} colorKey="warning" icon={<AlertTriangle aria-hidden="true" />} />
+        <StatCard title="اهمیت بالا" value={stats.high ?? 0} colorKey="warning" icon={<ShieldAlert aria-hidden="true" />} />
+        <StatCard title="بحرانی" value={stats.critical} colorKey="error" icon={<AlertTriangle aria-hidden="true" />} />
+      </section>
 
-      <Grid container spacing={2} sx={{ mb: 2 }}>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: 2,
-              borderRadius: 1,
-              border: 1,
-              borderColor: 'divider',
-              position: 'sticky',
-              top: 8,
-              zIndex: 5,
-              bgcolor: 'background.paper',
-            }}
-          >
-            <Grid container spacing={2}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="جست‌وجو (کاربر، خلاصه، مورد)"
-                  inputProps={{ 'aria-label': 'جست‌وجوی فعالیت‌ها' }}
+      <section className="grid items-start gap-4 xl:grid-cols-12">
+        <Card className="sticky top-2 z-10 shadow-sm xl:col-span-8">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">فیلترهای گزارش</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            <div className="col-span-2 space-y-1.5 sm:col-span-3 xl:col-span-2">
+              <Label htmlFor="audit-search">جست‌وجو (کاربر، خلاصه، مورد)</Label>
+              <div className="relative">
+                <Search aria-hidden="true" className="absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  id="audit-search"
+                  aria-label="جست‌وجوی فعالیت‌ها"
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  onChange={(event) => setQ(event.target.value)}
+                  className="h-10 pe-9"
                 />
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>نوع اقدام</InputLabel>
-                  <Select
-                    label="نوع اقدام"
-                    value={action}
-                    onChange={(e) => setAction(e.target.value)}
-                  >
-                    <MenuItem value="">همه</MenuItem>
-                    {(Object.keys(actionMeta) as AuditAction[]).map((a) => (
-                      <MenuItem key={a} value={a}>
-                        {actionMeta[a].label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>نوع مورد</InputLabel>
-                  <Select
-                    label="نوع مورد"
-                    value={entity}
-                    onChange={(e) => setEntity(e.target.value)}
-                  >
-                    <MenuItem value="">همه</MenuItem>
-                    {Array.from(entityOptions.entries()).map(([key, label]) => (
-                      <MenuItem key={key} value={key}>
-                        {label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>اهمیت</InputLabel>
-                  <Select
-                    label="اهمیت"
-                    value={severity}
-                    onChange={(e) => setSeverity(e.target.value)}
-                  >
-                    <MenuItem value="">همه</MenuItem>
-                    {(Object.keys(severityMeta) as AuditSeverity[]).map((key) => (
-                      <MenuItem key={key} value={key}>
-                        {severityMeta[key].label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>زمان</InputLabel>
-                  <Select
-                    label="زمان"
-                    value={dateRange}
-                    onChange={(e) => setDateRange(e.target.value)}
-                  >
-                    {dateRangeOptions.map((option) => (
-                      <MenuItem key={option.value} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              {dateRange === 'custom' ? (
-                <>
-                  <Grid size={{ xs: 6, sm: 2 }}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      type="date"
-                      label="از"
-                      value={fromDate}
-                      onChange={(e) => setFromDate(e.target.value)}
-                      InputLabelProps={{ shrink: true }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 6, sm: 2 }}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      type="date"
-                      label="تا"
-                      value={toDate}
-                      onChange={(e) => setToDate(e.target.value)}
-                      InputLabelProps={{ shrink: true }}
-                    />
-                  </Grid>
-                </>
-              ) : null}
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="موبایل"
-                  value={actorPhone}
-                  onChange={(e) => setActorPhone(e.target.value)}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>نقش کاربر</InputLabel>
-                  <Select
-                    label="نقش کاربر"
-                    value={actorRole}
-                    onChange={(e) => setActorRole(e.target.value)}
-                  >
-                    <MenuItem value="">همه</MenuItem>
-                    {Object.entries(roleLabels).map(([key, label]) => (
-                      <MenuItem key={key} value={key}>
-                        {label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="IP"
-                  value={ip}
-                  onChange={(e) => setIp(e.target.value)}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="شناسهٔ درخواست"
-                  value={requestId}
-                  onChange={(e) => setRequestId(e.target.value)}
-                  inputProps={{ dir: 'ltr' }}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="Route"
-                  value={routeFilter}
-                  onChange={(e) => setRouteFilter(e.target.value)}
-                />
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>Method</InputLabel>
-                  <Select label="Method" value={method} onChange={(e) => setMethod(e.target.value)}>
-                    <MenuItem value="">همه</MenuItem>
-                    {['GET', 'POST', 'PATCH', 'PUT', 'DELETE'].map((item) => (
-                      <MenuItem key={item} value={item}>
-                        {item}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid size={{ xs: 6, sm: 2 }}>
-                <FormControl fullWidth size="small">
-                  <InputLabel>مشکوک</InputLabel>
-                  <Select
-                    label="مشکوک"
-                    value={suspiciousOnly}
-                    onChange={(e) => setSuspiciousOnly(e.target.value)}
-                  >
-                    <MenuItem value="">همه</MenuItem>
-                    <MenuItem value="1">فقط هشدارها</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
-            </Grid>
-          </Paper>
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
+              </div>
+            </div>
+            <FilterSelect label="نوع اقدام" value={action} onChange={setAction} options={[allOption, ...actionOptions]} />
+            <FilterSelect label="نوع مورد" value={entity} onChange={setEntity} options={[allOption, ...entityFilterOptions]} />
+            <FilterSelect label="اهمیت" value={severity} onChange={setSeverity} options={[allOption, ...severityOptions]} />
+            <FilterSelect label="زمان" value={dateRange} onChange={setDateRange} options={dateRangeOptions} />
+            {dateRange === 'custom' ? (
+              <>
+                <FilterText label="از" type="date" value={fromDate} onChange={setFromDate} />
+                <FilterText label="تا" type="date" value={toDate} onChange={setToDate} />
+              </>
+            ) : null}
+            <FilterText label="موبایل" value={actorPhone} onChange={setActorPhone} />
+            <FilterSelect
+              label="نقش کاربر"
+              value={actorRole}
+              onChange={setActorRole}
+              options={[allOption, ...Object.entries(roleLabels).map(([value, label]) => ({ value, label }))]}
+            />
+            <FilterText label="IP" value={ip} onChange={setIp} dir="ltr" />
+            <FilterText label="شناسهٔ درخواست" value={requestId} onChange={setRequestId} dir="ltr" />
+            <FilterText label="Route" value={routeFilter} onChange={setRouteFilter} dir="ltr" />
+            <FilterSelect
+              label="Method"
+              value={method}
+              onChange={setMethod}
+              options={[allOption, ...['GET', 'POST', 'PATCH', 'PUT', 'DELETE'].map((value) => ({ value, label: value }))]}
+            />
+            <FilterSelect
+              label="مشکوک"
+              value={suspiciousOnly}
+              onChange={setSuspiciousOnly}
+              options={[allOption, { value: '1', label: 'فقط هشدارها' }]}
+            />
+          </CardContent>
+        </Card>
+        <div className="space-y-4 xl:col-span-4">
           <TopActors actors={data?.topActors ?? []} />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
           <AlertsPanel alerts={data?.alerts ?? []} />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Paper elevation={0} sx={{ p: 2, borderRadius: 1, border: 1, borderColor: 'divider' }}>
-            <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1.5 }}>
-              مسیرهای پرتکرار (۷ روز اخیر)
-            </Typography>
-            <Stack spacing={1}>
+          <Card className="shadow-none">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">مسیرهای پرتکرار (۷ روز اخیر)</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
               {(data?.topRoutes ?? []).map((item) => (
                 <Button
                   key={item.route}
-                  variant="text"
+                  type="button"
+                  variant="ghost"
+                  className="h-auto w-full justify-between px-2 py-2"
                   onClick={() => setRouteFilter(item.route)}
-                  sx={{ justifyContent: 'space-between', px: 1, borderRadius: 2 }}
                 >
-                  <Typography variant="caption" dir="ltr" noWrap>
-                    {item.route}
-                  </Typography>
-                  <Chip size="small" label={item.count} />
+                  <span dir="ltr" className="truncate text-xs">{item.route}</span>
+                  <Badge variant="secondary">{item.count}</Badge>
                 </Button>
               ))}
               {!(data?.topRoutes ?? []).length ? (
-                <Typography variant="body2" color="text.secondary">
-                  مسیری ثبت نشده است.
-                </Typography>
+                <p className="text-sm text-muted-foreground">مسیری ثبت نشده است.</p>
               ) : null}
-            </Stack>
-          </Paper>
-        </Grid>
-        <Grid size={{ xs: 12 }}>
+            </CardContent>
+          </Card>
           <DailyActivity days={data?.daily ?? []} />
-        </Grid>
-      </Grid>
+        </div>
+      </section>
 
-      <Paper
-        elevation={0}
-        sx={{ borderRadius: 1, border: 1, borderColor: 'divider', overflow: 'hidden' }}
-      >
-        {isLoading ? <LinearProgress /> : null}
+      <Card className="gap-0 overflow-hidden py-0 shadow-none">
+        {isLoading ? (
+          <div role="status" aria-label="در حال دریافت فعالیت‌ها" className="h-1 overflow-hidden bg-muted">
+            <div className="h-full w-1/3 animate-pulse bg-primary" />
+          </div>
+        ) : null}
         {error ? (
-          <Box sx={{ p: 3 }}>
-            <Typography color="error">{(error as Error).message}</Typography>
-          </Box>
+          <div role="alert" className="flex items-center gap-2 p-5 text-sm text-destructive">
+            <AlertTriangle aria-hidden="true" className="size-4" />
+            {(error as Error).message}
+          </div>
         ) : (
-          <TableContainer>
-            <Table>
-              <TableHead
-                sx={{ position: 'sticky', top: 0, zIndex: 2, bgcolor: 'background.paper' }}
-              >
+          <div className="overflow-x-auto">
+            <Table className="min-w-[1080px]">
+              <TableHeader className="sticky top-0 z-[2] bg-card">
                 <TableRow>
-                  <TableCell>زمان</TableCell>
-                  <TableCell>کاربر</TableCell>
-                  <TableCell>اقدام</TableCell>
-                  <TableCell>اهمیت</TableCell>
-                  <TableCell>مورد</TableCell>
-                  <TableCell>خلاصه</TableCell>
-                  <TableCell align="center">جزئیات</TableCell>
+                  <TableHead>زمان</TableHead>
+                  <TableHead>کاربر</TableHead>
+                  <TableHead>اقدام</TableHead>
+                  <TableHead>اهمیت</TableHead>
+                  <TableHead>مورد</TableHead>
+                  <TableHead>خلاصه</TableHead>
+                  <TableHead className="text-center">جزئیات</TableHead>
                 </TableRow>
-              </TableHead>
+              </TableHeader>
               <TableBody>
                 {(data?.data ?? []).map((item, rowIndex) => (
                   <TableRow
                     key={item.id}
-                    hover
                     tabIndex={0}
                     aria-label={`فعالیت ${actionMeta[item.action].label}: ${item.summary || item.entityLabel || item.entity}`}
-                    sx={{
-                      contentVisibility: 'auto',
-                      containIntrinsicSize: '0 72px',
-                      bgcolor: item.suspicious
-                        ? 'rgba(var(--mui-palette-warning-mainChannel) / 0.08)'
-                        : item.severity === 'critical'
-                          ? 'rgba(var(--mui-palette-error-mainChannel) / 0.06)'
-                          : undefined,
-                      borderInlineStart: '3px solid',
-                      borderInlineStartColor:
-                        item.suspicious || item.severity === 'critical'
-                          ? 'warning.main'
-                          : 'transparent',
-                    }}
+                    className={`border-s-2 ${item.suspicious ? 'border-s-warning bg-warning/10' : item.severity === 'critical' ? 'border-s-destructive bg-destructive/5' : 'border-s-transparent'}`}
+                    style={{ contentVisibility: 'auto', containIntrinsicSize: '0 72px' }}
                   >
-                    <TableCell sx={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+                    <TableCell className="whitespace-nowrap">
                       {rowIndex === 0 ||
-                      item.createdAt.slice(0, 10) !==
-                        data?.data[rowIndex - 1]?.createdAt.slice(0, 10) ? (
-                        <Typography
-                          component="div"
-                          variant="caption"
-                          fontWeight={950}
-                          color="primary.main"
-                          sx={{ borderBottom: 1, borderColor: 'divider', pb: 0.35, mb: 0.35 }}
-                        >
-                          {new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-                            dateStyle: 'full',
-                          }).format(new Date(item.createdAt))}
-                        </Typography>
+                      item.createdAt.slice(0, 10) !== data?.data[rowIndex - 1]?.createdAt.slice(0, 10) ? (
+                        <p className="mb-1 border-b pb-1 text-xs font-black text-primary">
+                          {new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'full' }).format(
+                            new Date(item.createdAt),
+                          )}
+                        </p>
                       ) : null}
-                      <Tooltip title={new Date(item.createdAt).toISOString()}>
-                        <Box>
-                          <Typography variant="body2">
-                            {formatRelativeDate(item.createdAt)}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {formatDate(item.createdAt)}
-                          </Typography>
-                        </Box>
-                      </Tooltip>
+                      <div title={new Date(item.createdAt).toISOString()}>
+                        <p className="text-sm">{formatRelativeDate(item.createdAt)}</p>
+                        <p className="text-xs text-muted-foreground">{formatDate(item.createdAt)}</p>
+                      </div>
                     </TableCell>
                     <TableCell>
-                      <Stack direction="row" gap={1} alignItems="center">
-                        <Box
-                          sx={{
-                            width: 34,
-                            height: 34,
-                            borderRadius: '50%',
-                            overflow: 'hidden',
-                            bgcolor: 'action.hover',
-                            display: 'grid',
-                            placeItems: 'center',
-                            fontWeight: 800,
-                          }}
-                        >
+                      <div className="flex items-center gap-2">
+                        <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-bold">
                           {metaString(item, 'actorAvatarUrl') ? (
-                            <Box
-                              component="img"
+                            <img
                               src={metaString(item, 'actorAvatarUrl')}
                               alt={item.actorName || item.actorPhone || 'کاربر'}
-                              sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              className="size-full object-cover"
                             />
                           ) : (
                             (item.actorName || item.actorPhone || '?').slice(0, 1)
                           )}
-                        </Box>
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography variant="body2" fontWeight={700} noWrap>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold">
                             {item.actorName || item.actorPhone || 'کاربر ناشناس'}
-                          </Typography>
+                          </p>
                           {item.actorName && item.actorPhone ? (
-                            <Typography variant="caption" color="text.secondary">
-                              {item.actorPhone}
-                            </Typography>
+                            <p className="text-xs text-muted-foreground">{item.actorPhone}</p>
                           ) : null}
-                        </Box>
-                      </Stack>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>
-                      <Chip
-                        size="small"
-                        label={actionMeta[item.action].label}
-                        color={actionMeta[item.action].color}
-                      />
+                      <Badge variant="outline" className={actionBadgeClass(actionMeta[item.action].color)}>
+                        {actionMeta[item.action].label}
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      <Chip
-                        size="small"
-                        label={severityMeta[item.severity].label}
-                        color={severityMeta[item.severity].color}
-                        variant={item.suspicious ? 'filled' : 'outlined'}
-                      />
+                      <Badge
+                        variant="outline"
+                        className={`${actionBadgeClass(severityMeta[item.severity].color)} ${item.suspicious ? 'ring-1 ring-warning/50' : ''}`}
+                      >
+                        {severityMeta[item.severity].label}
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      <Stack direction="row" gap={1} alignItems="center">
+                      <div className="flex items-center gap-2">
                         {metaString(item, 'imageUrl') ? (
-                          <Box
-                            component="img"
+                          <img
                             src={metaString(item, 'imageUrl')}
                             alt={item.entityLabel || entityLabel(item.entity)}
-                            sx={{
-                              width: 38,
-                              height: 38,
-                              borderRadius: 1,
-                              objectFit: 'cover',
-                              border: 1,
-                              borderColor: 'divider',
-                            }}
+                            className="size-10 shrink-0 rounded-md border object-cover"
                           />
                         ) : null}
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography variant="body2">{entityLabel(item.entity)}</Typography>
-                          <Typography variant="caption" color="text.secondary" noWrap>
+                        <div className="min-w-0">
+                          <p className="text-sm">{entityLabel(item.entity)}</p>
+                          <p className="max-w-56 truncate text-xs text-muted-foreground">
                             {item.entity === 'variant'
-                              ? metaString(item, 'productTitle') ||
-                                item.entityLabel ||
-                                item.entityId
+                              ? metaString(item, 'productTitle') || item.entityLabel || item.entityId
                               : item.entityLabel || item.entityId || '—'}
-                          </Typography>
-                        </Box>
-                      </Stack>
+                          </p>
+                        </div>
+                      </div>
                     </TableCell>
-                    <TableCell sx={{ maxWidth: 320, direction: 'rtl', textAlign: 'right' }}>
-                      <Typography variant="body2" noWrap sx={{ textAlign: 'right' }}>
+                    <TableCell className="max-w-80">
+                      <p className="truncate text-sm">
                         {item.summary ||
                           (item.changes?.length
                             ? `تغییر در ${item.changes
@@ -665,47 +554,45 @@ export function renderAuditLogsView(model: Model) {
                                 .map((change) => humanFieldLabel(change.field))
                                 .join('، ')}${item.changes.length > 4 ? ' و موارد دیگر' : ''}`
                             : '—')}
-                      </Typography>
+                      </p>
                     </TableCell>
-                    <TableCell align="center">
-                      <Tooltip title="مشاهده">
-                        <VisibilityRounded
-                          fontSize="small"
-                          role="button"
-                          aria-label={`مشاهده جزئیات فعالیت ${item.id}`}
-                          tabIndex={0}
-                          sx={{ cursor: 'pointer' }}
-                          onClick={() => setSelected(item)}
-                        />
-                      </Tooltip>
+                    <TableCell className="text-center">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`مشاهده جزئیات فعالیت ${item.id}`}
+                        title="مشاهده جزئیات"
+                        onClick={() => setSelected(item)}
+                      >
+                        <Eye aria-hidden="true" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
                 {!isLoading && (data?.data?.length ?? 0) === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
-                      <Typography color="text.secondary">فعالیتی یافت نشد.</Typography>
+                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                      فعالیتی یافت نشد.
                     </TableCell>
                   </TableRow>
                 ) : null}
               </TableBody>
             </Table>
-          </TableContainer>
+          </div>
         )}
-
         {data && data.pagination.totalPages > 1 ? (
-          <Stack alignItems="center" sx={{ py: 2 }}>
-            <Pagination
-              count={data.pagination.totalPages}
+          <div className="border-t p-4">
+            <PaginationControls
               page={page}
-              onChange={(_, value) => setPage(value)}
-              color="primary"
+              totalPages={data.pagination.totalPages}
+              onPageChange={setPage}
             />
-          </Stack>
+          </div>
         ) : null}
-      </Paper>
+      </Card>
 
       <DetailDialog item={selected} onClose={() => setSelected(null)} />
-    </Container>
+    </main>
   );
 }
