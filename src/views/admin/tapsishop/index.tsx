@@ -1,21 +1,14 @@
 'use client';
 
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Divider,
-  Stack,
-  Tab,
-  Tabs,
-  Typography,
-} from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
+import { Network, RefreshCw } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 
 type Health = {
@@ -29,22 +22,12 @@ type Health = {
 
 function JsonPanel({ value }: { value: unknown }) {
   return (
-    <Box
-      component="pre"
-      sx={{
-        m: 0,
-        p: 2,
-        direction: 'ltr',
-        textAlign: 'left',
-        overflow: 'auto',
-        borderRadius: 1.5,
-        bgcolor: 'action.hover',
-        fontSize: 12,
-        maxHeight: 520,
-      }}
+    <pre
+      dir="ltr"
+      className="max-h-[520px] overflow-auto rounded-lg bg-muted p-4 text-left font-mono text-xs leading-5"
     >
       {JSON.stringify(value, null, 2)}
-    </Box>
+    </pre>
   );
 }
 
@@ -103,84 +86,100 @@ export default function TapsiShopView() {
     void loadHealth();
   }, [loadHealth]);
 
-  function handleTabChange(_: unknown, value: number) {
-    setTab(value);
-    if (value === 1) void loadData('products');
-    if (value === 2) void loadData('orders');
+  function handleTabChange(value: string) {
+    const nextTab = Number(value);
+    setTab(nextTab);
+    if (nextTab === 1) void loadData('products');
+    if (nextTab === 2) void loadData('orders');
   }
 
   const connected = health?.state === 'connected';
+  const healthClass = connected
+    ? 'border-success/40 text-success'
+    : health?.state === 'not_configured'
+      ? 'border-warning/40 text-warning-foreground'
+      : health
+        ? 'border-destructive/40 text-destructive'
+        : 'text-muted-foreground';
+  const healthLabel = connected
+    ? 'متصل'
+    : health?.state === 'not_configured'
+      ? 'نیازمند تنظیم سرور'
+      : health
+        ? 'نیازمند بررسی'
+        : 'در حال بررسی';
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack spacing={2.5}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}>
-          <Box>
-            <Typography variant="h4" fontWeight={800}>
-              تپسی‌شاپ
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-              سلامت اتصال، کاتالوگ، سفارش‌ها و وب‌هوک فروشگاه پادیرا
-            </Typography>
-          </Box>
-          <Stack direction="row" gap={1} alignItems="center">
-            <Chip
-              color={
-                connected ? 'success' : health?.state === 'not_configured' ? 'warning' : 'error'
-              }
-              label={
-                connected
-                  ? 'متصل'
-                  : health?.state === 'not_configured'
-                    ? 'نیازمند تنظیم سرور'
-                    : 'نیازمند بررسی'
-              }
-            />
-            <Button variant="outlined" onClick={() => void loadHealth()} disabled={loading}>
-              بررسی مجدد
-            </Button>
-          </Stack>
-        </Stack>
-        {error && <Alert severity="error">{error}</Alert>}
-        {health?.state === 'not_configured' && (
-          <Alert severity="warning">
-            متغیرهای <code>TAPSISHOP_VENDOR_TOKEN</code> و در صورت نیاز{' '}
-            <code>TAPSISHOP_WEBHOOK_TOKEN</code> را فقط در secret store سرور تنظیم کنید.
-          </Alert>
-        )}
-        {health && (
-          <Card>
-            <CardContent>
-              <Stack spacing={1}>
-                <Typography fontWeight={800}>وضعیت اتصال</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  نشانی سرویس: {health.baseUrl || 'تنظیم نشده'}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  وب‌هوک: {health.webhookConfigured ? 'تنظیم شده' : 'تنظیم نشده'}
-                </Typography>
-                {health.provider && <JsonPanel value={health.provider} />}
-              </Stack>
-            </CardContent>
-          </Card>
-        )}
-        <Card>
-          <Tabs
-            value={tab}
-            onChange={handleTabChange}
-            variant="scrollable"
-            allowScrollButtonsMobile
-          >
-            <Tab label="اتصال" />
-            <Tab label="محصولات" />
-            <Tab label="سفارش‌ها" />
-          </Tabs>
-          <Divider />
-          <CardContent>
-            {tab > 0 && <JsonPanel value={data ?? (loading ? 'در حال دریافت...' : [])} />}
+    <main className="container mx-auto max-w-7xl space-y-5 px-4 py-5 md:space-y-6 md:py-10">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Network aria-hidden="true" className="size-5 text-primary" />
+            <h1 className="text-2xl font-extrabold">تپسی‌شاپ</h1>
+          </div>
+          <p className="text-sm leading-6 text-muted-foreground">
+            سلامت اتصال، کاتالوگ، سفارش‌ها و وب‌هوک فروشگاه پادیرا
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className={healthClass}>
+            {healthLabel}
+          </Badge>
+          <Button type="button" variant="outline" onClick={() => void loadHealth()} disabled={loading}>
+            {loading ? <RefreshCw aria-hidden="true" className="animate-spin" /> : null}
+            بررسی مجدد
+          </Button>
+        </div>
+      </header>
+
+      {error ? (
+        <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+          {error}
+        </Alert>
+      ) : null}
+
+      {health?.state === 'not_configured' ? (
+        <Alert className="border-warning/40 bg-warning/5 leading-7 text-warning-foreground">
+          متغیرهای <code dir="ltr">TAPSISHOP_VENDOR_TOKEN</code> و در صورت نیاز{' '}
+          <code dir="ltr">TAPSISHOP_WEBHOOK_TOKEN</code> را فقط در secret store سرور تنظیم کنید.
+        </Alert>
+      ) : null}
+
+      {health ? (
+        <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+          <CardContent className="space-y-3 p-4 sm:p-5">
+            <CardTitle className="text-base font-bold">وضعیت اتصال</CardTitle>
+            <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+              <p>
+                نشانی سرویس: <span dir="ltr" className="text-foreground">{health.baseUrl || 'تنظیم نشده'}</span>
+              </p>
+              <p>
+                وب‌هوک: <span className="text-foreground">{health.webhookConfigured ? 'تنظیم شده' : 'تنظیم نشده'}</span>
+              </p>
+            </div>
+            {health.provider ? <JsonPanel value={health.provider} /> : null}
           </CardContent>
         </Card>
-      </Stack>
-    </Container>
+      ) : null}
+
+      <Tabs value={String(tab)} onValueChange={handleTabChange} className="gap-0">
+        <Card className="gap-0 overflow-hidden rounded-xl border-border p-0 shadow-none">
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-muted/30 p-2">
+            <TabsTrigger value="0">اتصال</TabsTrigger>
+            <TabsTrigger value="1">محصولات</TabsTrigger>
+            <TabsTrigger value="2">سفارش‌ها</TabsTrigger>
+          </TabsList>
+          <Separator />
+          <CardContent className="p-4 sm:p-5">
+            <TabsContent value="1">
+              <JsonPanel value={data ?? (loading ? 'در حال دریافت...' : [])} />
+            </TabsContent>
+            <TabsContent value="2">
+              <JsonPanel value={data ?? (loading ? 'در حال دریافت...' : [])} />
+            </TabsContent>
+          </CardContent>
+        </Card>
+      </Tabs>
+    </main>
   );
 }
