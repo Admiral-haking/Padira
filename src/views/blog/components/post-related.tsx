@@ -1,4 +1,5 @@
-import { Box, Container, Divider, Stack, Typography } from '@mui/material';
+import { Separator } from '@/components/ui/separator';
+
 import BlogPostCard from './post-card';
 import type { BlogPostListItem } from '../data';
 
@@ -10,24 +11,23 @@ export default function BlogPostRelated({ posts }: BlogPostRelatedProps) {
   if (posts.length === 0) return null;
 
   return (
-    <Container maxWidth="lg" sx={{ pb: { xs: 2, md: 3 } }}>
-      <Stack spacing={1}>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <Typography sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 700 }}>
-            مطالب مرتبط
-          </Typography>
-          <Divider flexItem />
-        </Stack>
-        <Box>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={1}>
-            {posts.map((item) => (
-              <Box key={item.id} sx={{ flex: { md: 1 } }}>
-                <BlogPostCard post={item} />
-              </Box>
-            ))}
-          </Stack>
-        </Box>
-      </Stack>
-    </Container>
+    <section
+      aria-labelledby="related-blog-posts"
+      className="mx-auto w-full max-w-6xl px-3 pb-6 sm:px-4 md:pb-10"
+    >
+      <div className="mb-4 flex items-center gap-3">
+        <h2 id="related-blog-posts" className="shrink-0 text-lg font-bold text-foreground">
+          راهنماهای مرتبط
+        </h2>
+        <Separator />
+      </div>
+      <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+        {posts.map((item) => (
+          <div key={item.id} className="min-w-0">
+            <BlogPostCard post={item} compact />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

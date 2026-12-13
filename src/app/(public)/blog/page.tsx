@@ -22,9 +22,9 @@ export async function generateMetadata({
   const { metadata } = await generatePageMetadata({
     slug: '/blog',
     defaults: {
-      title: 'وبلاگ ',
+      title: 'مجلهٔ تخصصی لوازم قنادی پادیرا',
       description:
-        'خبرها، نکات آموزشی و داستان‌های الهام‌بخش ورزشکاران ایران را در مجله دنبال کنید.',
+        'راهنمای خرید مواد اولیه و ابزار قنادی، نکته‌های پخت و تزئین و ایده‌هایی برای خانه و کارگاه.',
       canonical,
     },
   });

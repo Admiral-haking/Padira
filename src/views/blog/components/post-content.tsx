@@ -1,90 +1,49 @@
-import { Box, Chip, Container, Paper, Stack } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { sanitizeRichHtml } from '@/utils/sanitize-html';
-
-const proseStyles = {
-  '& > *': { marginBlock: 0 },
-  '& > * + *': { marginBlockStart: { xs: 1.5, md: 2 } },
-  '& h1': { fontSize: { xs: '1.7rem', md: '2rem' }, fontWeight: 800 },
-  '& h2': { fontSize: { xs: '1.45rem', md: '1.7rem' }, fontWeight: 700 },
-  '& h3': { fontSize: { xs: '1.25rem', md: '1.45rem' }, fontWeight: 600 },
-  '& h4, & h5, & h6': { fontWeight: 600 },
-  '& p, & li': { lineHeight: 1.85, fontSize: { xs: '0.94rem', md: '1rem' } },
-  '& ul, & ol': {
-    paddingInlineStart: { xs: 3, md: 4 },
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-  },
-  '& blockquote': {
-    paddingInlineStart: 3,
-    borderInlineStart: '4px solid rgba(var(--mui-palette-primary-mainChannel) / 0.18)',
-    fontStyle: 'italic',
-    color: 'text.secondary',
-  },
-  '& a': { color: 'primary.main', textDecoration: 'underline', textUnderlineOffset: '0.35em' },
-  '& img': { maxWidth: '100%', borderRadius: 1.5 },
-  '& code': {
-    fontFamily: "'JetBrains Mono', monospace",
-    padding: '0.1rem 0.45rem',
-    borderRadius: 1,
-    backgroundColor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-    fontSize: '0.88rem',
-  },
-  '& pre': {
-    padding: 2,
-    borderRadius: 2,
-    overflowX: 'auto',
-    backgroundColor: 'rgba(var(--mui-palette-text-primaryChannel) / 0.92)',
-    color: 'common.white',
-    fontSize: '0.9rem',
-    '& code': { backgroundColor: 'transparent', padding: 0, display: 'block' },
-  },
-  '& hr': { border: 'none', borderBottom: '1px solid', borderColor: 'divider' },
-} as const;
 
 type BlogPostContentProps = {
   content: string;
   tags: string[];
 };
 
+const PROSE_CLASSES =
+  '[&>*]:m-0 [&>*+*]:mt-5 md:[&>*+*]:mt-7 ' +
+  '[&_h1]:text-3xl [&_h1]:font-extrabold ' +
+  '[&_h2]:text-2xl [&_h2]:font-bold ' +
+  '[&_h3]:text-xl [&_h3]:font-semibold ' +
+  '[&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold ' +
+  '[&_p]:text-[0.94rem] [&_p]:leading-[1.85] md:[&_p]:text-base ' +
+  '[&_li]:text-[0.94rem] [&_li]:leading-[1.85] md:[&_li]:text-base ' +
+  '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-6 [&_ol]:ps-6 [&_ul]:space-y-2 [&_ol]:space-y-2 ' +
+  '[&_blockquote]:border-s-4 [&_blockquote]:border-primary/20 [&_blockquote]:ps-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground ' +
+  '[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 ' +
+  '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-xl ' +
+  '[&_code]:rounded-md [&_code]:bg-muted [&_code]:px-2 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm ' +
+  '[&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-foreground [&_pre]:p-4 [&_pre]:text-sm [&_pre]:text-background ' +
+  '[&_pre_code]:block [&_pre_code]:bg-transparent [&_pre_code]:p-0 ' +
+  '[&_hr]:border-0 [&_hr]:border-b [&_hr]:border-border';
+
 export default function BlogPostContent({ content, tags }: BlogPostContentProps) {
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 1.5, md: 2.5 } }}>
-      <Paper
-        elevation={0}
-        sx={{
-          px: { xs: 1.5, md: 2.5 },
-          py: { xs: 2, md: 2.5 },
-          borderRadius: 1.5,
-          border: '1px solid',
-          borderColor: 'divider',
-          backgroundColor: 'var(--mui-palette-background-paper)',
-        }}
-      >
-        <Box sx={proseStyles} dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(content) }} />
-      </Paper>
+    <div className="mx-auto w-full max-w-4xl px-3 py-5 sm:px-4 md:py-8">
+      <Card className="gap-0 rounded-2xl border-border bg-card px-4 py-6 shadow-none sm:px-6 md:px-10 md:py-9">
+        <div
+          dir="rtl"
+          className={PROSE_CLASSES}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(content) }}
+        />
+      </Card>
 
       {tags.length > 0 ? (
-        <Stack
-          direction="row"
-          flexWrap="wrap"
-          useFlexGap
-          spacing={0.75}
-          sx={{ mt: 1.5, borderTop: '1px solid', borderColor: 'divider', pt: 1.5 }}
-        >
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
           {tags.map((tag) => (
-            <Chip
-              key={tag}
-              label={`#${tag}`}
-              sx={{
-                bgcolor: 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)',
-                color: 'var(--mui-palette-primary-main)',
-                fontWeight: 500,
-              }}
-            />
+            <Badge key={tag} variant="secondary" className="bg-primary/10 font-medium text-primary">
+              #{tag}
+            </Badge>
           ))}
-        </Stack>
+        </div>
       ) : null}
-    </Container>
+    </div>
   );
 }

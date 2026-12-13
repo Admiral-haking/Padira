@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Chip, Stack, Typography } from '@mui/material';
+
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import type { BlogCategoryItem, BlogViewSearchParams } from '../data';
 
@@ -15,40 +17,27 @@ type BlogCategoryFilterProps = {
 function buildHref(rawParams: BlogViewSearchParams, categoryPath: string | null): string {
   const params = new URLSearchParams();
   Object.entries(rawParams).forEach(([key, value]) => {
-    if (key === 'page' || key === 'category') {
-      return;
-    }
+    if (key === 'page' || key === 'category') return;
     if (Array.isArray(value)) {
       value.forEach((item) => {
-        if (typeof item === 'string' && item.length > 0) {
-          params.append(key, item);
-        }
+        if (typeof item === 'string' && item.length > 0) params.append(key, item);
       });
       return;
     }
-    if (typeof value === 'string' && value.length > 0) {
-      params.set(key, value);
-    }
+    if (typeof value === 'string' && value.length > 0) params.set(key, value);
   });
 
-  if (categoryPath) {
-    params.set('category', categoryPath);
-  }
-
+  if (categoryPath) params.set('category', categoryPath);
   const query = params.toString();
-  return query.length > 0 ? `/blog?${query}` : '/blog';
+  return query.length > 0 ? '/blog?' + query : '/blog';
 }
 
-function renderLabel(name: string, count: number) {
+function CategoryLabel({ name, count }: { name: string; count: number }) {
   return (
-    <Stack direction="row" alignItems="center" spacing={1} component="span">
-      <Typography component="span" variant="body2" fontWeight={600}>
-        {name}
-      </Typography>
-      <Typography component="span" variant="caption" color="inherit" sx={{ opacity: 0.8 }}>
-        {count}
-      </Typography>
-    </Stack>
+    <>
+      <span>{name}</span>
+      <span className="text-[11px] opacity-75">{count.toLocaleString('fa-IR')}</span>
+    </>
   );
 }
 
@@ -59,68 +48,50 @@ export default function BlogCategoryFilter({
   allCount,
 }: BlogCategoryFilterProps) {
   return (
-    <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1.5}>
-      <Chip
-        component={Link}
-        href={buildHref(searchParams, null)}
-        clickable
-        label={renderLabel('همه مقالات', allCount)}
-        variant={selectedCategory ? 'outlined' : 'filled'}
-        sx={{
-          px: 1.5,
-          py: 0.5,
-          borderRadius: 1,
-          bgcolor: selectedCategory
-            ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.08)'
-            : 'var(--mui-palette-primary-main)',
-          borderColor: selectedCategory
-            ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.3)'
-            : 'transparent',
-          color: selectedCategory
-            ? 'var(--mui-palette-primary-main)'
-            : 'var(--mui-palette-primary-contrastText)',
-          '&:hover': {
-            bgcolor: selectedCategory
-              ? 'rgba(var(--mui-palette-primary-mainChannel) / 0.16)'
-              : 'var(--mui-palette-primary-dark)',
-          },
-        }}
-      />
+    <nav aria-label="فیلتر دسته‌بندی مقاله‌ها" className="flex flex-wrap gap-2">
+      <Button
+        asChild
+        size="sm"
+        variant={selectedCategory ? 'outline' : 'default'}
+        className="h-9 rounded-full px-3"
+      >
+        <Link
+          href={buildHref(searchParams, null)}
+          aria-current={!selectedCategory ? 'page' : undefined}
+        >
+          <CategoryLabel name="همهٔ مقاله‌ها" count={allCount} />
+        </Link>
+      </Button>
+
       {categories.map((category) => {
         const isSelected = selectedCategory?.id === category.id;
+        const depthIndent = category.depth > 1 ? 'ms-2' : category.depth > 0 ? 'ms-1' : '';
         const baseOpacity = 0.1 + Math.min(category.depth * 0.05, 0.3);
-        const hoverOpacity = 0.2 + Math.min(category.depth * 0.04, 0.2);
+        const backgroundColor =
+          'color-mix(in srgb, var(--primary) ' + Math.round(baseOpacity * 100) + '%, var(--card))';
+
         return (
-          <Chip
+          <Button
             key={category.id}
-            component={Link}
-            href={buildHref(searchParams, category.path)}
-            clickable
-            label={renderLabel(category.name, category.count)}
-            variant={isSelected ? 'filled' : 'outlined'}
-            sx={{
-              px: 1.5,
-              py: 0.5,
-              borderRadius: 1,
-              bgcolor: isSelected
-                ? 'var(--mui-palette-primary-main)'
-                : `rgba(var(--mui-palette-primary-mainChannel) / ${baseOpacity})`,
-              borderColor: isSelected
-                ? 'transparent'
-                : 'rgba(var(--mui-palette-primary-mainChannel) / 0.15)',
-              color: isSelected
-                ? 'var(--mui-palette-primary-contrastText)'
-                : 'var(--mui-palette-primary-main)',
-              boxShadow: 'none',
-              '&:hover': {
-                bgcolor: isSelected
-                  ? 'var(--mui-palette-primary-dark)'
-                  : `rgba(var(--mui-palette-primary-mainChannel) / ${hoverOpacity})`,
-              },
-            }}
-          />
+            asChild
+            size="sm"
+            variant={isSelected ? 'default' : 'outline'}
+            className={cn(
+              'h-9 rounded-full px-3',
+              !isSelected && 'border-primary/20 text-primary hover:brightness-95',
+              depthIndent,
+            )}
+            style={!isSelected ? { backgroundColor } : undefined}
+          >
+            <Link
+              href={buildHref(searchParams, category.path)}
+              aria-current={isSelected ? 'page' : undefined}
+            >
+              <CategoryLabel name={category.name} count={category.count} />
+            </Link>
+          </Button>
         );
       })}
-    </Stack>
+    </nav>
   );
 }

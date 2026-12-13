@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { Box } from '@mui/material';
 
 import BlogPostContent from './components/post-content';
 import BlogPostHero from './components/post-hero';
@@ -49,7 +48,7 @@ export default async function BlogPostView({ slug }: BlogPostViewProps) {
   const jsonLd = await buildBlogPostJsonLd(post);
 
   return (
-    <Box component="article">
+    <article>
       <BlogPostHero
         title={post.title}
         excerpt={post.excerpt}
@@ -64,13 +63,8 @@ export default async function BlogPostView({ slug }: BlogPostViewProps) {
       <BlogPostRelated posts={toRelatedPosts(related)} />
 
       {jsonLd ? (
-        <Box
-          component="script"
-          type="application/ld+json"
-          sx={{ display: 'none' }}
-          dangerouslySetInnerHTML={{ __html: jsonLd }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       ) : null}
-    </Box>
+    </article>
   );
 }

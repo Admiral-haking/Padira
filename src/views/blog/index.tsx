@@ -1,12 +1,13 @@
-import { Box, Container, Divider, Paper, Stack, Typography } from '@mui/material';
+import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 
 import AppPagination from '@/components/search/pagination';
+import { loadSiteInfo } from '@/lib/cache';
 
 import { loadBlogIndex, type BlogViewSearchParams } from './data';
 import BlogHero from './components/hero';
 import BlogCategoryFilter from './components/category-filter';
 import BlogPostGrid from './components/post-grid';
-import { loadSiteInfo } from '@/lib/cache';
 
 type BlogViewProps = {
   searchParams: BlogViewSearchParams;
@@ -25,31 +26,23 @@ export default async function BlogView({ searchParams }: BlogViewProps) {
       const blogData = blogRaw as Record<string, unknown>;
       const rawTitle = blogData['title'];
       const rawSubtitle = blogData['subtitle'];
-      if (typeof rawTitle === 'string') {
-        heroTitle = rawTitle;
-      }
-      if (typeof rawSubtitle === 'string') {
-        heroSubtitle = rawSubtitle;
-      }
+      if (typeof rawTitle === 'string') heroTitle = rawTitle;
+      if (typeof rawSubtitle === 'string') heroSubtitle = rawSubtitle;
     }
   }
 
   const resultDescription = (() => {
     if (data.searchTerm && data.selectedCategory) {
-      return `جست‌وجوی "${data.searchTerm}" در دسته‌بندی «${data.selectedCategory.name}»`;
+      return 'جست‌وجوی "' + data.searchTerm + '" در دسته‌بندی «' + data.selectedCategory.name + '»';
     }
-    if (data.searchTerm) {
-      return `نتایج برای "${data.searchTerm}"`;
-    }
-    if (data.selectedCategory) {
-      return `نمایش مقالات دسته «${data.selectedCategory.name}»`;
-    }
-    return 'آخرین مقالات';
+    if (data.searchTerm) return 'نتایج برای "' + data.searchTerm + '"';
+    if (data.selectedCategory) return 'نمایش مقالات دسته «' + data.selectedCategory.name + '»';
+    return 'آخرین مقاله‌های قنادی';
   })();
 
   return (
-    <Container component="section" maxWidth="lg" sx={{ py: { xs: 1.5, md: 2.5 } }}>
-      <Stack spacing={{ xs: 1.5, md: 2 }}>
+    <main className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-4 md:py-7">
+      <div className="space-y-5 md:space-y-7">
         <BlogHero
           searchTerm={data.searchTerm}
           selectedCategory={data.selectedCategory}
@@ -60,70 +53,46 @@ export default async function BlogView({ searchParams }: BlogViewProps) {
           title={siteInfo?.appName}
         />
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 1.25, md: 1.5 },
-            borderRadius: 1.5,
-            border: '1px solid',
-            borderColor: 'divider',
-            backgroundColor: 'var(--mui-palette-background-paper)',
-          }}
-        >
-          <Stack spacing={1}>
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={1}
-              alignItems={{ md: 'center' }}
-            >
-              <Typography variant="subtitle1" fontWeight={700}>
-                دسته‌بندی‌ها
-              </Typography>
-              <Divider
-                flexItem
-                sx={{ borderColor: 'divider', display: { xs: 'none', md: 'block' } }}
-              />
-              <Typography variant="body2" color="text.secondary">
-                فیلتر کنید تا سریع‌تر به موضوع مورد نظر برسید.
-              </Typography>
-            </Stack>
+        <Card className="gap-0 rounded-2xl border-border bg-card p-4 shadow-none md:p-6">
+          <div className="space-y-4">
+            <div className="flex flex-col gap-2 md:flex-row md:items-center">
+              <h2 className="text-base font-bold text-foreground">دسته‌بندی‌ها</h2>
+              <div aria-hidden="true" className="hidden h-5 border-s md:block" />
+              <p className="text-sm text-muted-foreground">
+                موضوعی را انتخاب کنید تا راهنمای موردنظرتان را پیدا کنید.
+              </p>
+            </div>
             <BlogCategoryFilter
               categories={data.categories}
               selectedCategory={data.selectedCategory}
               searchParams={searchParams}
               allCount={data.allPostsCount}
             />
-          </Stack>
-        </Paper>
+          </div>
+        </Card>
 
-        <Stack spacing={1}>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Box
-              sx={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                bgcolor: 'primary.main',
-              }}
-            />
-            <Typography variant="subtitle2" color="text.secondary">
-              {resultDescription}
-            </Typography>
-          </Stack>
+        <section aria-label="فهرست مقاله‌ها" className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+            <p className="text-sm text-muted-foreground">{resultDescription}</p>
+          </div>
           <BlogPostGrid
             posts={data.posts}
             highlightFirst={highlightFirst}
-            emptyMessage="هیچ مقاله‌ای با این شرایط پیدا نکردیم."
+            emptyMessage="مقاله‌ای با این شرایط پیدا نکردیم."
             emptyHref={data.searchTerm || data.selectedCategory ? '/blog' : undefined}
           />
-        </Stack>
+        </section>
 
-        {data.pages > 1 && (
-          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-            <AppPagination page={data.page} pages={data.pages} />
-          </Box>
-        )}
-      </Stack>
-    </Container>
+        {data.pages > 1 ? (
+          <>
+            <Separator />
+            <div className="flex justify-center">
+              <AppPagination page={data.page} pages={data.pages} />
+            </div>
+          </>
+        ) : null}
+      </div>
+    </main>
   );
 }
