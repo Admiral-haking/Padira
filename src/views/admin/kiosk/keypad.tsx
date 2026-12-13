@@ -1,6 +1,6 @@
 'use client';
 
-import BackspaceRoundedIcon from '@mui/icons-material/BackspaceRounded';
+import { Delete } from 'lucide-react';
 
 type KeypadProps = {
   onDigit: (digit: string) => void;
@@ -85,7 +85,7 @@ export default function Keypad({
           onClick={onBackspace}
           aria-label="حذف آخرین رقم"
         >
-          <BackspaceRoundedIcon style={{ fontSize: 30 }} />
+          <Delete aria-hidden="true" className="size-[30px]" />
         </button>
       </div>
     </div>
