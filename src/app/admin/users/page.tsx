@@ -1,5 +1,3 @@
-import { Container } from '@mui/material';
-
 import UsersAdminView from '@/views/admin/users';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -30,8 +28,8 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Se
   const q = firstValue(resolvedSearchParams?.q) ?? '';
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
+    <div className="mx-auto w-full max-w-[1200px] px-4 md:px-6">
       <UsersAdminView page={page} q={q} />
-    </Container>
+    </div>
   );
 }
