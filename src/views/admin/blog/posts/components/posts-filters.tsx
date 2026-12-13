@@ -2,26 +2,24 @@
 
 import { useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
-  Chip,
-  FormControlLabel,
-  MenuItem,
-  Stack,
-  Switch,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 import type { BlogPostStatus, BlogCategoryFilterOption } from '..';
 
-const STATUS_LABELS: Record<
-  BlogPostStatus,
-  { label: string; color: 'default' | 'primary' | 'success' | 'warning' }
-> = {
-  draft: { label: 'پیش‌نویس', color: 'warning' },
-  published: { label: 'منتشر شده', color: 'success' },
-  archived: { label: 'آرشیو', color: 'default' },
+const STATUS_LABELS: Record<BlogPostStatus, string> = {
+  draft: 'پیش‌نویس',
+  published: 'منتشر شده',
+  archived: 'آرشیو',
 };
 
 interface PostsFiltersProps {
@@ -37,15 +35,10 @@ function buildParams(
   updates: Record<string, string | null | undefined>,
 ): string {
   const next = new URLSearchParams(searchParams.toString());
-
   Object.entries(updates).forEach(([key, value]) => {
-    if (value == null || value.length === 0) {
-      next.delete(key);
-    } else {
-      next.set(key, value);
-    }
+    if (value == null || value.length === 0) next.delete(key);
+    else next.set(key, value);
   });
-
   next.delete('page');
   return next.toString();
 }
@@ -60,106 +53,82 @@ export default function PostsFilters({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
   const selectedSet = useMemo(() => new Set(selectedStatuses ?? []), [selectedStatuses]);
 
-  function toggleStatus(status: BlogPostStatus) {
-    const next = new Set(selectedSet);
-    if (next.has(status)) {
-      next.delete(status);
-    } else {
-      next.add(status);
-    }
-    const value = next.size > 0 ? Array.from(next).join(',') : null;
-    const query = buildParams(new URLSearchParams(searchParams?.toString()), { status: value });
-    router.push(query ? `${pathname}?${query}` : pathname || '/', { scroll: true });
-  }
-
-  function handleCategoryChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value || null;
-    const updates: Record<string, string | null> = {
-      category: value,
-    };
-    if (!value) {
-      updates.subtree = null;
-    }
+  function navigate(updates: Record<string, string | null | undefined>) {
     const query = buildParams(new URLSearchParams(searchParams?.toString()), updates);
     router.push(query ? `${pathname}?${query}` : pathname || '/', { scroll: true });
   }
 
-  function handleIncludeSubtreeChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const checked = event.target.checked;
-    const query = buildParams(
-      new URLSearchParams(searchParams?.toString()),
-      checked ? { subtree: '1' } : { subtree: null },
-    );
-    router.push(query ? `${pathname}?${query}` : pathname || '/', { scroll: true });
+  function toggleStatus(status: BlogPostStatus) {
+    const next = new Set(selectedSet);
+    if (next.has(status)) next.delete(status);
+    else next.add(status);
+    navigate({ status: next.size > 0 ? Array.from(next).join(',') : null });
+  }
+
+  function handleCategoryChange(value: string) {
+    navigate({ category: value || null, ...(!value ? { subtree: null } : {}) });
   }
 
   return (
-    <Stack
-      direction={{ xs: 'column', md: 'row' }}
-      spacing={2}
-      alignItems={{ xs: 'stretch', md: 'center' }}
-      sx={{ flex: 1 }}
-    >
-      <Stack direction="row" spacing={1} flexWrap="wrap">
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="فیلتر وضعیت نوشته">
         {(Object.keys(STATUS_LABELS) as BlogPostStatus[]).map((status) => {
-          const meta = STATUS_LABELS[status];
           const selected = selectedSet.has(status);
-          const count = statusCounts[status] ?? 0;
-          const label = `${meta.label} (${count.toLocaleString('fa-IR')})`;
           return (
-            <Tooltip key={status} title={selected ? 'حذف از فیلتر' : 'افزودن به فیلتر'}>
-              <Chip
-                label={label}
-                color={selected ? meta.color : 'default'}
-                variant={selected ? 'filled' : 'outlined'}
-                onClick={() => toggleStatus(status)}
-                sx={{ borderRadius: 2 }}
-              />
-            </Tooltip>
+            <Button
+              key={status}
+              type="button"
+              size="sm"
+              variant={selected ? 'default' : 'outline'}
+              aria-pressed={selected}
+              onClick={() => toggleStatus(status)}
+            >
+              {STATUS_LABELS[status]}
+              <span className={selected ? 'opacity-75' : 'text-muted-foreground'}>
+                {statusCounts[status].toLocaleString('fa-IR')}
+              </span>
+            </Button>
           );
         })}
-      </Stack>
+      </div>
 
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-      >
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="فیلتر دسته"
-          value={selectedCategory ?? ''}
-          onChange={handleCategoryChange}
-          sx={{ minWidth: { xs: '100%', sm: 220 } }}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="w-full space-y-1.5 sm:max-w-xs">
+          <Label htmlFor="blog-category-filter">دسته‌بندی</Label>
+          <Select value={selectedCategory ?? ''} onValueChange={handleCategoryChange}>
+            <SelectTrigger id="blog-category-filter" aria-label="فیلتر بر اساس دسته">
+              <SelectValue>
+                {categories.find((category) => category.id === selectedCategory)?.name ??
+                  'تمام دسته‌ها'}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">تمام دسته‌ها</SelectItem>
+              {categories.map((category) => (
+                <SelectItem key={category.id} value={category.id}>
+                  {'—'.repeat(category.depth)} {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <label
+          className={`flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm ${
+            selectedCategory ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+          }`}
         >
-          <MenuItem value="">تمام دسته‌ها</MenuItem>
-          {categories.map((category) => (
-            <MenuItem key={category.id} value={category.id}>
-              <Typography component="span" variant="body2">
-                {'—'.repeat(category.depth)} {category.name}
-              </Typography>
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <FormControlLabel
-          control={
-            <Switch
-              size="small"
-              color="primary"
-              checked={includeSubtree}
-              onChange={handleIncludeSubtreeChange}
-            />
-          }
-          label="شامل زیردسته‌ها"
-          disabled={!selectedCategory}
-        />
-      </Stack>
-    </Stack>
+          <Switch
+            checked={includeSubtree}
+            disabled={!selectedCategory}
+            onChange={(event) => navigate({ subtree: event.target.checked ? '1' : null })}
+            aria-label="شامل زیردسته‌ها"
+          />
+          <span>شامل زیردسته‌ها</span>
+        </label>
+      </div>
+    </div>
   );
 }

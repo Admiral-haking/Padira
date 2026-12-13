@@ -1,4 +1,3 @@
-import { Container } from '@mui/material';
 import BlogCategoriesAdminView from '@/views/admin/blog/categories';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -21,9 +20,5 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Se
   const resolvedSearchParams = await searchParams;
   const q = resolveQueryParam(resolvedSearchParams?.q);
 
-  return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
-      <BlogCategoriesAdminView q={q} />
-    </Container>
-  );
+  return <BlogCategoriesAdminView q={q} />;
 }

@@ -1,27 +1,20 @@
 'use client';
 
-import { useMemo } from 'react';
-import useRequestCache from '@/hooks/use-request-cache';
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Container,
-  Divider,
-  Stack,
-  Typography,
-} from '@mui/material';
-
 import Link from 'next/link';
+import { useMemo } from 'react';
+import { FileText, Plus } from 'lucide-react';
+
 import SearchBox from '@/components/search';
-import Splash from '@/components/splash';
-
-import PostsTable from './components/posts-table';
-import PostsFilters from './components/posts-filters';
-
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import useRequestCache from '@/hooks/use-request-cache';
 import type { BlogPostDocument } from '@/business/model-access/content/BlogPost';
 import { apiFetch } from '@/utils/api';
+
+import PostsFilters from './components/posts-filters';
+import PostsTable from './components/posts-table';
 
 export type BlogPostStatus = BlogPostDocument['status'];
 
@@ -64,9 +57,7 @@ type PostsApiResponse = {
   categoryOptions: BlogCategoryFilterOption[];
 };
 
-const fetcher = async (url: string): Promise<PostsApiResponse> => {
-  return apiFetch(url);
-};
+const fetcher = async (url: string): Promise<PostsApiResponse> => apiFetch(url);
 
 export default function BlogPostsAdminView({
   page = 1,
@@ -77,21 +68,11 @@ export default function BlogPostsAdminView({
 }: BlogPostsAdminViewProps) {
   const endpoint = useMemo(() => {
     const params = new URLSearchParams();
-    if (page && page > 1) {
-      params.set('page', page.toString());
-    }
-    if (q && q.trim()) {
-      params.set('q', q.trim());
-    }
-    if (status && status.length > 0) {
-      params.set('status', status.join(','));
-    }
-    if (categoryId) {
-      params.set('category', categoryId);
-    }
-    if (includeSubtree) {
-      params.set('subtree', '1');
-    }
+    if (page && page > 1) params.set('page', page.toString());
+    if (q && q.trim()) params.set('q', q.trim());
+    if (status?.length) params.set('status', status.join(','));
+    if (categoryId) params.set('category', categoryId);
+    if (includeSubtree) params.set('subtree', '1');
     const query = params.toString();
     return `/api/admin/blog/posts${query ? `?${query}` : ''}`;
   }, [categoryId, includeSubtree, page, q, status]);
@@ -102,86 +83,87 @@ export default function BlogPostsAdminView({
 
   if (isLoading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Splash />
-      </Container>
+      <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-full max-w-2xl" />
+        </div>
+        <Skeleton className="h-36 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </main>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 6 }}>
-        <Alert severity="error">
-          {error instanceof Error ? error.message : 'خطا در دریافت داده‌ها'}
+      <main className="mx-auto w-full max-w-7xl px-4 py-8">
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+          <AlertTitle>دریافت نوشته‌های وبلاگ انجام نشد</AlertTitle>
+          <AlertDescription>
+            {error instanceof Error ? error.message : 'خطا در دریافت داده‌ها'}
+          </AlertDescription>
         </Alert>
-      </Container>
+      </main>
     );
   }
 
   const posts = data?.posts ?? [];
   const total = data?.total ?? 0;
-  const pageNumber = data?.page ?? page ?? 1;
+  const pageNumber = data?.page ?? page;
   const totalPages = data?.pages ?? 1;
   const statusCounts = data?.statusCounts ?? { draft: 0, published: 0, archived: 0 };
   const categories = data?.categoryOptions ?? [];
 
   return (
-    <Container maxWidth="lg" sx={{ py: 6 }}>
-      <Stack spacing={4}>
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', md: 'center' }}
-          spacing={2}
-        >
-          <Stack spacing={1}>
-            <Typography variant="h4" fontWeight={800}>
-              مدیریت نوشته‌های وبلاگ
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {total.toLocaleString('fa-IR')} نوشته در سیستم ثبت شده است. می‌توانید بر اساس وضعیت،
-              دسته یا متن جست‌وجو موارد دلخواه را بیابید.
-            </Typography>
-          </Stack>
-          <Button
-            LinkComponent={Link}
-            href="/admin/blog/posts/save"
-            variant="contained"
-            size="large"
-            sx={{ borderRadius: 3, px: 3.5, py: 1.25 }}
-          >
+    <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-wide text-primary">مرکز محتوای پادیرا</p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">مدیریت نوشته‌های وبلاگ</h1>
+          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+            نوشته‌ها را جست‌وجو، دسته‌بندی و برای انتشار یا آرشیو مدیریت کنید.
+          </p>
+        </div>
+        <Button asChild size="lg" className="shrink-0">
+          <Link href="/admin/blog/posts/save">
+            <Plus aria-hidden="true" />
             نوشته جدید
-          </Button>
-        </Stack>
+          </Link>
+        </Button>
+      </header>
 
-        <Card variant="outlined" sx={{ borderRadius: 4 }}>
-          <CardContent>
-            <Stack spacing={3}>
-              <Stack
-                direction={{ xs: 'column', md: 'row' }}
-                spacing={2}
-                alignItems={{ xs: 'flex-start', md: 'center' }}
-                justifyContent="space-between"
-              >
-                <SearchBox
-                  onSearchUrl="/admin/blog/posts"
-                  placeholder="جست‌وجوی عنوان یا محتوا..."
-                  value={q ?? ''}
-                />
-                <PostsFilters
-                  statusCounts={statusCounts}
-                  selectedStatuses={status ?? []}
-                  categories={categories}
-                  selectedCategory={categoryId ?? null}
-                  includeSubtree={Boolean(includeSubtree)}
-                />
-              </Stack>
-              <Divider />
-              <PostsTable items={posts} page={pageNumber} pages={totalPages} total={total} />
-            </Stack>
-          </CardContent>
-        </Card>
-      </Stack>
-    </Container>
+      <Card>
+        <CardHeader className="gap-1">
+          <div className="flex items-center gap-2">
+            <FileText className="size-4 text-primary" aria-hidden="true" />
+            <CardTitle className="text-base">فهرست محتوا</CardTitle>
+          </div>
+          <CardDescription>
+            {total.toLocaleString('fa-IR')} نوشته در سیستم ثبت شده است.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+            <SearchBox
+              onSearchUrl="/admin/blog/posts"
+              placeholder="جست‌وجوی عنوان یا محتوا..."
+              value={q ?? ''}
+              preserveQueryParams
+              containerClassName="max-w-md"
+            />
+            <div className="w-full xl:max-w-3xl">
+              <PostsFilters
+                statusCounts={statusCounts}
+                selectedStatuses={status ?? []}
+                categories={categories}
+                selectedCategory={categoryId ?? null}
+                includeSubtree={Boolean(includeSubtree)}
+              />
+            </div>
+          </div>
+          <PostsTable items={posts} page={pageNumber} pages={totalPages} total={total} />
+        </CardContent>
+      </Card>
+    </main>
   );
 }

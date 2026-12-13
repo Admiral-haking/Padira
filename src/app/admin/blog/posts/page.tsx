@@ -1,5 +1,3 @@
-import { Container } from '@mui/material';
-
 import BlogPostsAdminView, { type BlogPostStatus } from '@/views/admin/blog/posts';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -46,14 +44,12 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Se
   const statuses = parseStatuses(resolvedSearchParams?.status);
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
-      <BlogPostsAdminView
-        page={pageNumber}
-        q={q}
-        status={statuses}
-        categoryId={categoryId}
-        includeSubtree={includeSubtree}
-      />
-    </Container>
+    <BlogPostsAdminView
+      page={pageNumber}
+      q={q}
+      status={statuses}
+      categoryId={categoryId}
+      includeSubtree={includeSubtree}
+    />
   );
 }
