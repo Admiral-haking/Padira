@@ -2,24 +2,19 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useState } from 'react';
+import { History } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
-  TableContainer,
-  Chip,
-  Divider,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TablePagination,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { HistoryRounded } from '@mui/icons-material';
+} from '@/components/ui/table';
+import WmsPagination from './wms-pagination';
 
 type Movement = {
   _id: string;
@@ -40,11 +35,10 @@ const typeLabels: Record<string, string> = {
   adjustment: 'تعدیل',
   rollback: 'برگشت',
 };
-const typeColor: Record<string, 'success' | 'error' | 'warning' | 'default'> = {
-  receipt: 'success',
-  shipment: 'error',
-  adjustment: 'warning',
-  rollback: 'default',
+const typeColor: Record<string, string> = {
+  receipt: 'border-emerald-600/30 bg-emerald-600/10 text-emerald-800',
+  shipment: 'border-destructive/30 bg-destructive/10 text-destructive',
+  adjustment: 'border-amber-600/30 bg-amber-600/10 text-amber-800',
 };
 
 export default function WmsMovementHistory() {
@@ -67,7 +61,7 @@ export default function WmsMovementHistory() {
   useEffect(() => {
     setLoading(true);
     axiosRequest(url, { credentials: 'include' })
-      .then((r) => r.json())
+      .then((response) => response.json())
       .then(setData)
       .catch(() => undefined)
       .finally(() => setLoading(false));
@@ -76,101 +70,93 @@ export default function WmsMovementHistory() {
   const rows = data?.data ?? [];
 
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={2}
-        alignItems={{ md: 'center' }}
-        sx={{ p: 2 }}
-      >
-        <Stack direction="row" spacing={1.5} alignItems="center" flex={1}>
-          <HistoryRounded color="primary" />
-          <Typography variant="h6" fontWeight={900}>
-            تاریخچه حرکات موجودی
-          </Typography>
-        </Stack>
-        <TextField
-          select
-          size="small"
-          label="نوع"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-          sx={{ minWidth: 140 }}
-        >
-          <MenuItem value="all">همه</MenuItem>
-          <MenuItem value="receipt">ورود</MenuItem>
-          <MenuItem value="shipment">خروج</MenuItem>
-          <MenuItem value="adjustment">تعدیل</MenuItem>
-          <MenuItem value="rollback">برگشت</MenuItem>
-        </TextField>
-        <TextField
-          size="small"
-          label="بارکد"
-          value={barcode}
-          onChange={(e) => setBarcode(e.target.value)}
-        />
-      </Stack>
-      {loading && <LinearProgress />}
-      <Divider />
-      <TableContainer>
-        <Table size="small">
-          <TableHead>
+    <Card className="overflow-hidden py-0">
+      <CardHeader className="flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-end">
+        <div className="flex flex-1 items-center gap-2 lg:pb-2">
+          <History aria-hidden="true" className="size-5 text-primary" />
+          <h2 className="text-lg font-black">تاریخچه حرکات موجودی</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:w-[420px]">
+          <label className="space-y-1.5 text-sm font-medium">
+            <span>نوع</span>
+            <select
+              className="h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+              value={type}
+              onChange={(event) => setType(event.target.value)}
+            >
+              <option value="all">همه</option>
+              <option value="receipt">ورود</option>
+              <option value="shipment">خروج</option>
+              <option value="adjustment">تعدیل</option>
+              <option value="rollback">برگشت</option>
+            </select>
+          </label>
+          <label className="space-y-1.5 text-sm font-medium">
+            <span>بارکد</span>
+            <Input dir="ltr" value={barcode} onChange={(event) => setBarcode(event.target.value)} />
+          </label>
+        </div>
+      </CardHeader>
+      {loading && (
+        <div className="h-1 w-full overflow-hidden bg-muted" aria-label="در حال بارگذاری">
+          <div className="h-full w-1/3 animate-pulse bg-primary" />
+        </div>
+      )}
+      <CardContent className="p-0">
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell>تاریخ</TableCell>
-              <TableCell>نوع</TableCell>
-              <TableCell>SKU/بارکد</TableCell>
-              <TableCell>مکان</TableCell>
-              <TableCell>تغییر</TableCell>
-              <TableCell>موجودی پس از</TableCell>
+              <TableHead>تاریخ</TableHead>
+              <TableHead>نوع</TableHead>
+              <TableHead>SKU/بارکد</TableHead>
+              <TableHead>مکان</TableHead>
+              <TableHead>تغییر</TableHead>
+              <TableHead>موجودی پس از</TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
-            {rows.map((m) => (
-              <TableRow key={m._id} hover>
-                <TableCell>{new Date(m.createdAt).toLocaleString('fa-IR')}</TableCell>
-                <TableCell>
-                  <Chip
-                    size="small"
-                    color={typeColor[m.type] ?? 'default'}
-                    label={typeLabels[m.type] ?? m.type}
-                  />
+            {rows.map((movement) => (
+              <TableRow key={movement._id}>
+                <TableCell className="whitespace-nowrap">
+                  {new Date(movement.createdAt).toLocaleString('fa-IR')}
                 </TableCell>
-                <TableCell>{m.sku || m.barcode || '-'}</TableCell>
                 <TableCell>
-                  {[m.warehouseCode, m.binCode].filter(Boolean).join(' / ') || '-'}
+                  <Badge variant="outline" className={typeColor[movement.type] ?? ''}>
+                    {typeLabels[movement.type] ?? movement.type}
+                  </Badge>
+                </TableCell>
+                <TableCell dir="ltr" className="text-start font-mono">
+                  {movement.sku || movement.barcode || '-'}
+                </TableCell>
+                <TableCell>
+                  {[movement.warehouseCode, movement.binCode].filter(Boolean).join(' / ') || '-'}
                 </TableCell>
                 <TableCell
-                  sx={{
-                    color: m.quantityDelta >= 0 ? 'success.main' : 'error.main',
-                    fontWeight: 800,
-                  }}
+                  className={`font-extrabold ${movement.quantityDelta >= 0 ? 'text-emerald-700' : 'text-destructive'}`}
                 >
-                  {m.quantityDelta >= 0 ? '+' : ''}
-                  {numberFormatter.format(m.quantityDelta)}
+                  {movement.quantityDelta >= 0 ? '+' : ''}
+                  {numberFormatter.format(movement.quantityDelta)}
                 </TableCell>
-                <TableCell>{numberFormatter.format(m.quantityAfter)}</TableCell>
+                <TableCell>{numberFormatter.format(movement.quantityAfter)}</TableCell>
               </TableRow>
             ))}
             {!loading && rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
                   حرکتی ثبت نشده است.
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
-      </TableContainer>
-      <TablePagination
-        component="div"
+      </CardContent>
+      <WmsPagination
         count={data?.meta?.total ?? 0}
         page={page}
-        onPageChange={(_, next) => setPage(next)}
         rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={(e) => setRowsPerPage(parseInt(e.target.value, 10))}
-        rowsPerPageOptions={[10, 25, 50, 100]}
-        labelRowsPerPage="در هر صفحه"
+        onPageChange={setPage}
+        onRowsPerPageChange={setRowsPerPage}
       />
-    </Paper>
+    </Card>
   );
 }

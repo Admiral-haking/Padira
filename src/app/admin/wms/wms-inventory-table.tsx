@@ -2,28 +2,22 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import {
-  TableContainer,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  FormControlLabel,
-  LinearProgress,
-  Paper,
-  Skeleton,
-  Stack,
-  Switch,
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TablePagination,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { RefreshRounded } from '@mui/icons-material';
+} from '@/components/ui/table';
+import WmsPagination from './wms-pagination';
 
 type InventoryItem = {
   variantId: string;
@@ -53,6 +47,7 @@ export default function WmsInventoryTable({ refreshSignal = 0 }: { refreshSignal
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [data, setData] = useState<InventoryResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [requestVersion, setRequestVersion] = useState(0);
   const reqRef = useRef(0);
 
   // Debounce the search box so we don't fire a request on every keystroke.
@@ -82,82 +77,87 @@ export default function WmsInventoryTable({ refreshSignal = 0 }: { refreshSignal
       .finally(() => {
         if (id === reqRef.current) setLoading(false);
       });
-  }, [url, refreshSignal]);
+  }, [url, refreshSignal, requestVersion]);
 
   const items = data?.items ?? [];
 
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={2}
-        alignItems={{ xs: 'stretch', md: 'center' }}
-        justifyContent="space-between"
-        sx={{ p: 2 }}
-      >
-        <TextField
-          label="جستجوی کالا، SKU یا بارکد"
+    <Card className="overflow-hidden py-0">
+      <CardHeader className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
+        <Input
+          className="w-full sm:max-w-md"
+          type="search"
+          aria-label="جستجوی کالا، SKU یا بارکد"
+          placeholder="جستجوی کالا، SKU یا بارکد"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          sx={{ minWidth: { md: 360 } }}
         />
-        <Stack direction="row" spacing={1} alignItems="center">
-          <FormControlLabel
-            control={
-              <Switch
-                checked={lowStockOnly}
-                onChange={(event) => setLowStockOnly(event.target.checked)}
-              />
-            }
-            label="فقط کمبود موجودی"
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span id="wms-low-stock-label" className="text-sm">
+              فقط کمبود موجودی
+            </span>
+            <Switch
+              aria-labelledby="wms-low-stock-label"
+              checked={lowStockOnly}
+              onChange={(event) => setLowStockOnly(event.target.checked)}
+              className="has-[:checked]:bg-primary"
+            />
+          </div>
           <Button
-            startIcon={<RefreshRounded />}
-            onClick={() => setData((d) => (d ? { ...d } : d))}
+            type="button"
+            variant="outline"
+            onClick={() => setRequestVersion((value) => value + 1)}
             disabled={loading}
           >
+            <RefreshCw aria-hidden="true" className={loading ? 'animate-spin' : undefined} />
             بروزرسانی
           </Button>
-        </Stack>
-      </Stack>
-      {loading && <LinearProgress />}
-      <Divider />
-      <TableContainer>
+        </div>
+      </CardHeader>
+      {loading && (
+        <div className="h-1 w-full overflow-hidden bg-muted" aria-label="در حال بارگذاری">
+          <div className="h-full w-1/3 animate-pulse bg-primary" />
+        </div>
+      )}
+      <CardContent className="p-0">
         <Table>
-          <TableHead>
+          <TableHeader>
             <TableRow>
-              <TableCell>کالا</TableCell>
-              <TableCell>SKU</TableCell>
-              <TableCell>بارکد</TableCell>
-              <TableCell>موجودی</TableCell>
-              <TableCell>آخرین حرکت</TableCell>
+              <TableHead>کالا</TableHead>
+              <TableHead>SKU</TableHead>
+              <TableHead>بارکد</TableHead>
+              <TableHead>موجودی</TableHead>
+              <TableHead>آخرین حرکت</TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
             {loading && !items.length
               ? Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={`skeleton-${index}`}>
                     <TableCell colSpan={5}>
-                      <Skeleton height={28} />
+                      <Skeleton className="h-7 w-3/4" />
                     </TableCell>
                   </TableRow>
                 ))
               : items.map((item) => (
-                  <TableRow key={item.variantId} hover>
+                  <TableRow key={item.variantId}>
                     <TableCell>
-                      <Stack spacing={0.75}>
-                        <Typography fontWeight={800}>{item.title}</Typography>
+                      <div className="flex flex-col items-start gap-2">
+                        <span className="font-bold">{item.title}</span>
                         {item.lowStock && (
-                          <Chip color="warning" label="کمبود موجودی" size="small" />
+                          <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-800">
+                            کمبود موجودی
+                          </Badge>
                         )}
-                      </Stack>
+                      </div>
                     </TableCell>
                     <TableCell>{item.sku || '-'}</TableCell>
-                    <TableCell>{item.barcode || '-'}</TableCell>
-                    <TableCell>
-                      <Typography fontWeight={900}>
-                        {numberFormatter.format(item.quantity)} {item.trackingUnit || ''}
-                      </Typography>
+                    <TableCell dir="ltr" className="text-start font-mono">
+                      {item.barcode || '-'}
+                    </TableCell>
+                    <TableCell className="font-black">
+                      {numberFormatter.format(item.quantity)} {item.trackingUnit || ''}
                     </TableCell>
                     <TableCell>
                       {item.lastMovement
@@ -168,26 +168,21 @@ export default function WmsInventoryTable({ refreshSignal = 0 }: { refreshSignal
                 ))}
             {!loading && items.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5}>
-                  <Box sx={{ py: 4, textAlign: 'center', color: 'text.secondary' }}>
-                    موردی برای نمایش پیدا نشد.
-                  </Box>
+                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                  موردی برای نمایش پیدا نشد.
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
-      </TableContainer>
-      <TablePagination
-        component="div"
+      </CardContent>
+      <WmsPagination
         count={data?.total ?? 0}
         page={page}
-        onPageChange={(_, next) => setPage(next)}
         rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={(event) => setRowsPerPage(parseInt(event.target.value, 10))}
-        rowsPerPageOptions={[10, 25, 50, 100]}
-        labelRowsPerPage="در هر صفحه"
+        onPageChange={setPage}
+        onRowsPerPageChange={setRowsPerPage}
       />
-    </Paper>
+    </Card>
   );
 }

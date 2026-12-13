@@ -2,19 +2,12 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useRef, useState, type FormEvent } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  FormControlLabel,
-  Grid,
-  Paper,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { QrCodeScannerRounded, SaveRounded } from '@mui/icons-material';
+import { ScanLine, Save } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { hasSupportedInventoryPrecision } from '@/lib/inventory-state';
 import BarcodeScanner from './barcode-scanner';
 import { useWmsFeedback } from './wms-context';
@@ -103,83 +96,78 @@ export default function WmsReceiveForm({ onReceipt }: { onReceipt?: () => void }
   }
 
   return (
-    <Paper component="form" onSubmit={submitForm} sx={{ p: 2 }}>
-      <Stack spacing={2}>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <QrCodeScannerRounded color="primary" />
-          <Typography variant="h6" fontWeight={800}>
-            ثبت ورود کالا
-          </Typography>
-        </Stack>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
-              inputRef={barcodeInputRef}
-              label="بارکد یا QR"
+    <Card className="p-0">
+      <form onSubmit={submitForm} className="space-y-5 p-4" dir="rtl">
+        <div className="flex items-center gap-2">
+          <ScanLine aria-hidden="true" className="size-5 text-primary" />
+          <h2 className="text-lg font-extrabold">ثبت ورود کالا</h2>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-12">
+          <label className="col-span-2 space-y-1.5 text-sm font-medium md:col-span-4">
+            <span>بارکد یا QR</span>
+            <Input
+              ref={barcodeInputRef}
+              dir="ltr"
+              className="font-mono"
               value={barcode}
               onChange={(event) => setBarcode(normalizeBarcodeInput(event.target.value))}
-              fullWidth
               required
               autoFocus
-              inputProps={{ dir: 'ltr', style: { fontFamily: 'monospace' } }}
             />
-          </Grid>
-          <Grid size={{ xs: 6, md: 2 }}>
-            <TextField
-              label="تعداد"
+          </label>
+          <label className="space-y-1.5 text-sm font-medium md:col-span-2">
+            <span>تعداد</span>
+            <Input
               type="number"
+              min={0.001}
+              step={0.001}
               value={quantity}
               onChange={(event) => setQuantity(Number(event.target.value))}
-              fullWidth
               required
-              inputProps={{ min: 0.001, step: 0.001 }}
             />
-          </Grid>
-          <Grid size={{ xs: 6, md: 2 }}>
-            <TextField
-              label="انبار"
-              value={warehouseCode}
-              onChange={(event) => setWarehouseCode(event.target.value)}
-              fullWidth
-            />
-          </Grid>
-          <Grid size={{ xs: 12, md: 2 }}>
-            <TextField
-              label="قفسه/بین"
+          </label>
+          <label className="space-y-1.5 text-sm font-medium md:col-span-2">
+            <span>انبار</span>
+            <Input value={warehouseCode} onChange={(event) => setWarehouseCode(event.target.value)} />
+          </label>
+          <label className="col-span-2 space-y-1.5 text-sm font-medium md:col-span-2">
+            <span>قفسه/بین</span>
+            <Input
               value={binCode}
               onChange={(event) => setBinCode(event.target.value)}
-              fullWidth
               required
             />
-          </Grid>
-          <Grid size={{ xs: 12, md: 2 }}>
-            <Button
-              type="submit"
-              variant="contained"
-              size="large"
-              fullWidth
-              disabled={saving}
-              startIcon={<SaveRounded />}
-              sx={{ minHeight: 56 }}
-            >
-              ثبت ورود
+          </label>
+          <div className="col-span-2 flex items-end md:col-span-2">
+            <Button type="submit" size="lg" className="h-11 w-full" disabled={saving}>
+              <Save aria-hidden="true" />
+              {saving ? 'در حال ثبت…' : 'ثبت ورود'}
             </Button>
-          </Grid>
-        </Grid>
-        <Box>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={autoSubmit}
-                onChange={(event) => setAutoSubmit(event.target.checked)}
-              />
-            }
-            label="ثبت خودکار با هر اسکن (حالت پشت‌سرهم)"
-          />
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <span id="wms-auto-submit-label" className="text-sm">
+              ثبت خودکار با هر اسکن (حالت پشت‌سرهم)
+            </span>
+            <Switch
+              aria-labelledby="wms-auto-submit-label"
+              checked={autoSubmit}
+              onChange={(event) => setAutoSubmit(event.target.checked)}
+              className="has-[:checked]:bg-primary"
+            />
+          </div>
           <BarcodeScanner onDetected={handleDetected} />
-        </Box>
-        {error && <Alert severity="error">{error}</Alert>}
-      </Stack>
-    </Paper>
+        </div>
+
+        {error && (
+          <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+            {error}
+          </Alert>
+        )}
+      </form>
+    </Card>
   );
 }
