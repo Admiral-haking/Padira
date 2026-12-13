@@ -3,13 +3,7 @@
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import { useState } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
-import { Alert, Box, Button, Divider, Stack, TextField, Typography } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import AutoFixHighRoundedIcon from '@mui/icons-material/AutoFixHighRounded';
-import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
-import ImageRoundedIcon from '@mui/icons-material/ImageRounded';
 import { toast } from 'sonner';
-import { RHFSwitch, RHFTextField } from '@/components/hook-form';
 import { SmartPopupFieldProps, createEmptyStep, readAiJson } from './smart-popup-field';
 
 /**
@@ -29,7 +23,7 @@ const POPUP_COPY_SYSTEM_PROMPT = [
 ].join('\n');
 
 export function useSmartPopupFieldController({ disabled }: SmartPopupFieldProps) {
-  const { control, register, getValues, setValue } = useFormContext();
+  const { control, getValues, setValue } = useFormContext();
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'smartPopup.steps',
@@ -125,7 +119,6 @@ export function useSmartPopupFieldController({ disabled }: SmartPopupFieldProps)
   return {
     disabled,
     control,
-    register,
     getValues,
     setValue,
     fields,
