@@ -3,7 +3,6 @@ import { ITRackServiceIdType } from '../type';
 import digikala from '@/layout/assets/digikala.jpeg';
 import snapp from '@/layout/assets/snapp.jpg';
 import basalaam from '@/layout/assets/basalaam.png';
-import { Box } from '@mui/material';
 import Image from 'next/image';
 
 export const getTrackServiceLabel = (serviceId: ITRackServiceIdType | string) => {
@@ -24,35 +23,32 @@ export const TrackServiceIcon = ({ serviceId }: { serviceId: ITRackServiceIdType
   switch (serviceId) {
     case 'dgk':
       return (
-        <Box
-          component={Image}
+        <Image
           src={digikala}
           width={18}
           height={18}
           alt="digikala"
-          sx={{ borderRadius: 0.6 }}
+          className="rounded-sm object-cover"
         />
       );
     case 'basalaam':
       return (
-        <Box
-          component={Image}
+        <Image
           src={basalaam}
           width={18}
           height={18}
           alt="basalaam"
-          sx={{ borderRadius: 0.6 }}
+          className="rounded-sm object-cover"
         />
       );
     case 'snapp':
       return (
-        <Box
-          component={Image}
+        <Image
           src={snapp}
           width={18}
           height={18}
           alt="snapp"
-          sx={{ borderRadius: 0.6 }}
+          className="rounded-sm object-cover"
         />
       );
     case 'website':

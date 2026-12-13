@@ -1,4 +1,3 @@
-import { blue, green, orange, pink, red } from '@mui/material/colors';
 import { jalaliToGregorian } from '@/lib/jalali';
 import {
   MARKETPLACE_STATUS_LABELS_FA,
@@ -83,14 +82,6 @@ export type IStatistic = {
   _id: ITRackServiceIdType | 'other';
   amount: number;
   count: number;
-};
-
-export const colors: Record<ITRackServiceIdType | 'other', string> = {
-  basalaam: orange[600],
-  dgk: red[600],
-  snapp: pink[600],
-  website: green[500],
-  other: blue[500],
 };
 
 export const names: Record<ITRackServiceIdType | 'other', string> = {

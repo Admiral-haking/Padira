@@ -1,8 +1,7 @@
 import { connectMongoose } from '@/lib/mongoose';
 import { requirePermission } from '@/lib/auth';
 import { getTrackingList, TrackerModel } from '@/tracking';
-import { bslOrderAccept, bslOrderSend } from '@/services/basalaam/order-patch';
-import BslVariantModel from '@/business/model-access/basalaam/variants';
+import { padiraDisabledSystemMessage } from '@/config/padira';
 import { InvoiceModel, type InvoiceDocument } from '@/business/model-access/orders/Invoice';
 import {
   syncInvoiceTracker,
@@ -82,106 +81,21 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   await requirePermission(req, 'orders:write');
 
-  await connectMongoose();
-
   const payload = await req.json();
   const id = typeof payload.id === 'string' ? payload.id : '';
   const action = typeof payload.action === 'string' ? payload.action : '';
 
+  if (action === 'basalaam-accept' || action === 'basalaam-send') {
+    return NextResponse.json(
+      { error: padiraDisabledSystemMessage('basalam') },
+      { status: 410 },
+    );
+  }
+
+  await connectMongoose();
+
   const tracking = await TrackerModel.findById(id);
   if (!tracking) return NextResponse.json({ error: 'Tracking record not found' }, { status: 404 });
-  const trackingDoc = tracking;
-
-  async function resolveBasalaamVendorId() {
-    if (trackingDoc.vendorId) return trackingDoc.vendorId;
-
-    const variantIds = trackingDoc.items.map((item) => item.variantId).filter(Boolean);
-    const variant = await BslVariantModel.findOne(
-      { variantId: { $in: variantIds } },
-      { vendorId: 1 },
-    ).lean();
-    return variant?.vendorId;
-  }
-
-  if (action === 'basalaam-accept') {
-    const vendorId = await resolveBasalaamVendorId();
-    if (tracking.serviceId !== 'basalaam' || !vendorId) {
-      return NextResponse.json({ error: 'Basalaam vendorId is missing' }, { status: 400 });
-    }
-
-    await bslOrderAccept(vendorId, Number(tracking.orderId.replace('bsl-', '')));
-    logAuditLater({
-      action: 'update',
-      entity: 'tracking',
-      entityId: id,
-      entityLabel: tracking.orderId,
-      summary: 'قبول سفارش باسلام از پنل رهگیری',
-      actor: {
-        id: req.headers.get('x-user-id') ?? undefined,
-        phone: req.headers.get('x-user-phone') ?? undefined,
-        roles: req.headers.get('x-user-roles')?.split(',').filter(Boolean) ?? [],
-      },
-      severity: 'high',
-      metadata: { action, vendorId, orderId: tracking.orderId },
-      ...requestContext(req),
-    });
-    return NextResponse.json({ ok: true });
-  }
-
-  if (action === 'basalaam-send') {
-    const vendorId = await resolveBasalaamVendorId();
-    if (tracking.serviceId !== 'basalaam' || !vendorId) {
-      return NextResponse.json({ error: 'Basalaam vendorId is missing' }, { status: 400 });
-    }
-
-    const trackingCode =
-      typeof payload.trackingCode === 'string' ? payload.trackingCode.trim() : '';
-    const shippingServiceId = Number(payload.shippingServiceId || tracking.shippingServiceId);
-
-    if (!trackingCode)
-      return NextResponse.json({ error: 'trackingCode is needed' }, { status: 400 });
-    if (!shippingServiceId)
-      return NextResponse.json({ error: 'shippingServiceId is needed' }, { status: 400 });
-
-    await bslOrderSend(
-      vendorId,
-      Number(tracking.orderId.replace('bsl-', '')),
-      shippingServiceId,
-      trackingCode,
-    );
-
-    await TrackerModel.updateOne(
-      { _id: tracking._id },
-      {
-        $set: {
-          vendorId,
-          shippingServiceId: `${shippingServiceId}`,
-          'items.$[].trackingCode': trackingCode,
-        },
-      },
-    );
-    logAuditLater({
-      action: 'update',
-      entity: 'tracking',
-      entityId: id,
-      entityLabel: tracking.orderId,
-      summary: 'ثبت ارسال سفارش باسلام از پنل رهگیری',
-      actor: {
-        id: req.headers.get('x-user-id') ?? undefined,
-        phone: req.headers.get('x-user-phone') ?? undefined,
-        roles: req.headers.get('x-user-roles')?.split(',').filter(Boolean) ?? [],
-      },
-      changes: [
-        { field: 'trackingCode', after: trackingCode },
-        { field: 'shippingServiceId', after: shippingServiceId },
-      ],
-      severity: 'high',
-      metadata: { action, vendorId, orderId: tracking.orderId },
-      ...requestContext(req),
-    });
-
-    return NextResponse.json({ ok: true });
-  }
 
   if (action === 'website-update') {
     if (tracking.serviceId !== 'website') {

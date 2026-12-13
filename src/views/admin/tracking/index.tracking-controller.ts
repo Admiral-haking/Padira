@@ -1,32 +1,6 @@
 'use client';
 
 import { axiosRequest } from '@/utils/axios-request';
-import {
-  Box,
-  Button,
-  Checkbox,
-  Chip,
-  Container,
-  Grid,
-  LinearProgress,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemButton,
-  ListItemText,
-  MenuItem,
-  Pagination,
-  Skeleton,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ITRackServiceIdType, TrackingListResponse } from './type';
@@ -39,7 +13,6 @@ import Link from 'next/link';
 import { RefreshButton } from '@/components/refresh';
 import SellMetrics from './components/metric';
 import TrackingDetailsDialog from './components/TrackingDetailsDialog';
-import { purple } from '@mui/material/colors';
 import { PATCH } from '@/services/http/client';
 import { buildShippingCopyText } from '@/orders/utils/shippingText';
 import {
@@ -50,7 +23,6 @@ import {
   parseJalaliDateToIso,
   formatJalaliQueryDate,
   type IStatistic,
-  colors,
   names,
   amounts,
 } from './tracking-helpers';
@@ -235,27 +207,6 @@ export function useTrackingController() {
       .catch(() => toast.error('کپی کردن متن سفارش انجام نشد.'));
   }
 
-  function handleBasalaamAction(
-    item: TrackingListResponse['items'][number],
-    action: 'basalaam-accept' | 'basalaam-send',
-    trackingCode?: string,
-    shippingServiceId?: string,
-  ) {
-    setActionLoading(true);
-    PATCH('/api/admin/tracking', {
-      id: item._id,
-      action,
-      trackingCode,
-      shippingServiceId,
-    })
-      .then(() => {
-        toast.success('درخواست با موفقیت ثبت شد.');
-        handleLoadTracking(true);
-      })
-      .catch(() => toast.error('ثبت درخواست با خطا مواجه شد.'))
-      .finally(() => setActionLoading(false));
-  }
-
   function handleWebsiteAction(
     item: TrackingListResponse['items'][number],
     payload: Record<string, string>,
@@ -371,7 +322,6 @@ export function useTrackingController() {
     handleToggleSelected,
     handleCopySelected,
     handleCopyOne,
-    handleBasalaamAction,
     handleWebsiteAction,
   };
 }

@@ -16,9 +16,8 @@ interface SellMetricsProps {
 /**
  * One marketplace's order count and revenue.
  *
- * These used to be `minHeight: 200` cards painted end-to-end in a per-service
- * colour taken from `@mui/material/colors` — `red[600]` for Digikala, `pink[600]`
- * for Snapp, `orange[600]` for Basalaam. Three warm hues at the same lightness,
+ * These used to be `minHeight: 200` cards painted end-to-end in bright per-service
+ * colours — vivid red for Digikala, pink for Snapp, orange for Basalaam. Three warm hues at the same lightness,
  * side by side, each filling a 200px card: the strip read as a colour swatch
  * board, and the caption at `${color}99` (60% alpha) failed contrast outright.
  *

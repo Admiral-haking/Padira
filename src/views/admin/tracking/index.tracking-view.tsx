@@ -1,14 +1,22 @@
 'use client';
-import { Box, Button, MenuItem, Stack, TextField } from '@mui/material';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
 
+import { PackageOpen, Truck } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import AdminDataList from '@/components/admin/data-list';
 import { AdminEmptyState, AdminPage, AdminPageHeader } from '@/components/admin/page-shell';
 import { AdminFilterPanel } from '@/components/admin/toolbars';
 import { faNumber } from '@/components/admin/admin-tokens';
-import { PageJumper } from '@/components/search/pagination';
-import { Pagination } from '@mui/material';
+import AppPagination from '@/components/search/pagination';
 import { RefreshButton } from '@/components/refresh';
 
 import SellMetrics from './components/metric';
@@ -56,27 +64,65 @@ const TRACKING_CODE_OPTIONS = [
   { value: 'no', label: 'بدون کد رهگیری' },
 ];
 
-function selectField(
-  label: string,
-  value: string,
-  onChange: (next: string) => void,
-  options: { value: string; label: string }[],
-) {
+function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  const selectedLabel = options.find((option) => option.value === value)?.label;
+  const id = `tracking-filter-${label}`;
+
   return (
-    <TextField
-      select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      label={label}
-      size="small"
-      fullWidth
-    >
-      {options.map((option) => (
-        <MenuItem key={option.value} value={option.value}>
-          {option.label}
-        </MenuItem>
-      ))}
-    </TextField>
+    <div className="min-w-0 space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={id}>
+          <SelectValue placeholder={label}>{selectedLabel || label}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value || 'all'} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function FilterInput({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  dir,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (next: string) => void;
+  placeholder?: string;
+  dir?: 'ltr' | 'rtl';
+}) {
+  return (
+    <div className="min-w-0 space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        dir={dir}
+      />
+    </div>
   );
 }
 
@@ -114,7 +160,6 @@ export function renderTracking(model: Model) {
     handleClearFilters,
     handleCopySelected,
     handleCopyOne,
-    handleBasalaamAction,
     handleWebsiteAction,
   } = model;
 
@@ -129,30 +174,20 @@ export function renderTracking(model: Model) {
   return (
     <AdminPage>
       <AdminPageHeader
-        icon={<LocalShippingRoundedIcon />}
+        icon={<Truck aria-hidden="true" />}
         title="رهگیری مرسوله"
-        subtitle="پیگیری سفارش‌ها و مرسوله‌ها در همه پلتفرم‌ها"
+        subtitle="پیگیری سفارش‌ها و مرسوله‌های فروشگاه"
         actions={
           <>
             <RefreshButton onClick={() => handleLoadTracking()} />
-            <Button variant="contained" color="secondary">
+            <Button type="button" variant="secondary">
               ایجاد فاکتور دستی
             </Button>
           </>
         }
       />
 
-      <Box
-        sx={{
-          display: 'grid',
-          // auto-fit with a floor, not a hand-assigned `lg: 3 / lg: 2` split —
-          // the old grid gave the first tile a different width from the rest and
-          // left the total stranded on its own row at most widths.
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(190px, 1fr))' },
-          gap: { xs: 1.25, md: 1.5 },
-          minWidth: 0,
-        }}
-      >
+      <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
         {statistics.length === 0 && loadingMetrics
           ? null
           : tiles.map((stat) => (
@@ -166,7 +201,7 @@ export function renderTracking(model: Model) {
               />
             ))}
         <SellMetrics allCount={statAll} amount={totalAmount} count={statAll} name="جمع همه" />
-      </Box>
+      </div>
 
       <AdminFilterPanel
         onApply={handleApplyFilters}
@@ -174,71 +209,86 @@ export function renderTracking(model: Model) {
         extras={
           <>
             <Button
-              variant="outlined"
-              color="inherit"
-              size="small"
+              type="button"
+              variant="outline"
+              size="sm"
               disabled={!selected.length}
               onClick={handleCopySelected}
             >
               کپی متن {selected.length ? `(${faNumber(selected.length)})` : ''}
             </Button>
             <Button
-              variant="outlined"
-              color="warning"
-              size="small"
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={handleLiveRefresh}
               disabled={loading}
             >
-              به‌روزرسانی زنده سرویس‌ها
+              به‌روزرسانی سفارش‌های فروشگاه
             </Button>
           </>
         }
       >
-        <TextField
+        <FilterInput
+          id="tracking-search"
           value={searchDraft}
-          onChange={(event) => setSearchDraft(event.target.value)}
+          onChange={setSearchDraft}
           label="جست‌وجو"
           placeholder="شماره سفارش، نام، تلفن، کالا، کد رهگیری..."
-          size="small"
-          fullWidth
         />
-        {selectField('پلتفرم', serviceDraft, setServiceDraft, PLATFORM_OPTIONS)}
-        {selectField('وضعیت سفارش', orderStatusDraft, setOrderStatusDraft, ORDER_STATUS_OPTIONS)}
-        {selectField('مرحله ارسال', progressStateDraft, setProgressStateDraft, PROGRESS_OPTIONS)}
-        {selectField('کد رهگیری', trackingCodeDraft, setTrackingCodeDraft, TRACKING_CODE_OPTIONS)}
-        <TextField
+        <SelectField
+          label="پلتفرم"
+          value={serviceDraft}
+          onChange={setServiceDraft}
+          options={PLATFORM_OPTIONS}
+        />
+        <SelectField
+          label="وضعیت سفارش"
+          value={orderStatusDraft}
+          onChange={setOrderStatusDraft}
+          options={ORDER_STATUS_OPTIONS}
+        />
+        <SelectField
+          label="مرحله ارسال"
+          value={progressStateDraft}
+          onChange={setProgressStateDraft}
+          options={PROGRESS_OPTIONS}
+        />
+        <SelectField
+          label="کد رهگیری"
+          value={trackingCodeDraft}
+          onChange={setTrackingCodeDraft}
+          options={TRACKING_CODE_OPTIONS}
+        />
+        <FilterInput
+          id="tracking-shipping-service"
           value={shippingServiceDraft}
-          onChange={(event) => setShippingServiceDraft(event.target.value)}
+          onChange={setShippingServiceDraft}
           label="روش ارسال"
           placeholder="پست، تیپاکس، پیک..."
-          size="small"
-          fullWidth
         />
-        <TextField
+        <FilterInput
+          id="tracking-location"
           value={locationDraft}
-          onChange={(event) => setLocationDraft(event.target.value)}
+          onChange={setLocationDraft}
           label="شهر/استان/کدپستی"
           placeholder="تهران، اصفهان..."
-          size="small"
-          fullWidth
         />
-        <TextField
+        <FilterInput
+          id="tracking-from"
           value={fromDraft}
-          onChange={(event) => setFromDraft(event.target.value)}
+          onChange={setFromDraft}
           label="از تاریخ"
           placeholder="۱۴۰۳/۰۱/۱۵"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          fullWidth
+          dir="ltr"
         />
-        <TextField
+        <FilterInput
+          id="tracking-to"
           value={toDraft}
-          onChange={(event) => setToDraft(event.target.value)}
+          onChange={setToDraft}
           label="تا تاریخ"
           placeholder="۱۴۰۳/۰۱/۱۵"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          fullWidth
+          dir="ltr"
         />
       </AdminFilterPanel>
 
@@ -246,7 +296,6 @@ export function renderTracking(model: Model) {
         columns={buildTrackingColumns({
           page,
           onCopyOne: handleCopyOne,
-          onBasalaamAction: handleBasalaamAction,
           onWebsiteAction: handleWebsiteAction,
         })}
         rows={response?.items ?? []}
@@ -264,27 +313,17 @@ export function renderTracking(model: Model) {
         }}
         emptyState={
           <AdminEmptyState
-            icon={<Inventory2RoundedIcon fontSize="inherit" />}
+            icon={<PackageOpen aria-hidden="true" />}
             title="سفارشی با این فیلترها پیدا نشد"
-            description="فیلترها را کمتر کنید یا «به‌روزرسانی زنده سرویس‌ها» را بزنید."
+            description="فیلترها را کمتر کنید یا سفارش‌های فروشگاه را به‌روزرسانی کنید."
           />
         }
         footer={
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="center"
-            flexWrap="wrap"
-            sx={{ gap: 1.5 }}
-          >
-            <Pagination
-              page={page}
-              count={response?.pagination.pages ?? 1}
-              onChange={(_, next) => setPage(next)}
-              siblingCount={0}
-            />
-            <PageJumper pages={response?.pagination.pages ?? 1} onJump={setPage} />
-          </Stack>
+          <AppPagination
+            page={page}
+            pages={response?.pagination.pages ?? 1}
+            onChange={setPage}
+          />
         }
       />
     </AdminPage>

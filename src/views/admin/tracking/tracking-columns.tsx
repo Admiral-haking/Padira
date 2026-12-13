@@ -1,11 +1,10 @@
 'use client';
 
-import { Button, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 
+import { Button } from '@/components/ui/button';
 import type { DataColumn } from '@/components/admin/data-list';
 import StatusBadge from '@/components/admin/status-badge';
-import { adminReadoutSx, adminFullTextSx, faNumber } from '@/components/admin/admin-tokens';
 
 import { getTrackServiceLabel, TrackServiceIcon } from './utils/service-utils';
 import { normalizeServiceAmount } from './utils/amount';
@@ -18,7 +17,6 @@ type TrackingItem = TrackingListResponse['items'][number];
 export interface TrackingColumnDeps {
   page: number;
   onCopyOne: (item: TrackingItem) => void;
-  onBasalaamAction: Parameters<typeof TrackingDetailsDialog>[0]['onBasalaamAction'];
   onWebsiteAction: Parameters<typeof TrackingDetailsDialog>[0]['onWebsiteAction'];
 }
 
@@ -30,18 +28,9 @@ function orderStatusTone(status?: string) {
   return 'neutral' as const;
 }
 
-/**
- * Columns for the shipment-tracking list.
- *
- * The previous row was built almost entirely out of `Chip`s — service, order id,
- * order status, created date, updated date, shipping service, shipment status and
- * every tracking code, each in its own colour, eight to twelve per row. At a
- * glance nothing was primary and the two date chips (`info` outlined, `warning`
- * filled) drew more attention than the order number. Only genuine state is a
- * badge now; identifiers and timestamps are plain text.
- */
+/** Compact shipment row content with status badges and plain order readouts. */
 export function buildTrackingColumns(deps: TrackingColumnDeps): DataColumn<TrackingItem>[] {
-  const { page, onCopyOne, onBasalaamAction, onWebsiteAction } = deps;
+  const { page, onCopyOne, onWebsiteAction } = deps;
 
   return [
     {
@@ -49,19 +38,12 @@ export function buildTrackingColumns(deps: TrackingColumnDeps): DataColumn<Track
       header: 'سفارش',
       role: 'title',
       render: (item, index) => (
-        <Stack sx={{ gap: 0.5, minWidth: 0 }}>
-          <Stack
-            direction="row"
-            alignItems="center"
-            flexWrap="wrap"
-            sx={{ gap: 0.75, minWidth: 0 }}
-          >
-            <Typography variant="caption" color="text.secondary" sx={adminReadoutSx}>
-              {faNumber(index + 1 + (page - 1) * 50)}
-            </Typography>
-            <Typography variant="subtitle2" sx={{ ...adminReadoutSx, fontWeight: 800 }}>
-              {item.orderId}
-            </Typography>
+        <div className="min-w-0 space-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {(index + 1 + (page - 1) * 50).toLocaleString('fa-IR')}
+            </span>
+            <span className="break-all font-bold tabular-nums">{item.orderId}</span>
             <StatusBadge
               tone="neutral"
               icon={<TrackServiceIcon serviceId={item.serviceId} />}
@@ -73,34 +55,27 @@ export function buildTrackingColumns(deps: TrackingColumnDeps): DataColumn<Track
                 label={orderStatusLabels[item.orderStatus] || item.orderStatus}
               />
             ) : null}
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
+          </div>
+          <p className="text-xs text-muted-foreground">
             ثبت {dateFormatter.format(new Date(item.createdAt))} — بروزرسانی{' '}
             {dateFormatter.format(new Date(item.updatedAt))}
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ),
     },
     {
       key: 'customer',
       header: 'گیرنده',
       render: (item) => (
-        <Stack sx={{ gap: 0.25, minWidth: 0 }}>
-          <Typography variant="body2" sx={adminFullTextSx}>
-            {item.customerName || '—'}
-          </Typography>
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            dir="ltr"
-            sx={{ ...adminReadoutSx, fontWeight: 500, textAlign: 'start' }}
-          >
+        <div className="min-w-0 space-y-1">
+          <p className="break-words font-medium">{item.customerName || '—'}</p>
+          <p dir="ltr" className="text-start text-xs font-medium tabular-nums text-muted-foreground">
             {item.customerPhone || '—'}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" sx={adminFullTextSx}>
+          </p>
+          <p className="break-words text-xs text-muted-foreground">
             {[item.customerState, item.customerCity].filter(Boolean).join('، ') || '—'}
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ),
     },
     {
@@ -109,53 +84,40 @@ export function buildTrackingColumns(deps: TrackingColumnDeps): DataColumn<Track
       role: 'wide',
       render: (item) => {
         const codes = trackingCodesOf(item);
-        // Prefer the marketplace progressState, then the order status.
         const statusFa = statusToFa(item.progressState) ?? statusToFa(item.orderStatus);
         const isDgk = item.serviceId === 'dgk';
+
         return (
-          <Stack sx={{ gap: 0.5, minWidth: 0, alignItems: 'flex-start' }}>
-            {item.shippingServiceName ? (
-              <Typography variant="body2">{item.shippingServiceName}</Typography>
-            ) : null}
+          <div className="flex min-w-0 flex-col items-start gap-2">
+            {item.shippingServiceName ? <p className="text-sm">{item.shippingServiceName}</p> : null}
             {codes.length === 0 ? (
               <StatusBadge
                 tone={statusFa ? 'info' : 'warning'}
                 label={statusFa || 'در انتظار ارسال'}
               />
             ) : (
-              <Stack direction="row" flexWrap="wrap" useFlexGap sx={{ gap: 0.5 }}>
+              <div className="flex flex-wrap gap-2">
                 {codes.map((code) =>
                   isDgk ? (
-                    <Typography
+                    <Link
                       key={code}
-                      component={Link}
                       href={`https://www.digikala.com/order-tracking/${code}/`}
                       target="_blank"
-                      variant="caption"
+                      rel="noopener noreferrer"
+                      className="text-xs font-bold tabular-nums text-primary underline-offset-2 hover:underline"
                       dir="ltr"
-                      sx={{
-                        ...adminReadoutSx,
-                        fontWeight: 700,
-                        color: 'secondary.main',
-                        textDecoration: 'underline',
-                      }}
                     >
                       {code}
-                    </Typography>
+                    </Link>
                   ) : (
-                    <Typography
-                      key={code}
-                      variant="caption"
-                      dir="ltr"
-                      sx={{ ...adminReadoutSx, fontWeight: 700 }}
-                    >
+                    <span key={code} dir="ltr" className="text-xs font-bold tabular-nums">
                       {code}
-                    </Typography>
+                    </span>
                   ),
                 )}
-              </Stack>
+              </div>
             )}
-          </Stack>
+          </div>
         );
       },
     },
@@ -164,9 +126,9 @@ export function buildTrackingColumns(deps: TrackingColumnDeps): DataColumn<Track
       header: 'مبلغ',
       align: 'end',
       render: (item) => (
-        <Typography variant="body2" sx={{ ...adminReadoutSx, whiteSpace: 'nowrap' }}>
+        <span className="whitespace-nowrap text-sm font-bold tabular-nums">
           {normalizeServiceAmount(item.serviceId, item.amount)}
-        </Typography>
+        </span>
       ),
     },
     {
@@ -176,26 +138,16 @@ export function buildTrackingColumns(deps: TrackingColumnDeps): DataColumn<Track
       align: 'end',
       width: 190,
       render: (item) => (
-        <Stack
-          direction="row"
-          sx={{ gap: 0.5, justifyContent: { xs: 'stretch', md: 'flex-end' }, minWidth: 0 }}
-        >
-          <Button
-            variant="outlined"
-            color="inherit"
-            size="small"
-            onClick={() => onCopyOne(item)}
-            sx={{ flex: { xs: 1, md: 'none' } }}
-          >
+        <div className="flex min-w-0 flex-wrap gap-1 md:justify-end">
+          <Button type="button" variant="outline" size="sm" onClick={() => onCopyOne(item)}>
             کپی متن
           </Button>
           <TrackingDetailsDialog
             item={item}
             onCopy={() => onCopyOne(item)}
-            onBasalaamAction={onBasalaamAction}
             onWebsiteAction={onWebsiteAction}
           />
-        </Stack>
+        </div>
       ),
     },
   ];

@@ -170,7 +170,9 @@ export async function getTrackingList({
 
   let items: unknown[] = rawItems;
   if (enrich && items.length <= 100) {
-    items = await enrichTrackingRecords(rawItems);
+    const websiteItems = rawItems.filter((item) => item.serviceId === 'website');
+    await enrichTrackingRecords(websiteItems);
+    items = rawItems;
   }
 
   return {
