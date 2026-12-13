@@ -1,16 +1,6 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Chip,
-  Grid,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import type { Invoice } from '../orders-types';
 import {
   formatDateTime,
@@ -24,7 +14,6 @@ import {
 import OrderProgress from './OrderProgress';
 import OrderLineItems from './OrderLineItems';
 import OrderFooter from './OrderFooter';
-import { surfaceCardSx } from '@/theme/surface-tokens';
 
 type OrderCardProps = {
   order: Invoice;
@@ -34,6 +23,13 @@ type OrderCardProps = {
   onReorder: (order: Invoice) => void;
 };
 
+const statusColorClasses = {
+  warning: 'border-warning/30 bg-warning/10 text-warning-foreground',
+  success: 'border-success/30 bg-success/10 text-success',
+  error: 'border-destructive/30 bg-destructive/5 text-destructive',
+  info: 'border-primary/20 bg-primary/5 text-primary',
+} as const;
+
 export default function OrderCard({
   order,
   copiedOrderId,
@@ -42,184 +38,82 @@ export default function OrderCard({
   onReorder,
 }: OrderCardProps) {
   const meta = statusMeta[order.status] ?? statusMeta.pending;
+  const statusColor = statusColorClasses[meta.palette];
   const createdAt = formatDateTime(order.createdAt);
   const shippingLocation = [order.addressSnapshot?.state, order.addressSnapshot?.city]
     .filter(Boolean)
     .join('، ');
   const amountMeta = getOrderAmountLabel(order);
-  // The product amount is always paid online (only shipping may be settled on
-  // delivery), so the payment gateway is always the relevant value here.
-  const paymentInfoLabel = 'پرداخت مبلغ سفارش';
   const paymentInfoValue = getPaymentGatewayLabel(order.paymentMethod);
 
   return (
-    <Paper
-      key={order._id || order.number}
-      elevation={0}
-      sx={{
-        ...surfaceCardSx,
-        p: { xs: 1.25, md: 1.5 },
-        borderColor: `rgba(var(--mui-palette-${meta.palette}-mainChannel) / 0.28)`,
-        overflow: 'hidden',
-        position: 'relative',
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          insetInlineStart: 0,
-          top: 0,
-          bottom: 0,
-          width: 4,
-          bgcolor: `${meta.palette}.main`,
-        },
-      }}
-    >
-      <Stack spacing={1}>
-        <Stack direction="row" spacing={1} justifyContent="space-between">
-          <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-            <Typography variant="caption" color="text.secondary">
-              سفارش شماره
-            </Typography>
-            <Typography variant="subtitle1" fontWeight={900} sx={{ overflowWrap: 'anywhere' }}>
-              {order.number}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {createdAt}
-            </Typography>
-          </Stack>
-          <Stack spacing={0.5} alignItems="flex-end" sx={{ minWidth: 0 }}>
-            <Chip
-              label={meta.label}
-              size="small"
-              sx={{
-                height: 28,
-                fontWeight: 800,
-                backgroundColor: `rgba(var(--mui-palette-${meta.palette}-mainChannel) / 0.12)`,
-                color: `var(--mui-palette-${meta.palette}-main)`,
-              }}
-            />
-            <Typography variant="subtitle1" fontWeight={900} noWrap>
-              {formatPrice(order.grandTotal)}
-            </Typography>
-          </Stack>
-        </Stack>
+    <Card className={`relative overflow-hidden shadow-none before:absolute before:inset-y-0 before:start-0 before:w-1 before:bg-current ${statusColor}`}>
+      <CardContent className="space-y-3 ps-5">
+        <div className="flex justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs text-muted-foreground">سفارش شماره</p>
+            <p className="break-all text-base font-black">{order.number}</p>
+            <p className="text-sm text-muted-foreground">{createdAt}</p>
+          </div>
+          <div className="flex min-w-0 flex-col items-end gap-1">
+            <Badge variant="outline" className={`h-7 font-bold ${statusColor}`}>
+              {meta.label}
+            </Badge>
+            <p className="truncate text-lg font-black">{formatPrice(order.grandTotal)}</p>
+          </div>
+        </div>
 
         <OrderProgress order={order} />
 
-        <Accordion
-          disableGutters
-          elevation={0}
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '8px !important',
-            '&::before': { display: 'none' },
-          }}
-        >
-          <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />}>
-            <Typography variant="body2" fontWeight={800}>
+        <Accordion type="single" collapsible>
+          <AccordionItem value={order._id || order.number} className="rounded-lg border px-3">
+            <AccordionTrigger className="py-3 text-start hover:no-underline">
               جزئیات سفارش و {order.lines.length.toLocaleString('fa-IR')} کالا
-            </Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ pt: 0 }}>
-            <Stack spacing={1}>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                spacing={1}
-                justifyContent="space-between"
-              >
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ overflowWrap: 'anywhere' }}
-                >
-                  روش ارسال: <strong>{order.transportName}</strong>
+            </AccordionTrigger>
+            <AccordionContent className="space-y-3">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <p className="break-words text-sm text-muted-foreground">
+                  روش ارسال: <strong className="text-foreground">{order.transportName}</strong>
                   {shippingLocation ? ` • مقصد: ${shippingLocation}` : ''}
-                </Typography>
+                </p>
                 {order.appliedOfferCode ? (
-                  <Chip
-                    label={`کد تخفیف: ${order.appliedOfferCode}`}
-                    size="small"
-                    sx={{
-                      backgroundColor: 'rgba(var(--mui-palette-info-mainChannel) / 0.12)',
-                      color: 'var(--mui-palette-info-main)',
-                    }}
-                  />
+                  <Badge variant="outline" className="w-fit border-sky-600/20 bg-sky-600/5 text-sky-700">
+                    کد تخفیف: {order.appliedOfferCode}
+                  </Badge>
                 ) : null}
-              </Stack>
+              </div>
 
-              <Grid container spacing={0.75}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: 1,
-                      borderRadius: 1.5,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: 'grey.50',
-                    }}
-                  >
-                    <Typography variant="caption" color="text.secondary">
-                      {paymentInfoLabel}
-                    </Typography>
-                    <Typography variant="subtitle2" fontWeight={900}>
-                      {paymentInfoValue}
-                    </Typography>
-                  </Paper>
-                </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: 1,
-                      borderRadius: 1.5,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: 'grey.50',
-                    }}
-                  >
-                    <Typography variant="caption" color="text.secondary">
-                      پرداخت هزینه ارسال
-                    </Typography>
-                    <Typography variant="subtitle2" fontWeight={900}>
-                      {getShippingPaymentLabel(order.shippingPaymentMethod)}
-                    </Typography>
-                  </Paper>
-                </Grid>
-              </Grid>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <div className="space-y-1 rounded-md border bg-muted/40 p-3">
+                  <p className="text-xs text-muted-foreground">پرداخت مبلغ سفارش</p>
+                  <p className="text-sm font-bold">{paymentInfoValue}</p>
+                </div>
+                <div className="space-y-1 rounded-md border bg-muted/40 p-3">
+                  <p className="text-xs text-muted-foreground">پرداخت هزینه ارسال</p>
+                  <p className="text-sm font-bold">{getShippingPaymentLabel(order.shippingPaymentMethod)}</p>
+                </div>
+              </div>
 
               <OrderLineItems order={order} />
 
-              <Stack
-                direction={{ xs: 'column', md: 'row' }}
-                spacing={2}
-                justifyContent="space-between"
-                alignItems={{ xs: 'flex-start', md: 'center' }}
-              >
-                <Typography variant="body2" color="text.secondary">
-                  جمع کالاها: {formatPrice(order.subtotal)} • تخفیف:{' '}
-                  {formatPrice(order.discountTotal)} •{' '}
+              <div className="flex flex-col justify-between gap-2 border-t pt-3 md:flex-row md:items-center">
+                <p className="text-sm leading-6 text-muted-foreground">
+                  جمع کالاها: {formatPrice(order.subtotal)} • تخفیف: {formatPrice(order.discountTotal)} •{' '}
                   {order.shippingPaymentMethod === 'on_delivery'
                     ? 'هزینه ارسال هنگام تحویل دریافت می‌شود'
                     : `هزینه ارسال: ${formatPrice(order.shippingPrice ?? order.shippingTotal)}`}{' '}
                   • {getOrderSettlementLabel(order)}
-                </Typography>
-                <Stack direction="row" spacing={1} alignItems="baseline">
-                  <Typography variant="body2" color="text.secondary">
-                    {amountMeta.totalLabel}:
-                  </Typography>
-                  <Typography variant="h5" fontWeight={800}>
-                    {formatPrice(order.grandTotal)}
-                  </Typography>
+                </p>
+                <div className="flex shrink-0 items-baseline gap-2">
+                  <span className="text-sm text-muted-foreground">{amountMeta.totalLabel}:</span>
+                  <span className="text-xl font-black">{formatPrice(order.grandTotal)}</span>
                   {order.shippingPaymentMethod === 'on_delivery' ? (
-                    <Typography variant="body2" color="text.secondary">
-                      • پرداخت حمل هنگام تحویل
-                    </Typography>
+                    <span className="text-xs text-muted-foreground">پرداخت حمل هنگام تحویل</span>
                   ) : null}
-                </Stack>
-              </Stack>
-            </Stack>
-          </AccordionDetails>
+                </div>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
         </Accordion>
 
         <OrderFooter
@@ -229,7 +123,7 @@ export default function OrderCard({
           onDownloadInvoice={onDownloadInvoice}
           onReorder={onReorder}
         />
-      </Stack>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 }

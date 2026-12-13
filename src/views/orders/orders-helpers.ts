@@ -1,7 +1,4 @@
 import { axiosRequest } from '@/utils/axios-request';
-import Inventory2RoundedIcon from '@mui/icons-material/Inventory2Rounded';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
-import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
 import type { CartLine } from '@/components/cart/CartProvider';
 import { roundInventoryQuantity } from '@/lib/inventory-state';
 
@@ -59,19 +56,16 @@ export const progressSteps = [
     key: 'in-progress',
     label: 'آماده‌سازی',
     helper: 'سفارش در حال آماده‌سازی و بسته‌بندی است.',
-    icon: Inventory2RoundedIcon,
   },
   {
     key: 'packaged-posted',
     label: 'تحویل به پست',
     helper: 'مرسوله تحویل پست شده و قابل پیگیری است.',
-    icon: LocalShippingRoundedIcon,
   },
   {
     key: 'order-finished',
     label: 'تحویل شده',
     helper: 'سفارش با موفقیت تکمیل شده است.',
-    icon: TaskAltRoundedIcon,
   },
 ] as const;
 

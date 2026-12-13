@@ -1,7 +1,6 @@
-import { Box, Button, LinearProgress, Stack, Typography } from '@mui/material';
-import RouteRoundedIcon from '@mui/icons-material/RouteRounded';
-import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import { ExternalLink, Route } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import type { Invoice } from '../orders-types';
 import {
   buildDekapostTrackingUrl,
@@ -11,8 +10,16 @@ import {
   statusMeta,
 } from '../orders-helpers';
 
+const colorClasses = {
+  warning: { panel: 'border-warning/30 bg-warning/10', icon: 'bg-warning/20 text-warning-foreground', bar: 'bg-warning' },
+  success: { panel: 'border-success/30 bg-success/10', icon: 'bg-success/15 text-success', bar: 'bg-success' },
+  error: { panel: 'border-destructive/30 bg-destructive/5', icon: 'bg-destructive/10 text-destructive', bar: 'bg-destructive' },
+  info: { panel: 'border-primary/20 bg-primary/5', icon: 'bg-primary/10 text-primary', bar: 'bg-primary' },
+} as const;
+
 export default function OrderProgress({ order }: { order: Invoice }) {
   const meta = statusMeta[order.status] ?? statusMeta.pending;
+  const colors = colorClasses[meta.palette];
   const progressIndex = getProgressIndex(order.progress?.current);
   const trackingCode = order.progress?.packagedPostedTrackingNumber?.trim();
   const trackingUrl = buildDekapostTrackingUrl(trackingCode);
@@ -24,69 +31,37 @@ export default function OrderProgress({ order }: { order: Invoice }) {
       : meta.progress;
 
   return (
-    <Box
-      sx={{
-        p: 1.5,
-        borderRadius: 2,
-        bgcolor: `rgba(var(--mui-palette-${meta.palette}-mainChannel) / 0.055)`,
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
-    >
-      <Stack spacing={1.25}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1.5}>
-          <Stack direction="row" spacing={1} alignItems="center" minWidth={0}>
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: 1.5,
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor: `rgba(var(--mui-palette-${meta.palette}-mainChannel) / 0.12)`,
-                color: `var(--mui-palette-${meta.palette}-main)`,
-              }}
-            >
-              <RouteRoundedIcon />
-            </Box>
-            <Stack spacing={0.1} minWidth={0}>
-              <Typography variant="body2" fontWeight={900}>
-                {latestProgress?.label ?? fallbackProgress.label}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" noWrap>
-                {latestProgress?.helper ?? fallbackProgress.helper}
-              </Typography>
-            </Stack>
-          </Stack>
-          {trackingUrl ? (
-            <Button
-              component="a"
-              href={trackingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outlined"
-              size="small"
-              endIcon={<OpenInNewRoundedIcon />}
-              sx={{ flexShrink: 0 }}
-            >
-              رهگیری
-            </Button>
-          ) : null}
-        </Stack>
-        <LinearProgress
-          variant="determinate"
-          value={progressValue}
-          sx={{
-            height: 6,
-            borderRadius: 999,
-            backgroundColor: `rgba(var(--mui-palette-${meta.palette}-mainChannel) / 0.12)`,
-            '& .MuiLinearProgress-bar': {
-              borderRadius: 999,
-              backgroundColor: `var(--mui-palette-${meta.palette}-main)`,
-            },
-          }}
-        />
-      </Stack>
-    </Box>
+    <section className={`space-y-3 rounded-lg border p-3 ${colors.panel}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={`grid size-9 shrink-0 place-items-center rounded-md ${colors.icon}`}>
+            <Route aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-sm font-bold">{latestProgress?.label ?? fallbackProgress.label}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {latestProgress?.helper ?? fallbackProgress.helper}
+            </p>
+          </div>
+        </div>
+        {trackingUrl ? (
+          <Button asChild variant="outline" size="sm" className="shrink-0">
+            <a href={trackingUrl} target="_blank" rel="noopener noreferrer">
+              رهگیری<ExternalLink aria-hidden="true" />
+            </a>
+          </Button>
+        ) : null}
+      </div>
+      <div
+        role="progressbar"
+        aria-label="پیشرفت سفارش"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progressValue)}
+        className="h-1.5 overflow-hidden rounded-full bg-background/80"
+      >
+        <div className={`h-full rounded-full transition-[width] ${colors.bar}`} style={{ width: `${progressValue}%` }} />
+      </div>
+    </section>
   );
 }

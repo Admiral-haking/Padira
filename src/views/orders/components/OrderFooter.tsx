@@ -1,10 +1,8 @@
 import Link from 'next/link';
-import { Box, Button, Chip, Stack, Tooltip, Typography } from '@mui/material';
-import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
-import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
+import { Check, Copy, Download, RotateCcw } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import type { Invoice } from '../orders-types';
 
 type OrderFooterProps = {
@@ -15,13 +13,7 @@ type OrderFooterProps = {
   onReorder: (order: Invoice) => void;
 };
 
-export default function OrderFooter({
-  order,
-  copiedOrderId,
-  onCopyAddress,
-  onDownloadInvoice,
-  onReorder,
-}: OrderFooterProps) {
+export default function OrderFooter({ order, copiedOrderId, onCopyAddress, onDownloadInvoice, onReorder }: OrderFooterProps) {
   const isCopied = copiedOrderId === (order._id || order.number);
   const canReorder =
     order.status === 'canceled' ||
@@ -30,106 +22,41 @@ export default function OrderFooter({
 
   return (
     <>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={1}
-        justifyContent="space-between"
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-        sx={{
-          pt: 1,
-          borderTop: '1px solid rgba(var(--mui-palette-dividerChannel) / 0.7)',
-        }}
-      >
+      <div className="flex flex-col justify-between gap-3 border-t pt-3 sm:flex-row sm:items-center">
         {order.addressSnapshot?.address ? (
-          <Tooltip title={isCopied ? 'کپی شد!' : 'کپی آدرس تحویل'} placement="top">
-            <Button
-              variant="outlined"
-              size="small"
-              color={isCopied ? 'success' : 'inherit'}
-              startIcon={isCopied ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />}
-              onClick={() => onCopyAddress(order)}
-              sx={{
-                display: { xs: 'none', sm: 'inline-flex' },
-                borderRadius: 999,
-                borderColor: 'rgba(var(--mui-palette-dividerChannel) / 0.8)',
-                color: isCopied ? 'var(--mui-palette-success-main)' : 'text.secondary',
-                fontSize: 12,
-              }}
-            >
-              {isCopied ? 'کپی شد' : 'کپی آدرس'}
-            </Button>
-          </Tooltip>
-        ) : (
-          <Box />
-        )}
-
-        <Stack direction="row" spacing={1} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+          <Button type="button" variant="outline" size="sm" className="hidden sm:inline-flex" onClick={() => onCopyAddress(order)}>
+            {isCopied ? <Check aria-hidden="true" className="text-success" /> : <Copy aria-hidden="true" />}
+            {isCopied ? 'کپی شد' : 'کپی آدرس'}
+          </Button>
+        ) : <span />}
+        <div className="flex w-full gap-2 sm:w-auto">
           {canReorder ? (
-            <Button
-              variant="contained"
-              size="small"
-              startIcon={<ReplayRoundedIcon />}
-              onClick={() => onReorder(order)}
-              sx={{ borderRadius: 1.5, flex: { xs: 1, sm: '0 0 auto' } }}
-            >
-              خرید مجدد
+            <Button type="button" size="sm" className="flex-1 sm:flex-none" onClick={() => onReorder(order)}>
+              <RotateCcw aria-hidden="true" /> خرید مجدد
             </Button>
           ) : null}
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<DownloadRoundedIcon />}
-            onClick={() => onDownloadInvoice(order)}
-            sx={{ borderRadius: 1.5, flex: { xs: 1, sm: '0 0 auto' } }}
-          >
-            دانلود فاکتور
+          <Button type="button" variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => onDownloadInvoice(order)}>
+            <Download aria-hidden="true" /> دانلود فاکتور
           </Button>
-        </Stack>
-      </Stack>
+        </div>
+      </div>
 
       {order.reviewToken ? (
-        <Box
-          sx={{
-            mt: 2,
-            p: { xs: 2, md: 2.5 },
-            borderRadius: 3,
-            border: '1px dashed rgba(var(--mui-palette-primary-mainChannel) / 0.3)',
-            background: 'rgba(var(--mui-palette-primary-mainChannel) / 0.04)',
-          }}
-        >
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={1.5}
-            justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-          >
-            <Stack spacing={0.5}>
-              <Typography variant="subtitle1" fontWeight={700}>
-                نظر شما درباره این خرید
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                برای ثبت نظر، مستقیم وارد فرم شوید. نیازی به کد پیامک نیست.
-              </Typography>
-              <Stack direction="row" spacing={1}>
-                {order.reviewStatus === 'completed' ? (
-                  <Chip label="ثبت شده" size="small" color="success" />
-                ) : null}
-                {order.reviewStatus === 'expired' ? (
-                  <Chip label="منقضی شده" size="small" color="warning" />
-                ) : null}
-              </Stack>
-            </Stack>
-            <Button
-              component={Link}
-              href={`/review/${order.reviewToken}`}
-              variant="outlined"
-              size="small"
-              disabled={order.reviewStatus === 'expired'}
-            >
-              {order.reviewStatus === 'completed' ? 'مشاهده نظر' : 'افزودن نظر'}
+        <section className="mt-4 rounded-lg border border-dashed border-primary/30 bg-primary/[0.04] p-4 md:p-5">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold">نظر شما دربارهٔ این خرید</h3>
+              <p className="text-sm text-muted-foreground">برای ثبت نظر مستقیم وارد فرم شوید. نیازی به کد پیامک نیست.</p>
+              <div className="flex gap-2">
+                {order.reviewStatus === 'completed' ? <Badge variant="secondary">ثبت شده</Badge> : null}
+                {order.reviewStatus === 'expired' ? <Badge variant="outline" className="border-warning/40 bg-warning/15 text-warning-foreground">منقضی شده</Badge> : null}
+              </div>
+            </div>
+            <Button asChild variant="outline" size="sm" disabled={order.reviewStatus === 'expired'}>
+              <Link href={`/review/${order.reviewToken}`}>{order.reviewStatus === 'completed' ? 'مشاهده نظر' : 'افزودن نظر'}</Link>
             </Button>
-          </Stack>
-        </Box>
+          </div>
+        </section>
       ) : null}
     </>
   );

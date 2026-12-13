@@ -1,49 +1,24 @@
 import Link from 'next/link';
-import { Button, Paper, Stack, Typography } from '@mui/material';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
+import { ArrowLeft, PackageSearch } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function EmptyState() {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2, md: 3 },
-        textAlign: 'center',
-        borderRadius: 1,
-        border: '1px dashed',
-        borderColor: 'divider',
-      }}
-    >
-      <Stack
-        sx={{
-          width: 48,
-          height: 48,
-          borderRadius: '50%',
-          margin: '0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          mb: 1.25,
-          bgcolor: 'action.hover',
-          color: 'text.secondary',
-        }}
-      >
-        <LocalShippingRoundedIcon fontSize="large" />
-      </Stack>
-      <Typography sx={{ fontSize: 17, fontWeight: 700, mb: 0.5 }}>
-        هنوز سفارشی ثبت نشده است
-      </Typography>
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        sx={{ maxWidth: 420, mx: 'auto', mb: 1.5 }}
-      >
-        از فروشگاه ما بازدید کنید، محصول دلخواهتان را انتخاب کنید و اولین سفارش خود را ثبت نمایید.
-        ارسال سریع و پشتیبانی همیشگی همراه شماست.
-      </Typography>
-      <Button component={Link} href="/store" variant="contained" sx={{ px: 2.5, borderRadius: 1 }}>
-        شروع خرید
-      </Button>
-    </Paper>
+    <Card className="border-dashed shadow-none">
+      <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+        <div className="mb-4 grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
+          <PackageSearch aria-hidden="true" className="size-6" />
+        </div>
+        <h2 className="text-lg font-bold">هنوز سفارشی ثبت نشده است</h2>
+        <p className="mt-2 mb-5 max-w-md text-sm leading-6 text-muted-foreground">
+          از فروشگاه بازدید کنید، محصول قنادی دلخواهتان را انتخاب کنید و اولین سفارش خود را ثبت کنید.
+        </p>
+        <Button asChild>
+          <Link href="/store">شروع خرید<ArrowLeft aria-hidden="true" /></Link>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

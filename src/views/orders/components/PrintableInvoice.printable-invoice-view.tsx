@@ -1,6 +1,4 @@
-import { Box, Typography } from '@mui/material';
-import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
-import type { Invoice, SiteInfo } from '../orders-types';
+import type { CSSProperties } from 'react';
 import {
   cleanVariantSummary,
   formatDateTime,
@@ -35,148 +33,130 @@ export function renderPrintableInvoice(model: Model) {
     .filter(Boolean)
     .join('، ');
 
-  const cellStyle: React.CSSProperties = {
+  const cellStyle: CSSProperties = {
     padding: '8px 10px',
     fontSize: 12,
     borderBottom: '1px solid #e5e7eb',
     textAlign: 'right',
     verticalAlign: 'middle',
   };
-  const headerCellStyle: React.CSSProperties = {
+  const headerCellStyle: CSSProperties = {
     ...cellStyle,
     backgroundColor: '#f8fafc',
     fontWeight: 800,
     color: '#374151',
     fontSize: 11,
   };
+  const pageStyle: CSSProperties = {
+    boxSizing: 'border-box',
+    width: '210mm',
+    minHeight: '297mm',
+    padding: '12mm',
+    backgroundColor: '#fff',
+    color: '#111827',
+    direction: 'rtl',
+    fontFamily: 'Tahoma, Vazirmatn, Arial, sans-serif',
+    fontSize: 13,
+  };
+  const sectionStyle: CSSProperties = {
+    border: '1px solid #e5e7eb',
+    borderRadius: 6,
+    padding: 10,
+  };
 
   return (
-    <Box
-      sx={{
-        width: '210mm',
-        minHeight: '297mm',
-        p: '12mm',
-        bgcolor: '#fff',
-        color: '#111827',
-        direction: 'rtl',
-        fontFamily: '"Tahoma", "Vazirmatn", Arial, sans-serif',
-        fontSize: 13,
-      }}
-    >
-      {/* ── Header ── */}
-      <Box
-        sx={{
+    <article style={pageStyle} aria-label={`فاکتور سفارش ${order.number}`}>
+      <header
+        style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          pb: '8mm',
-          mb: '6mm',
+          paddingBottom: '8mm',
+          marginBottom: '6mm',
           borderBottom: '2px solid #111827',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {logoSrc ? (
-            <Box
-              component="img"
+            <img
               src={logoSrc}
               alt={appName}
-              sx={{ width: 52, height: 52, objectFit: 'contain', borderRadius: 1 }}
+              style={{ width: 52, height: 52, objectFit: 'contain', borderRadius: 6 }}
             />
           ) : (
-            <Box
-              sx={{
+            <div
+              aria-hidden="true"
+              style={{
                 width: 52,
                 height: 52,
-                borderRadius: 1,
+                borderRadius: 6,
                 background: 'linear-gradient(135deg, #0f766e, #1e3a5f)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                display: 'grid',
+                placeItems: 'center',
+                color: '#fff',
+                fontSize: 26,
+                fontWeight: 900,
               }}
             >
-              <ReceiptLongRoundedIcon sx={{ color: '#fff', fontSize: 28 }} />
-            </Box>
+              پ
+            </div>
           )}
-          <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 900, lineHeight: 1.2 }}>
-              {appName}
-            </Typography>
-          </Box>
-        </Box>
-        <Box sx={{ textAlign: 'left' }}>
-          <Typography sx={{ fontSize: 22, fontWeight: 900, color: '#0f766e', mb: 0.5 }}>
-            فاکتور رسمی
-          </Typography>
-          <Typography sx={{ fontSize: 11, color: '#6b7280' }}>
+          <strong style={{ fontSize: 18 }}>{appName}</strong>
+        </div>
+        <div style={{ textAlign: 'left' }}>
+          <h1 style={{ margin: '0 0 4px', fontSize: 22, color: '#0f766e' }}>فاکتور خرید</h1>
+          <p style={{ margin: 0, fontSize: 11, color: '#6b7280' }}>
             شماره سفارش: <strong>{order.number}</strong>
-          </Typography>
-          <Typography sx={{ fontSize: 11, color: '#6b7280' }}>
+          </p>
+          <p style={{ margin: '3px 0 0', fontSize: 11, color: '#6b7280' }}>
             تاریخ: <strong>{formatDateTime(order.createdAt)}</strong>
-          </Typography>
-        </Box>
-      </Box>
+          </p>
+        </div>
+      </header>
 
-      {/* ── Customer & Shipping ── */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4mm', mb: '6mm' }}>
-        <Box sx={{ border: '1px solid #e5e7eb', borderRadius: '6px', p: '10px' }}>
-          <Typography
-            sx={{
-              fontSize: 10,
-              color: '#6b7280',
-              mb: 0.5,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: 0.5,
-            }}
-          >
-            اطلاعات خریدار
-          </Typography>
-          <Typography sx={{ fontSize: 14, fontWeight: 800 }}>{customerName}</Typography>
+      <section
+        aria-label="اطلاعات خریدار و ارسال"
+        style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4mm', marginBottom: '6mm' }}
+      >
+        <div style={sectionStyle}>
+          <h2 style={{ margin: '0 0 5px', fontSize: 10, color: '#6b7280' }}>اطلاعات خریدار</h2>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>{customerName}</p>
           {order.addressSnapshot?.phone ? (
-            <Typography sx={{ fontSize: 12, color: '#374151', mt: 0.25 }}>
-              📞 {order.addressSnapshot.phone}
-            </Typography>
+            <p style={{ margin: '3px 0 0', fontSize: 12, color: '#374151' }}>
+              تلفن: {order.addressSnapshot.phone}
+            </p>
           ) : null}
           {order.addressSnapshot?.postalCode ? (
-            <Typography sx={{ fontSize: 11, color: '#6b7280', mt: 0.25 }}>
+            <p style={{ margin: '3px 0 0', fontSize: 11, color: '#6b7280' }}>
               کد پستی: {order.addressSnapshot.postalCode}
-            </Typography>
+            </p>
           ) : null}
-        </Box>
-        <Box sx={{ border: '1px solid #e5e7eb', borderRadius: '6px', p: '10px' }}>
-          <Typography
-            sx={{
-              fontSize: 10,
-              color: '#6b7280',
-              mb: 0.5,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: 0.5,
-            }}
-          >
-            اطلاعات ارسال
-          </Typography>
-          <Typography sx={{ fontSize: 12, fontWeight: 800 }}>{order.transportName}</Typography>
+        </div>
+        <div style={sectionStyle}>
+          <h2 style={{ margin: '0 0 5px', fontSize: 10, color: '#6b7280' }}>اطلاعات ارسال</h2>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 800 }}>{order.transportName}</p>
           {fullAddress ? (
-            <Typography sx={{ fontSize: 11, color: '#374151', mt: 0.25, lineHeight: 1.5 }}>
+            <p style={{ margin: '3px 0 0', fontSize: 11, color: '#374151', lineHeight: 1.5 }}>
               {fullAddress}
-            </Typography>
+            </p>
           ) : null}
           {trackingCode ? (
-            <Typography sx={{ fontSize: 11, color: '#0f766e', mt: 0.5, fontWeight: 700 }}>
+            <p style={{ margin: '5px 0 0', fontSize: 11, color: '#0f766e', fontWeight: 700 }}>
               کد رهگیری: {trackingCode}
-            </Typography>
+            </p>
           ) : null}
-        </Box>
-      </Box>
+        </div>
+      </section>
 
-      {/* ── Items Table ── */}
-      <Box sx={{ mb: '6mm', border: '1px solid #e5e7eb', borderRadius: '6px', overflow: 'hidden' }}>
+      <section
+        aria-label="اقلام سفارش"
+        style={{ marginBottom: '6mm', border: '1px solid #e5e7eb', borderRadius: 6, overflow: 'hidden' }}
+      >
         <table style={{ width: '100%', borderCollapse: 'collapse', direction: 'rtl' }}>
           <thead>
             <tr>
-              <th style={{ ...headerCellStyle, width: 28 }}>#</th>
-              <th style={{ ...headerCellStyle, width: 52 }}></th>
+              <th style={{ ...headerCellStyle, width: 28 }}>ردیف</th>
+              <th style={{ ...headerCellStyle, width: 52 }}>تصویر</th>
               <th style={headerCellStyle}>کالا</th>
               <th style={{ ...headerCellStyle, width: 70, textAlign: 'center' }}>تعداد</th>
               <th style={{ ...headerCellStyle, width: 120, textAlign: 'left' }}>قیمت (تومان)</th>
@@ -190,9 +170,7 @@ export function renderPrintableInvoice(model: Model) {
                   key={`${stringifyId(line.variantId)}-${index}`}
                   style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#f9fafb' }}
                 >
-                  <td style={{ ...cellStyle, textAlign: 'center', color: '#9ca3af' }}>
-                    {index + 1}
-                  </td>
+                  <td style={{ ...cellStyle, textAlign: 'center', color: '#9ca3af' }}>{index + 1}</td>
                   <td style={{ ...cellStyle, textAlign: 'center' }}>
                     <img
                       src={getLineImageSrc(line)}
@@ -210,7 +188,7 @@ export function renderPrintableInvoice(model: Model) {
                   <td style={cellStyle}>
                     <div style={{ fontWeight: 800, fontSize: 13 }}>{line.title}</div>
                     {specs ? (
-                      <div style={{ fontSize: 11, color: '#6b7280', marginTop: 2 }}>{specs}</div>
+                      <div style={{ marginTop: 2, fontSize: 11, color: '#6b7280' }}>{specs}</div>
                     ) : null}
                   </td>
                   <td style={{ ...cellStyle, textAlign: 'center', fontWeight: 700 }}>
@@ -226,15 +204,14 @@ export function renderPrintableInvoice(model: Model) {
             })}
           </tbody>
         </table>
-      </Box>
+      </section>
 
-      {/* ── Totals ── */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: '8mm' }}>
-        <Box
-          sx={{
+      <section aria-label="جمع سفارش" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8mm' }}>
+        <div
+          style={{
             width: '55mm',
             border: '1px solid #e5e7eb',
-            borderRadius: '6px',
+            borderRadius: 6,
             overflow: 'hidden',
           }}
         >
@@ -245,13 +222,12 @@ export function renderPrintableInvoice(model: Model) {
               ? [{ label: 'هزینه ارسال', value: 'پرداخت هنگام تحویل' }]
               : [{ label: 'هزینه ارسال', value: formatPrice(order.shippingTotal) }]),
           ].map(({ label, value }) => (
-            <Box
+            <div
               key={label}
-              sx={{
+              style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                px: '8px',
-                py: '5px',
+                padding: '5px 8px',
                 borderBottom: '1px solid #f3f4f6',
                 fontSize: 11,
                 color: '#374151',
@@ -259,14 +235,13 @@ export function renderPrintableInvoice(model: Model) {
             >
               <span>{label}</span>
               <span>{value}</span>
-            </Box>
+            </div>
           ))}
-          <Box
-            sx={{
+          <div
+            style={{
               display: 'flex',
               justifyContent: 'space-between',
-              px: '8px',
-              py: '7px',
+              padding: '7px 8px',
               background: '#111827',
               color: '#fff',
               fontWeight: 900,
@@ -275,17 +250,15 @@ export function renderPrintableInvoice(model: Model) {
           >
             <span>مبلغ پرداختی</span>
             <span>{formatPrice(order.grandTotal)}</span>
-          </Box>
-        </Box>
-      </Box>
+          </div>
+        </div>
+      </section>
 
-      {/* ── Footer ── */}
-      <Box sx={{ borderTop: '1px solid #e5e7eb', pt: '4mm', textAlign: 'center' }}>
-        <Typography sx={{ fontSize: 11, color: '#6b7280' }}>
-          با تشکر از خرید شما — {appName} — درگاه پرداخت:{' '}
-          {getPaymentGatewayLabel(order.paymentMethod)}
-        </Typography>
-      </Box>
-    </Box>
+      <footer style={{ borderTop: '1px solid #e5e7eb', paddingTop: '4mm', textAlign: 'center' }}>
+        <p style={{ margin: 0, fontSize: 11, color: '#6b7280' }}>
+          با تشکر از خرید شما — {appName} — درگاه پرداخت: {getPaymentGatewayLabel(order.paymentMethod)}
+        </p>
+      </footer>
+    </article>
   );
 }
