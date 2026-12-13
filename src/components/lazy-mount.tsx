@@ -1,7 +1,43 @@
 'use client';
 
-import { Box, Skeleton, Stack } from '@mui/material';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+
+type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+type ResponsiveMinHeight = Partial<Record<Breakpoint, number>>;
+type MinHeightStyle = CSSProperties & Record<string, string>;
+
+const BREAKPOINTS: Breakpoint[] = ['xs', 'sm', 'md', 'lg', 'xl'];
+const MIN_HEIGHT_CLASSES =
+  'min-h-[var(--lazy-height-xs)] [@media(min-width:600px)]:min-h-[var(--lazy-height-sm)] [@media(min-width:900px)]:min-h-[var(--lazy-height-md)] [@media(min-width:1200px)]:min-h-[var(--lazy-height-lg)] [@media(min-width:1536px)]:min-h-[var(--lazy-height-xl)]';
+
+function getMinHeightStyle(
+  minHeight: number | ResponsiveMinHeight,
+  empty: boolean,
+): MinHeightStyle {
+  const values: Record<Breakpoint, number> =
+    typeof minHeight === 'number'
+      ? {
+          xs: minHeight,
+          sm: minHeight,
+          md: minHeight,
+          lg: minHeight,
+          xl: minHeight,
+        }
+      : {
+          xs: minHeight.xs ?? 0,
+          sm: minHeight.sm ?? minHeight.xs ?? 0,
+          md: minHeight.md ?? minHeight.sm ?? minHeight.xs ?? 0,
+          lg: minHeight.lg ?? minHeight.md ?? minHeight.sm ?? minHeight.xs ?? 0,
+          xl: minHeight.xl ?? minHeight.lg ?? minHeight.md ?? minHeight.sm ?? minHeight.xs ?? 0,
+        };
+
+  return Object.fromEntries(
+    BREAKPOINTS.map((breakpoint) => [
+      '--lazy-height-' + breakpoint,
+      String(empty ? 0 : values[breakpoint]) + 'px',
+    ]),
+  ) as MinHeightStyle;
+}
 
 /**
  * Defers mounting (and therefore hydration) of its children until they scroll near
@@ -9,7 +45,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
  * keeping them out of the initial DOM tree means their JavaScript doesn't run on
  * load — cutting Total Blocking Time so the above-the-fold LCP can paint sooner.
  *
- * A reserved minHeight (released once mounted) avoids layout shift.
+ * A reserved minHeight avoids layout shift.
  */
 export default function LazyMount({
   children,
@@ -17,7 +53,7 @@ export default function LazyMount({
   rootMargin = '400px',
 }: {
   children: ReactNode;
-  minHeight: number | Record<string, number>;
+  minHeight: number | ResponsiveMinHeight;
   rootMargin?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -27,7 +63,6 @@ export default function LazyMount({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // No IntersectionObserver (old browsers/SSR edge) → render immediately.
     if (typeof IntersectionObserver === 'undefined') {
       setShow(true);
       return;
@@ -45,10 +80,7 @@ export default function LazyMount({
     return () => observer.disconnect();
   }, [rootMargin]);
 
-  // Sections may legitimately render nothing (e.g. no discounted products right
-  // now). Without this, the reserved floor would leave a permanent blank band on
-  // the page — watch the child list (it can swap late via Suspense streaming) and
-  // release the floor when the section settles as empty.
+  // Empty sections should release their reserved space after Suspense settles.
   useEffect(() => {
     if (!show) return;
     const el = ref.current;
@@ -60,41 +92,31 @@ export default function LazyMount({
     return () => observer.disconnect();
   }, [show]);
 
-  // Keep the reserved minHeight as a permanent floor (not released to undefined on
-  // mount). Releasing it let the box collapse/grow as real content swapped in,
-  // pushing everything below and producing large layout shifts (CLS). As a floor
-  // the box can still grow for taller content but never collapses, removing the
-  // shrink-shift class entirely. The one exception is a section that settled as
-  // empty (see above), where holding the floor would just be dead whitespace.
+  const heightStyle = getMinHeightStyle(minHeight, empty);
+
   return (
-    <Box
+    <div
       ref={ref}
       aria-busy={!show}
-      sx={{
-        minHeight: empty ? 0 : minHeight,
-        transition: 'min-height 180ms ease',
-      }}
+      className={'min-w-0 transition-[min-height] duration-200 ' + MIN_HEIGHT_CLASSES}
+      style={heightStyle}
     >
       {show ? (
         children
       ) : (
-        <Stack
+        <div
+          role="status"
           aria-label="در حال بارگذاری بخش"
-          spacing={1.25}
-          sx={{
-            height: '100%',
-            minHeight,
-            p: { xs: 1.5, md: 2 },
-            border: 1,
-            borderColor: 'divider',
-            borderRadius: 1,
-            bgcolor: 'background.paper',
-          }}
+          className={
+            'box-border flex h-full flex-col gap-5 rounded-xl border bg-card p-6 ' +
+            MIN_HEIGHT_CLASSES
+          }
+          style={heightStyle}
         >
-          <Skeleton variant="text" width="22%" height={28} />
-          <Skeleton variant="rounded" sx={{ flex: 1, minHeight: 96 }} />
-        </Stack>
+          <span aria-hidden="true" className="h-7 w-[22%] animate-pulse rounded bg-muted" />
+          <span aria-hidden="true" className="min-h-24 flex-1 animate-pulse rounded-xl bg-muted" />
+        </div>
       )}
-    </Box>
+    </div>
   );
 }
