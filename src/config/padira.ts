@@ -33,6 +33,7 @@ const DISABLED_SYSTEM_PATHS: ReadonlyArray<readonly [string, PadiraDisabledSyste
   ['/api/sync', 'worker'],
   ['/api/admin/sync-jobs', 'worker'],
   ['/api/admin/inventory-sync-control', 'worker'],
+  ['/api/admin/inventory-comparison', 'worker'],
   ['/admin/sync-jobs', 'worker'],
   ['/admin/inventory-comparison', 'worker'],
   ['/admin/marketplace-health', 'marketplaces'],

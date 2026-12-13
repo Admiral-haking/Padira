@@ -72,6 +72,7 @@ import { shipInvoiceHolds } from '@/services/orders/invoice-fulfilment';
 import { notifyAdminInventoryAlertLater } from '@/services/notifications/admin-inventory-alert';
 import { ensureCheckoutCriticalIndexes } from '@/services/orders/checkout-critical-indexes';
 import { enqueueIntegrationEvent } from '@/models/integrations/IntegrationEventOutbox';
+import { isPadiraSystemDisabled } from '@/config/padira';
 
 function buildInvoiceTrackerPayload(invoice: InvoiceDocument) {
   const trackingCode = invoice.progress?.packagedPostedTrackingNumber;
@@ -734,14 +735,15 @@ export async function updateInvoiceStatus(
 ): Promise<InvoiceStatusUpdateResult> {
   if (!Types.ObjectId.isValid(id)) return { ok: false, reason: 'invalid_id' };
   const result = await updateInvoiceStatusImpl(id, nextStatus, session);
-  // Push the invoice into the Holoo accounting service once it is paid. Runs
-  // fire-and-forget after commit; no-op unless Holoo auto-sync is configured.
+  // Keep the optional accounting worker separate from the local order state.
   if (result.ok && nextStatus === 'paid') {
-    await enqueueStandaloneJob(
-      'accounting-invoice-sync',
-      { id, kind: 'post' },
-      `accounting-invoice-sync:post:${id}`,
-    );
+    if (!isPadiraSystemDisabled('worker')) {
+      await enqueueStandaloneJob(
+        'accounting-invoice-sync',
+        { id, kind: 'post' },
+        `accounting-invoice-sync:post:${id}`,
+      );
+    }
     scheduleHolooInvoiceSync(id);
     notifyBaleSuccessfulPurchase(result.invoice).catch((error) => {
       console.warn('Bale purchase notification failed', error);
@@ -756,11 +758,13 @@ export async function updateInvoiceStatus(
   }
   // When an invoice is canceled or refunded, sync the return to Holoo
   if (result.ok && (nextStatus === 'canceled' || nextStatus === 'refunded')) {
-    await enqueueStandaloneJob(
-      'accounting-invoice-sync',
-      { id, kind: 'reverse' },
-      `accounting-invoice-sync:reverse:${id}`,
-    );
+    if (!isPadiraSystemDisabled('worker')) {
+      await enqueueStandaloneJob(
+        'accounting-invoice-sync',
+        { id, kind: 'reverse' },
+        `accounting-invoice-sync:reverse:${id}`,
+      );
+    }
     scheduleHolooReturnSync(id);
   }
   return result;

@@ -24,6 +24,12 @@ import {
 } from '@/services/digikala/codex-transfer';
 import { consumeMarketplaceAgentApproval } from './marketplace-agent-approval';
 import { currentSiteKey } from '@/services/settings/siteScope';
+import {
+  PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED,
+  isPadiraSystemDisabled,
+  padiraCatalogSyncMessage,
+  padiraDisabledSystemMessage,
+} from '@/config/padira';
 
 const platformSchema = z.enum(['digikala', 'basalaam', 'snapp', 'tapin', 'other']);
 const destinationSchema = z.object({
@@ -234,6 +240,13 @@ export function buildCodexMcpServer(ctx?: McpRequestContext) {
       }),
     },
     async ({ draftId, destinations, approvalId, approvalDigest }) => {
+      if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+        return textResult({
+          status: 'blocked',
+          code: 'integration_disabled',
+          message: padiraCatalogSyncMessage(),
+        });
+      }
       const approval = await consumeMarketplaceAgentApproval({
         approvalId,
         digest: approvalDigest,
@@ -265,6 +278,14 @@ export function buildCodexMcpServer(ctx?: McpRequestContext) {
       }),
     },
     async ({ productId, destinationVendorId }) => {
+      if (isPadiraSystemDisabled('digikala')) {
+        return textResult({
+          status: 'blocked',
+          code: 'integration_disabled',
+          message: padiraDisabledSystemMessage('digikala'),
+          mutation: 'not_executed',
+        });
+      }
       try {
         const preflight = await loadCodexDigikalaTransferPreflight({
           targetVendorId: destinationVendorId,
@@ -310,6 +331,14 @@ export function buildCodexMcpServer(ctx?: McpRequestContext) {
       approvalId,
       approvalDigest,
     }) => {
+      if (isPadiraSystemDisabled('digikala')) {
+        return textResult({
+          status: 'blocked',
+          code: 'integration_disabled',
+          message: padiraDisabledSystemMessage('digikala'),
+          mutation: 'not_executed',
+        });
+      }
       const target = {
         sourceVendorId,
         destinationVendorId,
@@ -388,6 +417,13 @@ export function buildCodexMcpServer(ctx?: McpRequestContext) {
       }),
     },
     async ({ operationId, childJobIds, approvalId, approvalDigest }) => {
+      if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) {
+        return textResult({
+          status: 'blocked',
+          code: 'integration_disabled',
+          message: padiraCatalogSyncMessage(),
+        });
+      }
       const approval = await consumeMarketplaceAgentApproval({
         approvalId,
         digest: approvalDigest,

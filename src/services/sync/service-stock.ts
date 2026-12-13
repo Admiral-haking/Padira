@@ -84,6 +84,10 @@ import {
   shouldApplyStockReconciliation,
   type StockReconciliationOptions,
 } from '@/services/sync/stock-reconciliation-policy';
+import {
+  PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED,
+  padiraCatalogSyncMessage,
+} from '@/config/padira';
 
 const STOCK_PUSH_LOCK_MS = 2 * 60 * 1000;
 const STOCK_PUSH_MAX_SERIAL_LOOPS = 8;
@@ -123,6 +127,16 @@ export type SyncServiceSummary = {
     }
   >;
 };
+
+function disabledPadiraCatalogSyncSummary(): SyncServiceSummary {
+  return {
+    attempted: 0,
+    succeeded: 0,
+    failed: 0,
+    errors: [],
+    skippedReason: padiraCatalogSyncMessage(),
+  };
+}
 
 function normalizeStockPayload(variants: SyncStockProps): SyncStockProps {
   return variants
@@ -1379,6 +1393,8 @@ export async function syncLinkedVariantToServices(
     onTargetUpdate?: (result: MarketplaceResyncTargetResult) => void | Promise<void>;
   } = {},
 ): Promise<SyncServiceSummary> {
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) return disabledPadiraCatalogSyncSummary();
+
   if (payload.stock !== undefined && !(await canRunMarketplaceInventorySync())) {
     // Price changes remain allowed; this switch pauses quantity sync only.
     if (payload.price === undefined) return { attempted: 0, succeeded: 0, failed: 0, errors: [] };
@@ -1408,6 +1424,8 @@ export async function pushLinkedVariantToServicesDirect(
     onTargetUpdate?: (result: MarketplaceResyncTargetResult) => void | Promise<void>;
   } = {},
 ): Promise<SyncServiceSummary> {
+  if (PADIRA_EXTERNAL_CATALOG_SYNC_DISABLED) return disabledPadiraCatalogSyncSummary();
+
   if (payload.stock !== undefined && !(await canRunMarketplaceInventorySync())) {
     if (payload.price === undefined) return { attempted: 0, succeeded: 0, failed: 0, errors: [] };
     return pushLinkedVariantToServicesDirect(

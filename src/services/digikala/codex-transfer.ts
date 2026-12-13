@@ -6,6 +6,7 @@ import type {
   DigikalaTransferOperationVariant,
 } from '@/services/digikala/transfer-operation-contract';
 import { resolveDigikalaTransferSiteBaseUrl } from '@/services/digikala/transfer-job-payload';
+import { isPadiraSystemDisabled, padiraDisabledSystemMessage } from '@/config/padira';
 
 function pickData(response: unknown): Record<string, any> {
   const value = response as any;
@@ -26,6 +27,9 @@ export async function loadCodexDigikalaTransferPreflight(input: {
   targetVendorId: string;
   productId: string;
 }): Promise<DigikalaTransferPreflight> {
+  if (isPadiraSystemDisabled('digikala')) {
+    throw new Error(padiraDisabledSystemMessage('digikala'));
+  }
   const checkedAt = new Date().toISOString();
   const beSeller = pickData(
     await dgkOpenApiRequest({
@@ -80,6 +84,13 @@ export async function submitCodexDigikalaTransfer(input: {
   variants: DigikalaTransferOperationVariant[];
   packageDimensions?: Record<string, unknown>;
 }) {
+  if (isPadiraSystemDisabled('digikala')) {
+    return {
+      status: 'blocked' as const,
+      code: 'INTEGRATION_DISABLED',
+      message: padiraDisabledSystemMessage('digikala'),
+    };
+  }
   const siteBaseUrl = resolveCodexTransferSiteBaseUrl();
   if (!siteBaseUrl) {
     return {
