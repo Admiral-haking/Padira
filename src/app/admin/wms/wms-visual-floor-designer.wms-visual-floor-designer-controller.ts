@@ -3,30 +3,6 @@
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  Grid,
-  LinearProgress,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  AddBusinessRounded,
-  DeleteRounded,
-  DoorSlidingRounded,
-  GridViewRounded,
-  SaveRounded,
-  ViewColumnRounded,
-  ViewWeekRounded,
-  WarehouseRounded,
-} from '@mui/icons-material';
-import {
-  FloorItem,
   FLOOR,
   presets,
   labels,
@@ -35,6 +11,7 @@ import {
   snap,
   findFreeSpot,
 } from './wms-visual-floor-designer';
+import type { FloorItem } from './wms-visual-floor-designer';
 
 export function useWmsVisualFloorDesignerController() {
   const floorRef = useRef<HTMLDivElement | null>(null);

@@ -1,31 +1,15 @@
 'use client';
 import { useWmsVisualFloorDesignerController } from './wms-visual-floor-designer.wms-visual-floor-designer-controller';
 import { renderWmsVisualFloorDesigner } from './wms-visual-floor-designer.wms-visual-floor-designer-view';
-
-import { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  Grid,
-  LinearProgress,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  AddBusinessRounded,
-  DeleteRounded,
-  DoorSlidingRounded,
-  GridViewRounded,
-  SaveRounded,
-  ViewColumnRounded,
-  ViewWeekRounded,
-  WarehouseRounded,
-} from '@mui/icons-material';
+  Columns3,
+  DoorOpen,
+  Grid2X2,
+  PackagePlus,
+  Rows3,
+  Truck,
+  Warehouse,
+} from 'lucide-react';
 
 export type FloorItem = {
   _id: string;
@@ -45,47 +29,47 @@ export type FloorItem = {
 
 export const FLOOR = { width: 42, depth: 28 };
 export const presets = [
-  { type: 'rack', label: 'رگال', icon: <ViewWeekRounded />, size: [4, 2, 1.2], color: '#2563eb' },
-  { type: 'shelf', label: 'طبقه', icon: <GridViewRounded />, size: [3, 0.5, 1], color: '#7c3aed' },
+  { type: 'rack', label: 'رگال', icon: <Rows3 />, size: [4, 2, 1.2], color: '#2563eb' },
+  { type: 'shelf', label: 'طبقه', icon: <Grid2X2 />, size: [3, 0.5, 1], color: '#7c3aed' },
   {
     type: 'row',
     label: 'ردیف',
-    icon: <ViewColumnRounded />,
+    icon: <Columns3 />,
     size: [8, 0.08, 1.2],
     color: '#0f766e',
   },
   {
     type: 'aisle',
     label: 'راهرو',
-    icon: <DoorSlidingRounded />,
+    icon: <DoorOpen />,
     size: [8, 0.05, 2.5],
     color: '#0891b2',
   },
   {
     type: 'column',
     label: 'ستون',
-    icon: <ViewColumnRounded />,
+    icon: <Columns3 />,
     size: [0.6, 3, 0.6],
     color: '#64748b',
   },
   {
     type: 'wall',
     label: 'دیوار',
-    icon: <WarehouseRounded />,
+    icon: <Warehouse />,
     size: [8, 3, 0.25],
     color: '#475569',
   },
   {
     type: 'pallet',
     label: 'پالت',
-    icon: <AddBusinessRounded />,
+    icon: <PackagePlus />,
     size: [1.2, 0.2, 1],
     color: '#d97706',
   },
   {
     type: 'dock',
     label: 'بارگیری',
-    icon: <AddBusinessRounded />,
+    icon: <Truck />,
     size: [4, 0.2, 3],
     color: '#16a34a',
   },
