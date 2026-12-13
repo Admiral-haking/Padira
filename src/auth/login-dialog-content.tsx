@@ -1,7 +1,6 @@
 'use client';
 
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { Box, CircularProgress, Dialog, DialogContent, Stack, Typography } from '@mui/material';
+import { LoaderCircle, X } from 'lucide-react';
 import {
   useEffect,
   useRef,
@@ -14,6 +13,7 @@ import {
 import { useAuth, useLogin } from '@/auth';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LOGIN_CODE_LENGTH, LOGIN_CODE_PATTERN } from './login-code-constants';
@@ -92,17 +92,9 @@ function OtpBoxes({
   };
 
   return (
-    <Box
-      dir="ltr"
-      sx={{
-        display: 'flex',
-        gap: 0.75,
-        justifyContent: 'center',
-        width: '100%',
-      }}
-    >
+    <div dir="ltr" className="flex w-full justify-center gap-2">
       {digits.map((digit, index) => (
-        <input
+        <Input
           key={index}
           ref={(element) => {
             refs.current[index] = element;
@@ -117,57 +109,36 @@ function OtpBoxes({
           name={index === 0 ? 'one-time-code' : undefined}
           maxLength={1}
           aria-label={`رقم ${index + 1}`}
-          onFocus={(event) => {
-            event.currentTarget.style.borderColor = 'var(--mui-palette-secondary-main)';
-            event.currentTarget.style.boxShadow =
-              '0 0 0 3px rgba(var(--mui-palette-secondary-mainChannel) / .18)';
-          }}
-          onBlur={(event) => {
-            event.currentTarget.style.borderColor = 'var(--mui-palette-divider)';
-            event.currentTarget.style.boxShadow = 'none';
-          }}
-          style={{
-            width: 'clamp(42px, 12vw, 52px)',
-            height: 'clamp(48px, 12vw, 56px)',
-            textAlign: 'center',
-            fontSize: 'clamp(1.25rem, 5vw, 1.65rem)',
-            fontWeight: 850,
-            fontFamily: 'monospace',
-            border: '1px solid #d9dde3',
-            borderRadius: 8,
-            direction: 'ltr',
-            boxSizing: 'border-box',
-            background: 'var(--mui-palette-background-default)',
-            outline: 'none',
-            boxShadow: 'none',
-            transition: 'border-color .16s ease, box-shadow .16s ease, background-color .16s ease',
-          }}
+          className="h-[clamp(48px,12vw,56px)] w-[clamp(42px,12vw,52px)] rounded-lg border-border bg-background px-0 text-center font-mono text-[clamp(1.25rem,5vw,1.65rem)] font-extrabold transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
         />
       ))}
-    </Box>
+    </div>
   );
 }
 
 function LoginDialogHeader({ isCodeStep, phone }: { isCodeStep: boolean; phone: string }) {
   return (
-    <Stack spacing={0.5} alignItems="center" textAlign="center">
-      <Typography sx={{ fontSize: { xs: 19, sm: 21 }, fontWeight: 800, letterSpacing: 0 }}>
+    <div className="flex flex-col items-center gap-1 text-center">
+      <DialogTitle
+        id="login-dialog-title"
+        className="text-xl font-extrabold tracking-normal sm:text-[21px]"
+      >
         {isCodeStep ? 'کد تأیید' : 'ورود / ثبت‌نام'}
-      </Typography>
-      <Typography sx={{ maxWidth: 330, fontSize: 12.5, color: '#53565a', lineHeight: 1.7 }}>
+      </DialogTitle>
+      <p className="max-w-[330px] text-xs leading-6 text-muted-foreground">
         {isCodeStep ? (
           <>
             کد {LOGIN_CODE_LENGTH} رقمی ارسال‌شده به{' '}
-            <Box component="span" dir="ltr" sx={{ fontWeight: 700, unicodeBidi: 'isolate' }}>
+            <span dir="ltr" className="font-bold [unicode-bidi:isolate]">
               {phone}
-            </Box>{' '}
+            </span>{' '}
             را وارد کنید.
           </>
         ) : (
           'برای ادامه، شماره موبایل خود را وارد کنید.'
         )}
-      </Typography>
-    </Stack>
+      </p>
+    </div>
   );
 }
 
@@ -179,14 +150,14 @@ function PhoneStep({
   phoneInputRef: RefObject<HTMLInputElement | null>;
 }) {
   return (
-    <Box
-      component="form"
+    <form
+      className="space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
         void login.requestCode(login.phone);
       }}
     >
-      <Stack spacing={1.25}>
+      <div className="space-y-3">
         <div className="space-y-2 text-right">
           <Label htmlFor="login-dialog-phone">شماره موبایل</Label>
           <Input
@@ -214,10 +185,14 @@ function PhoneStep({
           disabled={login.isSubmitting || !login.phone.trim()}
           className="h-12 rounded-xl bg-accent font-extrabold text-accent-foreground hover:bg-accent/90"
         >
-          {login.isSubmitting ? <CircularProgress size={22} color="inherit" /> : 'ارسال کد تأیید'}
+          {login.isSubmitting ? (
+            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+          ) : (
+            'ارسال کد تأیید'
+          )}
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </form>
   );
 }
 
@@ -233,7 +208,7 @@ function CodeStep({
   onResendCode: () => void;
 }) {
   return (
-    <Stack spacing={1.25}>
+    <div className="space-y-3">
       <OtpBoxes value={login.code} onChange={login.setCode} disabled={login.isSubmitting} />
       <Button
         size="lg"
@@ -241,9 +216,13 @@ function CodeStep({
         disabled={login.isSubmitting || !LOGIN_CODE_PATTERN.test(login.code)}
         className="h-12 rounded-xl bg-accent font-extrabold text-accent-foreground hover:bg-accent/90"
       >
-        {login.isSubmitting ? <CircularProgress size={22} color="inherit" /> : 'تأیید و ورود'}
+        {login.isSubmitting ? (
+          <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+        ) : (
+          'تأیید و ورود'
+        )}
       </Button>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+      <div className="flex items-center justify-between gap-2">
         <Button
           size="sm"
           variant="link"
@@ -262,8 +241,8 @@ function CodeStep({
         >
           {resendCountdown > 0 ? `${resendCountdown} ثانیه تا ارسال دوباره` : 'ارسال دوباره کد'}
         </Button>
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }
 
@@ -353,83 +332,56 @@ export default function LoginDialogContent({ open, onClose, onSuccess }: LoginDi
   return (
     <Dialog
       open={open}
-      onClose={close}
-      maxWidth={false}
-      slotProps={{
-        backdrop: {
-          sx: {
-            bgcolor: 'rgba(16,16,16,.34)',
-          },
-        },
-        paper: {
-          sx: {
-            width: 'min(calc(100vw - 24px), 430px)',
-            m: 1.5,
-            borderRadius: 2,
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: '0 14px 40px rgba(16,16,16,.18)',
-            backgroundImage: 'none',
-          },
-        },
-      }}
-      sx={{
-        '& .MuiDialog-paper': {
-          animation: 'loginDialogIn 260ms cubic-bezier(.22,1,.36,1)',
-        },
-        '@keyframes loginDialogIn': {
-          from: { opacity: 0, transform: 'translateY(14px) scale(.985)' },
-          to: { opacity: 1, transform: 'translateY(0) scale(1)' },
-        },
-        '@media (prefers-reduced-motion: reduce)': {
-          '& .MuiDialog-paper': { animation: 'none' },
-        },
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) close();
       }}
     >
+      <DialogOverlay className="bg-black/35 backdrop-blur-[2px]" />
       <DialogContent
-        sx={{
-          position: 'relative',
-          p: { xs: 1.75, sm: 2.25 },
-          bgcolor: 'background.paper',
-          background:
-            'radial-gradient(circle at 12% 0%, rgba(var(--mui-palette-secondary-mainChannel) / .1), transparent 42%), var(--mui-palette-background-paper)',
-        }}
+        aria-labelledby="login-dialog-title"
+        className="max-w-[430px] overflow-hidden rounded-2xl border p-0 shadow-[0_14px_40px_rgba(16,16,16,.18)] sm:max-w-[430px]"
       >
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={close}
-          disabled={login.isSubmitting}
-          aria-label="بستن"
-          className="absolute end-2 top-2 z-10 size-10 rounded-xl border border-border bg-card/80"
-        >
-          <CloseRoundedIcon className="size-5" />
-        </Button>
+        <div className="relative max-h-[85vh] overflow-y-auto bg-gradient-to-br from-secondary/10 via-card to-card p-4 pt-6 sm:p-5 sm:pt-6">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={close}
+            disabled={login.isSubmitting}
+            aria-label="بستن"
+            className="absolute end-2 top-2 z-10 size-10 rounded-xl border border-border bg-card/80"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </Button>
 
-        <Stack spacing={1.75} sx={{ pt: 1 }}>
-          <LoginDialogHeader isCodeStep={isCodeStep} phone={login.phone} />
+          <div className="space-y-4 pt-2">
+            <LoginDialogHeader isCodeStep={isCodeStep} phone={login.phone} />
 
-          {login.error ? (
-            <Alert className="border-destructive/30 bg-destructive/10 text-destructive">
-              {login.error}
-            </Alert>
-          ) : null}
-          {login.notice ? (
-            <Alert className="border-primary/20 bg-primary/5 text-foreground">{login.notice}</Alert>
-          ) : null}
+            {login.error ? (
+              <Alert
+                role="alert"
+                className="border-destructive/30 bg-destructive/10 text-destructive"
+              >
+                {login.error}
+              </Alert>
+            ) : null}
+            {login.notice ? (
+              <Alert role="status" className="border-primary/20 bg-primary/5 text-foreground">
+                {login.notice}
+              </Alert>
+            ) : null}
 
-          {!isCodeStep ? (
-            <PhoneStep login={login} phoneInputRef={phoneInputRef} />
-          ) : (
-            <CodeStep
-              login={login}
-              resendCountdown={resendCountdown}
-              onEditPhone={handleEditPhone}
-              onResendCode={handleResendCode}
-            />
-          )}
-        </Stack>
+            {!isCodeStep ? (
+              <PhoneStep login={login} phoneInputRef={phoneInputRef} />
+            ) : (
+              <CodeStep
+                login={login}
+                resendCountdown={resendCountdown}
+                onEditPhone={handleEditPhone}
+                onResendCode={handleResendCode}
+              />
+            )}
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
