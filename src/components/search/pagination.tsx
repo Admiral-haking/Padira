@@ -1,15 +1,17 @@
 'use client';
+
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
-  Box,
-  Button,
   Pagination,
+  PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import Link from 'next/link';
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 /** Convert Persian/Arabic-Indic digits to ASCII and keep only digits. */
@@ -17,23 +19,15 @@ function toLatinDigits(input: string): string {
   let out = '';
   for (const ch of input) {
     const c = ch.codePointAt(0)!;
-    if (c >= 0x06f0 && c <= 0x06f9)
-      out += String(c - 0x06f0); // ۰-۹
-    else if (c >= 0x0660 && c <= 0x0669)
-      out += String(c - 0x0660); // ٠-٩
+    if (c >= 0x06f0 && c <= 0x06f9) out += String(c - 0x06f0);
+    else if (c >= 0x0660 && c <= 0x0669) out += String(c - 0x0660);
     else if (ch >= '0' && ch <= '9') out += ch;
   }
   return out;
 }
 
-/**
- * Standalone "jump to page" box (input + برو) for lists that render their own
- * MUI <Pagination> instead of AppPagination. Accepts Persian/English digits,
- * clamps to [1, pages], ignores non-numeric input, and submits on Enter or click.
- */
-export function PageJumper({ pages, onJump }: { pages: number; onJump: (p: number) => void }) {
+function PageJumpField({ pages, onJump }: { pages: number; onJump: (page: number) => void }) {
   const [jump, setJump] = useState('');
-  if (!pages || pages <= 1) return null;
 
   function submit() {
     const digits = toLatinDigits(jump);
@@ -44,28 +38,49 @@ export function PageJumper({ pages, onJump }: { pages: number; onJump: (p: numbe
   }
 
   return (
-    <Stack direction="row" alignItems="center" gap={0.75}>
-      <Typography variant="caption" color="text.secondary">
+    <div className="flex items-center gap-2">
+      <label className="whitespace-nowrap text-xs text-muted-foreground" htmlFor="page-jump">
         برو به صفحه:
-      </Typography>
-      <TextField
-        size="small"
+      </label>
+      <Input
+        id="page-jump"
+        className="h-9 w-16 px-2 text-center"
         value={jump}
-        onChange={(e) => setJump(toLatinDigits(e.target.value))}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
+        onChange={(event) => setJump(toLatinDigits(event.target.value))}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
             submit();
           }
         }}
         placeholder={`۱-${pages.toLocaleString('fa-IR')}`}
-        inputProps={{ inputMode: 'numeric', style: { width: 64, textAlign: 'center' } }}
+        inputMode="numeric"
+        dir="ltr"
       />
-      <Button size="small" variant="outlined" onClick={submit}>
+      <Button type="button" size="sm" variant="outline" onClick={submit}>
         برو
       </Button>
-    </Stack>
+    </div>
   );
+}
+
+/** Standalone "jump to page" control used by custom list pagination. */
+export function PageJumper({ pages, onJump }: { pages: number; onJump: (page: number) => void }) {
+  if (!pages || pages <= 1) return null;
+  return <PageJumpField pages={pages} onJump={onJump} />;
+}
+
+function getVisiblePages(page: number, pages: number): Array<number | 'ellipsis'> {
+  if (pages <= 7) {
+    return Array.from({ length: pages }, (_, index) => index + 1);
+  }
+  if (page <= 4) {
+    return [1, 2, 3, 4, 5, 'ellipsis', pages];
+  }
+  if (page >= pages - 3) {
+    return [1, 'ellipsis', pages - 4, pages - 3, pages - 2, pages - 1, pages];
+  }
+  return [1, 'ellipsis', page - 1, page, page + 1, 'ellipsis', pages];
 }
 
 export default function AppPagination({
@@ -75,126 +90,89 @@ export default function AppPagination({
 }: {
   pages: number;
   page: number;
-  onChange?: (p: number) => any;
+  onChange?: (page: number) => unknown;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [jump, setJump] = useState('');
 
-  function hrefForPage(p: number) {
-    const target = Math.min(Math.max(1, Math.floor(p)), Math.max(1, pages));
+  function hrefForPage(targetPage: number) {
+    const target = Math.min(Math.max(1, Math.floor(targetPage)), Math.max(1, pages));
     const params = new URLSearchParams(searchParams?.toString());
     params.delete('add');
-    if (target <= 1) {
-      params.delete('page');
-    } else {
-      params.set('page', target.toString());
-    }
+    if (target <= 1) params.delete('page');
+    else params.set('page', target.toString());
     const query = params.toString();
     return query ? `${pathname}?${query}` : (pathname ?? '?');
   }
 
-  function navigate(p: number) {
-    // Clamp to a valid page so out-of-range input never errors.
-    const target = Math.min(Math.max(1, Math.floor(p)), Math.max(1, pages));
+  function navigate(targetPage: number) {
+    const target = Math.min(Math.max(1, Math.floor(targetPage)), Math.max(1, pages));
     if (onChange) return onChange(target);
     const params = new URLSearchParams(window.location.search);
     params.delete('add');
-    if (target <= 1) {
-      params.delete('page');
-    } else {
-      params.set('page', target.toString());
-    }
+    if (target <= 1) params.delete('page');
+    else params.set('page', target.toString());
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : (pathname ?? '?'));
   }
 
-  function submitJump() {
-    const digits = toLatinDigits(jump);
-    if (!digits) return; // ignore non-numeric / empty input
-    navigate(Number(digits));
-    setJump('');
+  function navigateFromClick(event: React.MouseEvent<HTMLAnchorElement>, targetPage: number) {
+    event.preventDefault();
+    navigate(targetPage);
   }
 
+  const visiblePages = getVisiblePages(page, pages);
+
   return (
-    <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap" justifyContent="center">
-      <Pagination
-        count={pages}
-        page={page}
-        onChange={(_, p) => navigate(p)}
-        sx={{
-          '& .MuiPagination-ul': { gap: 0.5, flexWrap: 'nowrap' },
-          '& .MuiPaginationItem-root': {
-            m: 0,
-            width: 36,
-            minWidth: 36,
-            height: 36,
-            borderRadius: '4px',
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            fontSize: 14,
-            fontWeight: 400,
-          },
-          '& .MuiPaginationItem-root.Mui-selected': {
-            bgcolor: 'secondary.main',
-            color: 'common.white',
-            borderColor: 'secondary.main',
-            '&:hover': { bgcolor: 'secondary.dark' },
-          },
-          '& .MuiPaginationItem-ellipsis': { border: 0 },
-        }}
-        renderItem={(item) => {
-          if (!item.page || onChange) {
-            return <PaginationItem {...item} />;
-          }
-          return (
-            <PaginationItem
-              {...item}
-              component={Link}
-              href={hrefForPage(item.page)}
-              onClick={(event) => {
-                event.preventDefault();
-                navigate(item.page as number);
-              }}
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Pagination className="mx-0 w-auto" aria-label="صفحه‌بندی">
+        <PaginationContent className="flex-wrap">
+          <PaginationItem>
+            <PaginationPrevious
+              href={hrefForPage(Math.max(1, page - 1))}
+              aria-disabled={page <= 1}
+              tabIndex={page <= 1 ? -1 : undefined}
+              className={page <= 1 ? 'pointer-events-none opacity-50' : undefined}
+              onClick={(event) => navigateFromClick(event, page - 1)}
             />
-          );
-        }}
-      />
-      {pages > 1 && (
-        <Stack
-          direction="row"
-          alignItems="center"
-          gap={0.75}
-          sx={{ display: { xs: 'none', md: 'flex' } }}
-        >
-          <Typography variant="caption" color="text.secondary">
-            برو به صفحه:
-          </Typography>
-          <TextField
-            size="small"
-            value={jump}
-            onChange={(e) => setJump(toLatinDigits(e.target.value))}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                submitJump();
-              }
-            }}
-            placeholder={`۱-${pages.toLocaleString('fa-IR')}`}
-            inputProps={{ inputMode: 'numeric', style: { width: 64, textAlign: 'center' } }}
-          />
-          <Button size="small" variant="outlined" onClick={submitJump}>
-            برو
-          </Button>
-          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-            <Typography variant="caption" color="text.secondary">
-              از {pages.toLocaleString('fa-IR')}
-            </Typography>
-          </Box>
-        </Stack>
-      )}
-    </Stack>
+          </PaginationItem>
+          {visiblePages.map((item, index) => (
+            <PaginationItem key={`${item}-${index}`}>
+              {item === 'ellipsis' ? (
+                <PaginationEllipsis />
+              ) : (
+                <PaginationLink
+                  href={hrefForPage(item)}
+                  isActive={item === page}
+                  aria-label={`صفحه ${item.toLocaleString('fa-IR')}`}
+                  onClick={(event) => navigateFromClick(event, item)}
+                >
+                  {item.toLocaleString('fa-IR')}
+                </PaginationLink>
+              )}
+            </PaginationItem>
+          ))}
+          <PaginationItem>
+            <PaginationNext
+              href={hrefForPage(Math.min(pages, page + 1))}
+              aria-disabled={page >= pages}
+              tabIndex={page >= pages ? -1 : undefined}
+              className={page >= pages ? 'pointer-events-none opacity-50' : undefined}
+              onClick={(event) => navigateFromClick(event, page + 1)}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+
+      {pages > 1 ? (
+        <div className="hidden items-center gap-2 md:flex">
+          <PageJumpField pages={pages} onJump={navigate} />
+          <span className="whitespace-nowrap text-xs text-muted-foreground">
+            از {pages.toLocaleString('fa-IR')}
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 }

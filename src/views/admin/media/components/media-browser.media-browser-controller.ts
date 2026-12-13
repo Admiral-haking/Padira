@@ -2,42 +2,12 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  Chip,
-  Divider,
-  FormControl,
-  Grid,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import AppPagination from '@/components/search/pagination';
-import MediaUploadDialog from './media-upload-dialog';
-import MediaDetailsDialog from './media-details-dialog';
-import type { FilterKind, FilterScope, MediaFilterState, MediaListItem } from '../types';
+import type { FilterKind, FilterScope, MediaListItem } from '../types';
 import type { MediaScope } from '@/types';
-import {
-  SCOPE_LABELS,
-  KIND_LABELS,
-  MEDIA_SCOPE_OPTIONS,
-  MediaBrowserProps,
-  getPreviewUrl,
-  formatRelative,
-  MediaCard,
-} from './media-browser';
+import { formatRelative } from './media-browser';
+import type { MediaBrowserProps } from './media-browser';
 
 export function useMediaBrowserController({
   items,

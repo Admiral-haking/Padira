@@ -1,42 +1,22 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardActions,
-  CardContent,
-  Chip,
-  Divider,
-  FormControl,
-  Grid,
-  IconButton,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import AppPagination from '@/components/search/pagination';
 import MediaUploadDialog from './media-upload-dialog';
 import MediaDetailsDialog from './media-details-dialog';
-import type { FilterKind, FilterScope, MediaFilterState, MediaListItem } from '../types';
-import type { MediaScope } from '@/types';
-import {
-  SCOPE_LABELS,
-  KIND_LABELS,
-  MEDIA_SCOPE_OPTIONS,
-  MediaBrowserProps,
-  getPreviewUrl,
-  formatRelative,
-  MediaCard,
-} from './media-browser';
-
+import type { FilterKind, FilterScope } from '../types';
+import { SCOPE_LABELS, KIND_LABELS, MEDIA_SCOPE_OPTIONS, MediaCard } from './media-browser';
 import type { useMediaBrowserController } from './media-browser.media-browser-controller';
 
 type Model = ReturnType<typeof useMediaBrowserController>;
@@ -45,13 +25,8 @@ export function renderMediaBrowser(model: Model) {
   const {
     items,
     filters,
-    total,
     page,
     pages,
-    pageSize,
-    router,
-    pathname,
-    searchParams,
     searchInput,
     setSearchInput,
     ownerInput,
@@ -61,8 +36,6 @@ export function renderMediaBrowser(model: Model) {
     selectedItem,
     setSelectedItem,
     deletingId,
-    setDeletingId,
-    updateParams,
     handleFilterSubmit,
     handleResetFilters,
     handleScopeChange,
@@ -71,144 +44,136 @@ export function renderMediaBrowser(model: Model) {
     handleDelete,
     relativeSummary,
     defaultUploadScope,
+    router,
   } = model;
+
   return (
     <>
-      <Stack spacing={3}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={2}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          justifyContent="space-between"
-        >
-          <Stack spacing={0.5}>
-            <Typography variant="h4">گالری رسانه</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {relativeSummary}
-            </Typography>
-          </Stack>
-          <Stack direction="row" spacing={1} justifyContent={{ xs: 'flex-start', sm: 'flex-end' }}>
-            <Button variant="contained" onClick={() => setUploadOpen(true)}>
-              آپلود رسانه جدید
-            </Button>
-          </Stack>
-        </Stack>
+      <div className="space-y-6">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-black tracking-tight md:text-3xl">گالری رسانه</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{relativeSummary}</p>
+          </div>
+          <Button onClick={() => setUploadOpen(true)}>آپلود رسانهٔ جدید</Button>
+        </header>
 
-        <Paper component="form" onSubmit={handleFilterSubmit} sx={{ p: 2.5 }}>
-          <Stack spacing={2}>
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-              <TextField
-                label="جست‌وجو در نام فایل"
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                fullWidth
-              />
-              <TextField
-                label="شناسه مالک (اختیاری)"
-                value={ownerInput}
-                onChange={(event) => setOwnerInput(event.target.value)}
-                fullWidth
-              />
-            </Stack>
-            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-              <FormControl fullWidth>
-                <InputLabel id="scope-filter-label">محدوده</InputLabel>
-                <Select
-                  labelId="scope-filter-label"
-                  label="محدوده"
-                  value={filters.scope}
-                  onChange={(event) => handleScopeChange(event.target.value as FilterScope)}
-                >
-                  {(
-                    [
-                      { value: 'all', label: SCOPE_LABELS.all },
-                      { value: 'gallery', label: SCOPE_LABELS.gallery },
-                      { value: 'attachment', label: SCOPE_LABELS.attachment },
-                      { value: 'avatar', label: SCOPE_LABELS.avatar },
-                    ] as Array<{ value: FilterScope; label: string }>
-                  ).map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl fullWidth>
-                <InputLabel id="kind-filter-label">نوع فایل</InputLabel>
-                <Select
-                  labelId="kind-filter-label"
-                  label="نوع فایل"
-                  value={filters.kind}
-                  onChange={(event) => handleKindChange(event.target.value as FilterKind)}
-                >
-                  {(
-                    [
-                      { value: 'all', label: KIND_LABELS.all },
-                      { value: 'image', label: KIND_LABELS.image },
-                      { value: 'file', label: KIND_LABELS.file },
-                    ] as Array<{ value: FilterKind; label: string }>
-                  ).map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Stack>
-            <Stack direction="row" spacing={1} justifyContent="flex-end">
-              <Button type="submit" variant="contained">
-                اعمال فیلترها
-              </Button>
-              <Button variant="text" onClick={handleResetFilters}>
+        <Card>
+          <form onSubmit={handleFilterSubmit}>
+            <CardContent className="space-y-4 p-4 md:p-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="media-search">جست‌وجو در نام فایل</Label>
+                  <Input
+                    id="media-search"
+                    value={searchInput}
+                    onChange={(event) => setSearchInput(event.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="media-owner">شناسه مالک (اختیاری)</Label>
+                  <Input
+                    id="media-owner"
+                    value={ownerInput}
+                    onChange={(event) => setOwnerInput(event.target.value)}
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="media-scope-filter">محدوده</Label>
+                  <Select
+                    value={filters.scope}
+                    onValueChange={(value) => handleScopeChange(value as FilterScope)}
+                  >
+                    <SelectTrigger id="media-scope-filter">
+                      <SelectValue placeholder="انتخاب محدوده" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(
+                        [
+                          { value: 'all', label: SCOPE_LABELS.all },
+                          { value: 'gallery', label: SCOPE_LABELS.gallery },
+                          { value: 'attachment', label: SCOPE_LABELS.attachment },
+                          { value: 'avatar', label: SCOPE_LABELS.avatar },
+                        ] as Array<{ value: FilterScope; label: string }>
+                      ).map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="media-kind-filter">نوع فایل</Label>
+                  <Select
+                    value={filters.kind}
+                    onValueChange={(value) => handleKindChange(value as FilterKind)}
+                  >
+                    <SelectTrigger id="media-kind-filter">
+                      <SelectValue placeholder="انتخاب نوع فایل" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(
+                        [
+                          { value: 'all', label: KIND_LABELS.all },
+                          { value: 'image', label: KIND_LABELS.image },
+                          { value: 'file', label: KIND_LABELS.file },
+                        ] as Array<{ value: FilterKind; label: string }>
+                      ).map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-end md:px-5">
+              <Button type="button" variant="ghost" onClick={handleResetFilters}>
                 پاک‌سازی فیلترها
               </Button>
-            </Stack>
-          </Stack>
-        </Paper>
+              <Button type="submit" variant="secondary">
+                اعمال فیلترها
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
 
         {items.length === 0 ? (
-          <Paper
-            sx={{
-              p: 6,
-              textAlign: 'center',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexDirection: 'column',
-              gap: 2,
-            }}
-          >
-            <Typography variant="h6">رسانه‌ای برای نمایش وجود ندارد.</Typography>
-            <Typography variant="body2" color="text.secondary">
-              از دکمه «آپلود رسانه جدید» برای افزودن اولین فایل استفاده کنید یا فیلترهای فعلی را
-              تغییر دهید.
-            </Typography>
-            <Button variant="outlined" onClick={() => setUploadOpen(true)}>
-              آپلود رسانه
-            </Button>
-          </Paper>
+          <Card>
+            <CardContent className="flex flex-col items-center gap-3 px-5 py-12 text-center">
+              <h2 className="text-lg font-semibold">رسانه‌ای برای نمایش وجود ندارد.</h2>
+              <p className="max-w-xl text-sm leading-6 text-muted-foreground">
+                از دکمهٔ «آپلود رسانهٔ جدید» برای افزودن اولین فایل استفاده کنید یا فیلترهای فعلی را
+                تغییر دهید.
+              </p>
+              <Button variant="outline" onClick={() => setUploadOpen(true)}>
+                آپلود رسانه
+              </Button>
+            </CardContent>
+          </Card>
         ) : (
-          <Grid container spacing={3}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {items.map((item) => (
-              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={item.id}>
-                <MediaCard
-                  item={item}
-                  onCopy={handleCopy}
-                  onDelete={handleDelete}
-                  onOpenDetails={setSelectedItem}
-                  deleting={deletingId === item.id}
-                />
-              </Grid>
+              <MediaCard
+                key={item.id}
+                item={item}
+                onCopy={handleCopy}
+                onDelete={handleDelete}
+                onOpenDetails={setSelectedItem}
+                deleting={deletingId === item.id}
+              />
             ))}
-          </Grid>
+          </div>
         )}
 
-        {pages > 1 ? (
-          <Stack direction="row" justifyContent="center">
-            <AppPagination page={page} pages={pages} />
-          </Stack>
-        ) : null}
-      </Stack>
+        {pages > 1 ? <AppPagination page={page} pages={pages} /> : null}
+      </div>
 
       <MediaUploadDialog
         open={uploadOpen}
@@ -216,7 +181,7 @@ export function renderMediaBrowser(model: Model) {
         defaultScope={defaultUploadScope}
         scopeOptions={MEDIA_SCOPE_OPTIONS}
         onUploaded={(count) => {
-          toast.success(`${count.toLocaleString('fa-IR')} رسانه جدید افزوده شد.`);
+          toast.success(`${count.toLocaleString('fa-IR')} رسانهٔ جدید افزوده شد.`);
           router.refresh();
         }}
       />

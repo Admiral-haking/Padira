@@ -1,12 +1,10 @@
 'use client';
 
-import { axiosRequest } from '@/utils/axios-request';
 import { useMemo } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import useRequestCache from '@/hooks/use-request-cache';
-import { Alert, Container } from '@mui/material';
-
-import Splash from '@/components/splash';
-
+import { axiosRequest } from '@/utils/axios-request';
 import MediaBrowser from './components/media-browser';
 import type { MediaFilterState, MediaListItem } from './types';
 
@@ -66,19 +64,30 @@ export default function MediaAdminView({ page, q, scope, kind, owner }: MediaAdm
 
   if (isLoading) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Splash />
-      </Container>
+      <div
+        className="mx-auto w-full max-w-7xl space-y-4 p-4 md:p-8"
+        aria-label="در حال بارگذاری رسانه"
+      >
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-40 w-full" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} className="aspect-[10/12] w-full" />
+          ))}
+        </div>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">
-          {error instanceof Error ? error.message : 'خطا در بارگذاری رسانه'}
+      <div className="mx-auto w-full max-w-7xl p-4 md:p-8">
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+          <AlertDescription>
+            {error instanceof Error ? error.message : 'خطا در بارگذاری رسانه'}
+          </AlertDescription>
         </Alert>
-      </Container>
+      </div>
     );
   }
 
@@ -92,7 +101,7 @@ export default function MediaAdminView({ page, q, scope, kind, owner }: MediaAdm
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <div className="mx-auto w-full max-w-7xl p-4 md:p-8">
       <MediaBrowser
         items={payload.items}
         filters={payload.filters}
@@ -101,6 +110,6 @@ export default function MediaAdminView({ page, q, scope, kind, owner }: MediaAdm
         total={payload.total}
         pageSize={payload.pageSize}
       />
-    </Container>
+    </div>
   );
 }

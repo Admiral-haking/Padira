@@ -1,19 +1,11 @@
 'use client';
 
 import { useMemo } from 'react';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
 import type { MediaListItem } from '../types';
 
 const SCOPE_LABELS: Record<string, string> = {
@@ -63,7 +55,7 @@ export default function MediaDetailsDialog({ open, item, onClose }: MediaDetails
   }, [item]);
 
   const originalUrl = item ? `/api/media/${item.originalId}` : undefined;
-  const downloadUrl = item ? `${originalUrl}?download=1` : undefined;
+  const downloadUrl = originalUrl ? `${originalUrl}?download=1` : undefined;
 
   const infoRows: InfoRow[] = useMemo(() => {
     if (!item) {
@@ -120,115 +112,84 @@ export default function MediaDetailsDialog({ open, item, onClose }: MediaDetails
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>جزئیات رسانه</DialogTitle>
-      <DialogContent dividers>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogOverlay />
+      <DialogContent
+        aria-labelledby="media-details-dialog-title"
+        className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"
+      >
+        <div className="space-y-1">
+          <DialogTitle id="media-details-dialog-title">جزئیات رسانه</DialogTitle>
+        </div>
+
         {item ? (
-          <Stack spacing={3}>
+          <div className="space-y-5">
             {previewUrl ? (
-              <Box
-                component="img"
+              <img
                 src={previewUrl}
                 alt={item.filename}
-                sx={{
-                  width: '100%',
-                  maxHeight: 360,
-                  objectFit: 'contain',
-                  borderRadius: 2,
-                  border: 1,
-                  borderColor: 'divider',
-                  bgcolor: 'background.default',
-                }}
+                className="max-h-[360px] w-full rounded-lg border bg-muted/30 object-contain"
               />
             ) : (
-              <Box
-                sx={{
-                  width: '100%',
-                  borderRadius: 2,
-                  border: 1,
-                  borderColor: 'divider',
-                  bgcolor: 'background.default',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  py: 6,
-                }}
-              >
-                <Typography variant="body1" color="text.secondary">
-                  پیش‌نمایش برای این نوع رسانه در دسترس نیست.
-                </Typography>
-              </Box>
+              <div className="grid min-h-40 place-items-center rounded-lg border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
+                پیش‌نمایش برای این نوع رسانه در دسترس نیست.
+              </div>
             )}
 
-            <Stack spacing={1}>
+            <dl className="space-y-2">
               {infoRows.map((row) => (
-                <Stack
+                <div
                   key={row.label}
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  sx={{
-                    borderRadius: 2,
-                    border: 1,
-                    borderColor: 'divider',
-                    px: 2,
-                    py: 1,
-                  }}
+                  className="grid grid-cols-1 items-center gap-2 rounded-lg border px-3 py-2 sm:grid-cols-[10rem_minmax(0,1fr)_2.5rem]"
                 >
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ minWidth: 160, flexShrink: 0 }}
-                  >
-                    {row.label}
-                  </Typography>
-                  <Typography variant="body2" sx={{ flexGrow: 1, wordBreak: 'break-all' }}>
+                  <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                  <dd className="break-all text-sm" dir="ltr">
                     {row.value ?? '—'}
-                  </Typography>
+                  </dd>
                   {row.copyable && row.value ? (
-                    <Tooltip title="کپی">
-                      <IconButton size="small" onClick={() => handleCopy(row.value)}>
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width={20}
-                          height={20}
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            fill="currentColor"
-                            d="M18 14v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3h5"
-                            opacity={0.5}
-                          ></path>
-                          <path
-                            fill="currentColor"
-                            d="M21.066 2.934a3.188 3.188 0 0 0-4.514 0l-6.125 6.125a1 1 0 0 0-.254.45l-.99 3.465a.5.5 0 0 0 .621.62l3.466-.988a1 1 0 0 0 .45-.255l6.125-6.125a3.188 3.188 0 0 0 0-4.514"
-                          ></path>
-                        </svg>
-                      </IconButton>
-                    </Tooltip>
-                  ) : null}
-                </Stack>
+                    <Button
+                      aria-label={`کپی ${row.label}`}
+                      title="کپی"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      onClick={() => handleCopy(row.value)}
+                    >
+                      <Copy aria-hidden="true" className="size-4" />
+                    </Button>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
+                </div>
               ))}
-            </Stack>
-          </Stack>
+            </dl>
+          </div>
         ) : (
-          <Typography variant="body2">اطلاعاتی برای نمایش وجود ندارد.</Typography>
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            اطلاعاتی برای نمایش وجود ندارد.
+          </p>
         )}
-      </DialogContent>
-      <DialogActions>
-        {downloadUrl ? (
-          <Button
-            component="a"
-            href={downloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="outlined"
-          >
-            دانلود فایل
+
+        <Separator />
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {downloadUrl ? (
+            <Button asChild variant="outline">
+              <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
+                <Download aria-hidden="true" className="ms-2 size-4" />
+                دانلود فایل
+              </a>
+            </Button>
+          ) : null}
+          <Button variant="secondary" onClick={onClose}>
+            بستن
           </Button>
-        ) : null}
-        <Button onClick={onClose}>بستن</Button>
-      </DialogActions>
+        </div>
+      </DialogContent>
     </Dialog>
   );
 }
