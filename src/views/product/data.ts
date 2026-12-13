@@ -6,7 +6,6 @@ import ProductTypeModel, {
   type AttributeDef,
   type AttributeKind,
 } from '@/business/model-access/catalog/ProductType';
-import DgkVariantModel from '@/business/model-access/digikala/Variant';
 import CategoryModel from '@/business/model-access/catalog/Category';
 import MediaModel from '@/business/model-access/media/Media';
 import { connectMongoose } from '@/lib/mongoose';
@@ -35,7 +34,6 @@ import {
 import type { PublicProductSpecRow } from './components/product-spec-rows';
 import {
   ensureVariantAttributeOptionMaps,
-  extractMarketplaceSize,
   mergeInferredVariantAttributeDefs,
 } from './variant-display-helpers';
 import {
@@ -45,8 +43,7 @@ import {
   normalizeColorLookup,
 } from '@/services/catalog/product-color';
 
-// True when the text carries real block/inline markup (so it should render as HTML
-// rather than plain text). Imported Digikala descriptions are plain text and stay so.
+// True when the text carries real block/inline markup and should render as HTML.
 const HTML_TAG_RE = /<(p|h[1-6]|ul|ol|li|strong|em|b|i|a|br|blockquote|table)\b[^>]*>/i;
 
 function decodeHtmlEntities(value: string): string {
@@ -141,7 +138,7 @@ export type ProductReview = {
   author?: string;
   createdAt: string;
   variantSummary?: string;
-  source: 'site' | 'digikala';
+  source: 'site';
   verifiedPurchase: boolean;
   hasMedia: boolean;
   recommendation?: 'recommended' | 'not_recommended' | 'no_idea' | string;
@@ -154,7 +151,6 @@ export type ProductReviewStats = {
   total: number;
   verifiedCount: number;
   withCommentCount: number;
-  digikalaCount: number;
   /**
    * How many reviews gave each star, keyed 1–5. Aggregated over the whole
    * collection, not the 20-review page in `reviews`.
@@ -682,39 +678,10 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
 
   const activeVariants = (product.variants ?? []).filter((variant) => variant?.active !== false);
 
-  const activeVariantIds = activeVariants
-    .map((variant) => toStringId((variant as { _id?: unknown })._id))
-    .filter((id): id is string => Boolean(id));
-  const activeVariantBarcodes = activeVariants
-    .map((variant) => (typeof variant.barcode === 'string' ? variant.barcode.trim() : ''))
-    .filter(Boolean);
-  const marketplaceVariantRows = await DgkVariantModel.find({
-    $or: [
-      { variantId: { $in: activeVariantIds.map((id) => new Types.ObjectId(id)) } },
-      ...(activeVariantBarcodes.length ? [{ barcode: { $in: activeVariantBarcodes } }] : []),
-    ],
-  })
-    .select({ variantId: 1, barcode: 1, displayName: 1 })
-    .lean();
-  const marketplaceSizeByVariantId = new Map<string, string>();
-  const marketplaceSizeByBarcode = new Map<string, string>();
-  marketplaceVariantRows.forEach((row) => {
-    const size = extractMarketplaceSize(row.displayName);
-    if (!size) return;
-    const variantId = toStringId(row.variantId);
-    const barcode = typeof row.barcode === 'string' ? row.barcode.trim() : '';
-    if (variantId) marketplaceSizeByVariantId.set(variantId, size);
-    if (barcode) marketplaceSizeByBarcode.set(barcode, size);
-  });
-  const marketplaceSizes = new Set([
-    ...marketplaceSizeByVariantId.values(),
-    ...marketplaceSizeByBarcode.values(),
-  ]);
-
-  // Imported products may carry a real variant dimension in each variant while
+  // Products may carry a real variant dimension in each variant while
   // the product-type definition was saved without `variant: true`. Infer only
   // dimensions with more than one actual value so a stale definition cannot
-  // hide selectable sizes or colors from shoppers.
+  // hide selectable package sizes, weights, or colors from shoppers.
   const declaredVariantKeys = new Set(variantAttributeDefsRaw.map((attribute) => attribute.key));
   const inferredVariantValues = new Map<string, Set<string>>();
   activeVariants.forEach((variant) => {
@@ -738,11 +705,7 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
           variant: true,
         }) as AttributeDef,
     );
-  variantAttributeDefsRaw = mergeInferredVariantAttributeDefs(
-    variantAttributeDefsRaw,
-    inferredVariantDefs,
-    marketplaceSizes.size > 1,
-  );
+  variantAttributeDefsRaw = mergeInferredVariantAttributeDefs(variantAttributeDefsRaw, inferredVariantDefs);
   colorAttribute ??= variantAttributeDefsRaw.find((attribute) => attribute.kind === 'color');
   ensureVariantAttributeOptionMaps(variantAttributeDefsRaw, attributeOptionMaps);
   const sizeAttribute = variantAttributeDefsRaw.find(
@@ -815,21 +778,7 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
     const chosenMedia = mediaList[0];
     const mediaThumbFileId =
       chosenMedia?.thumbId ?? chosenMedia?.mobileId ?? chosenMedia?.originalId;
-    const marketplaceSize =
-      marketplaceSizeByVariantId.get(variantId) ??
-      (typeof variant.barcode === 'string'
-        ? marketplaceSizeByBarcode.get(variant.barcode.trim())
-        : undefined);
-    const rawAttributes = Array.isArray(variant.attributeValues) ? variant.attributeValues : [];
-    const attributes = [
-      ...rawAttributes,
-      ...(marketplaceSize &&
-      !rawAttributes.some(
-        (attribute) => attribute.key === 'size' && Boolean(formatAttributeValue(attribute.value)),
-      )
-        ? [{ key: 'size', value: marketplaceSize }]
-        : []),
-    ];
+    const attributes = Array.isArray(variant.attributeValues) ? variant.attributeValues : [];
     const attributeEntries = buildAttributeEntries(
       attributes,
       attributeLabelMap,
@@ -993,7 +942,11 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
   const productObjectId = new Types.ObjectId(product._id);
 
   const [publishedReviews, reviewAggregates] = await Promise.all([
-    ProductReviewModel.find({ productId: productObjectId, status: 'published' })
+    ProductReviewModel.find({
+      productId: productObjectId,
+      status: 'published',
+      source: { $ne: 'digikala' },
+    })
       .sort({ createdAt: -1 })
       .limit(20)
       .lean(),
@@ -1002,7 +955,13 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
     // the same full-collection aggregation the average and total do — `$facet`
     // gets both in one round trip.
     ProductReviewModel.aggregate([
-      { $match: { productId: productObjectId, status: 'published' } },
+      {
+        $match: {
+          productId: productObjectId,
+          status: 'published',
+          source: { $ne: 'digikala' },
+        },
+      },
       {
         $facet: {
           overall: [{ $group: { _id: null, average: { $avg: '$rating' }, total: { $sum: 1 } } }],
@@ -1014,7 +973,6 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
 
   const reviews: ProductReview[] = (publishedReviews ?? [])
     .map((review) => {
-      const source: ProductReview['source'] = review.source === 'digikala' ? 'digikala' : 'site';
       const sourceMeta =
         review.sourceMeta && typeof review.sourceMeta === 'object'
           ? (review.sourceMeta as {
@@ -1024,7 +982,7 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
             })
           : undefined;
       const comment = typeof review.comment === 'string' ? review.comment : undefined;
-      const verifiedPurchase = source === 'site' || Boolean(sourceMeta?.buyer);
+      const verifiedPurchase = true;
       const hasMedia = Array.isArray(sourceMeta?.media) && sourceMeta.media.length > 0;
       const helpfulCount =
         typeof review.helpfulCount === 'number' && review.helpfulCount > 0
@@ -1055,7 +1013,7 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
           review.createdAt instanceof Date
             ? review.createdAt.toISOString()
             : new Date(review.createdAt).toISOString(),
-        source,
+        source: 'site' as const,
         verifiedPurchase,
         hasMedia,
         recommendation: sourceMeta?.recommendation,
@@ -1091,7 +1049,6 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
   const totalReviews = typeof aggregateTotal === 'number' ? aggregateTotal : reviews.length;
   const verifiedCount = reviews.filter((review) => review.verifiedPurchase).length;
   const withCommentCount = reviews.filter((review) => Boolean(review.comment?.trim())).length;
-  const digikalaCount = reviews.filter((review) => review.source === 'digikala').length;
   const reviewSummary = await summarizeProductReviews({
     productId: toStringId(product._id) ?? '',
     productTitle: product.title ?? 'بدون عنوان',
@@ -1149,7 +1106,6 @@ const loadProductDetailUncached = async (slug: string): Promise<ProductDetailDat
       total: totalReviews,
       verifiedCount,
       withCommentCount,
-      digikalaCount,
       ratingBreakdown,
     },
     reviewSummary: reviewSummary ?? undefined,

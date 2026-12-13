@@ -6,11 +6,8 @@ import { SHELL_HEADER_OFFSET } from './shell-tokens';
  * Surface primitives shared by the redesigned public pages (product detail and
  * store listing).
  *
- * These started life inside `views/product/pdp-tokens.ts`. When the store pages
- * adopted the same Digikala-derived language, keeping two copies would have let
- * the two surfaces drift a pixel at a time — which is exactly the drift the PDP
- * redesign set out to remove. `pdp-tokens` now re-exports from here under its
- * own names, so existing call sites are unchanged.
+ * Shared card and spacing tokens keep product detail and catalog pages aligned.
+ * Keeping these values in one place prevents the two surfaces from drifting.
  */
 
 /**
@@ -34,9 +31,7 @@ export const SURFACE_STICKY_TOP = {
 } as const;
 
 /**
- * Card corner. `1.5` resolves to 12px via `shape.borderRadius` — the reference
- * language keeps corners tight (a 2-12px range); anything at 16px+ starts to
- * read like a decorative card rather than a practical catalog surface.
+ * Card corner. `1.5` resolves to 12px via `shape.borderRadius`.
  */
 export const SURFACE_CARD_RADIUS = 1.5;
 
