@@ -1,18 +1,15 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  TableContainer,
-  Box,
-  Chip,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  Typography,
-} from '@mui/material';
+} from '@/components/ui/table';
 
 export type RecentCustomerSession = {
   sessionId: string;
@@ -47,71 +44,94 @@ function formatDate(value: string) {
 
 export function RecentSessionsTable({ sessions }: { sessions: RecentCustomerSession[] }) {
   return (
-    <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
-      <Box sx={{ p: 2 }}>
-        <Typography variant="h6" fontWeight={850}>
-          سشن های اخیر
-        </Typography>
-      </Box>
-      <TableContainer>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>زمان</TableCell>
-              <TableCell>منبع</TableCell>
-              <TableCell>ورود</TableCell>
-              <TableCell>صفحات</TableCell>
-              <TableCell>مدت</TableCell>
-              <TableCell>دستگاه</TableCell>
-              <TableCell>کاربر</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {sessions.map((item) => (
-              <TableRow key={item.sessionId} hover>
-                <TableCell>{formatDate(item.lastSeenAt)}</TableCell>
-                <TableCell dir="ltr">{item.source}</TableCell>
-                <TableCell dir="ltr" sx={{ maxWidth: 240 }}>
-                  <Typography variant="body2">{item.landingPath || '-'}</Typography>
-                  {item.referrer ? (
-                    <Typography variant="caption" color="text.secondary">
-                      {item.referrer}
-                    </Typography>
-                  ) : null}
-                </TableCell>
-                <TableCell sx={{ maxWidth: 360 }}>
-                  <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                    {item.pages.map((page) => (
-                      <Chip key={page} size="small" label={page} />
-                    ))}
-                  </Stack>
-                </TableCell>
-                <TableCell>{item.durationLabel}</TableCell>
-                <TableCell>{item.device}</TableCell>
-                <TableCell dir="ltr">
-                  {item.user ? (
-                    <Stack spacing={0.25}>
-                      <Typography variant="body2" dir="rtl">
-                        {item.user.name || 'کاربر سایت'}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {item.user.phone || item.user.id}
-                      </Typography>
-                      {item.user.nationalId ? (
-                        <Typography variant="caption" color="text.secondary">
-                          کد ملی: {item.user.nationalId}
-                        </Typography>
-                      ) : null}
-                    </Stack>
-                  ) : (
-                    '-'
-                  )}
-                </TableCell>
+    <Card className="overflow-hidden">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base">سشن‌های اخیر</CardTitle>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
+          <Table className="min-w-[960px]" dir="rtl">
+            <TableHeader>
+              <TableRow>
+                <TableHead>زمان</TableHead>
+                <TableHead>منبع</TableHead>
+                <TableHead>ورود</TableHead>
+                <TableHead>صفحات</TableHead>
+                <TableHead>مدت</TableHead>
+                <TableHead>دستگاه</TableHead>
+                <TableHead>کاربر</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Paper>
+            </TableHeader>
+            <TableBody>
+              {sessions.length ? (
+                sessions.map((item) => (
+                  <TableRow key={item.sessionId}>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDate(item.lastSeenAt)}
+                    </TableCell>
+                    <TableCell className="max-w-40 truncate" dir="ltr">
+                      {item.source || '-'}
+                    </TableCell>
+                    <TableCell className="max-w-60" dir="ltr">
+                      <p className="truncate text-sm">{item.landingPath || '-'}</p>
+                      {item.referrer ? (
+                        <p className="mt-1 truncate text-xs text-muted-foreground">
+                          {item.referrer}
+                        </p>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="max-w-80">
+                      <div className="flex flex-wrap gap-1">
+                        {item.pages.length ? (
+                          item.pages.map((page) => (
+                            <Badge
+                              key={page}
+                              className="max-w-48 truncate font-normal"
+                              variant="secondary"
+                              dir="ltr"
+                            >
+                              {page}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{item.durationLabel || '-'}</TableCell>
+                    <TableCell>{item.device || '-'}</TableCell>
+                    <TableCell className="max-w-48" dir="ltr">
+                      {item.user ? (
+                        <div className="space-y-0.5">
+                          <p className="truncate text-sm" dir="rtl">
+                            {item.user.name || 'کاربر سایت'}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {item.user.phone || item.user.id}
+                          </p>
+                          {item.user.nationalId ? (
+                            <p className="truncate text-xs text-muted-foreground" dir="rtl">
+                              کد ملی: {item.user.nationalId}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : (
+                        '-'
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell className="h-24 text-center text-muted-foreground" colSpan={7}>
+                    سشنی برای این بازه ثبت نشده است.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
