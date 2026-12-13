@@ -42,6 +42,7 @@ const DISABLED_SYSTEM_PATHS: ReadonlyArray<readonly [string, PadiraDisabledSyste
   ['/api/digikala', 'digikala'],
   ['/admin/digikala', 'digikala'],
   ['/api/admin/sms', 'bulkSms'],
+  ['/api/admin/kiosk/campaigns', 'bulkSms'],
   ['/admin/walk-in-visits', 'bulkSms'],
 ];
 
