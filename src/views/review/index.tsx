@@ -2,24 +2,6 @@
 import { useReviewPageController } from './index.review-page-controller';
 import { renderReviewPage } from './index.review-page-view';
 
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Container,
-  Divider,
-  Rating,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import Link from 'next/link';
-
 export type ReviewLine = {
   lineKey: string;
   productTitle: string;
@@ -40,13 +22,6 @@ export type ReviewValue = { rating: number; comment: string };
 export interface ReviewPageProps {
   token: string;
 }
-
-export const layoutStyles = {
-  borderRadius: 1,
-  border: '1px solid',
-  borderColor: 'divider',
-  bgcolor: 'background.paper',
-};
 
 export const ERROR_MESSAGES: Record<string, string> = {
   expired: 'اعتبار این لینک به پایان رسیده است.',

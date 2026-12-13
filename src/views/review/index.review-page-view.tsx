@@ -1,25 +1,64 @@
 'use client';
+
+import { AlertCircle, CheckCircle2, ExternalLink, LoaderCircle, Star } from 'lucide-react';
+import Link from 'next/link';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
-  Alert,
-  Box,
-  Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
-  Chip,
-  Container,
-  Divider,
-  Rating,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import Link from 'next/link';
-import { layoutStyles } from './index';
-
+  CardTitle,
+} from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 import type { useReviewPageController } from './index.review-page-controller';
 
 type Model = ReturnType<typeof useReviewPageController>;
+
+function ReviewRating({
+  lineKey,
+  value,
+  disabled,
+  onChange,
+}: {
+  lineKey: string;
+  value: number;
+  disabled: boolean;
+  onChange: (rating: number) => void;
+}) {
+  return (
+    <fieldset disabled={disabled} className="min-w-0">
+      <legend className="sr-only">امتیاز شما از یک تا پنج ستاره</legend>
+      <div dir="ltr" className="flex items-center gap-1">
+        {[1, 2, 3, 4, 5].map((rating) => (
+          <label key={rating} className="cursor-pointer rounded-sm p-0.5">
+            <input
+              className="peer sr-only"
+              type="radio"
+              name={`rating-${lineKey}`}
+              value={rating}
+              checked={value === rating}
+              onChange={() => onChange(rating)}
+              aria-label={`${rating} از ۵ ستاره`}
+            />
+            <Star
+              aria-hidden="true"
+              className={`size-6 transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring ${
+                rating <= value
+                  ? 'fill-amber-400 text-amber-500'
+                  : 'text-muted-foreground/50'
+              }`}
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export function renderReviewPage(model: Model) {
   const {
@@ -35,168 +74,175 @@ export function renderReviewPage(model: Model) {
     handleLoad,
     handleSubmit,
   } = model;
+
   return (
-    <Container maxWidth="md" sx={{ my: 4 }}>
-      <Card variant="outlined" sx={{ overflow: 'hidden' }}>
-        <CardHeader
-          title="ثبت نظر برای خرید شما"
-          subheader="لیست محصولات خریداری‌شده شما برای ثبت نظر نمایش داده می‌شود."
-        />
-        <CardContent>
-          <Stack spacing={3}>
-            {loading ? <Alert severity="info">در حال بارگذاری اطلاعات...</Alert> : null}
-            {error ? (
-              <Alert
-                severity="error"
-                action={
-                  !loading ? (
-                    <Button color="inherit" size="small" onClick={() => void handleLoad()}>
-                      تلاش دوباره
-                    </Button>
-                  ) : null
-                }
-              >
-                {error}
-              </Alert>
-            ) : null}
-            {notice ? <Alert severity="success">{notice}</Alert> : null}
+    <main dir="rtl" className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:py-10">
+      <Card className="overflow-hidden shadow-none">
+        <CardHeader className="gap-2 border-b bg-muted/20 px-5 py-5 sm:px-7">
+          <CardTitle className="text-xl font-black">ثبت نظر برای خرید شما</CardTitle>
+          <CardDescription className="leading-6">
+            محصولات خریداری‌شده را بررسی کنید و تجربه‌تان از کیفیت، بسته‌بندی و ارسال را بنویسید.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5 px-5 py-5 sm:px-7 sm:py-7">
+          {loading ? (
+            <Alert className="border-primary/20 bg-primary/[0.04] text-foreground">
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-primary" />
+              <AlertDescription className="text-foreground">در حال بارگذاری اطلاعات…</AlertDescription>
+            </Alert>
+          ) : null}
 
-            <Divider />
+          {error ? (
+            <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+              <AlertCircle aria-hidden="true" className="size-4" />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <AlertDescription className="text-foreground">{error}</AlertDescription>
+                {!loading ? (
+                  <Button type="button" size="sm" variant="outline" onClick={() => void handleLoad()}>
+                    تلاش دوباره
+                  </Button>
+                ) : null}
+              </div>
+            </Alert>
+          ) : null}
 
-            {verification ? (
-              <Stack spacing={2}>
-                <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-                  <Chip label={`فاکتور ${verification.invoiceNumber}`} color="primary" />
-                  {verification.customerName ? (
-                    <Chip label={verification.customerName} variant="outlined" />
-                  ) : null}
-                </Stack>
+          {notice ? (
+            <Alert className="border-success/30 bg-success/10 text-foreground">
+              <CheckCircle2 aria-hidden="true" className="size-4 text-success" />
+              <AlertDescription className="text-foreground">{notice}</AlertDescription>
+            </Alert>
+          ) : null}
 
-                {verification.lines.length === 0 ? (
-                  <Alert severity="info">محصولی برای این فاکتور یافت نشد.</Alert>
-                ) : (
-                  <>
+          <Separator />
+
+          {verification ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="secondary">فاکتور {verification.invoiceNumber}</Badge>
+                {verification.customerName ? (
+                  <Badge variant="outline">{verification.customerName}</Badge>
+                ) : null}
+              </div>
+
+              {verification.lines.length === 0 ? (
+                <Alert className="border-primary/20 bg-primary/[0.04] text-foreground">
+                  <AlertDescription className="text-foreground">
+                    محصولی برای این فاکتور پیدا نشد.
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <>
+                  <div className="space-y-3">
                     {verification.lines.map((line) => {
                       const value = values[line.lineKey] ?? { rating: 0, comment: '' };
                       return (
-                        <Box key={line.lineKey} sx={{ ...layoutStyles, p: 2 }}>
-                          <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            alignItems={{ xs: 'flex-start', sm: 'center' }}
-                            justifyContent="space-between"
-                            gap={1}
-                          >
-                            <Stack spacing={0.5}>
-                              <Typography fontWeight={700}>{line.productTitle}</Typography>
+                        <article key={line.lineKey} className="rounded-xl border bg-card p-4 sm:p-5">
+                          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                            <div className="min-w-0 space-y-1">
+                              <h2 className="font-bold">{line.productTitle}</h2>
                               {line.variantSummary ? (
-                                <Typography variant="body2" color="text.secondary">
+                                <p className="text-sm text-muted-foreground">
                                   گزینه: {line.variantSummary}
-                                </Typography>
+                                </p>
                               ) : null}
                               {line.sku ? (
-                                <Typography variant="caption" color="text.secondary">
-                                  کد کالا: {line.sku}
-                                </Typography>
+                                <p className="text-xs text-muted-foreground">کد کالا: {line.sku}</p>
                               ) : null}
-                            </Stack>
-                            <Button
-                              component={Link}
-                              href={`/product/${line.productSlug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              size="small"
-                              variant="text"
-                            >
-                              مشاهده محصول
+                            </div>
+                            <Button asChild size="sm" variant="outline" className="shrink-0">
+                              <Link
+                                href={`/product/${line.productSlug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                مشاهدهٔ محصول <ExternalLink aria-hidden="true" />
+                              </Link>
                             </Button>
-                          </Stack>
+                          </div>
 
-                          <Stack
-                            direction={{ xs: 'column', sm: 'row' }}
-                            alignItems={{ xs: 'flex-start', sm: 'center' }}
-                            gap={1}
-                            sx={{ mt: 2 }}
-                          >
-                            <Typography variant="body2" fontWeight={700}>
-                              امتیاز شما
-                            </Typography>
-                            <Rating
+                          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <span className="text-sm font-bold">امتیاز شما</span>
+                            <ReviewRating
+                              lineKey={line.lineKey}
                               value={value.rating}
-                              onChange={(_, next) =>
+                              disabled={line.alreadyReviewed}
+                              onChange={(rating) =>
                                 setValues((prev) => ({
                                   ...prev,
                                   [line.lineKey]: {
-                                    ...value,
-                                    rating: next ?? value.rating,
+                                    ...(prev[line.lineKey] ?? { rating: 0, comment: '' }),
+                                    rating,
                                   },
                                 }))
                               }
-                              readOnly={line.alreadyReviewed}
                             />
                             {line.alreadyReviewed ? (
-                              <Chip label="ثبت شده" color="success" size="small" />
+                              <Badge className="border-success/30 bg-success/10 text-success">
+                                ثبت شده
+                              </Badge>
                             ) : null}
-                          </Stack>
+                          </div>
 
-                          <TextField
-                            label="تجربه شما"
-                            fullWidth
-                            multiline
-                            minRows={3}
-                            sx={{ mt: 2 }}
+                          <label htmlFor={`review-${line.lineKey}`} className="mt-4 mb-2 block text-sm font-medium">
+                            تجربهٔ شما
+                          </label>
+                          <Textarea
+                            id={`review-${line.lineKey}`}
                             value={value.comment}
-                            onChange={(e) =>
+                            onChange={(event) =>
                               setValues((prev) => ({
                                 ...prev,
-                                [line.lineKey]: { ...value, comment: e.target.value },
+                                [line.lineKey]: {
+                                  ...(prev[line.lineKey] ?? { rating: 0, comment: '' }),
+                                  comment: event.target.value,
+                                },
                               }))
                             }
-                            placeholder="چطور بود؟ کیفیت، بسته‌بندی، ارسال و ..."
+                            placeholder="دربارهٔ کیفیت، بسته‌بندی و تجربهٔ خرید بنویسید…"
+                            rows={3}
                             disabled={line.alreadyReviewed}
                           />
-                        </Box>
+                        </article>
                       );
                     })}
+                  </div>
 
+                  <div className="flex flex-col items-start gap-2">
                     <Button
-                      variant="contained"
-                      color="primary"
+                      type="button"
                       onClick={handleSubmit}
                       disabled={submitting || !hasEditableLines || !hasRatedLines}
-                      sx={{ alignSelf: 'flex-start' }}
                     >
-                      {submitting ? 'در حال ارسال...' : 'ارسال نظرات'}
+                      {submitting ? 'در حال ارسال…' : 'ارسال نظرها'}
                     </Button>
                     {!hasEditableLines ? (
-                      <Typography variant="body2" color="text.secondary">
-                        نظری برای ثبت باقی نمانده است.
-                      </Typography>
+                      <p className="text-sm text-muted-foreground">نظری برای ثبت باقی نمانده است.</p>
                     ) : !hasRatedLines ? (
-                      <Typography variant="body2" color="text.secondary">
-                        برای ارسال، حداقل به یک کالا امتیاز بدهید.
-                      </Typography>
+                      <p className="text-sm text-muted-foreground">
+                        برای ارسال، حداقل به یک محصول امتیاز بدهید.
+                      </p>
                     ) : null}
-                  </>
-                )}
-              </Stack>
-            ) : (
-              <Typography color="text.secondary">
-                در صورت معتبر بودن لینک، لیست محصولاتی که خریداری کرده‌اید نمایش داده می‌شود.
-              </Typography>
-            )}
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm leading-7 text-muted-foreground">
+              در صورت معتبر بودن لینک، فهرست محصولاتی که خریداری کرده‌اید نمایش داده می‌شود.
+            </p>
+          )}
 
-            <Divider />
-            <Stack direction={{ xs: 'column', sm: 'row' }} gap={1}>
-              <Button component={Link} href="/orders" variant="outlined">
-                سفارش‌های من
-              </Button>
-              <Button component={Link} href="/store" color="inherit">
-                بازگشت به فروشگاه
-              </Button>
-            </Stack>
-          </Stack>
+          <Separator />
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button asChild variant="outline">
+              <Link href="/orders">سفارش‌های من</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/store">بازگشت به فروشگاه</Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
-    </Container>
+    </main>
   );
 }
