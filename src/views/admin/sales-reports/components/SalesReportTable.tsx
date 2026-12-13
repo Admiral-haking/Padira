@@ -1,4 +1,4 @@
-import { Chip, Stack, Typography } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
 import AdminDataList, { type DataColumn } from '@/components/admin/data-list';
 import type { SalesReportItem } from '../sales-report.types';
 import { formatDate, formatNumber, formatToman } from '../sales-report.utils';
@@ -32,12 +32,10 @@ function SalesReportColumns(): DataColumn<SalesReportItem>[] {
       header: 'مشخصات واریانت',
       render: (item) => (
         <>
-          <Typography variant="body2" fontWeight={800}>
-            {item.variantSummary || 'واریانت اصلی'}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" component="div">
+          <p className="text-sm font-bold">{item.variantSummary || 'واریانت اصلی'}</p>
+          <p className="text-xs text-muted-foreground">
             SKU: {item.sku || '-'} | بارکد: {item.barcode || '-'} | برند: {item.brand || '-'}
-          </Typography>
+          </p>
         </>
       ),
     },
@@ -51,11 +49,7 @@ function SalesReportColumns(): DataColumn<SalesReportItem>[] {
       key: 'revenue',
       header: 'مبلغ فروش',
       align: 'end',
-      render: (item) => (
-        <Typography variant="body2" fontWeight={900}>
-          {formatToman(item.revenue)}
-        </Typography>
-      ),
+      render: (item) => <span className="text-sm font-black">{formatToman(item.revenue)}</span>,
     },
     { key: 'orders', header: 'سفارش', align: 'end', render: (item) => formatNumber(item.orders) },
     {
@@ -68,12 +62,10 @@ function SalesReportColumns(): DataColumn<SalesReportItem>[] {
       header: 'موجودی',
       align: 'end',
       render: (item) => (
-        <>
-          <Typography variant="body2">{formatNumber(item.stock)}</Typography>
-          <Typography variant="caption" color="text.secondary">
-            رزرو: {formatNumber(item.reserved)}
-          </Typography>
-        </>
+        <div>
+          <p className="text-sm">{formatNumber(item.stock)}</p>
+          <p className="text-xs text-muted-foreground">رزرو: {formatNumber(item.reserved)}</p>
+        </div>
       ),
     },
     {
@@ -81,29 +73,29 @@ function SalesReportColumns(): DataColumn<SalesReportItem>[] {
       header: 'تامین',
       align: 'end',
       render: (item) => (
-        <Stack spacing={0.4} alignItems="flex-end">
-          <Chip
-            size="small"
-            color={
-              item.stockPlanStatus === 'critical'
-                ? 'error'
-                : item.stockPlanStatus === 'reorder'
-                  ? 'warning'
-                  : item.stockPlanStatus === 'watch'
-                    ? 'info'
-                    : 'success'
+        <div className="flex flex-col items-end gap-1">
+          <Badge
+            variant={item.stockPlanStatus === 'critical' ? 'destructive' : 'outline'}
+            className={
+              item.stockPlanStatus === 'reorder'
+                ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+                : item.stockPlanStatus === 'watch'
+                  ? 'border-sky-500/40 bg-sky-500/10 text-sky-800 dark:text-sky-200'
+                  : item.stockPlanStatus === 'ok'
+                    ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                    : ''
             }
-            variant={item.stockPlanStatus === 'ok' ? 'outlined' : 'filled'}
-            label={stockPlanLabel[item.stockPlanStatus]}
-          />
-          <Typography variant="caption" color="text.secondary">
+          >
+            {stockPlanLabel[item.stockPlanStatus]}
+          </Badge>
+          <p className="text-xs text-muted-foreground">
             پوشش:{' '}
             {item.daysOfCover === null ? 'بدون فروش' : `${formatNumber(item.daysOfCover)} روز`}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
+          </p>
+          <p className="text-xs text-muted-foreground">
             پیشنهاد: {formatNumber(item.recommendedReorderQuantity)}
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ),
     },
     {
@@ -111,28 +103,22 @@ function SalesReportColumns(): DataColumn<SalesReportItem>[] {
       header: 'سود',
       align: 'end',
       render: (item) => (
-        <Stack spacing={0.4} alignItems="flex-end">
-          <Chip
-            size="small"
-            color={
-              item.marginStatus === 'loss'
-                ? 'error'
-                : item.marginStatus === 'low_margin'
-                  ? 'warning'
-                  : item.marginStatus === 'missing_cost'
-                    ? 'default'
-                    : 'success'
+        <div className="flex flex-col items-end gap-1">
+          <Badge
+            variant={item.marginStatus === 'loss' ? 'destructive' : 'outline'}
+            className={
+              item.marginStatus === 'low_margin'
+                ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+                : item.marginStatus === 'healthy'
+                  ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                  : ''
             }
-            variant={item.marginStatus === 'healthy' ? 'outlined' : 'filled'}
-            label={marginLabel[item.marginStatus]}
-          />
-          <Typography variant="caption" color="text.secondary">
-            سود: {formatToman(item.grossProfit)}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            بها: {formatToman(item.costPrice)}
-          </Typography>
-        </Stack>
+          >
+            {marginLabel[item.marginStatus]}
+          </Badge>
+          <p className="text-xs text-muted-foreground">سود: {formatToman(item.grossProfit)}</p>
+          <p className="text-xs text-muted-foreground">بها: {formatToman(item.costPrice)}</p>
+        </div>
       ),
     },
     {
@@ -145,12 +131,16 @@ function SalesReportColumns(): DataColumn<SalesReportItem>[] {
       key: 'status',
       header: 'وضعیت',
       render: (item) => (
-        <Chip
-          size="small"
-          color={item.units > 0 ? 'success' : 'warning'}
-          variant={item.units > 0 ? 'filled' : 'outlined'}
-          label={item.units > 0 ? 'فروش داشته' : 'بدون فروش'}
-        />
+        <Badge
+          variant={item.units > 0 ? 'outline' : 'secondary'}
+          className={
+            item.units > 0
+              ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+              : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+          }
+        >
+          {item.units > 0 ? 'فروش داشته' : 'بدون فروش'}
+        </Badge>
       ),
     },
   ];
@@ -165,14 +155,10 @@ export default function SalesReportTable({ items }: { items: SalesReportItem[] }
       minWidth={1500}
       caption="گزارش فروش محصولات"
       emptyState={
-        <Stack alignItems="center" spacing={1} sx={{ py: 6 }}>
-          <Typography variant="subtitle2" fontWeight={900}>
-            ردیفی برای فیلتر انتخاب‌شده پیدا نشد.
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            بازه زمانی یا فیلتر پلتفرم را تغییر دهید.
-          </Typography>
-        </Stack>
+        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
+          <p className="text-sm font-black">ردیفی برای فیلتر انتخاب‌شده پیدا نشد.</p>
+          <p className="text-sm text-muted-foreground">بازه زمانی یا فیلتر پلتفرم را تغییر دهید.</p>
+        </div>
       }
     />
   );

@@ -1,10 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Alert, Box, Button, CircularProgress, Container, Stack, Typography } from '@mui/material';
-import AssessmentRoundedIcon from '@mui/icons-material/AssessmentRounded';
-import FileDownloadRoundedIcon from '@mui/icons-material/FileDownloadRounded';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { BarChart3, Download, Loader2, RefreshCw } from 'lucide-react';
 import useRequestCache from '@/hooks/use-request-cache';
 import type {
   RangePreset,
@@ -61,56 +60,50 @@ export default function SalesReportsAdminView() {
 
   if (error) {
     return (
-      <Container maxWidth="xl" sx={{ py: 3 }}>
-        <Alert severity="error">
+      <div className="mx-auto w-full max-w-[1536px] px-3 py-5 sm:px-4 md:px-6 md:py-8">
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
           {error instanceof Error ? error.message : 'خطا در دریافت گزارش'}
         </Alert>
-      </Container>
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>
-      <Stack spacing={2.5}>
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'stretch', md: 'flex-start' }}
-          gap={2}
-        >
-          <Box>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <AssessmentRoundedIcon color="primary" />
-              <Typography variant="h5" fontWeight={950}>
-                گزارش فروش کالاها
-              </Typography>
-            </Stack>
-            <Typography variant="body2" color="text.secondary">
+    <main className="mx-auto w-full max-w-[1536px] px-3 py-5 sm:px-4 md:px-6 md:py-8">
+      <div className="space-y-5">
+        <header className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <BarChart3 aria-hidden="true" className="size-5 shrink-0 text-primary" />
+              <h1 className="text-xl font-black sm:text-2xl">گزارش فروش کالاها</h1>
+            </div>
+            <p className="text-sm text-muted-foreground">
               گزارش کامل فروش به تفکیک کالا، واریانت، تعداد، مبلغ، موجودی و کالاهای بدون فروش.
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
+            </p>
+            <p className="text-xs text-muted-foreground">
               نمایش فعلی: {selectedPlatformLabel} | {items.length.toLocaleString('fa-IR')} ردیف
-            </Typography>
-          </Box>
-          <Stack direction="row" gap={1} flexWrap="wrap">
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <Button
-              variant="outlined"
-              startIcon={isLoading ? <CircularProgress size={16} /> : <RefreshRoundedIcon />}
+              type="button"
+              variant="outline"
               onClick={() => void mutate()}
               disabled={isLoading}
             >
+              {isLoading ? (
+                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <RefreshCw aria-hidden="true" className="size-4" />
+              )}
               بروزرسانی
             </Button>
-            <Button
-              variant="contained"
-              startIcon={<FileDownloadRoundedIcon />}
-              onClick={downloadCsv}
-              disabled={!items.length}
-            >
+            <Button type="button" onClick={downloadCsv} disabled={!items.length}>
+              <Download aria-hidden="true" className="size-4" />
               خروجی CSV
             </Button>
-          </Stack>
-        </Stack>
+          </div>
+        </header>
 
         <ReportFilters
           range={range}
@@ -127,9 +120,10 @@ export default function SalesReportsAdminView() {
         />
 
         {isLoading && !data ? (
-          <Stack alignItems="center" sx={{ py: 8 }}>
-            <CircularProgress />
-          </Stack>
+          <div role="status" className="flex items-center justify-center gap-2 py-16 text-primary">
+            <Loader2 aria-hidden="true" className="size-6 animate-spin" />
+            <span className="text-sm text-muted-foreground">در حال دریافت گزارش فروش…</span>
+          </div>
         ) : null}
 
         {data ? (
@@ -138,7 +132,7 @@ export default function SalesReportsAdminView() {
             <SalesReportTable items={items} />
           </>
         ) : null}
-      </Stack>
-    </Container>
+      </div>
+    </main>
   );
 }

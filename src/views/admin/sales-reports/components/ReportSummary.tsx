@@ -1,4 +1,3 @@
-import { Box, Typography } from '@mui/material';
 import type { SalesReportResponse } from '../sales-report.types';
 import { formatDate, formatNumber, formatToman } from '../sales-report.utils';
 import { FeaturedProductCard, MetricCard } from './SalesReportPrimitives';
@@ -7,13 +6,7 @@ import PlatformSummaryGrid from './PlatformSummaryGrid';
 export default function ReportSummary({ data }: { data: SalesReportResponse }) {
   return (
     <>
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
-          gap: 1.5,
-        }}
-      >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           label="فروش کل"
           value={formatToman(data.summary.totalRevenue)}
@@ -44,9 +37,9 @@ export default function ReportSummary({ data }: { data: SalesReportResponse }) {
           value={formatToman(data.summary.totalGrossProfit)}
           hint={`${formatNumber(data.summary.lowMarginVariants)} کم‌سود/زیان | ${formatNumber(data.summary.missingCostVariants)} بدون بهای تمام‌شده`}
         />
-      </Box>
+      </div>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
+      <div className="grid gap-3 md:grid-cols-2">
         <FeaturedProductCard
           title="پرفروش‌ترین از نظر تعداد"
           item={data.summary.bestSeller}
@@ -65,14 +58,14 @@ export default function ReportSummary({ data }: { data: SalesReportResponse }) {
               : undefined
           }
         />
-      </Box>
+      </div>
 
       <PlatformSummaryGrid rows={data.platformSummary} />
 
-      <Typography variant="caption" color="text.secondary">
+      <p className="text-xs text-muted-foreground">
         بازه داده دیتابیس: {formatDate(data.range.databaseFirstSaleAt)} تا{' '}
         {formatDate(data.range.databaseLastSaleAt)}
-      </Typography>
+      </p>
     </>
   );
 }

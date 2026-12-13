@@ -1,15 +1,24 @@
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Paper,
   Select,
-  Stack,
-  TextField,
-  Chip,
-} from '@mui/material';
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import type { RangePreset, ReportMode, SalesReportResponse } from '../sales-report.types';
 import { rangeLabels } from '../sales-report.utils';
+
+const modeOptions: Array<{ key: ReportMode; label: string }> = [
+  { key: 'all', label: 'همه' },
+  { key: 'sold', label: 'فروش داشته' },
+  { key: 'no_sale', label: 'بدون فروش' },
+  { key: 'low', label: 'کم‌فروش' },
+  { key: 'stockout', label: 'فروش‌دار بدون موجودی' },
+  { key: 'reorder', label: 'نیازمند تامین' },
+];
 
 export default function ReportFilters({
   range,
@@ -36,79 +45,100 @@ export default function ReportFilters({
   onModeChange: (value: ReportMode) => void;
   onPlatformChange: (value: string) => void;
 }) {
+  const selectedPlatform = platformSummary.find(
+    (row) => `${row.platform}:${row.vendorId}` === platformFilter,
+  );
+
   return (
-    <Paper elevation={0} sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-      <Stack direction={{ xs: 'column', lg: 'row' }} gap={1.5} alignItems={{ lg: 'center' }}>
-        <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 190 } }}>
-          <InputLabel>بازه گزارش</InputLabel>
+    <Card className="gap-4 border p-4 shadow-none">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-muted-foreground" htmlFor="sales-range">
+            بازه گزارش
+          </label>
           <Select
-            label="بازه گزارش"
             value={range}
-            onChange={(event) => onRangeChange(event.target.value as RangePreset)}
+            onValueChange={(value) => onRangeChange(value as RangePreset)}
+            className="w-full"
           >
-            {Object.entries(rangeLabels).map(([key, label]) => (
-              <MenuItem key={key} value={key}>
-                {label}
-              </MenuItem>
-            ))}
+            <SelectTrigger id="sales-range" aria-label="بازه گزارش" className="h-10">
+              <SelectValue placeholder="بازه گزارش">{rangeLabels[range]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(rangeLabels).map(([key, label]) => (
+                <SelectItem key={key} value={key}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
-        </FormControl>
-        <TextField
-          size="small"
-          type="date"
-          label="از تاریخ"
-          value={from}
-          onChange={(event) => onFromChange(event.target.value)}
-          InputLabelProps={{ shrink: true }}
-          sx={{ minWidth: { xs: '100%', sm: 160 } }}
-        />
-        <TextField
-          size="small"
-          type="date"
-          label="تا تاریخ"
-          value={to}
-          onChange={(event) => onToChange(event.target.value)}
-          InputLabelProps={{ shrink: true }}
-          sx={{ minWidth: { xs: '100%', sm: 160 } }}
-        />
-        <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 220 } }}>
-          <InputLabel>پلتفرم / غرفه</InputLabel>
-          <Select
-            label="پلتفرم / غرفه"
-            value={platformFilter}
-            onChange={(event) => onPlatformChange(event.target.value)}
+        </div>
+
+        <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+          از تاریخ
+          <Input
+            type="date"
+            value={from}
+            onChange={(event) => onFromChange(event.target.value)}
+            aria-label="از تاریخ"
+            className="h-10"
+          />
+        </label>
+
+        <label className="grid gap-1.5 text-xs font-semibold text-muted-foreground">
+          تا تاریخ
+          <Input
+            type="date"
+            value={to}
+            onChange={(event) => onToChange(event.target.value)}
+            aria-label="تا تاریخ"
+            className="h-10"
+          />
+        </label>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-muted-foreground" htmlFor="sales-platform">
+            پلتفرم / غرفه
+          </label>
+          <Select value={platformFilter} onValueChange={onPlatformChange} className="w-full">
+            <SelectTrigger id="sales-platform" aria-label="پلتفرم / غرفه" className="h-10">
+              <SelectValue placeholder="پلتفرم / غرفه">
+                {platformFilter === 'all'
+                  ? 'تجمیع همه پلتفرم‌ها'
+                  : selectedPlatform
+                    ? `${selectedPlatform.platformLabel} - ${selectedPlatform.vendorLabel}`
+                    : 'پلتفرم انتخاب‌شده'}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">تجمیع همه پلتفرم‌ها</SelectItem>
+              {platformSummary.map((row) => (
+                <SelectItem
+                  key={`${row.platform}:${row.vendorId}`}
+                  value={`${row.platform}:${row.vendorId}`}
+                >
+                  {row.platformLabel} - {row.vendorLabel}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="فیلتر وضعیت فروش">
+        {modeOptions.map(({ key, label }) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={mode === key ? 'default' : 'outline'}
+            aria-pressed={mode === key}
+            onClick={() => onModeChange(key)}
           >
-            <MenuItem value="all">تجمیع همه پلتفرم‌ها</MenuItem>
-            {platformSummary.map((row) => (
-              <MenuItem
-                key={`${row.platform}:${row.vendorId}`}
-                value={`${row.platform}:${row.vendorId}`}
-              >
-                {row.platformLabel} - {row.vendorLabel}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Stack direction="row" gap={0.75} flexWrap="wrap" sx={{ flex: 1 }}>
-          {[
-            ['all', 'همه'],
-            ['sold', 'فروش داشته'],
-            ['no_sale', 'بدون فروش'],
-            ['low', 'کم‌فروش'],
-            ['stockout', 'فروش‌دار بدون موجودی'],
-            ['reorder', 'نیازمند تامین'],
-          ].map(([key, label]) => (
-            <Chip
-              key={key}
-              label={label}
-              color={mode === key ? 'primary' : 'default'}
-              variant={mode === key ? 'filled' : 'outlined'}
-              onClick={() => onModeChange(key as ReportMode)}
-              sx={{ borderRadius: 1 }}
-            />
-          ))}
-        </Stack>
-      </Stack>
-    </Paper>
+            {label}
+          </Button>
+        ))}
+      </div>
+    </Card>
   );
 }

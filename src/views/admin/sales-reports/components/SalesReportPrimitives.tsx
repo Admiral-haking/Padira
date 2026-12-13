@@ -1,28 +1,15 @@
 import Image from 'next/image';
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import ImageNotSupportedRoundedIcon from '@mui/icons-material/ImageNotSupportedRounded';
+import { ImageOff } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import type { SalesReportItem } from '../sales-report.types';
 import { formatNumber } from '../sales-report.utils';
 
 export function ProductMini({ item }: { item?: SalesReportItem }) {
-  if (!item) return <Typography variant="body2">بدون داده</Typography>;
+  if (!item) return <p className="text-sm">بدون داده</p>;
   return (
-    <Stack direction="row" spacing={1.25} alignItems="center">
-      <Box
-        sx={{
-          width: 52,
-          height: 52,
-          borderRadius: 1,
-          overflow: 'hidden',
-          bgcolor: 'action.hover',
-          flexShrink: 0,
-          display: 'grid',
-          placeItems: 'center',
-          border: 1,
-          borderColor: 'divider',
-        }}
-      >
+    <div className="flex items-center gap-3">
+      <div className="grid size-[52px] shrink-0 place-items-center overflow-hidden rounded-md border bg-muted">
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
@@ -32,18 +19,16 @@ export function ProductMini({ item }: { item?: SalesReportItem }) {
             style={{ objectFit: 'cover', width: '100%', height: '100%' }}
           />
         ) : (
-          <ImageNotSupportedRoundedIcon color="disabled" fontSize="small" />
+          <ImageOff aria-hidden="true" className="size-4 text-muted-foreground" />
         )}
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="subtitle2" fontWeight={900} sx={{ lineHeight: 1.6 }} noWrap>
-          {item.title}
-        </Typography>
-        <Typography variant="caption" color="text.secondary" noWrap component="div">
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-black leading-6">{item.title}</p>
+        <p className="truncate text-xs text-muted-foreground">
           {item.variantSummary || item.sku || 'واریانت اصلی'}
-        </Typography>
-      </Box>
-    </Stack>
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -57,29 +42,11 @@ export function MetricCard({
   hint?: string;
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={(theme) => ({
-        p: 2,
-        minHeight: 104,
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 1.5,
-        bgcolor: alpha(theme.palette.primary.main, 0.035),
-      })}
-    >
-      <Typography variant="caption" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="h6" fontWeight={950} sx={{ mt: 0.5 }}>
-        {value}
-      </Typography>
-      {hint ? (
-        <Typography variant="caption" color="text.secondary">
-          {hint}
-        </Typography>
-      ) : null}
-    </Paper>
+    <Card className="min-h-[104px] gap-0 border bg-primary/[0.04] p-4 shadow-none">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-lg font-black">{value}</p>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </Card>
   );
 }
 
@@ -93,46 +60,36 @@ export function FeaturedProductCard({
   value?: string;
 }) {
   return (
-    <Paper elevation={0} sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: 1.5 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={2}>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="subtitle2" fontWeight={950} mb={1}>
-            {title}
-          </Typography>
+    <Card className="gap-0 border p-4 shadow-none">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 space-y-2">
+          <p className="text-sm font-black">{title}</p>
           <ProductMini item={item} />
-        </Box>
+        </div>
         {value ? (
-          <Chip
-            size="small"
-            color="primary"
-            variant="outlined"
-            label={value}
-            sx={{ flexShrink: 0, fontWeight: 800 }}
-          />
+          <Badge variant="outline" className="shrink-0 font-extrabold text-primary">
+            {value}
+          </Badge>
         ) : null}
-      </Stack>
-    </Paper>
+      </div>
+    </Card>
   );
 }
 
 export function PlatformBreakdownChips({ item }: { item: SalesReportItem }) {
   if (!item.platformBreakdown.length)
-    return (
-      <Typography variant="caption" color="text.secondary">
-        بدون فروش
-      </Typography>
-    );
+    return <span className="text-xs text-muted-foreground">بدون فروش</span>;
   return (
-    <Stack direction="row" gap={0.75} flexWrap="wrap">
+    <div className="flex flex-wrap gap-1.5">
       {item.platformBreakdown.map((row) => (
-        <Chip
+        <Badge
           key={`${item.variantId}:${row.platform}:${row.vendorId}`}
-          size="small"
-          variant="outlined"
-          label={`${row.platformLabel} / ${row.vendorLabel}: ${formatNumber(row.units)}`}
-          sx={{ borderRadius: 1, maxWidth: 240 }}
-        />
+          variant="outline"
+          className="max-w-[240px] rounded-md truncate"
+        >
+          {row.platformLabel} / {row.vendorLabel}: {formatNumber(row.units)}
+        </Badge>
       ))}
-    </Stack>
+    </div>
   );
 }
