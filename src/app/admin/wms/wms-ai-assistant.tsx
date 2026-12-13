@@ -2,20 +2,11 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  LinearProgress,
-  Paper,
-  Stack,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { AutoAwesomeRounded, DeleteSweepRounded, SendRounded } from '@mui/icons-material';
+import { LoaderCircle, Send, Sparkles, Trash2 } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 
 type ChatMessage = {
   role: 'user' | 'assistant';
@@ -118,64 +109,74 @@ export default function WmsAiAssistant() {
   }
 
   return (
-    <Paper sx={{ p: 2 }}>
-      <Stack spacing={2}>
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <AutoAwesomeRounded color="primary" />
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" fontWeight={900}>
-              دستیار هوش مصنوعی انبارداری
-            </Typography>
-            <Typography color="text.secondary" variant="body2">
+    <Card dir="rtl">
+      <CardHeader className="pb-3">
+        <div className="flex items-start gap-3">
+          <Sparkles aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-black">دستیار هوش مصنوعی انبارداری</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
               با زبان فارسی دستور بدهید؛ دستیار با DeepSeek تحلیل می‌کند و عملیات مجاز WMS را اجرا
               می‌کند.
-            </Typography>
-          </Box>
-          <Tooltip title="پاک‌کردن گفتگو">
-            <span>
-              <IconButton
-                onClick={clearChat}
-                disabled={loading || messages.length <= 1}
-                aria-label="پاک‌کردن گفتگو"
-              >
-                <DeleteSweepRounded />
-              </IconButton>
-            </span>
-          </Tooltip>
-        </Stack>
-        {error && <Alert severity="error">{error}</Alert>}
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={clearChat}
+            disabled={loading || messages.length <= 1}
+            aria-label="پاک‌کردن گفتگو"
+            title="پاک‌کردن گفتگو"
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {error && (
+          <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+            {error}
+          </Alert>
+        )}
+        <div className="flex flex-wrap gap-2">
           {promptSamples.map((sample) => (
-            <Chip
+            <Button
               key={sample}
-              label={sample}
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => void send(sample)}
-              clickable
               disabled={loading}
-            />
-          ))}
-        </Stack>
-        <Stack ref={scrollRef} spacing={1.25} sx={{ maxHeight: 320, overflowY: 'auto' }}>
-          {messages.map((message, index) => (
-            <Paper
-              key={`${message.role}-${index}`}
-              variant="outlined"
-              sx={{
-                p: 1.25,
-                bgcolor: message.role === 'assistant' ? 'action.hover' : 'background.paper',
-                alignSelf: message.role === 'assistant' ? 'flex-start' : 'flex-end',
-                maxWidth: '92%',
-                whiteSpace: 'pre-line',
-              }}
+              className="h-auto whitespace-normal py-2 text-start"
             >
-              <Typography variant="body2">{message.content}</Typography>
-            </Paper>
+              {sample}
+            </Button>
           ))}
-        </Stack>
-        {loading && <LinearProgress />}
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-          <TextField
-            label="دستور انبارداری"
+        </div>
+        <div
+          ref={scrollRef}
+          aria-live="polite"
+          className="max-h-80 space-y-3 overflow-y-auto rounded-lg border bg-muted/20 p-3"
+        >
+          {messages.map((message, index) => (
+            <div
+              key={`${message.role}-${index}`}
+              className={`max-w-[92%] whitespace-pre-line rounded-xl border p-3 text-sm leading-6 ${message.role === 'assistant' ? 'me-auto bg-background' : 'ms-auto border-primary/20 bg-primary/5'}`}
+            >
+              {message.content}
+            </div>
+          ))}
+          {loading && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              در حال اجرای درخواست…
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <Textarea
+            aria-label="دستور انبارداری"
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
@@ -184,22 +185,15 @@ export default function WmsAiAssistant() {
                 void send();
               }
             }}
-            multiline
-            minRows={2}
-            fullWidth
             placeholder="مثلاً: برای راهرو B چهار قفسه، دو ستون و سه طبقه بساز"
+            className="min-h-24 flex-1"
           />
-          <Button
-            variant="contained"
-            endIcon={<SendRounded />}
-            onClick={() => void send()}
-            disabled={loading}
-            sx={{ minWidth: 140 }}
-          >
+          <Button type="button" onClick={() => void send()} disabled={loading} className="sm:min-w-36">
+            {loading ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <Send aria-hidden="true" />}
             اجرا
           </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -2,22 +2,7 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { AddTaskRounded, HubRounded, RefreshRounded } from '@mui/icons-material';
-import WmsBarChart from './wms-bar-chart';
-import { Capability, DashboardResponse, labels } from './wms-capability-center';
+import { labels, type DashboardResponse } from './wms-capability-center';
 
 export function useWmsCapabilityCenterController() {
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);

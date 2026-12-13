@@ -1,54 +1,36 @@
 'use client';
 
-import { Box, Stack, Typography } from '@mui/material';
-
 type Datum = { label: string; value: number; color?: string };
 
-/** Dependency-free horizontal bar chart for small WMS dashboards. */
+/** Lightweight horizontal bars for small WMS dashboards. */
 export default function WmsBarChart({ data, title }: { data: Datum[]; title?: string }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
+  const max = Math.max(1, ...data.map((datum) => datum.value));
   const formatter = new Intl.NumberFormat('fa-IR');
+
   return (
-    <Stack spacing={1}>
-      {title && (
-        <Typography variant="subtitle2" fontWeight={900}>
-          {title}
-        </Typography>
-      )}
-      {data.length === 0 && (
-        <Typography variant="body2" color="text.secondary">
-          داده‌ای برای نمایش نیست.
-        </Typography>
-      )}
-      {data.map((d) => (
-        <Stack key={d.label} direction="row" spacing={1} alignItems="center">
-          <Typography variant="caption" sx={{ width: 130, flexShrink: 0 }} noWrap>
-            {d.label}
-          </Typography>
-          <Box
-            sx={{
-              flex: 1,
-              bgcolor: 'action.hover',
-              borderRadius: 1,
-              overflow: 'hidden',
-              height: 18,
-            }}
-          >
-            <Box
-              sx={{
-                width: `${(d.value / max) * 100}%`,
-                bgcolor: d.color ?? 'primary.main',
-                height: '100%',
-                minWidth: d.value > 0 ? 4 : 0,
-                transition: 'width 0.4s',
-              }}
-            />
-          </Box>
-          <Typography variant="caption" fontWeight={800} sx={{ width: 44, textAlign: 'left' }}>
-            {formatter.format(d.value)}
-          </Typography>
-        </Stack>
-      ))}
-    </Stack>
+    <figure className="space-y-3" aria-label={title ?? 'نمودار انبار'} dir="rtl">
+      {title && <figcaption className="font-bold">{title}</figcaption>}
+      {data.length === 0 && <p className="text-sm text-muted-foreground">داده‌ای برای نمایش نیست.</p>}
+      <div className="space-y-2">
+        {data.map((datum) => (
+          <div key={datum.label} className="flex items-center gap-2">
+            <span className="w-32 shrink-0 truncate text-xs">{datum.label}</span>
+            <div className="h-4 flex-1 overflow-hidden rounded bg-muted">
+              <div
+                className="h-full min-w-0 rounded bg-primary transition-[width] duration-300"
+                style={{
+                  width: `${(datum.value / max) * 100}%`,
+                  minWidth: datum.value > 0 ? 4 : 0,
+                  backgroundColor: datum.color,
+                }}
+              />
+            </div>
+            <span className="w-11 text-start text-xs font-extrabold">
+              {formatter.format(datum.value)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </figure>
   );
 }

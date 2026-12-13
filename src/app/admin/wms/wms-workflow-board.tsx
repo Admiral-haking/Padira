@@ -2,24 +2,20 @@
 
 import { axiosRequest } from '@/utils/axios-request';
 import { useEffect, useMemo, useState } from 'react';
+import { CircleCheck, Play } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
-  TableContainer,
-  Alert,
-  Button,
-  Chip,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { PlayArrowRounded, TaskAltRounded } from '@mui/icons-material';
+} from '@/components/ui/table';
 
 type Workflow = {
   _id: string;
@@ -57,6 +53,7 @@ const typeOptions = [
   'iot',
   'voice-picking',
 ];
+const statusOptions = ['all', 'open', 'planned', 'in-progress', 'blocked', 'completed', 'cancelled'];
 
 export default function WmsWorkflowBoard() {
   const [data, setData] = useState<WorkflowResponse | null>(null);
@@ -111,100 +108,120 @@ export default function WmsWorkflowBoard() {
   }, [url]);
 
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Stack spacing={2} sx={{ p: 2 }}>
-        <Typography variant="h6" fontWeight={900}>
-          تابلوی عملیات‌ها
-        </Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-          <TextField
-            label="جستجو"
+    <Card className="overflow-hidden py-0">
+      <CardHeader className="space-y-4 border-b p-4">
+        <h2 className="text-lg font-black">تابلوی عملیات‌ها</h2>
+        <div className="grid gap-3 md:grid-cols-[1fr_220px_200px]">
+          <Input
+            aria-label="جستجو در عملیات‌ها"
+            placeholder="جستجو"
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            fullWidth
           />
-          <TextField
-            select
-            label="نوع"
+          <select
+            aria-label="نوع عملیات"
+            className="h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
             value={type}
             onChange={(event) => setType(event.target.value)}
-            sx={{ minWidth: 210 }}
           >
             {typeOptions.map((item) => (
-              <MenuItem key={item} value={item}>
-                {item}
-              </MenuItem>
+              <option key={item} value={item}>
+                {item === 'all' ? 'همهٔ نوع‌ها' : item}
+              </option>
             ))}
-          </TextField>
-          <TextField
-            select
-            label="وضعیت"
+          </select>
+          <select
+            aria-label="وضعیت عملیات"
+            className="h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            sx={{ minWidth: 180 }}
           >
-            {['all', 'open', 'planned', 'in-progress', 'blocked', 'completed', 'cancelled'].map(
-              (item) => (
-                <MenuItem key={item} value={item}>
-                  {item}
-                </MenuItem>
-              ),
-            )}
-          </TextField>
-        </Stack>
-        {message && <Alert severity={message.type}>{message.text}</Alert>}
-      </Stack>
-      {loading && <LinearProgress />}
-      <TableContainer>
+            {statusOptions.map((item) => (
+              <option key={item} value={item}>
+                {item === 'all' ? 'همهٔ وضعیت‌ها' : item}
+              </option>
+            ))}
+          </select>
+        </div>
+        {message && (
+          <Alert
+            role={message.type === 'error' ? 'alert' : 'status'}
+            className={
+              message.type === 'error'
+                ? 'border-destructive/40 bg-destructive/5 text-destructive'
+                : 'border-emerald-600/30 bg-emerald-600/5 text-emerald-800'
+            }
+          >
+            {message.text}
+          </Alert>
+        )}
+      </CardHeader>
+      {loading && (
+        <div className="h-1 w-full overflow-hidden bg-muted" aria-label="در حال بارگذاری">
+          <div className="h-full w-1/3 animate-pulse bg-primary" />
+        </div>
+      )}
+      <CardContent className="p-0">
         <Table>
-          <TableHead>
+          <TableHeader>
             <TableRow>
-              <TableCell>کد</TableCell>
-              <TableCell>نوع</TableCell>
-              <TableCell>وضعیت</TableCell>
-              <TableCell>اولویت</TableCell>
-              <TableCell>لاین‌ها</TableCell>
-              <TableCell>یادداشت</TableCell>
-              <TableCell>عملیات</TableCell>
+              <TableHead>کد</TableHead>
+              <TableHead>نوع</TableHead>
+              <TableHead>وضعیت</TableHead>
+              <TableHead>اولویت</TableHead>
+              <TableHead>لاین‌ها</TableHead>
+              <TableHead>یادداشت</TableHead>
+              <TableHead>عملیات</TableHead>
             </TableRow>
-          </TableHead>
+          </TableHeader>
           <TableBody>
             {(data?.items ?? []).map((item) => (
-              <TableRow key={item._id} hover>
-                <TableCell>{item.code}</TableCell>
+              <TableRow key={item._id}>
+                <TableCell className="font-mono font-bold">{item.code}</TableCell>
                 <TableCell>{item.type}</TableCell>
                 <TableCell>
-                  <Chip label={item.status} size="small" />
+                  <Badge variant="outline">{item.status}</Badge>
                 </TableCell>
                 <TableCell>{item.priority}</TableCell>
                 <TableCell>{item.lines?.length ?? 0}</TableCell>
                 <TableCell>{item.notes || item.sourceRef || '-'}</TableCell>
                 <TableCell>
-                  <Stack direction="row" spacing={1}>
+                  <div className="flex flex-wrap gap-2">
                     <Button
-                      size="small"
-                      startIcon={<PlayArrowRounded />}
+                      type="button"
+                      variant="outline"
+                      size="sm"
                       disabled={item.status === 'in-progress' || item.status === 'completed'}
                       onClick={() => transition(item._id, 'in-progress')}
                     >
+                      <Play aria-hidden="true" />
                       شروع
                     </Button>
                     <Button
-                      size="small"
-                      color="success"
-                      startIcon={<TaskAltRounded />}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="border-emerald-600/40 text-emerald-800 hover:bg-emerald-600/10"
                       disabled={item.status === 'completed'}
                       onClick={() => transition(item._id, 'completed')}
                     >
+                      <CircleCheck aria-hidden="true" />
                       تکمیل
                     </Button>
-                  </Stack>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
+            {!loading && (data?.items?.length ?? 0) === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  عملیاتی برای نمایش پیدا نشد.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
-      </TableContainer>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 }

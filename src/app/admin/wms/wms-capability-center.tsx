@@ -2,23 +2,6 @@
 import { useWmsCapabilityCenterController } from './wms-capability-center.wms-capability-center-controller';
 import { renderWmsCapabilityCenter } from './wms-capability-center.wms-capability-center-view';
 
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { AddTaskRounded, HubRounded, RefreshRounded } from '@mui/icons-material';
-import WmsBarChart from './wms-bar-chart';
-
 export type Capability = {
   type: string;
   enabled: boolean;
