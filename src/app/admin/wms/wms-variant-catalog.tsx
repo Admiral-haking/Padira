@@ -1,29 +1,6 @@
 'use client';
 import { useWmsVariantCatalogController } from './wms-variant-catalog.wms-variant-catalog-controller';
 import { renderWmsVariantCatalog } from './wms-variant-catalog.wms-variant-catalog-view';
-
-import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { EditRounded, FilterAltRounded, ImageNotSupportedRounded } from '@mui/icons-material';
 import { displayColorName } from '@/services/catalog/product-color';
 
 export type VariantCatalogItem = {

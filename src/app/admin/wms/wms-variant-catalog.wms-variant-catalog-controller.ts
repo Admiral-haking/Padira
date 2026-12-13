@@ -1,34 +1,8 @@
 'use client';
 
 import { axiosRequest } from '@/utils/axios-request';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { EditRounded, FilterAltRounded, ImageNotSupportedRounded } from '@mui/icons-material';
-import {
-  VariantCatalogItem,
-  VariantCatalogResponse,
-  numberFormatter,
-  attributeText,
-} from './wms-variant-catalog';
+import type { VariantCatalogResponse } from './wms-variant-catalog';
 
 export function useWmsVariantCatalogController() {
   const [data, setData] = useState<VariantCatalogResponse | null>(null);
