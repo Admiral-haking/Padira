@@ -1,7 +1,9 @@
 'use client';
 
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import { Box, Button, Divider, IconButton, Popover, Stack, Typography } from '@mui/material';
+import { useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 
 import type { CartLine } from '@/hooks/cart/useCart';
@@ -39,121 +41,112 @@ type CartPreviewProps = {
 /**
  * Cart preview popover, opened from the header cart button on desktop.
  *
- * The button previously only navigated to /cart, so checking what was in the
- * basket meant leaving the page you were shopping on. Phones still navigate —
- * a popover on a 375px screen is smaller than the page it summarises.
+ * The non-modal panel remains attached to its trigger, closes on Escape or an
+ * outside click, and leaves focus on the trigger when dismissed.
  */
 export default function CartPreview({ anchorEl, onClose, lines, onRemove }: CartPreviewProps) {
+  const previewRef = useRef<HTMLDivElement>(null);
   const total = lines.reduce((sum, line) => sum + lineSubtotal(line), 0);
   const visible = lines.slice(0, PREVIEW_LIMIT);
   const hiddenCount = lines.length - visible.length;
 
+  useEffect(() => {
+    if (!anchorEl) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (previewRef.current?.contains(target) || anchorEl.contains(target)) return;
+      onClose();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [anchorEl, onClose]);
+
+  if (!anchorEl) return null;
+
   return (
-    <Popover
-      open={Boolean(anchorEl)}
-      anchorEl={anchorEl}
-      onClose={onClose}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-      slotProps={{
-        paper: {
-          sx: {
-            width: 360,
-            maxWidth: 'calc(100vw - 24px)',
-            borderRadius: 1,
-            mt: 1,
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: 'none',
-            backgroundImage: 'none',
-          },
-        },
-      }}
+    <div
+      ref={previewRef}
+      id="cart-preview"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="cart-preview-title"
+      tabIndex={-1}
+      className="absolute start-0 top-full z-[1300] mt-2 w-[360px] max-w-[calc(100vw-24px)] rounded-lg border border-border bg-popover p-3.5 text-popover-foreground shadow-sm outline-none"
     >
-      <Stack sx={{ p: 1.75 }} spacing={1.25}>
-        <Typography component="h2" sx={{ fontSize: 14, fontWeight: 800 }}>
+      <div className="space-y-2.5">
+        <h2 id="cart-preview-title" className="text-sm font-extrabold">
           سبد خرید
-        </Typography>
+        </h2>
 
         {lines.length === 0 ? (
-          <Typography sx={{ fontSize: 13, color: 'text.secondary', py: 1.5 }}>
-            سبد خرید شما خالی است.
-          </Typography>
+          <p className="py-1.5 text-[13px] text-muted-foreground">سبد خرید شما خالی است.</p>
         ) : (
           <>
-            <Stack divider={<Divider flexItem />} spacing={1}>
+            <div className="divide-y divide-border">
               {visible.map((line) => (
-                <Stack
+                <div
                   key={line.variantId}
-                  direction="row"
-                  alignItems="flex-start"
-                  gap={1}
-                  sx={{ pt: 1, '&:first-of-type': { pt: 0 } }}
+                  className="flex items-start gap-2 py-2 first:pt-0 last:pb-0"
                 >
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography
-                      component={Link}
+                  <div className="min-w-0 flex-1">
+                    <Link
                       href={`/product/${line.productSlug}`}
                       onClick={onClose}
-                      sx={{
-                        display: 'block',
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        color: 'text.primary',
-                        textDecoration: 'none',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        '&:hover': { color: 'secondary.main' },
-                      }}
+                      className="block overflow-hidden text-ellipsis whitespace-nowrap text-[12.5px] font-semibold text-foreground no-underline hover:text-secondary"
                     >
                       {line.title}
-                    </Typography>
-                    <Typography sx={{ fontSize: 11.5, color: 'text.secondary', mt: 0.25 }}>
+                    </Link>
+                    <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                       {`${FORMATTER.format(lineQuantity(line))} × ${FORMATTER.format(Math.max(0, lineUnitPrice(line)))} تومان`}
-                    </Typography>
-                  </Box>
-                  <IconButton
-                    size="small"
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label={`حذف ${line.title} از سبد`}
                     onClick={() => onRemove(line.variantId)}
-                    sx={{ color: 'text.disabled', '&:hover': { color: 'error.main' } }}
+                    className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
                   >
-                    <DeleteOutlineRoundedIcon sx={{ fontSize: 18 }} />
-                  </IconButton>
-                </Stack>
+                    <Trash2 size={18} />
+                  </Button>
+                </div>
               ))}
-            </Stack>
+            </div>
 
             {hiddenCount > 0 ? (
-              <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>
+              <p className="text-[11.5px] text-muted-foreground">
                 {`و ${FORMATTER.format(hiddenCount)} کالای دیگر`}
-              </Typography>
+              </p>
             ) : null}
 
-            <Divider />
+            <Separator />
 
-            <Stack direction="row" alignItems="baseline" justifyContent="space-between">
-              <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>جمع سبد</Typography>
-              <Typography sx={{ fontSize: 15, fontWeight: 900 }}>
+            <div className="flex items-baseline justify-between">
+              <span className="text-[12.5px] text-muted-foreground">جمع سبد</span>
+              <span className="text-[15px] font-black">
                 {`${FORMATTER.format(Math.max(0, total))} تومان`}
-              </Typography>
-            </Stack>
+              </span>
+            </div>
           </>
         )}
 
-        <Button
-          component={Link}
-          href="/cart"
-          onClick={onClose}
-          fullWidth
-          variant="contained"
-          color="secondary"
-          sx={{ borderRadius: 1, fontWeight: 800, fontSize: 13.5, boxShadow: 'none' }}
-        >
-          {lines.length === 0 ? 'رفتن به فروشگاه' : 'مشاهده سبد و پرداخت'}
+        <Button asChild variant="secondary" className="w-full text-[13.5px] font-extrabold">
+          <Link href="/cart" onClick={onClose}>
+            {lines.length === 0 ? 'رفتن به فروشگاه' : 'مشاهده سبد و پرداخت'}
+          </Link>
         </Button>
-      </Stack>
-    </Popover>
+      </div>
+    </div>
   );
 }
