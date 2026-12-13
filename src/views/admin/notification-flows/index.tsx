@@ -1,27 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Download, Network } from 'lucide-react';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
-  TableContainer,
-  Alert,
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Container,
-  Pagination,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-import { DownloadRounded, HubRounded } from '@mui/icons-material';
+} from '@/components/ui/table';
 import { useUrlNumberState, useUrlStringState } from '@/hooks/use-url-list-state';
 import { requestJson } from '@/utils/axios-request';
 
@@ -59,12 +52,6 @@ const STATUS_LABEL: Record<NotificationFlowItem['status'], string> = {
   failed: 'ناموفق',
 };
 
-const STATUS_COLOR: Record<NotificationFlowItem['status'], 'success' | 'warning' | 'error'> = {
-  sent: 'success',
-  skipped: 'warning',
-  failed: 'error',
-};
-
 const EVENT_LABEL: Record<NotificationFlowItem['event'], string> = {
   order_confirmation: 'تایید سفارش',
   shipment_tracking: 'رهگیری ارسال',
@@ -84,6 +71,12 @@ const EVENT_FILTERS: { value: EventFilter; label: string }[] = [
   { value: 'shipment_tracking', label: 'رهگیری ارسال' },
   { value: 'review_request', label: 'دعوت نظر' },
 ];
+
+function statusBadgeClass(status: NotificationFlowItem['status']) {
+  if (status === 'sent') return 'border-success/40 bg-success/5 text-success';
+  if (status === 'skipped') return 'border-warning/40 bg-warning/5 text-warning-foreground';
+  return 'border-destructive/40 bg-destructive/5 text-destructive';
+}
 
 function formatDate(value?: string | null): string {
   if (!value) return '—';
@@ -148,144 +141,168 @@ export default function NotificationFlowsView() {
   const pageCount = data ? Math.max(1, Math.ceil(data.total / data.limit)) : 1;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack spacing={2.5}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-          <HubRounded color="secondary" />
-          <Typography component="h1" variant="h6" fontWeight={800}>
-            فلوهای اعلان رفتاری
-          </Typography>
-          {data ? (
-            <>
-              <Chip
-                label={`${data.sentTotal.toLocaleString('fa-IR')} ارسال موفق`}
-                color="success"
-                size="small"
-                sx={{ fontWeight: 700 }}
-              />
-              <Chip
-                label={`${data.failedTotal.toLocaleString('fa-IR')} ناموفق`}
-                color="error"
-                size="small"
-                sx={{ fontWeight: 700 }}
-              />
-            </>
-          ) : null}
-          <Box sx={{ flexGrow: 1 }} />
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<DownloadRounded />}
-            onClick={exportCsv}
-            disabled={!data || data.total === 0}
-          >
-            خروجی CSV
-          </Button>
-        </Stack>
+    <main className="container mx-auto max-w-6xl space-y-5 px-4 py-5 md:space-y-6 md:py-10">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Network aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0 space-y-1">
+            <h1 className="text-lg font-extrabold">فلوهای اعلان رفتاری</h1>
+            <p className="text-sm text-muted-foreground">گزارش ارسال و نتیجهٔ پیام‌های رویدادی</p>
+          </div>
+        </div>
 
-        <ToggleButtonGroup
-          value={event}
-          exclusive
-          size="small"
-          onChange={(_event, value: EventFilter | null) => {
-            if (value) {
-              setEvent(value);
-              setPage(1);
-            }
-          }}
-        >
-          {EVENT_FILTERS.map((filter) => (
-            <ToggleButton key={filter.value} value={filter.value}>
-              {filter.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-
-        <ToggleButtonGroup
-          value={status}
-          exclusive
-          size="small"
-          onChange={(_event, value: StatusFilter | null) => {
-            if (value) {
-              setStatus(value);
-              setPage(1);
-            }
-          }}
-        >
-          {STATUS_FILTERS.map((filter) => (
-            <ToggleButton key={filter.value} value={filter.value}>
-              {filter.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-
-        {error ? <Alert severity="error">{error}</Alert> : null}
-
-        <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
-          {loading ? (
-            <Box sx={{ p: 6, display: 'grid', placeItems: 'center' }}>
-              <CircularProgress />
-            </Box>
-          ) : !data || data.items.length === 0 ? (
-            <Box sx={{ p: 6, textAlign: 'center', color: 'text.secondary' }}>
-              <Typography variant="body2">فلوئی برای نمایش وجود ندارد.</Typography>
-            </Box>
-          ) : (
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>رویداد</TableCell>
-                    <TableCell>کانال</TableCell>
-                    <TableCell>گیرنده</TableCell>
-                    <TableCell>وضعیت</TableCell>
-                    <TableCell>علت/پیام</TableCell>
-                    <TableCell>موجودیت</TableCell>
-                    <TableCell>زمان</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {data.items.map((item) => (
-                    <TableRow key={item._id} hover>
-                      <TableCell>{EVENT_LABEL[item.event]}</TableCell>
-                      <TableCell>{item.channel.toUpperCase()}</TableCell>
-                      <TableCell dir="ltr">{item.recipient || '—'}</TableCell>
-                      <TableCell>
-                        <Chip
-                          label={STATUS_LABEL[item.status]}
-                          color={STATUS_COLOR[item.status]}
-                          size="small"
-                        />
-                      </TableCell>
-                      <TableCell>{item.reason || '—'}</TableCell>
-                      <TableCell>
-                        <Stack spacing={0.25}>
-                          <Typography variant="body2">{item.entityType || '—'}</Typography>
-                          <Typography variant="caption" color="text.secondary" dir="ltr">
-                            {item.entityId || '—'}
-                          </Typography>
-                        </Stack>
-                      </TableCell>
-                      <TableCell>{formatDate(item.createdAt)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-        </Paper>
-
-        {data && pageCount > 1 ? (
-          <Stack direction="row" justifyContent="center">
-            <Pagination
-              color="primary"
-              page={page}
-              count={pageCount}
-              onChange={(_event, value) => setPage(value)}
-            />
-          </Stack>
+        {data ? (
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline" className="border-success/40 text-success">
+              {data.sentTotal.toLocaleString('fa-IR')} ارسال موفق
+            </Badge>
+            <Badge variant="outline" className="border-destructive/40 text-destructive">
+              {data.failedTotal.toLocaleString('fa-IR')} ناموفق
+            </Badge>
+          </div>
         ) : null}
-      </Stack>
-    </Container>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={exportCsv}
+          disabled={!data || data.total === 0}
+          className="shrink-0"
+        >
+          <Download aria-hidden="true" />
+          خروجی CSV
+        </Button>
+      </header>
+
+      <section className="space-y-3" aria-label="فیلترهای فلوهای اعلان">
+        <div role="group" aria-label="فیلتر رویداد" className="flex flex-wrap gap-2">
+          {EVENT_FILTERS.map((filter) => (
+            <Button
+              key={filter.value}
+              type="button"
+              size="sm"
+              variant={event === filter.value ? 'default' : 'outline'}
+              aria-pressed={event === filter.value}
+              onClick={() => {
+                setEvent(filter.value);
+                setPage(1);
+              }}
+            >
+              {filter.label}
+            </Button>
+          ))}
+        </div>
+
+        <div role="group" aria-label="فیلتر وضعیت" className="flex flex-wrap gap-2">
+          {STATUS_FILTERS.map((filter) => (
+            <Button
+              key={filter.value}
+              type="button"
+              size="sm"
+              variant={status === filter.value ? 'default' : 'outline'}
+              aria-pressed={status === filter.value}
+              onClick={() => {
+                setStatus(filter.value);
+                setPage(1);
+              }}
+            >
+              {filter.label}
+            </Button>
+          ))}
+        </div>
+      </section>
+
+      {error ? (
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+          {error}
+        </Alert>
+      ) : null}
+
+      <Card className="gap-0 overflow-hidden rounded-xl border-border p-0 shadow-none">
+        {loading ? (
+          <div role="status" aria-live="polite" className="grid min-h-56 place-items-center">
+            <span className="size-7 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+            <span className="sr-only">در حال بارگیری</span>
+          </div>
+        ) : !data || data.items.length === 0 ? (
+          <div className="grid min-h-56 place-items-center p-8 text-center text-sm text-muted-foreground">
+            فلوئی برای نمایش وجود ندارد.
+          </div>
+        ) : (
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead>رویداد</TableHead>
+                  <TableHead>کانال</TableHead>
+                  <TableHead>گیرنده</TableHead>
+                  <TableHead>وضعیت</TableHead>
+                  <TableHead>علت/پیام</TableHead>
+                  <TableHead>موجودیت</TableHead>
+                  <TableHead>زمان</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.items.map((item) => (
+                  <TableRow key={item._id}>
+                    <TableCell className="font-medium">{EVENT_LABEL[item.event]}</TableCell>
+                    <TableCell>{item.channel.toUpperCase()}</TableCell>
+                    <TableCell dir="ltr" className="text-start">
+                      {item.recipient || '—'}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={statusBadgeClass(item.status)}>
+                        {STATUS_LABEL[item.status]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="max-w-64 whitespace-normal">
+                      {item.reason || '—'}
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        <p>{item.entityType || '—'}</p>
+                        <p dir="ltr" className="text-start text-xs text-muted-foreground">
+                          {item.entityId || '—'}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDate(item.createdAt)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        )}
+      </Card>
+
+      {data && pageCount > 1 ? (
+        <nav aria-label="صفحه‌بندی فلوها" className="flex items-center justify-center gap-3">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setPage(page - 1)}
+            disabled={page <= 1 || loading}
+          >
+            صفحهٔ قبل
+          </Button>
+          <span className="text-sm text-muted-foreground" aria-live="polite">
+            صفحهٔ {page.toLocaleString('fa-IR')} از {pageCount.toLocaleString('fa-IR')}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setPage(page + 1)}
+            disabled={page >= pageCount || loading}
+          >
+            صفحهٔ بعد
+          </Button>
+        </nav>
+      ) : null}
+    </main>
   );
 }
