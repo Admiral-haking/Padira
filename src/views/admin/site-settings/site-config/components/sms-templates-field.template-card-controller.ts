@@ -1,44 +1,9 @@
 'use client';
-import {
-  AddRounded,
-  ArrowDownwardRounded,
-  ArrowUpwardRounded,
-  AutoAwesomeRounded,
-  DeleteOutlineRounded,
-  InfoOutlined,
-  LocalShippingRounded,
-  LoginRounded,
-  ReceiptLongRounded,
-  ShoppingBagRounded,
-} from '@mui/icons-material';
-import {
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Divider,
-  IconButton,
-  Link,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography,
-  Grid,
-} from '@mui/material';
+import { Info } from 'lucide-react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
-import { RHFAutocomplete, RHFTextField } from '@/components/hook-form';
+
 import type { SiteConfigFormValues, SmsTemplateVariableFormValue } from '../site-config-form';
-import type { SmsTemplatePreset } from '../sms-template-presets';
-import { SMS_TEMPLATE_PRESETS } from '../sms-template-presets';
-import {
-  SmsTemplatesFieldProps,
-  GHASEDAK_DOC_URL,
-  TEMPLATE_ICON_MAP,
-  TemplateCardProps,
-} from './sms-templates-field';
+import { TEMPLATE_ICON_MAP, type TemplateCardProps } from './sms-templates-field';
 
 export function useTemplateCardController({ preset, disabled }: TemplateCardProps) {
   const { control, setValue } = useFormContext<SiteConfigFormValues>();
@@ -46,7 +11,7 @@ export function useTemplateCardController({ preset, disabled }: TemplateCardProp
   const variablesName = `${namePrefix}.variables` as const;
   const templateField = `${namePrefix}.template` as const;
   const messageField = `${namePrefix}.message` as const;
-  const Icon = TEMPLATE_ICON_MAP[preset.kind] ?? InfoOutlined;
+  const Icon = TEMPLATE_ICON_MAP[preset.kind] ?? Info;
 
   const templateValue = useWatch({
     control,
