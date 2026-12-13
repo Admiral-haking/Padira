@@ -1,7 +1,9 @@
 'use client';
 
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
-import { DeleteSweepRounded, DownloadRounded, RefreshRounded } from '@mui/icons-material';
+import { Download, RefreshCw, Share2, Trash2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
 type Props = {
   exportUrl: string;
@@ -12,92 +14,55 @@ type Props = {
 
 export function ErrorLogsHeader({ exportUrl, onRefresh, onShare, onCleanup }: Props) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2.5, md: 3.5 },
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={2}>
-        <Box>
-          <Typography variant="overline" color="text.secondary">
-            Operations Error Log
-          </Typography>
-          <Typography variant="h4" fontWeight={950}>
-            لاگ خطاهای پروژه
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{ mt: 1, maxWidth: 720, color: 'text.secondary', lineHeight: 1.9 }}
-          >
-            خطاهای مهم API، پرداخت، sync و مارکت‌پلیس‌ها اینجا ذخیره می‌شوند تا ردشان در console گم
-            نشود.
-          </Typography>
-        </Box>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          gap={1}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-        >
-          <Button
-            variant="contained"
-            color="primary"
-            startIcon={<RefreshRounded />}
-            onClick={onRefresh}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
-          >
+    <Card>
+      <CardContent className="flex flex-col justify-between gap-5 p-4 sm:p-6 xl:flex-row xl:items-center">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            عملیات و پایش
+          </p>
+          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">لاگ خطاهای پروژه</h1>
+          <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
+            خطاهای API، پرداخت و فرایندهای داخلی را پیگیری کنید و در صورت نیاز گزارش بگیرید.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" onClick={onRefresh}>
+            <RefreshCw aria-hidden="true" />
             به‌روزرسانی
           </Button>
-          <Button
-            href={exportUrl}
-            variant="outlined"
-            color="primary"
-            startIcon={<DownloadRounded />}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
-          >
-            خروجی CSV
+          <Button asChild variant="outline">
+            <a href={exportUrl} download>
+              <Download aria-hidden="true" />
+              خروجی CSV
+            </a>
           </Button>
-          <Button
-            href={exportUrl.replace('export=csv', 'export=json')}
-            variant="outlined"
-            color="primary"
-            startIcon={<DownloadRounded />}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
-          >
-            خروجی JSON
+          <Button asChild variant="outline">
+            <a href={exportUrl.replace('export=csv', 'export=json')} download>
+              <Download aria-hidden="true" />
+              خروجی JSON
+            </a>
           </Button>
-          <Button
-            href={exportUrl.replace('export=csv', 'export=text')}
-            variant="outlined"
-            color="primary"
-            startIcon={<DownloadRounded />}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
-          >
-            خروجی متن
+          <Button asChild variant="outline">
+            <a href={exportUrl.replace('export=csv', 'export=text')} download>
+              <Download aria-hidden="true" />
+              خروجی متن
+            </a>
           </Button>
-          <Button
-            variant="outlined"
-            color="primary"
-            onClick={onShare}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
-          >
+          <Button type="button" variant="outline" onClick={onShare}>
+            <Share2 aria-hidden="true" />
             اشتراک فیلترها
           </Button>
           <Button
-            variant="outlined"
-            color="primary"
-            startIcon={<DeleteSweepRounded />}
+            type="button"
+            variant="outline"
+            className="border-destructive/30 text-destructive hover:bg-destructive/5 hover:text-destructive"
             onClick={onCleanup}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
           >
+            <Trash2 aria-hidden="true" />
             پاکسازی حل‌شده‌های قدیمی
           </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

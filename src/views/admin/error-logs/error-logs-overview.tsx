@@ -1,14 +1,20 @@
-import {
-  BugReportRounded,
-  CheckCircleRounded,
-  ErrorRounded,
-  ReportProblemRounded,
-} from '@mui/icons-material';
-import { Box, Button, Chip, Grid, Paper, Stack, Typography } from '@mui/material';
+'use client';
 
-import { StatCard, WeeklyTrendChart } from './index';
+import {
+  Activity,
+  Bug,
+  CheckCircle2,
+  CircleAlert,
+  Info,
+  ShieldAlert,
+} from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { numberFormatter, summarizeErrorMessage } from './error-logs-helpers';
 import type { ErrorLogsResponse } from './error-logs-types';
+import { StatCard, WeeklyTrendChart } from './error-logs-metrics';
 
 type ErrorLogsOverviewProps = {
   data?: ErrorLogsResponse;
@@ -21,162 +27,110 @@ export function ErrorLogsOverview({
   onSourceSelect,
   onFingerprintSelect,
 }: ErrorLogsOverviewProps) {
-  return (
-    <>
-      <Grid container spacing={1.5}>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="کل لاگ‌ها"
-            value={data?.stats.total ?? 0}
-            colorKey="info"
-            icon={<BugReportRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="باز"
-            value={data?.stats.open ?? 0}
-            colorKey="warning"
-            icon={<ReportProblemRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="خطا"
-            value={data?.stats.error ?? 0}
-            colorKey="error"
-            icon={<ErrorRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="حل‌شده"
-            value={data?.stats.resolved ?? 0}
-            colorKey="success"
-            icon={<CheckCircleRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="هشدار"
-            value={data?.stats.warning ?? 0}
-            colorKey="warning"
-            icon={<ReportProblemRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="اطلاع"
-            value={data?.stats.info ?? 0}
-            colorKey="info"
-            icon={<BugReportRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="موفق"
-            value={data?.stats.success ?? 0}
-            colorKey="success"
-            icon={<CheckCircleRounded />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <StatCard
-            title="تشخیصی"
-            value={data?.stats.debug ?? 0}
-            colorKey="secondary"
-            icon={<BugReportRounded />}
-          />
-        </Grid>
-      </Grid>
+  const stats = [
+    { title: 'کل لاگ‌ها', value: data?.stats.total ?? 0, color: 'info' as const, icon: <Activity /> },
+    { title: 'باز', value: data?.stats.open ?? 0, color: 'warning' as const, icon: <ShieldAlert /> },
+    { title: 'خطا', value: data?.stats.error ?? 0, color: 'error' as const, icon: <CircleAlert /> },
+    { title: 'حل‌شده', value: data?.stats.resolved ?? 0, color: 'success' as const, icon: <CheckCircle2 /> },
+    { title: 'هشدار', value: data?.stats.warning ?? 0, color: 'warning' as const, icon: <ShieldAlert /> },
+    { title: 'اطلاع', value: data?.stats.info ?? 0, color: 'info' as const, icon: <Info /> },
+    { title: 'موفق', value: data?.stats.success ?? 0, color: 'success' as const, icon: <CheckCircle2 /> },
+    { title: 'تشخیصی', value: data?.stats.debug ?? 0, color: 'secondary' as const, icon: <Bug /> },
+  ];
 
-      <Grid container spacing={1.5}>
-        <Grid size={{ xs: 12, lg: 6 }}>
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.title}
+            title={stat.title}
+            value={stat.value}
+            colorKey={stat.color}
+            icon={stat.icon}
+            formatter={numberFormatter}
+          />
+        ))}
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-12">
+        <div className="xl:col-span-6">
           {data?.daily?.length ? <WeeklyTrendChart daily={data.daily} /> : null}
-        </Grid>
-        <Grid size={{ xs: 12, lg: 3 }}>
-          <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider' }}>
-            <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1.5 }}>
-              منبع‌های پرتکرار
-            </Typography>
-            <Stack spacing={1}>
-              {(data?.topSources ?? []).slice(0, 6).map((item) => (
-                <Button
-                  key={item.source}
-                  variant="text"
-                  onClick={() => onSourceSelect(item.source)}
-                  sx={{ justifyContent: 'space-between', px: 1, borderRadius: 2 }}
+        </div>
+
+        <Card className="xl:col-span-3">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">منبع‌های پرتکرار</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            {(data?.topSources ?? []).slice(0, 6).map((item) => (
+              <Button
+                key={item.source}
+                type="button"
+                variant="ghost"
+                className="h-auto w-full justify-between gap-3 px-2 py-2"
+                onClick={() => onSourceSelect(item.source)}
+              >
+                <span dir="ltr" className="truncate text-start text-xs">
+                  {item.source}
+                </span>
+                <Badge
+                  variant="outline"
+                  className={
+                    item.error > 0
+                      ? 'border-destructive/30 bg-destructive/5 text-destructive'
+                      : item.open > 0
+                        ? 'border-amber-200 bg-amber-50 text-amber-900'
+                        : ''
+                  }
                 >
-                  <Typography variant="caption" dir="ltr" noWrap>
+                  {numberFormatter.format(item.count)}
+                </Badge>
+              </Button>
+            ))}
+            {!(data?.topSources ?? []).length ? (
+              <p className="px-2 py-3 text-sm text-muted-foreground">داده‌ای در بازه فعلی نیست.</p>
+            ) : null}
+          </CardContent>
+        </Card>
+
+        <Card className="xl:col-span-3">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">خطاهای تکرارشونده</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {(data?.topFingerprints ?? []).slice(0, 5).map((item) => (
+              <Button
+                key={item.fingerprint}
+                type="button"
+                variant="ghost"
+                className="h-auto w-full flex-col items-stretch gap-2 border-b px-2 py-3 last:border-0"
+                onClick={() => onFingerprintSelect(item.fingerprint)}
+              >
+                <span className="flex items-center gap-2">
+                  <Badge variant="outline" className="border-destructive/30 text-destructive">
+                    {numberFormatter.format(item.count)} کل
+                  </Badge>
+                  {item.open > 0 ? (
+                    <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-900">
+                      {numberFormatter.format(item.open)} باز
+                    </Badge>
+                  ) : null}
+                  <span dir="ltr" className="ms-auto truncate text-xs text-muted-foreground">
                     {item.source}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    color={item.error > 0 ? 'error' : item.open > 0 ? 'warning' : 'default'}
-                    label={numberFormatter.format(item.count)}
-                  />
-                </Button>
-              ))}
-              {!(data?.topSources ?? []).length ? (
-                <Typography variant="body2" color="text.secondary">
-                  داده‌ای در بازه فعلی نیست.
-                </Typography>
-              ) : null}
-            </Stack>
-          </Paper>
-        </Grid>
-        <Grid size={{ xs: 12, lg: 3 }}>
-          <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider' }}>
-            <Typography variant="subtitle2" fontWeight={900} sx={{ mb: 1.5 }}>
-              خطاهای تکرارشونده
-            </Typography>
-            <Stack spacing={1}>
-              {(data?.topFingerprints ?? []).slice(0, 5).map((item) => (
-                <Box
-                  key={item.fingerprint}
-                  onClick={() => onFingerprintSelect(item.fingerprint)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      onFingerprintSelect(item.fingerprint);
-                    }
-                  }}
-                  sx={{ borderBottom: 1, borderColor: 'divider', pb: 1, cursor: 'pointer' }}
-                >
-                  <Stack direction="row" gap={1} alignItems="center">
-                    <Chip
-                      size="small"
-                      color="error"
-                      label={`${numberFormatter.format(item.count)} کل`}
-                    />
-                    {item.open > 0 ? (
-                      <Chip
-                        size="small"
-                        color="warning"
-                        variant="outlined"
-                        label={`${numberFormatter.format(item.open)} باز`}
-                      />
-                    ) : null}
-                    <Typography variant="caption" dir="ltr" color="text.secondary" noWrap>
-                      {item.source}
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" fontWeight={800} noWrap sx={{ mt: 0.5 }}>
-                    {summarizeErrorMessage(item.message, 180)}
-                  </Typography>
-                </Box>
-              ))}
-              {!(data?.topFingerprints ?? []).length ? (
-                <Typography variant="body2" color="text.secondary">
-                  خطای تکراری ثبت نشده است.
-                </Typography>
-              ) : null}
-            </Stack>
-          </Paper>
-        </Grid>
-      </Grid>
-    </>
+                  </span>
+                </span>
+                <span className="line-clamp-2 text-start text-sm font-semibold">
+                  {summarizeErrorMessage(item.message, 180)}
+                </span>
+              </Button>
+            ))}
+            {!(data?.topFingerprints ?? []).length ? (
+              <p className="px-2 py-3 text-sm text-muted-foreground">خطای تکراری ثبت نشده است.</p>
+            ) : null}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
