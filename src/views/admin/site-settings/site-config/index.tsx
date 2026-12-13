@@ -1,60 +1,60 @@
 'use client';
 
-import { Breadcrumbs, Chip, Container, Link as MuiLink, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
-import { useMemo } from 'react';
+
+import { Badge } from '@/components/ui/badge';
 import { useSiteConfig } from '@/hooks/admin/site-settings/hooks';
 import SiteConfigForm from './site-config-form';
 
 export default function SiteConfigSettingsView() {
   const { data, status, envSummary, envHealth, loading, error, refresh } = useSiteConfig();
 
-  const statusChip = useMemo(() => {
-    if (loading) {
-      return <Chip label="در حال بررسی..." color="default" />;
-    }
-    if (status) {
-      return <Chip label="پیکربندی کامل" color="success" variant="outlined" />;
-    }
-    return <Chip label="پیکربندی ناقص" color="warning" variant="outlined" />;
-  }, [loading, status]);
+  const statusBadge = loading ? (
+    <Badge variant="secondary">در حال بررسی...</Badge>
+  ) : status ? (
+    <Badge variant="outline" className="border-success/40 text-success">
+      پیکربندی کامل
+    </Badge>
+  ) : (
+    <Badge variant="outline" className="border-warning/40 text-warning-foreground">
+      پیکربندی ناقص
+    </Badge>
+  );
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
-      <Stack spacing={3}>
-        <Breadcrumbs aria-label="breadcrumb">
-          <MuiLink component={Link} href="/admin" underline="hover" color="inherit">
-            داشبورد
-          </MuiLink>
-          <Typography color="text.primary">پیکربندی سایت</Typography>
-        </Breadcrumbs>
+    <main className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-8 md:py-12">
+      <nav aria-label="مسیر صفحه">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <li>
+            <Link href="/admin" className="transition-colors hover:text-foreground">
+              داشبورد
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="font-medium text-foreground">
+            پیکربندی سایت
+          </li>
+        </ol>
+      </nav>
 
-        <Stack
-          spacing={1}
-          direction={{ xs: 'column', md: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', md: 'center' }}
-        >
-          <Stack spacing={1}>
-            <Typography variant="h4" fontWeight={700}>
-              تنظیمات پیکربندی سایت
-            </Typography>
-            <Typography variant="body1" color="text.secondary" maxWidth={720}>
-              کلیدهای ضروری و مقادیر پیکربندی را مدیریت کنید تا مراحل راه‌اندازی سایت تکمیل شود.
-            </Typography>
-          </Stack>
-          {statusChip}
-        </Stack>
+      <header className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">تنظیمات پیکربندی سایت</h1>
+          <p className="max-w-[720px] text-sm leading-7 text-muted-foreground">
+            کلیدهای ضروری و مقادیر پیکربندی را مدیریت کنید تا مراحل راه‌اندازی سایت تکمیل شود.
+          </p>
+        </div>
+        {statusBadge}
+      </header>
 
-        <SiteConfigForm
-          data={data}
-          envSummary={envSummary}
-          envHealth={envHealth}
-          loading={loading}
-          error={error}
-          refresh={refresh}
-        />
-      </Stack>
-    </Container>
+      <SiteConfigForm
+        data={data}
+        envSummary={envSummary}
+        envHealth={envHealth}
+        loading={loading}
+        error={error}
+        refresh={refresh}
+      />
+    </main>
   );
 }
