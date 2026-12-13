@@ -1,135 +1,83 @@
 'use client';
 
 import Link from 'next/link';
-import { Alert, Box, Button, Chip, Container, Grid, Paper, Stack, Typography } from '@mui/material';
-import { ArrowBackRounded, FunctionsRounded, WarningAmberRounded } from '@mui/icons-material';
+import { ArrowRight, Calculator, TriangleAlert } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { INVENTORY_GLOSSARY, type GlossaryTerm } from './inventory-glossary-data';
 
 function GlossaryCard({ item }: { item: GlossaryTerm }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        height: '100%',
-        p: 2,
-        borderRadius: 2,
-        border: 1,
-        borderColor: 'divider',
-      }}
-    >
-      <Stack spacing={1}>
-        <Typography variant="subtitle1" fontWeight={950}>
-          {item.term}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.9 }}>
-          {item.short}
-        </Typography>
-        <Typography variant="body2" sx={{ lineHeight: 2 }}>
-          {item.detail}
-        </Typography>
+    <Card className="h-full gap-0 rounded-xl border-border p-4 shadow-none">
+      <CardContent className="space-y-3 p-0">
+        <CardTitle className="text-base font-extrabold">{item.term}</CardTitle>
+        <p className="text-sm leading-7 text-muted-foreground">{item.short}</p>
+        <p className="text-sm leading-8">{item.detail}</p>
+
         {item.formula ? (
-          <Stack
-            direction="row"
-            spacing={0.75}
-            alignItems="center"
-            sx={{
-              px: 1.25,
-              py: 0.85,
-              borderRadius: 1.5,
-              bgcolor: 'rgba(var(--mui-palette-info-mainChannel) / 0.09)',
-              border: '1px solid rgba(var(--mui-palette-info-mainChannel) / 0.22)',
-            }}
-          >
-            <FunctionsRounded sx={{ fontSize: 18, color: 'info.main' }} />
-            <Typography variant="body2" fontWeight={800}>
-              {item.formula}
-            </Typography>
-          </Stack>
+          <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.05] px-3 py-2">
+            <Calculator aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            <p className="text-sm font-bold">{item.formula}</p>
+          </div>
         ) : null}
+
         {item.pitfall ? (
-          <Stack
-            direction="row"
-            spacing={0.75}
-            sx={{
-              px: 1.25,
-              py: 0.85,
-              borderRadius: 1.5,
-              bgcolor: 'rgba(var(--mui-palette-warning-mainChannel) / 0.09)',
-            }}
-          >
-            <WarningAmberRounded sx={{ fontSize: 18, color: 'warning.main', mt: 0.2 }} />
-            <Typography variant="caption" sx={{ lineHeight: 1.9 }}>
-              {item.pitfall}
-            </Typography>
-          </Stack>
+          <div className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2">
+            <TriangleAlert aria-hidden="true" className="mt-1 size-4 shrink-0 text-warning-foreground" />
+            <p className="text-xs leading-6">{item.pitfall}</p>
+          </div>
         ) : null}
-      </Stack>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 }
 
 export default function InventoryGlossaryView() {
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack spacing={2.5}>
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2.5, md: 3.5 },
-            borderRadius: 3,
-            color: 'common.white',
-            background:
-              'linear-gradient(135deg, var(--mui-palette-info-dark) 0%, var(--mui-palette-grey-900) 100%)',
-          }}
-        >
-          <Stack spacing={1.25}>
-            <Chip
-              label="مفاهیم موجودی"
-              sx={{
-                alignSelf: 'flex-start',
-                color: 'var(--mui-palette-grey-900)',
-                bgcolor: 'common.white',
-              }}
-            />
-            <Typography variant="h4" fontWeight={950}>
-              موجودی در این سیستم چطور شمرده می‌شود؟
-            </Typography>
-            <Typography variant="body1" sx={{ maxWidth: 820, opacity: 0.86, lineHeight: 1.9 }}>
-              اعدادی که در صفحه‌های ریسک موجودی، مقایسه موجودی و تاریخچه می‌بینید هرکدام معنی دقیق
-              خودشان را دارند. این صفحه همان تعریف‌هایی است که tooltipهای پنل هم از آن استفاده
-              می‌کنند.
-            </Typography>
-          </Stack>
-        </Paper>
+    <main className="container mx-auto max-w-6xl space-y-5 px-4 py-5 md:space-y-6 md:py-10">
+      <section className="space-y-3 rounded-2xl bg-gradient-to-br from-primary to-slate-950 p-5 text-primary-foreground md:p-8">
+        <Badge className="w-fit border-white/30 bg-white text-slate-900 hover:bg-white">
+          مفاهیم موجودی
+        </Badge>
+        <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">
+          موجودی در این سیستم چطور شمرده می‌شود؟
+        </h1>
+        <p className="max-w-4xl text-sm leading-8 text-primary-foreground/85 md:text-base">
+          اعدادی که در صفحه‌های ریسک موجودی، مقایسه موجودی و تاریخچه می‌بینید هرکدام معنی دقیق
+          خودشان را دارند. این صفحه همان تعریف‌هایی است که tooltipهای پنل هم از آن استفاده
+          می‌کنند.
+        </p>
+      </section>
 
-        <Alert severity="info" sx={{ borderRadius: 2 }}>
-          قاعده‌ای که همه‌چیز از آن می‌آید: <strong>قابل فروش = موجودی اصلی − مجموع رزروها</strong>.
-          هر جا این تساوی برقرار نباشد، یک خطای واقعی وجود دارد و آن ردیف نباید تا اصلاح، sync شود.
-        </Alert>
+      <Alert className="border-primary/20 bg-primary/[0.04] leading-8">
+        قاعده‌ای که همه‌چیز از آن می‌آید:{' '}
+        <strong>قابل فروش = موجودی اصلی − مجموع رزروها</strong>. هر جا این تساوی برقرار نباشد، یک
+        خطای واقعی وجود دارد و آن ردیف نباید تا اصلاح، sync شود.
+      </Alert>
 
-        <Grid container spacing={1.5}>
-          {INVENTORY_GLOSSARY.map((item) => (
-            <Grid key={item.term} size={{ xs: 12, md: 6 }}>
-              <GlossaryCard item={item} />
-            </Grid>
-          ))}
-        </Grid>
+      <section aria-label="تعریف مفاهیم موجودی" className="grid gap-3 md:grid-cols-2">
+        {INVENTORY_GLOSSARY.map((item) => (
+          <GlossaryCard key={item.term} item={item} />
+        ))}
+      </section>
 
-        <Box>
-          <Stack direction="row" gap={1} flexWrap="wrap" useFlexGap>
-            <Button variant="outlined" component={Link} href="/admin/inventory-risk">
-              ریسک موجودی
-            </Button>
-            <Button variant="outlined" component={Link} href="/admin/inventory-comparison">
-              مقایسه موجودی
-            </Button>
-            <Button component={Link} href="/admin/help" startIcon={<ArrowBackRounded />}>
-              برگشت به آموزش پنل
-            </Button>
-          </Stack>
-        </Box>
-      </Stack>
-    </Container>
+      <nav aria-label="پیوندهای راهنمای موجودی" className="flex flex-wrap gap-2">
+        <Button asChild variant="outline">
+          <Link href="/admin/inventory-risk">ریسک موجودی</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/admin/inventory-comparison">مقایسه موجودی</Link>
+        </Button>
+        <Button asChild variant="ghost">
+          <Link href="/admin/help">
+            <ArrowRight aria-hidden="true" />
+            برگشت به آموزش پنل
+          </Link>
+        </Button>
+      </nav>
+    </main>
   );
 }
