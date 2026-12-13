@@ -4,7 +4,6 @@ import type {
   ErrorLogItem,
   ErrorLogLevel,
   ErrorLogsResponse,
-  PaletteColorKey,
 } from './error-logs-types';
 
 export const numberFormatter = new Intl.NumberFormat('fa-IR');
@@ -21,10 +20,6 @@ const gregorianDateFormatter = new Intl.DateTimeFormat('en-CA', {
   timeStyle: 'short',
   timeZone: 'Asia/Tehran',
 });
-
-export const colorVar = (key: PaletteColorKey) => `var(--mui-palette-${key}-main)`;
-export const colorAlpha = (key: PaletteColorKey, opacity: number) =>
-  `rgba(var(--mui-palette-${key}-mainChannel) / ${opacity})`;
 
 export const levelMeta: Record<
   ErrorLogLevel,

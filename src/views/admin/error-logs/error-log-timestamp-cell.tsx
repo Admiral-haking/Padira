@@ -1,6 +1,4 @@
-'use client';
-
-import { Box, TableCell, Tooltip, Typography } from '@mui/material';
+import { TableCell } from '@/components/ui/table';
 import { formatDate, formatRelativeDate } from './error-logs-helpers';
 
 type ErrorLogTimestampCellProps = {
@@ -9,29 +7,20 @@ type ErrorLogTimestampCellProps = {
 };
 
 export function ErrorLogTimestampCell({ createdAt, showDay }: ErrorLogTimestampCellProps) {
+  const parsedDate = new Date(createdAt);
+  const isoDate = Number.isNaN(parsedDate.getTime()) ? 'نامشخص' : parsedDate.toISOString();
+
   return (
-    <TableCell sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+    <TableCell className="whitespace-nowrap text-end">
       {showDay ? (
-        <Typography
-          component="div"
-          variant="caption"
-          fontWeight={950}
-          color="primary.main"
-          sx={{ borderBottom: 1, borderColor: 'divider', pb: 0.35, mb: 0.35 }}
-        >
-          {new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'full' }).format(
-            new Date(createdAt),
-          )}
-        </Typography>
+        <p className="mb-1 border-b border-border pb-1 text-xs font-bold text-primary">
+          {new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'full' }).format(parsedDate)}
+        </p>
       ) : null}
-      <Tooltip title={`${formatDate(createdAt)} | ${new Date(createdAt).toISOString()}`}>
-        <Box>
-          <Typography variant="body2">{formatRelativeDate(createdAt)}</Typography>
-          <Typography variant="caption" color="text.secondary">
-            {formatDate(createdAt)}
-          </Typography>
-        </Box>
-      </Tooltip>
+      <div title={formatDate(createdAt) + ' | ' + isoDate}>
+        <p className="text-sm">{formatRelativeDate(createdAt)}</p>
+        <p className="text-xs text-muted-foreground">{formatDate(createdAt)}</p>
+      </div>
     </TableCell>
   );
 }

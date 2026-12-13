@@ -1,8 +1,11 @@
 'use client';
 
-import { Button, Chip, Checkbox, Stack, TableCell, TableRow, Typography } from '@mui/material';
-import { VisibilityRounded } from '@mui/icons-material';
+import { Eye, RotateCw } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { TableCell, TableRow } from '@/components/ui/table';
 import type { ErrorLogItem } from './error-logs-types';
 import { categoryLabels, levelMeta, logLifecycleMeta } from './error-logs-helpers';
 import { ErrorLogTimestampCell } from './error-log-timestamp-cell';
@@ -17,6 +20,14 @@ type Props = {
   onResolve: () => void;
 };
 
+const LEVEL_STYLES = {
+  error: 'border-destructive/30 bg-destructive/5 text-destructive',
+  warning: 'border-amber-200 bg-amber-50 text-amber-950',
+  info: 'border-sky-200 bg-sky-50 text-sky-900',
+  success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+  debug: 'border-border bg-muted text-muted-foreground',
+} as const;
+
 export function ErrorLogTableRow({
   item,
   rowIndex,
@@ -27,99 +38,100 @@ export function ErrorLogTableRow({
   onResolve,
 }: Props) {
   const lifecycle = logLifecycleMeta(item);
+  const level = levelMeta[item.level];
+
   return (
     <TableRow
-      hover
       tabIndex={0}
-      aria-label={`لاگ ${levelMeta[item.level].label}: ${item.message}`}
-      sx={{
-        contentVisibility: 'auto',
-        containIntrinsicSize: '0 72px',
-        bgcolor:
-          item.level === 'error'
-            ? 'rgba(var(--mui-palette-error-mainChannel) / 0.06)'
-            : item.level === 'warning'
-              ? 'rgba(var(--mui-palette-warning-mainChannel) / 0.06)'
-              : rowIndex % 2 === 1
-                ? 'action.hover'
-                : undefined,
-        borderInlineStart: '3px solid',
-        borderInlineStartColor:
-          item.level === 'error'
-            ? 'error.main'
-            : item.level === 'warning'
-              ? 'warning.main'
-              : 'transparent',
-      }}
+      aria-label={'لاگ ' + level.label + ': ' + item.message}
+      className={[
+        item.level === 'error'
+          ? 'border-s-[3px] border-s-destructive bg-destructive/[0.035]'
+          : item.level === 'warning'
+            ? 'border-s-[3px] border-s-amber-500 bg-amber-50/40'
+            : rowIndex % 2 === 1
+              ? 'bg-muted/20'
+              : '',
+      ].join(' ')}
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '0 72px' }}
     >
-      <TableCell padding="checkbox">
+      <TableCell className="w-10">
         <Checkbox
           checked={selected}
           onChange={(event) => onToggleSelected(event.target.checked)}
-          inputProps={{ 'aria-label': `انتخاب لاگ ${item.id}` }}
+          aria-label={'انتخاب لاگ ' + item.id}
         />
       </TableCell>
-      <TableCell sx={{ textAlign: 'right' }}>
-        <Chip
-          size="small"
-          label={levelMeta[item.level].label}
-          color={levelMeta[item.level].color}
-        />
+      <TableCell>
+        <Badge variant="outline" className={LEVEL_STYLES[item.level]}>
+          {level.label}
+        </Badge>
       </TableCell>
-      <TableCell sx={{ maxWidth: 420, direction: 'rtl', textAlign: 'right' }}>
-        <Typography variant="body2" fontWeight={950} noWrap sx={{ color: 'text.primary' }}>
-          {item.message}
-        </Typography>
+      <TableCell className="max-w-[420px]">
+        <p className="truncate font-semibold">{item.message}</p>
         {item.route ? (
-          <Typography variant="caption" color="text.secondary" dir="ltr" display="block" noWrap>
-            {item.method ? `${item.method} ` : ''}
+          <p dir="ltr" className="truncate text-xs text-muted-foreground">
+            {item.method ? item.method + ' ' : ''}
             {item.route}
-          </Typography>
+          </p>
         ) : null}
         {item.occurrenceCount && item.occurrenceCount > 1 ? (
-          <Chip
-            size="small"
-            variant="outlined"
-            label={`${item.occurrenceCount} رخداد همسان${item.openCount ? `، ${item.openCount} باز` : ''}`}
-            sx={{ mt: 0.5 }}
-          />
+          <Badge variant="outline" className="mt-1">
+            {item.occurrenceCount} رخداد همسان
+            {item.openCount ? '، ' + item.openCount + ' باز' : ''}
+          </Badge>
         ) : null}
       </TableCell>
-      <TableCell dir="ltr" sx={{ textAlign: 'left', fontFamily: 'monospace', fontWeight: 900 }}>
-        {item.source || '—'}
+      <TableCell className="max-w-40">
+        <code dir="ltr" className="block truncate text-xs">{item.source || '—'}</code>
       </TableCell>
-      <TableCell dir="ltr" sx={{ textAlign: 'left', fontFamily: 'monospace', fontSize: 12 }}>
-        {item.userId || 'system'}
+      <TableCell className="max-w-36">
+        <code dir="ltr" className="block truncate text-xs">{item.userId || 'system'}</code>
       </TableCell>
-      <TableCell sx={{ textAlign: 'right' }}>{categoryLabels[item.category]}</TableCell>
+      <TableCell>{categoryLabels[item.category]}</TableCell>
       <ErrorLogTimestampCell
         createdAt={item.createdAt}
         showDay={rowIndex === 0 || item.createdAt.slice(0, 10) !== previousCreatedAt?.slice(0, 10)}
       />
       <TableCell>
-        <Chip size="small" label={lifecycle.label} color={lifecycle.color} />
+        <Badge
+          variant="outline"
+          className={
+            lifecycle.color === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : lifecycle.color === 'warning'
+                ? 'border-amber-200 bg-amber-50 text-amber-950'
+                : 'border-sky-200 bg-sky-50 text-sky-900'
+          }
+        >
+          {lifecycle.label}
+        </Badge>
       </TableCell>
-      <TableCell align="right">
-        <Stack direction="row" gap={0.75} justifyContent="flex-end">
+      <TableCell className="text-end">
+        <div className="flex items-center justify-end gap-1">
           <Button
-            size="small"
-            startIcon={<VisibilityRounded />}
-            aria-label={`مشاهده جزئیات لاگ ${item.id}`}
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-label={'مشاهده جزئیات لاگ ' + item.id}
             onClick={onSelect}
           >
+            <Eye aria-hidden="true" />
             جزئیات
           </Button>
           {lifecycle.actionable ? (
             <Button
-              size="small"
-              color={item.resolvedAt ? 'warning' : 'success'}
-              aria-label={item.resolvedAt ? `بازکردن لاگ ${item.id}` : `حل‌کردن لاگ ${item.id}`}
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-label={item.resolvedAt ? 'بازکردن لاگ ' + item.id : 'حل‌کردن لاگ ' + item.id}
               onClick={onResolve}
             >
+              {item.resolvedAt ? <RotateCw aria-hidden="true" /> : null}
               {item.resolvedAt ? 'باز کردن' : 'حل شد'}
             </Button>
           ) : null}
-        </Stack>
+        </div>
       </TableCell>
     </TableRow>
   );

@@ -44,6 +44,7 @@ export function useErrorLogsViewController() {
 
   function setDatePreset(preset: string) {
     setDatePresetValue(preset);
+    if (preset === 'custom') return;
     const today = new Date();
     const format = (date: Date) => {
       const y = date.getFullYear();
@@ -119,8 +120,7 @@ export function useErrorLogsViewController() {
     ],
   );
   const { data, error, isLoading, isValidating, mutate } = useRequestCache(url, fetcher, {
-    // Digikala and sync failures must appear while the operator is still on the
-    // page, so poll faster than the default 30s.
+    // Keep operational failures visible without waiting for the default interval.
     refreshInterval: liveTail ? 3_000 : 10_000,
   });
   const exportUrl = `${url}&export=csv`;
