@@ -1,4 +1,5 @@
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
 export async function generateMetadata() {
@@ -15,35 +16,33 @@ export default function AiIntegrationPage() {
     .map((value) => value.trim())
     .filter(Boolean);
   return (
-    <Box sx={{ p: { xs: 1.5, md: 4 }, maxWidth: 900 }}>
-      <Stack spacing={3}>
-        <Typography variant="h4" fontWeight={800}>
+    <div className="mx-auto max-w-[900px] space-y-6 p-6 md:p-8">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
           اتصال سامانه هوش مصنوعی
-        </Typography>
-        <Paper variant="outlined" sx={{ p: 3 }}>
-          <Stack spacing={2}>
-            <Chip
-              label={enabled ? 'فعال' : 'غیرفعال'}
-              color={enabled ? 'success' : 'default'}
-              sx={{ width: 'fit-content' }}
-            />
-            <Typography>پروتکل: 1.0.0</Typography>
-            <Typography>اکوسیستم: unified-commerce-ecosystem</Typography>
-            <Typography>مؤلفه: padira-site</Typography>
-            <Typography>
-              Credential:{' '}
-              {process.env.AI_INTEGRATION_API_KEY
-                ? 'تنظیم شده — مقدار secret نمایش داده نمی‌شود'
-                : 'تنظیم نشده'}
-            </Typography>
-            <Typography>Scopeها: {scopes.length ? scopes.join('، ') : 'تنظیم نشده'}</Typography>
-            <Typography color="text.secondary">
-              این صفحه فقط وضعیت اتصال را نمایش می‌دهد. عملیات نوشتن، چرخش credential و تغییر موجودی
-              از طریق آن انجام نمی‌شود.
-            </Typography>
-          </Stack>
-        </Paper>
-      </Stack>
-    </Box>
+        </h1>
+      </div>
+      <Card>
+        <CardContent className="space-y-4 p-6">
+          <Badge variant={enabled ? 'default' : 'secondary'} className="w-fit">
+            {enabled ? 'فعال' : 'غیرفعال'}
+          </Badge>
+          <p>پروتکل: 1.0.0</p>
+          <p>اکوسیستم: unified-commerce-ecosystem</p>
+          <p>مؤلفه: padira-site</p>
+          <p>
+            Credential:{' '}
+            {process.env.AI_INTEGRATION_API_KEY
+              ? 'تنظیم شده — مقدار secret نمایش داده نمی‌شود'
+              : 'تنظیم نشده'}
+          </p>
+          <p>Scopeها: {scopes.length ? scopes.join('، ') : 'تنظیم نشده'}</p>
+          <p className="text-sm text-muted-foreground">
+            این صفحه فقط وضعیت اتصال را نمایش می‌دهد. عملیات نوشتن، چرخش credential و تغییر موجودی
+            از طریق آن انجام نمی‌شود.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

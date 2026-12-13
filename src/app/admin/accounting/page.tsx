@@ -1,5 +1,3 @@
-import { Container } from '@mui/material';
-
 import AccountingView from '@/views/admin/accounting';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -11,8 +9,8 @@ export async function generateMetadata() {
 
 export default function Page() {
   return (
-    <Container maxWidth="xl" sx={{ py: 0 }}>
+    <div className="mx-auto w-full max-w-[1536px] px-4 sm:px-6">
       <AccountingView />
-    </Container>
+    </div>
   );
 }

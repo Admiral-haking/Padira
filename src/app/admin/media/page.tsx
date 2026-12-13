@@ -1,4 +1,3 @@
-import { Container } from '@mui/material';
 import MediaAdminView from '@/views/admin/media';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -33,8 +32,8 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Se
   const pageNumber = toNumber(pageParam) ?? 1;
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
+    <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
       <MediaAdminView page={pageNumber} q={q} scope={scope} kind={kind} owner={owner} />
-    </Container>
+    </div>
   );
 }
