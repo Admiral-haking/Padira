@@ -1,9 +1,17 @@
 'use client';
 
-import { Alert, Button, Card, CardContent, Stack, Typography } from '@mui/material';
-import { RefreshRounded, SaveRounded, SecurityRounded } from '@mui/icons-material';
 import { useCallback, useEffect, useState } from 'react';
+import { LoaderCircle, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import {
   emptyForm,
@@ -125,44 +133,60 @@ export default function VoiceConfigurationCard() {
   }
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack spacing={2}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1}>
-            <Stack spacing={0.5}>
-              <Typography variant="h6">پیکربندی مرکز تماس</Typography>
-              <Typography variant="body2" color="text.secondary">
-                همهٔ اطلاعات ARI، SIP/Nexfon و فراتماس را از پنل وارد کنید. مقدارهای معتبر ذخیره
-                می‌شوند؛ قابلیت پشتیبانی‌نشده فعال نمی‌شود.
-              </Typography>
-            </Stack>
-            <Button
-              variant="outlined"
-              startIcon={<RefreshRounded />}
-              onClick={() => void load()}
-              disabled={loading || saving}
-              sx={{ minHeight: 44 }}
-            >
-              بازخوانی
-            </Button>
-          </Stack>
-          <Alert severity="warning" icon={<SecurityRounded />}>
-            رمز ARI، رمز SIP، API key و secret وب‌هوک فقط به‌صورت جایگزینی وارد می‌شوند؛ مقدار فعلی
-            هرگز به مرورگر برنمی‌گردد. اطلاعات در Voice Gateway رمزنگاری می‌شود.
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardHeader className="flex flex-col justify-between gap-3 border-b px-4 py-4 sm:flex-row sm:items-start sm:px-5">
+        <div className="space-y-2">
+          <CardTitle className="text-base font-bold">پیکربندی مرکز تماس</CardTitle>
+          <CardDescription className="max-w-3xl text-sm leading-7">
+            همهٔ اطلاعات ARI، SIP/Nexfon و فراتماس را از پنل وارد کنید. مقدارهای معتبر ذخیره
+            می‌شوند؛ قابلیت پشتیبانی‌نشده فعال نمی‌شود.
+          </CardDescription>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void load()}
+          disabled={loading || saving}
+          className="shrink-0"
+        >
+          {loading ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <RefreshCw aria-hidden="true" />}
+          بازخوانی
+        </Button>
+      </CardHeader>
+
+      <CardContent className="space-y-4 p-4 sm:p-5">
+        <Alert className="border-warning/40 bg-warning/5 leading-7 text-warning-foreground">
+          <ShieldCheck aria-hidden="true" className="me-2 inline size-4 align-[-3px]" />
+          رمز ARI، رمز SIP، API key و secret وب‌هوک فقط به‌صورت جایگزینی وارد می‌شوند؛ مقدار فعلی
+          هرگز به مرورگر برنمی‌گردد. اطلاعات در Voice Gateway رمزنگاری می‌شود.
+        </Alert>
+        {error ? (
+          <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+            {error}
           </Alert>
-          {error ? <Alert severity="error">{error}</Alert> : null}
-          {message ? <Alert severity={messageSeverity}>{message}</Alert> : null}
-          <VoiceConfigurationFields form={form} safeConfig={safeConfig} update={update} />
-          <Button
-            variant="contained"
-            startIcon={<SaveRounded />}
-            onClick={() => void save()}
-            disabled={loading || saving}
-            sx={{ minHeight: 48, alignSelf: 'flex-start' }}
+        ) : null}
+        {message ? (
+          <Alert
+            role={messageSeverity === 'warning' ? 'status' : 'status'}
+            className={
+              messageSeverity === 'warning'
+                ? 'border-warning/40 bg-warning/5 text-warning-foreground'
+                : 'border-success/40 bg-success/5 text-success'
+            }
           >
-            {saving ? 'در حال ذخیره…' : 'ذخیره و اعمال تنظیمات تماس'}
-          </Button>
-        </Stack>
+            {message}
+          </Alert>
+        ) : null}
+        <VoiceConfigurationFields form={form} safeConfig={safeConfig} update={update} />
+        <Button
+          type="button"
+          onClick={() => void save()}
+          disabled={loading || saving}
+          className="min-h-12"
+        >
+          {saving ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <Save aria-hidden="true" />}
+          {saving ? 'در حال ذخیره…' : 'ذخیره و اعمال تنظیمات تماس'}
+        </Button>
       </CardContent>
     </Card>
   );
