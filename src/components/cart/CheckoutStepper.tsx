@@ -1,4 +1,4 @@
-import { Button, Stack } from '@mui/material';
+import { Button } from '@/components/ui/button';
 
 type CheckoutStepperProps = {
   activeStep: number;
@@ -9,17 +9,26 @@ type CheckoutStepperProps = {
 
 export function CheckoutStepper({ activeStep, stepCount, onBack, onNext }: CheckoutStepperProps) {
   return (
-    <Stack direction="row" gap={1} alignItems="center" sx={{ flex: '1 1 auto' }}>
+    <div className="flex flex-1 items-center gap-2">
       {activeStep !== 0 ? (
-        <Button sx={{ flex: '1 1 auto', borderRadius: 1.5 }} variant="outlined" onClick={onBack}>
+        <Button
+          type="button"
+          className="min-h-11 flex-1 rounded-xl"
+          variant="outline"
+          onClick={onBack}
+        >
           بازگشت
         </Button>
       ) : null}
       {activeStep < stepCount - 1 ? (
-        <Button sx={{ flex: '1 1 auto', borderRadius: 1.5 }} variant="contained" onClick={onNext}>
+        <Button
+          type="button"
+          className="min-h-11 flex-1 rounded-xl font-extrabold"
+          onClick={onNext}
+        >
           {activeStep === 0 ? 'ادامه به ارسال' : 'ادامه به پرداخت'}
         </Button>
       ) : null}
-    </Stack>
+    </div>
   );
 }

@@ -10,7 +10,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Alert, Snackbar } from '@mui/material';
+import { TriangleAlert } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { reconcileCartAvailabilityAction } from '@/app/(public)/cart/actions';
 import {
   applyQuantityConstraints,
@@ -338,6 +340,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!stockNotice) return;
+    const timer = window.setTimeout(() => setStockNotice(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [stockNotice]);
+
+  useEffect(() => {
     if (!hydrated) return;
     if (typeof window === 'undefined') return;
     try {
@@ -513,16 +521,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider value={value}>
       {children}
-      <Snackbar
-        open={Boolean(stockNotice)}
-        autoHideDuration={8000}
-        onClose={() => setStockNotice(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert severity="warning" variant="filled" onClose={() => setStockNotice(null)}>
-          {stockNotice}
-        </Alert>
-      </Snackbar>
+      {stockNotice ? (
+        <div className="fixed inset-x-3 bottom-[calc(12px_+_env(safe-area-inset-bottom))] z-[1400] mx-auto max-w-xl">
+          <Alert className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border-amber-500/40 bg-amber-100 text-amber-950 shadow-xl dark:bg-amber-950 dark:text-amber-100">
+            <TriangleAlert
+              className="size-5 text-amber-700 dark:text-amber-300"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-semibold leading-6">{stockNotice}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="بستن پیام موجودی"
+              onClick={() => setStockNotice(null)}
+              className="size-9"
+            >
+              ×
+            </Button>
+          </Alert>
+        </div>
+      ) : null}
     </CartContext.Provider>
   );
 }

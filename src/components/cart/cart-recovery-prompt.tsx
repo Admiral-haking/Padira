@@ -1,11 +1,10 @@
 'use client';
 
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
-import { Box, Button, IconButton, Stack, Typography } from '@mui/material';
+import { ShoppingBag, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useCart } from '@/hooks/cart/useCart';
 import {
   CART_RECOVERY_DISMISSED_UNTIL_STORAGE_KEY,
@@ -18,10 +17,10 @@ const DISMISS_FOR_MS = 6 * 60 * 60 * 1000;
 function formatRelativeMinutes(updatedAt: number): string {
   const diffMinutes = Math.max(1, Math.round((Date.now() - updatedAt) / 60000));
   if (diffMinutes < 60) {
-    return `${new Intl.NumberFormat('fa-IR').format(diffMinutes)} دقیقه قبل`;
+    return new Intl.NumberFormat('fa-IR').format(diffMinutes) + ' دقیقه قبل';
   }
   const diffHours = Math.max(1, Math.round(diffMinutes / 60));
-  return `${new Intl.NumberFormat('fa-IR').format(diffHours)} ساعت قبل`;
+  return new Intl.NumberFormat('fa-IR').format(diffHours) + ' ساعت قبل';
 }
 
 export default function CartRecoveryPrompt() {
@@ -65,39 +64,29 @@ export default function CartRecoveryPrompt() {
   }
 
   return (
-    <Box
-      sx={{
-        position: 'fixed',
-        left: { xs: 12, md: 24 },
-        right: { xs: 12, md: 'auto' },
-        bottom: { xs: 12, md: 24 },
-        zIndex: 1400,
-        width: { xs: 'auto', md: 360 },
-      }}
+    <aside
+      aria-label="یادآور سبد خرید"
+      aria-live="polite"
+      className="fixed bottom-3 left-3 right-3 z-[1400] sm:bottom-6 sm:left-6 sm:right-auto sm:w-[360px]"
     >
-      <Stack
-        spacing={1}
-        sx={{
-          p: 1.5,
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          boxShadow: '0 12px 36px rgba(0 0 0 / 0.12)',
-        }}
-      >
-        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1}>
-          <Stack direction="row" spacing={1.25} alignItems="flex-start">
-            <ShoppingBagOutlinedIcon color="primary" fontSize="small" />
-            <Box>
-              <Typography fontWeight={700}>سبد خرید شما هنوز محفوظ است</Typography>
-              <Typography variant="body2" color="text.secondary">
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-xl">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <ShoppingBag className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-bold">سبد خرید شما هنوز محفوظ است</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 {new Intl.NumberFormat('fa-IR').format(itemsCount)} آیتم از {updatedLabel} در سبد
                 شما مانده است.
-              </Typography>
-            </Box>
-          </Stack>
-          <IconButton
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
             aria-label="بستن یادآور سبد خرید"
             onClick={() => {
               if (typeof window !== 'undefined') {
@@ -108,24 +97,16 @@ export default function CartRecoveryPrompt() {
               }
               setVisible(false);
             }}
-            sx={{
-              width: 44,
-              height: 44,
-              flexShrink: 0,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'rgba(255,255,255,.82)',
-              '&:hover': { bgcolor: 'common.white' },
-            }}
+            className="size-10 shrink-0 rounded-full bg-background"
           >
-            <CloseRoundedIcon sx={{ fontSize: 20 }} />
-          </IconButton>
-        </Stack>
+            <X className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
 
-        <Button component={Link} href="/cart" variant="contained" fullWidth>
-          بازگشت به سبد خرید
+        <Button asChild className="w-full font-extrabold">
+          <Link href="/cart">بازگشت به سبد خرید</Link>
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </aside>
   );
 }
