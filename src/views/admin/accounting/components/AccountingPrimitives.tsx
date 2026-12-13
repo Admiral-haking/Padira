@@ -1,14 +1,12 @@
-import { Box, Card, CardContent, Stack, Typography } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
 
 export function KpiTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <Card variant="outlined" sx={{ height: '100%' }}>
-      <CardContent>
-        <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{label}</Typography>
-        <Typography sx={{ fontSize: 24, fontWeight: 800, mt: 0.5 }}>{value}</Typography>
-        {hint ? (
-          <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.5 }}>{hint}</Typography>
-        ) : null}
+    <Card className="h-full">
+      <CardContent className="space-y-1.5 p-4">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-2xl font-bold tabular-nums">{value}</p>
+        {hint ? <p className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}
       </CardContent>
     </Card>
   );
@@ -27,14 +25,14 @@ export function BarRow({
 }) {
   const pct = max > 0 ? Math.max((value / max) * 100, value > 0 ? 2 : 0) : 0;
   return (
-    <Stack gap={0.5}>
-      <Stack direction="row" justifyContent="space-between" gap={1}>
-        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{label}</Typography>
-        <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{caption}</Typography>
-      </Stack>
-      <Box sx={{ height: 10, borderRadius: 999, bgcolor: 'grey.100', overflow: 'hidden' }}>
-        <Box sx={{ width: `${pct}%`, height: '100%', bgcolor: 'secondary.main' }} />
-      </Box>
-    </Stack>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+        <span className="font-medium">{label}</span>
+        <span className="text-muted-foreground">{caption}</span>
+      </div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }

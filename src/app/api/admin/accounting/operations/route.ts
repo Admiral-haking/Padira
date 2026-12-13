@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { padiraDisabledSystemMessage, type PadiraDisabledSystem } from '@/config/padira';
 import { requirePermission } from '@/lib/auth';
 import { actorFromUser, logAuditLater, requestContext } from '@/observability/audit-log';
 import {
@@ -52,6 +53,13 @@ const ADMIN_ACCOUNTING_ACTIONS = new Set([
   'post-unposted-marketplace-sales',
   'digikala-invoice-settlement',
 ]);
+
+const DISABLED_ACCOUNTING_ACTIONS: Record<string, PadiraDisabledSystem> = {
+  'marketplace-sale': 'marketplaces',
+  'reverse-marketplace-sale': 'marketplaces',
+  'post-unposted-marketplace-sales': 'marketplaces',
+  'digikala-invoice-settlement': 'digikala',
+};
 
 export async function GET(request: NextRequest) {
   await requirePermission(request, 'accounting:read');
@@ -173,6 +181,13 @@ export async function POST(request: NextRequest) {
     const action = String(body.action ?? '');
     if (ADMIN_ACCOUNTING_ACTIONS.has(action)) {
       await requirePermission(request, 'accounting:admin');
+    }
+    const disabledSystem = DISABLED_ACCOUNTING_ACTIONS[action];
+    if (disabledSystem) {
+      return NextResponse.json(
+        { error: padiraDisabledSystemMessage(disabledSystem) },
+        { status: 403 },
+      );
     }
     let result: unknown;
     if (action === 'seed-chart') result = await ensureDefaultChart();

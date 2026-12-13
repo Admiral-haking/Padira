@@ -1,27 +1,33 @@
 'use client';
 
+import { useCallback } from 'react';
+
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
-  TableContainer,
-  Alert,
-  Box,
-  Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
-  Chip,
-  MenuItem,
-  Stack,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import { useCallback } from 'react';
-
+} from '@/components/ui/table';
 import Splash from '@/components/splash';
 import JalaliDateField from '@/components/jalali-date-field';
 import { formatJalali } from '@/lib/jalali';
@@ -30,50 +36,58 @@ import { BarRow, KpiTile } from './components/AccountingPrimitives';
 import AccountingInvoiceRows from './components/AccountingInvoiceRows';
 import {
   CHANNELS,
-  type ChannelKey,
-  type InvoiceRow,
-  type ProductRow,
   type Summary,
 } from './accounting-types';
 import { isoDay, useAccounting } from './useAccounting';
 
 const money = (value: number) => new Intl.NumberFormat('fa-IR').format(Math.round(value || 0));
 const count = (value: number) => new Intl.NumberFormat('fa-IR').format(value || 0);
+const compactTableClass = '[&_th]:h-10 [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2';
+const invoiceStatusOptions = [
+  ['all', 'همه وضعیت‌ها'],
+  ['paid', 'پرداخت‌شده'],
+  ['pending', 'در انتظار'],
+  ['refunded', 'بازپرداخت'],
+  ['canceled', 'لغو'],
+] as const;
+const invoiceSortOptions = [
+  ['financial_desc', 'جدیدترین'],
+  ['financial_asc', 'قدیمی‌ترین'],
+  ['amount_desc', 'بیشترین مبلغ'],
+  ['amount_asc', 'کمترین مبلغ'],
+] as const;
 
 export default function AccountingView() {
   const model = useAccounting();
   const { loading, error, summary } = model;
   return (
-    <Stack spacing={2}>
+    <div className="space-y-4">
       <AccountingFilters model={model} />
 
-      {error && <Alert severity="error">{error}</Alert>}
-      {loading && <Splash />}
+      {error ? <Alert className="border-destructive/40 text-destructive">{error}</Alert> : null}
+      {loading ? <Splash /> : null}
 
-      {!loading && summary && (
+      {!loading && summary ? (
         <>
           <AccountingTotals model={{ ...model, summary }} />
-
           <AccountingInsights model={{ ...model, summary }} />
-
           <AccountingChannels model={{ ...model, summary }} />
 
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, lg: 7 }}>
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="lg:col-span-7">
               <AccountingBranches model={{ ...model, summary }} />
-            </Grid>
-            <Grid size={{ xs: 12, lg: 5 }}>
+            </div>
+            <div className="lg:col-span-5">
               <AccountingGateways model={{ ...model, summary }} />
-            </Grid>
-          </Grid>
+            </div>
+          </div>
 
           <AccountingProducts model={{ ...model, summary }} />
-
           <AccountingInvoices model={{ ...model, summary }} />
         </>
-      )}
+      ) : null}
       <FinancialOperations from={model.from} to={model.to} />
-    </Stack>
+    </div>
   );
 }
 
@@ -83,13 +97,16 @@ type LoadedAccountingModel = AccountingModel & { summary: Summary };
 function AccountingFilters({ model }: { model: AccountingModel }) {
   const { from, setFrom, to, setTo, channels, setChannels, setInvoicePage, load } = model;
   return (
-    <Card variant="outlined">
-      <CardHeader
-        title="حسابداری و درآمد"
-        subheader="همه ارقام به تومان هستند؛ سایت بر مبنای تاریخ پرداخت/بازپرداخت و مارکت‌پلیس‌ها بر مبنای تاریخ ثبت داده محاسبه می‌شوند."
-      />
-      <CardContent>
-        <Stack direction="row" gap={0.75} flexWrap="wrap" mb={2}>
+    <Card>
+      <CardHeader>
+        <CardTitle>حسابداری و درآمد</CardTitle>
+        <CardDescription>
+          همه ارقام به تومان هستند؛ سایت بر مبنای تاریخ پرداخت/بازپرداخت و کانال‌های بیرونی بر مبنای
+          تاریخ ثبت داده محاسبه می‌شوند.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-2">
           {[
             ['امروز', 0],
             ['۷ روز اخیر', -6],
@@ -98,8 +115,8 @@ function AccountingFilters({ model }: { model: AccountingModel }) {
           ].map(([label, offset]) => (
             <Button
               key={label}
-              size="small"
-              variant="outlined"
+              size="sm"
+              variant="outline"
               onClick={() => {
                 setInvoicePage(0);
                 setFrom(isoDay(Number(offset)));
@@ -109,8 +126,8 @@ function AccountingFilters({ model }: { model: AccountingModel }) {
               {label}
             </Button>
           ))}
-        </Stack>
-        <Stack direction={{ xs: 'column', md: 'row' }} gap={2} alignItems={{ md: 'center' }}>
+        </div>
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-end">
           <JalaliDateField
             label="از تاریخ"
             value={from}
@@ -130,16 +147,15 @@ function AccountingFilters({ model }: { model: AccountingModel }) {
             size="small"
             helperText="بازه تا ابتدای این روز است"
           />
-          <Stack direction="row" gap={0.75} flexWrap="wrap">
+          <div className="flex flex-wrap gap-2">
             {CHANNELS.map((channel) => {
               const selected = channels.includes(channel.key);
               return (
-                <Chip
+                <Button
                   key={channel.key}
-                  label={channel.label}
-                  clickable
-                  variant={selected ? 'filled' : 'outlined'}
-                  color={selected ? 'secondary' : 'default'}
+                  size="sm"
+                  variant={selected ? 'default' : 'outline'}
+                  aria-pressed={selected}
                   onClick={() => {
                     setInvoicePage(0);
                     setChannels((current) =>
@@ -148,18 +164,20 @@ function AccountingFilters({ model }: { model: AccountingModel }) {
                         : [...current, channel.key],
                     );
                   }}
-                />
+                >
+                  {channel.label}
+                </Button>
               );
             })}
-          </Stack>
-          <Button variant="contained" onClick={() => void load()} sx={{ flexShrink: 0 }}>
+          </div>
+          <Button className="shrink-0" onClick={() => void load()}>
             بروزرسانی
           </Button>
-        </Stack>
-        <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 1 }}>
+        </div>
+        <p className="text-xs leading-5 text-muted-foreground">
           بازهٔ فعلی: {formatJalali(from)} تا {formatJalali(to)} · بدون انتخاب کانال، همه کانال‌ها
           محاسبه می‌شوند.
-        </Typography>
+        </p>
       </CardContent>
     </Card>
   );
@@ -168,32 +186,24 @@ function AccountingFilters({ model }: { model: AccountingModel }) {
 function AccountingTotals({ model }: { model: LoadedAccountingModel }) {
   const { summary } = model;
   return (
-    <Grid container spacing={2}>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <KpiTile label="درآمد ناخالص" value={money(summary.totals.revenue)} hint="تومان" />
-      </Grid>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <KpiTile
-          label="فروش خالص"
-          value={money(summary.totals.netSales)}
-          hint="فروش قطعی پس از کسر برگشتی؛ نه سود خالص"
-        />
-      </Grid>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <KpiTile
-          label="تعداد سفارش"
-          value={count(summary.totals.orderCount)}
-          hint={`${count(summary.totals.itemCount)} قلم کالا`}
-        />
-      </Grid>
-      <Grid size={{ xs: 6, md: 3 }}>
-        <KpiTile
-          label="برگشت از فروش"
-          value={money(summary.totals.returnedRevenue)}
-          hint={`${count(summary.totals.returnedCount)} مورد`}
-        />
-      </Grid>
-    </Grid>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <KpiTile label="درآمد ناخالص" value={money(summary.totals.revenue)} hint="تومان" />
+      <KpiTile
+        label="فروش خالص"
+        value={money(summary.totals.netSales)}
+        hint="فروش قطعی پس از کسر برگشتی؛ نه سود خالص"
+      />
+      <KpiTile
+        label="تعداد سفارش"
+        value={count(summary.totals.orderCount)}
+        hint={`${count(summary.totals.itemCount)} قلم کالا`}
+      />
+      <KpiTile
+        label="برگشت از فروش"
+        value={money(summary.totals.returnedRevenue)}
+        hint={`${count(summary.totals.returnedCount)} مورد`}
+      />
+    </div>
   );
 }
 
@@ -207,57 +217,53 @@ function AccountingInsights({ model }: { model: LoadedAccountingModel }) {
   const unsettled = summary.gateways.reduce((sum, gateway) => sum + gateway.unsettledAmount, 0);
   const max = Math.max(1, ...summary.channels.map((channel) => channel.revenue));
   return (
-    <Grid container spacing={2}>
-      <Grid size={{ xs: 12, lg: 6 }}>
-        <Card variant="outlined" sx={{ height: '100%' }}>
-          <CardHeader
-            title="ترکیب فروش و کیفیت درآمد"
-            subheader="سهم هر کانال از فروش قطعی در بازهٔ انتخابی"
-          />
-          <CardContent>
-            <Stack gap={1.5}>
-              {summary.channels.map((channel) => (
-                <BarRow
-                  key={channel.channel}
-                  label={channel.label}
-                  value={channel.revenue}
-                  max={max}
-                  caption={`${money(channel.revenue)} تومان — ${((channel.revenue / recognized) * 100).toFixed(1)}٪`}
-                />
-              ))}
-            </Stack>
+    <div className="grid gap-3 lg:grid-cols-12">
+      <div className="lg:col-span-6">
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle>ترکیب فروش و کیفیت درآمد</CardTitle>
+            <CardDescription>سهم هر کانال از فروش قطعی در بازهٔ انتخابی</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {summary.channels.map((channel) => (
+              <BarRow
+                key={channel.channel}
+                label={channel.label}
+                value={channel.revenue}
+                max={max}
+                caption={`${money(channel.revenue)} تومان — ${((channel.revenue / recognized) * 100).toFixed(1)}٪`}
+              />
+            ))}
           </CardContent>
         </Card>
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6">
         <KpiTile label="میانگین ارزش سفارش" value={money(avgOrder)} hint="تومان از فروش خالص" />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
         <KpiTile
           label="نرخ برگشت"
           value={`${returnRate.toFixed(1)}٪`}
           hint={`${money(summary.totals.returnedRevenue)} تومان برگشتی`}
         />
-      </Grid>
+      </div>
       {unsettled > 0 ? (
-        <Grid size={{ xs: 12 }}>
-          <Alert severity="warning">
-            {money(unsettled)} تومان از وصول درگاه‌ها هنوز تسویه‌نشده است؛ جزئیات در جدول وصول قابل
-            پیگیری است.
-          </Alert>
-        </Grid>
+        <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100 lg:col-span-12">
+          {money(unsettled)} تومان از وصول درگاه‌ها هنوز تسویه‌نشده است؛ جزئیات در جدول وصول قابل
+          پیگیری است.
+        </Alert>
       ) : null}
-    </Grid>
+    </div>
   );
 }
 
 function AccountingChannels({ model }: { model: LoadedAccountingModel }) {
   const { summary, maxChannelRevenue } = model;
   return (
-    <Card variant="outlined">
-      <CardHeader title="درآمد به تفکیک کانال فروش" />
-      <CardContent>
-        <Stack gap={2}>
+    <Card>
+      <CardHeader>
+        <CardTitle>درآمد به تفکیک کانال فروش</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="space-y-4">
           {summary.channels.map((channel) => (
             <BarRow
               key={channel.channel}
@@ -267,42 +273,39 @@ function AccountingChannels({ model }: { model: LoadedAccountingModel }) {
               caption={`${money(channel.revenue)} تومان — ${count(channel.orderCount)} سفارش`}
             />
           ))}
-        </Stack>
-
-        <TableContainer>
-          <Table size="small" sx={{ mt: 3 }}>
-            <TableHead>
-              <TableRow>
-                <TableCell>کانال</TableCell>
-                <TableCell>سفارش</TableCell>
-                <TableCell>اقلام</TableCell>
-                <TableCell>درآمد</TableCell>
-                <TableCell>برگشت</TableCell>
-                <TableCell>وضعیت‌ها</TableCell>
+        </div>
+        <Table className={compactTableClass}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>کانال</TableHead>
+              <TableHead>سفارش</TableHead>
+              <TableHead>اقلام</TableHead>
+              <TableHead>درآمد</TableHead>
+              <TableHead>برگشت</TableHead>
+              <TableHead>وضعیت‌ها</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {summary.channels.map((channel) => (
+              <TableRow key={channel.channel}>
+                <TableCell>{channel.label}</TableCell>
+                <TableCell>{count(channel.orderCount)}</TableCell>
+                <TableCell>{count(channel.itemCount)}</TableCell>
+                <TableCell>{money(channel.revenue)}</TableCell>
+                <TableCell>{money(channel.returnedRevenue)}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-1">
+                    {Object.entries(channel.statusBreakdown).map(([status, value]) => (
+                      <Badge key={status} variant="outline">
+                        {status}: {count(value)}
+                      </Badge>
+                    ))}
+                  </div>
+                </TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {summary.channels.map((channel) => (
-                <TableRow key={channel.channel}>
-                  <TableCell>{channel.label}</TableCell>
-                  <TableCell>{count(channel.orderCount)}</TableCell>
-                  <TableCell>{count(channel.itemCount)}</TableCell>
-                  <TableCell>{money(channel.revenue)}</TableCell>
-                  <TableCell>{money(channel.returnedRevenue)}</TableCell>
-                  <TableCell>
-                    {/* Raw statuses, so an unmapped marketplace vocabulary is
-                            visible instead of silently folded into revenue. */}
-                    <Stack direction="row" gap={0.5} flexWrap="wrap">
-                      {Object.entries(channel.statusBreakdown).map(([status, value]) => (
-                        <Chip key={status} size="small" label={`${status}: ${count(value)}`} />
-                      ))}
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+            ))}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
@@ -311,47 +314,45 @@ function AccountingChannels({ model }: { model: LoadedAccountingModel }) {
 function AccountingBranches({ model }: { model: LoadedAccountingModel }) {
   const { summary } = model;
   return (
-    <Card variant="outlined" sx={{ height: '100%' }}>
-      <CardHeader
-        title="تفکیک دقیق شعبه و غرفه"
-        subheader="هر شعبه سایت و هر vendorId مارکت‌پلیس جداگانه محاسبه می‌شود."
-      />
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>تفکیک دقیق شعبه و غرفه</CardTitle>
+        <CardDescription>
+          هر شعبهٔ سایت و شناسهٔ کانال‌های بیرونی جداگانه محاسبه می‌شود.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>پلتفرم</TableCell>
-                <TableCell>شعبه/غرفه</TableCell>
-                <TableCell>سفارش</TableCell>
-                <TableCell>اقلام</TableCell>
-                <TableCell>درآمد</TableCell>
-                <TableCell>برگشت</TableCell>
+        <Table className={compactTableClass}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>کانال</TableHead>
+              <TableHead>شعبه/غرفه</TableHead>
+              <TableHead>سفارش</TableHead>
+              <TableHead>اقلام</TableHead>
+              <TableHead>درآمد</TableHead>
+              <TableHead>برگشت</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {(summary.branches ?? []).map((branch) => (
+              <TableRow key={`${branch.channel}:${branch.branchId}`}>
+                <TableCell>{branch.label}</TableCell>
+                <TableCell>{branch.branchLabel}</TableCell>
+                <TableCell>{count(branch.orderCount)}</TableCell>
+                <TableCell>{count(branch.itemCount)}</TableCell>
+                <TableCell>{money(branch.revenue)}</TableCell>
+                <TableCell>{money(branch.returnedRevenue)}</TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {(summary.branches ?? []).map((branch) => (
-                <TableRow key={`${branch.channel}:${branch.branchId}`}>
-                  <TableCell>{branch.label}</TableCell>
-                  <TableCell>{branch.branchLabel}</TableCell>
-                  <TableCell>{count(branch.orderCount)}</TableCell>
-                  <TableCell>{count(branch.itemCount)}</TableCell>
-                  <TableCell>{money(branch.revenue)}</TableCell>
-                  <TableCell>{money(branch.returnedRevenue)}</TableCell>
-                </TableRow>
-              ))}
-              {(summary.branches ?? []).length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6}>
-                    <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-                      داده‌ای برای تفکیک شعبه در این بازه نیست.
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : null}
-            </TableBody>
-          </Table>
-        </TableContainer>
+            ))}
+            {(summary.branches ?? []).length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-muted-foreground">
+                  داده‌ای برای تفکیک شعبه در این بازه نیست.
+                </TableCell>
+              </TableRow>
+            ) : null}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
@@ -360,47 +361,45 @@ function AccountingBranches({ model }: { model: LoadedAccountingModel }) {
 function AccountingGateways({ model }: { model: LoadedAccountingModel }) {
   const { summary } = model;
   return (
-    <Card variant="outlined" sx={{ height: '100%' }}>
-      <CardHeader
-        title="وصول درگاه‌های پرداخت"
-        subheader="برای هر فاکتور فقط آخرین تراکنش موفق لحاظ و با مبلغ فاکتور مغایرت‌گیری می‌شود."
-      />
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>وصول درگاه‌های پرداخت</CardTitle>
+        <CardDescription>
+          برای هر فاکتور فقط آخرین تراکنش موفق لحاظ و با مبلغ فاکتور مغایرت‌گیری می‌شود.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>درگاه</TableCell>
-                <TableCell>شعبه</TableCell>
-                <TableCell>تراکنش</TableCell>
-                <TableCell>وصول</TableCell>
-                <TableCell>تسویه‌نشده</TableCell>
-                <TableCell>مغایرت</TableCell>
+        <Table className={compactTableClass}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>درگاه</TableHead>
+              <TableHead>شعبه</TableHead>
+              <TableHead>تراکنش</TableHead>
+              <TableHead>وصول</TableHead>
+              <TableHead>تسویه‌نشده</TableHead>
+              <TableHead>مغایرت</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {(summary.gateways ?? []).map((gateway) => (
+              <TableRow key={`${gateway.branchId}:${gateway.gateway}`}>
+                <TableCell>{gateway.label}</TableCell>
+                <TableCell>{gateway.branchLabel}</TableCell>
+                <TableCell>{count(gateway.transactionCount)}</TableCell>
+                <TableCell>{money(gateway.amount)}</TableCell>
+                <TableCell>{money(gateway.unsettledAmount)}</TableCell>
+                <TableCell>{money(gateway.discrepancy)}</TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {(summary.gateways ?? []).map((gateway) => (
-                <TableRow key={`${gateway.branchId}:${gateway.gateway}`}>
-                  <TableCell>{gateway.label}</TableCell>
-                  <TableCell>{gateway.branchLabel}</TableCell>
-                  <TableCell>{count(gateway.transactionCount)}</TableCell>
-                  <TableCell>{money(gateway.amount)}</TableCell>
-                  <TableCell>{money(gateway.unsettledAmount)}</TableCell>
-                  <TableCell>{money(gateway.discrepancy)}</TableCell>
-                </TableRow>
-              ))}
-              {(summary.gateways ?? []).length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6}>
-                    <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-                      تراکنش تاییدشده‌ای برای درگاه‌ها در این بازه نیست.
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              ) : null}
-            </TableBody>
-          </Table>
-        </TableContainer>
+            ))}
+            {(summary.gateways ?? []).length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-muted-foreground">
+                  تراکنش تاییدشده‌ای برای درگاه‌ها در این بازه نیست.
+                </TableCell>
+              </TableRow>
+            ) : null}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
@@ -409,85 +408,70 @@ function AccountingGateways({ model }: { model: LoadedAccountingModel }) {
 function AccountingProducts({ model }: { model: LoadedAccountingModel }) {
   const { products, maxProductRevenue } = model;
   return (
-    <Card variant="outlined">
-      <CardHeader
-        title="درآمد و تعداد فروش هر کالا"
-        subheader="تخفیف و ارسال متناسب با مبلغ هر ردیف تخصیص یافته‌اند؛ کالاهای مارکت‌پلیس از روی بارکد متصل می‌شوند."
-      />
+    <Card>
+      <CardHeader>
+        <CardTitle>درآمد و تعداد فروش هر کالا</CardTitle>
+        <CardDescription>
+          تخفیف و هزینهٔ ارسال متناسب با مبلغ هر ردیف تخصیص یافته‌اند.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
+        <Table className={compactTableClass}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>کالا</TableHead>
+              <TableHead>تعداد فروش</TableHead>
+              <TableHead>دفعات سفارش</TableHead>
+              <TableHead>فروش تخصیص‌یافته</TableHead>
+              <TableHead>بهای تمام‌شده</TableHead>
+              <TableHead>سود ناخالص</TableHead>
+              <TableHead>تفکیک کانال</TableHead>
+              <TableHead className="min-w-40">سهم</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {products.length === 0 ? (
               <TableRow>
-                <TableCell>کالا</TableCell>
-                <TableCell>تعداد فروش</TableCell>
-                <TableCell>دفعات سفارش</TableCell>
-                <TableCell>فروش تخصیص‌یافته</TableCell>
-                <TableCell>بهای تمام‌شده</TableCell>
-                <TableCell>سود ناخالص</TableCell>
-                <TableCell>تفکیک کانال</TableCell>
-                <TableCell sx={{ minWidth: 160 }}>سهم</TableCell>
+                <TableCell colSpan={8} className="text-muted-foreground">
+                  در این بازه فروشی ثبت نشده است.
+                </TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {products.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8}>
-                    <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-                      در این بازه فروشی ثبت نشده است.
-                    </Typography>
+            ) : (
+              products.map((product) => (
+                <TableRow key={product.productId ?? product.title}>
+                  <TableCell className="max-w-80">{product.title}</TableCell>
+                  <TableCell>{count(product.quantity)}</TableCell>
+                  <TableCell>{count(product.orderLines)}</TableCell>
+                  <TableCell>{money(product.revenue)}</TableCell>
+                  <TableCell>{money(product.cost)}</TableCell>
+                  <TableCell>{money(product.grossProfit)}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {CHANNELS.filter((channel) => product.byChannel[channel.key]).map(
+                        (channel) => {
+                          const detail = product.byChannel[channel.key]!;
+                          return (
+                            <Badge key={channel.key} variant="outline">
+                              {channel.label}: {count(detail.quantity)} / {money(detail.revenue)}
+                            </Badge>
+                          );
+                        },
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-emerald-600"
+                        style={{ width: `${(product.revenue / maxProductRevenue) * 100}%` }}
+                      />
+                    </div>
                   </TableCell>
                 </TableRow>
-              ) : (
-                products.map((product) => (
-                  <TableRow key={product.productId ?? product.title}>
-                    <TableCell sx={{ maxWidth: 320 }}>{product.title}</TableCell>
-                    <TableCell>{count(product.quantity)}</TableCell>
-                    <TableCell>{count(product.orderLines)}</TableCell>
-                    <TableCell>{money(product.revenue)}</TableCell>
-                    <TableCell>{money(product.cost)}</TableCell>
-                    <TableCell>{money(product.grossProfit)}</TableCell>
-                    <TableCell>
-                      <Stack direction="row" gap={0.5} flexWrap="wrap">
-                        {CHANNELS.filter((channel) => product.byChannel[channel.key]).map(
-                          (channel) => {
-                            const detail = product.byChannel[channel.key]!;
-                            return (
-                              <Chip
-                                key={channel.key}
-                                size="small"
-                                variant="outlined"
-                                label={`${channel.label}: ${count(detail.quantity)} / ${money(detail.revenue)}`}
-                              />
-                            );
-                          },
-                        )}
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      <Box
-                        sx={{
-                          height: 8,
-                          borderRadius: 999,
-                          bgcolor: 'grey.100',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            width: `${(product.revenue / maxProductRevenue) * 100}%`,
-                            height: '100%',
-                            bgcolor: 'success.main',
-                          }}
-                        />
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
@@ -506,100 +490,110 @@ function AccountingInvoices({ model }: { model: LoadedAccountingModel }) {
     setInvoiceSort,
   } = model;
   return (
-    <Card variant="outlined">
-      <CardHeader
-        title="فاکتورها"
-        subheader={`${count(invoices.total)} فاکتور در این بازه — روی هر ردیف بزنید تا اقلامش باز شود.`}
-      />
+    <Card>
+      <CardHeader>
+        <CardTitle>فاکتورها</CardTitle>
+        <CardDescription>
+          {count(invoices.total)} فاکتور در این بازه — روی هر ردیف بزنید تا اقلامش باز شود.
+        </CardDescription>
+      </CardHeader>
       <CardContent>
-        <Stack direction={{ xs: 'column', md: 'row' }} gap={1} mb={2}>
-          <TextField
-            size="small"
-            label="جستجوی فاکتور یا مشتری"
+        <div className="mb-4 grid gap-2 md:grid-cols-[minmax(12rem,1fr)_12rem_12rem_auto]">
+          <Input
+            aria-label="جستجوی فاکتور یا مشتری"
+            placeholder="جستجوی فاکتور یا مشتری"
             value={invoiceSearch}
             onChange={(event) => {
               setInvoicePage(0);
               setInvoiceSearch(event.target.value);
             }}
           />
-          <TextField
-            select
-            size="small"
-            label="وضعیت"
-            value={invoiceStatus}
-            onChange={(event) => {
+          <Select
+            value={invoiceStatus || 'all'}
+            onValueChange={(value) => {
               setInvoicePage(0);
-              setInvoiceStatus(event.target.value);
+              setInvoiceStatus(value === 'all' ? '' : value);
             }}
-            sx={{ minWidth: 140 }}
           >
-            <MenuItem value="">همه</MenuItem>
-            <MenuItem value="paid">پرداخت‌شده</MenuItem>
-            <MenuItem value="pending">در انتظار</MenuItem>
-            <MenuItem value="refunded">بازپرداخت</MenuItem>
-            <MenuItem value="canceled">لغو</MenuItem>
-          </TextField>
-          <TextField
-            select
-            size="small"
-            label="مرتب‌سازی"
-            value={invoiceSort}
-            onChange={(event) => {
-              setInvoicePage(0);
-              setInvoiceSort(event.target.value);
-            }}
-            sx={{ minWidth: 160 }}
-          >
-            <MenuItem value="financial_desc">جدیدترین</MenuItem>
-            <MenuItem value="financial_asc">قدیمی‌ترین</MenuItem>
-            <MenuItem value="amount_desc">بیشترین مبلغ</MenuItem>
-            <MenuItem value="amount_asc">کمترین مبلغ</MenuItem>
-          </TextField>
-          <Button onClick={() => window.print()}>چاپ</Button>
-        </Stack>
-        <TableContainer>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell />
-                <TableCell>شماره</TableCell>
-                <TableCell>تاریخ مالی</TableCell>
-                <TableCell>مشتری</TableCell>
-                <TableCell>وضعیت</TableCell>
-                <TableCell>وصول</TableCell>
-                <TableCell>مبلغ کل</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoices.rows.map((invoice) => (
-                // Keyed Fragment, not a bare `<>`: each invoice renders two
-                // sibling rows, and without a key on the wrapper React cannot
-                // match them across re-renders — the expanded row would follow
-                // the wrong invoice once the list re-sorts.
-                <AccountingInvoiceRows
-                  key={invoice.id}
-                  invoice={invoice}
-                  open={model.openInvoice === invoice.id}
-                  onToggle={() =>
-                    model.setOpenInvoice((current) => (current === invoice.id ? null : invoice.id))
-                  }
-                  onRefund={() => void model.requestRefund(invoice)}
-                />
+            <SelectTrigger className="w-full" aria-label="فیلتر وضعیت فاکتور">
+              <SelectValue>
+                {invoiceStatusOptions.find(([value]) => value === (invoiceStatus || 'all'))?.[1]}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {invoiceStatusOptions.map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
               ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <Stack direction="row" justifyContent="flex-end" gap={1} mt={2}>
-          <Button disabled={invoicePage === 0} onClick={() => setInvoicePage((p) => p - 1)}>
+            </SelectContent>
+          </Select>
+          <Select
+            value={invoiceSort}
+            onValueChange={(value) => {
+              setInvoicePage(0);
+              setInvoiceSort(value);
+            }}
+          >
+            <SelectTrigger className="w-full" aria-label="مرتب‌سازی فاکتورها">
+              <SelectValue>
+                {invoiceSortOptions.find(([value]) => value === invoiceSort)?.[1] ?? 'مرتب‌سازی'}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {invoiceSortOptions.map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button variant="outline" onClick={() => window.print()}>
+            چاپ
+          </Button>
+        </div>
+        <Table className={compactTableClass}>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-12" />
+              <TableHead>شماره</TableHead>
+              <TableHead>تاریخ مالی</TableHead>
+              <TableHead>مشتری</TableHead>
+              <TableHead>وضعیت</TableHead>
+              <TableHead>وصول</TableHead>
+              <TableHead>مبلغ کل</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {invoices.rows.map((invoice) => (
+              <AccountingInvoiceRows
+                key={invoice.id}
+                invoice={invoice}
+                open={model.openInvoice === invoice.id}
+                onToggle={() =>
+                  model.setOpenInvoice((current) => (current === invoice.id ? null : invoice.id))
+                }
+                onRefund={() => void model.requestRefund(invoice)}
+              />
+            ))}
+          </TableBody>
+        </Table>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button
+            variant="outline"
+            disabled={invoicePage === 0}
+            onClick={() => setInvoicePage((page) => page - 1)}
+          >
             قبلی
           </Button>
           <Button
+            variant="outline"
             disabled={(invoicePage + 1) * 50 >= invoices.total}
-            onClick={() => setInvoicePage((p) => p + 1)}
+            onClick={() => setInvoicePage((page) => page + 1)}
           >
             بعدی
           </Button>
-        </Stack>
+        </div>
       </CardContent>
     </Card>
   );

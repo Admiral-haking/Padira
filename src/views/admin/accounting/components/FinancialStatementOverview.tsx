@@ -1,18 +1,11 @@
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
-  Alert,
-  Box,
   Card,
   CardContent,
   CardHeader,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
+  CardTitle,
+} from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 import { money } from '../financial-operations-utils';
 import type { FinancialData } from '../financial-operations-types';
@@ -20,71 +13,66 @@ import type { FinancialData } from '../financial-operations-types';
 type FinancialStatementOverviewProps = { data: FinancialData };
 
 export function FinancialStatementOverview({ data }: FinancialStatementOverviewProps) {
+  const issueCount = data.issues?.length ?? data.alerts.length;
   return (
-    <>
-      {(data.issues?.length ?? data.alerts.length) ? (
-        <Alert severity="warning">
-          {data.issues?.length ?? data.alerts.length} مغایرت نیازمند بررسی است.
+    <div className="space-y-4">
+      {issueCount ? (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+          <AlertDescription>{issueCount} مغایرت نیازمند بررسی است.</AlertDescription>
         </Alert>
       ) : null}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(6, 1fr)' },
-          gap: 1.5,
-        }}
-      >
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <Metric label="درآمد" value={data.profitAndLoss.revenue} tone="success" />
         <Metric label="هزینه" value={data.profitAndLoss.expense} tone="danger" />
         <Metric label="سود خالص" value={data.profitAndLoss.netProfit} tone="info" />
         <Metric label="دارایی" value={data.balanceSheet.assets} tone="asset" />
         <Metric label="دریافتنی" value={data.receivables} tone="warning" />
         <Metric label="پرداختنی" value={data.payables} tone="neutral" />
-      </Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '.8fr 1.2fr' }, gap: 2 }}>
-        <Card variant="outlined">
-          <CardHeader title="جریان نقدی" />
-          <CardContent>
-            <Stack gap={1.25}>
-              <Metric label="ورودی نقد" value={data.cashFlow?.inflow ?? 0} tone="success" />
-              <Metric label="خروجی نقد" value={data.cashFlow?.outflow ?? 0} tone="danger" />
-              <Metric label="خالص نقد" value={data.cashFlow?.net ?? 0} tone="info" />
-            </Stack>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle>جریان نقدی</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Metric label="ورودی نقد" value={data.cashFlow?.inflow ?? 0} tone="success" />
+            <Metric label="خروجی نقد" value={data.cashFlow?.outflow ?? 0} tone="danger" />
+            <Metric label="خالص نقد" value={data.cashFlow?.net ?? 0} tone="info" />
           </CardContent>
         </Card>
-        <Card variant="outlined">
-          <CardHeader title="مانده نزد درگاه‌ها" />
+        <Card>
+          <CardHeader>
+            <CardTitle>مانده نزد درگاه‌ها</CardTitle>
+          </CardHeader>
           <CardContent>
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>ارائه‌دهنده</TableCell>
-                    <TableCell>شعبه</TableCell>
-                    <TableCell>تراکنش</TableCell>
-                    <TableCell>وصول</TableCell>
-                    <TableCell>تسویه‌شده</TableCell>
-                    <TableCell>در راه</TableCell>
+            <Table className="[&_th]:h-10 [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ارائه‌دهنده</TableHead>
+                  <TableHead>شعبه</TableHead>
+                  <TableHead>تراکنش</TableHead>
+                  <TableHead>وصول</TableHead>
+                  <TableHead>تسویه‌شده</TableHead>
+                  <TableHead>در راه</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(data.gatewaySubledger ?? []).map((row) => (
+                  <TableRow key={`${row.provider}:${row.branchId}`}>
+                    <TableCell>{row.provider}</TableCell>
+                    <TableCell>{row.branchId}</TableCell>
+                    <TableCell>{row.transactions}</TableCell>
+                    <TableCell>{money(row.collected)}</TableCell>
+                    <TableCell>{money(row.settled)}</TableCell>
+                    <TableCell>{money(row.inTransit)}</TableCell>
                   </TableRow>
-                </TableHead>
-                <TableBody>
-                  {(data.gatewaySubledger ?? []).map((row) => (
-                    <TableRow key={`${row.provider}:${row.branchId}`}>
-                      <TableCell>{row.provider}</TableCell>
-                      <TableCell>{row.branchId}</TableCell>
-                      <TableCell>{row.transactions}</TableCell>
-                      <TableCell>{money(row.collected)}</TableCell>
-                      <TableCell>{money(row.settled)}</TableCell>
-                      <TableCell>{money(row.inTransit)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
-      </Box>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -97,31 +85,21 @@ function Metric({
   value: number;
   tone: 'success' | 'danger' | 'info' | 'asset' | 'warning' | 'neutral';
 }) {
-  const colors = {
-    success: ['#ecfdf5', '#047857'],
-    danger: ['#fef2f2', '#b91c1c'],
-    info: ['#eff6ff', '#1d4ed8'],
-    asset: ['#f0f9ff', '#0369a1'],
-    warning: ['#fffbeb', '#b45309'],
-    neutral: ['#f8fafc', '#475569'],
+  const toneClasses = {
+    success: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200',
+    danger: 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200',
+    info: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200',
+    asset: 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-200',
+    warning: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200',
+    neutral: 'border-border bg-muted/40 text-foreground',
   }[tone];
+
   return (
-    <Box
-      sx={{
-        p: 1.5,
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 1,
-        bgcolor: colors[0],
-        minHeight: 104,
-      }}
-    >
-      <Typography fontSize={12} color="text.secondary">
-        {label}
-      </Typography>
-      <Typography fontSize={20} fontWeight={800} color={colors[1]} sx={{ mt: 1 }}>
-        {money(value)} تومان
-      </Typography>
-    </Box>
+    <div className={`min-h-[6.5rem] rounded-lg border p-3 ${toneClasses}`}>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-2 text-lg font-bold tabular-nums">
+        {money(value)} <span className="text-xs font-normal">تومان</span>
+      </p>
+    </div>
   );
 }

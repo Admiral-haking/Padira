@@ -12,9 +12,6 @@ export function useFinancialOperations({ from, to }: { from?: string; to?: strin
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({ date: today(), settledAt: today() });
   const [settlementLines, setSettlementLines] = useState<Record<string, unknown>[]>([]);
-  const [digikalaSettlement, setDigikalaSettlement] = useState<Record<string, unknown> | null>(
-    null,
-  );
 
   const load = useCallback(async () => {
     setData(await fetchFinancialOperations(from, to));
@@ -59,11 +56,6 @@ export function useFinancialOperations({ from, to }: { from?: string; to?: strin
     );
   };
 
-  const readDigikalaSettlementJson = async (file?: File) => {
-    if (!file) return;
-    setDigikalaSettlement(JSON.parse(await file.text()));
-  };
-
   const statementSlices = useMemo(
     () =>
       Object.entries(data?.accountTypeSummary ?? {})
@@ -99,10 +91,8 @@ export function useFinancialOperations({ from, to }: { from?: string; to?: strin
     form,
     setForm,
     settlementLines,
-    digikalaSettlement,
     submit,
     readSettlementCsv,
-    readDigikalaSettlementJson,
     statementSlices,
     settlementSlices,
   };

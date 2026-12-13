@@ -1,6 +1,6 @@
-import { Button, Stack } from '@mui/material';
-import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
+import { Download } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { buildOperationsUrl } from '../financial-operations-utils';
 
 type FinancialExportActionsProps = { from?: string; to?: string };
@@ -15,17 +15,15 @@ const exports = [
 
 export function FinancialExportActions({ from, to }: FinancialExportActionsProps) {
   return (
-    <Stack direction="row" gap={1} flexWrap="wrap">
+    <div className="flex flex-wrap gap-2">
       {exports.map(([format, label]) => (
-        <Button
-          key={format}
-          component="a"
-          href={buildOperationsUrl(format, from, to)}
-          startIcon={<DownloadRoundedIcon />}
-        >
-          {label}
+        <Button key={format} asChild variant="outline" size="sm">
+          <a href={buildOperationsUrl(format, from, to)}>
+            <Download className="size-4" aria-hidden="true" />
+            {label}
+          </a>
         </Button>
       ))}
-    </Stack>
+    </div>
   );
 }

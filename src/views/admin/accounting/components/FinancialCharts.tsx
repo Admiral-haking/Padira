@@ -1,4 +1,3 @@
-import { Box, Stack, Typography } from '@mui/material';
 import { money, percent } from '../financial-operations-utils';
 
 export type FinancialSlice = { key: string; label: string; value: number; color: string };
@@ -16,59 +15,44 @@ export function DonutChart({ slices }: { slices: FinancialSlice[] }) {
             return `${slice.color} ${start}% ${end}%`;
           })
           .join(', ')
-      : '#e5e7eb 0% 100%';
+      : 'hsl(var(--muted)) 0% 100%';
+
   return (
-    <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems="center">
-      <Box
-        sx={{
-          width: 142,
-          height: 142,
-          borderRadius: '50%',
-          background: `conic-gradient(${gradient})`,
-          position: 'relative',
-          boxShadow: 'none',
-          '&:after': {
-            content: '""',
-            position: 'absolute',
-            inset: 28,
-            borderRadius: '50%',
-            bgcolor: 'background.paper',
-          },
-        }}
+    <div className="flex flex-col items-center gap-5 sm:flex-row">
+      <div
+        role="img"
+        aria-label={`ترکیب مالی، مجموع ${money(total)} تومان`}
+        className="relative size-36 shrink-0 rounded-full"
+        style={{ background: `conic-gradient(${gradient})` }}
       >
-        <Stack
-          alignItems="center"
-          justifyContent="center"
-          sx={{ position: 'absolute', inset: 0, zIndex: 1 }}
-        >
-          <Typography fontSize={12} color="text.secondary">
-            مجموع
-          </Typography>
-          <Typography fontSize={18} fontWeight={800}>
-            {money(total)}
-          </Typography>
-        </Stack>
-      </Box>
-      <Stack gap={0.75} sx={{ flex: 1, width: '100%' }}>
+        <div className="absolute inset-7 rounded-full bg-card" />
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center">
+          <span className="text-xs text-muted-foreground">مجموع</span>
+          <span className="text-lg font-bold tabular-nums">{money(total)}</span>
+        </div>
+      </div>
+      <div className="w-full flex-1 space-y-2">
         {slices.length ? (
           slices.map((slice) => (
-            <Stack key={slice.key} direction="row" justifyContent="space-between" gap={1}>
-              <Stack direction="row" gap={1} alignItems="center">
-                <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: slice.color }} />
-                <Typography fontSize={13}>{slice.label}</Typography>
-              </Stack>
-              <Typography fontSize={13} color="text.secondary">
-                {percent((slice.value / total) * 100)}
-              </Typography>
-            </Stack>
+            <div key={slice.key} className="flex items-center justify-between gap-3 text-sm">
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: slice.color }}
+                />
+                <span className="truncate">{slice.label}</span>
+              </span>
+              <span className="shrink-0 text-muted-foreground">
+                {percent(total ? (slice.value / total) * 100 : 0)}
+              </span>
+            </div>
           ))
         ) : (
-          <Typography fontSize={13} color="text.secondary">
-            داده‌ای برای نمایش نیست.
-          </Typography>
+          <p className="text-sm text-muted-foreground">داده‌ای برای نمایش نیست.</p>
         )}
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }
 
@@ -93,13 +77,14 @@ export function FloatingTrendChart({
         `${index === 0 ? 'M' : 'L'} ${index * step} ${height - 18 - (point.value / max) * 142}`,
     )
     .join(' ');
+
   return (
-    <Box sx={{ width: '100%', overflow: 'hidden' }}>
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="220" role="img">
+    <div className="w-full overflow-x-auto">
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="220" role="img" aria-label="روند سود و هزینه">
         <defs>
           <linearGradient id="accountingTrendFill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="#2563eb" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         {[0, 1, 2, 3].map((line) => (
@@ -109,17 +94,14 @@ export function FloatingTrendChart({
             x2={width}
             y1={30 + line * 38}
             y2={30 + line * 38}
-            stroke="#e5e7eb"
+            stroke="hsl(var(--border))"
             strokeWidth="1"
           />
         ))}
         {points.length ? (
           <>
-            <path
-              d={`${path} L ${width} ${height} L 0 ${height} Z`}
-              fill="url(#accountingTrendFill)"
-            />
-            <path d={path} fill="none" stroke="#2563eb" strokeWidth="4" strokeLinecap="round" />
+            <path d={`${path} L ${width} ${height} L 0 ${height} Z`} fill="url(#accountingTrendFill)" />
+            <path d={path} fill="none" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" />
             {points.map((point, index) => {
               const x = index * step;
               const y = height - 18 - (point.value / max) * 142;
@@ -130,7 +112,7 @@ export function FloatingTrendChart({
                     cy={y}
                     r="7"
                     fill={point.code === '4101' ? '#16a34a' : '#dc2626'}
-                    stroke="#fff"
+                    stroke="hsl(var(--background))"
                     strokeWidth="3"
                   />
                   <title>{`${point.label}: ${money(point.value)}`}</title>
@@ -140,6 +122,6 @@ export function FloatingTrendChart({
           </>
         ) : null}
       </svg>
-    </Box>
+    </div>
   );
 }

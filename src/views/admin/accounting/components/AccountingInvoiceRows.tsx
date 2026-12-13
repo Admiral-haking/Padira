@@ -1,23 +1,11 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  Chip,
-  Collapse,
-  IconButton,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import { Fragment } from 'react';
+import { ChevronDown } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { InvoiceRow } from '../accounting-types';
 
 const money = (value: number) => new Intl.NumberFormat('fa-IR').format(Math.round(value || 0));
@@ -31,18 +19,34 @@ type Props = {
 };
 
 export default function AccountingInvoiceRows({ invoice, open, onToggle, onRefund }: Props) {
+  const paymentLabel = !invoice.payment
+    ? 'بدون تراکنش'
+    : invoice.payment.discrepancy !== 0
+      ? 'مغایرت مبلغ'
+      : invoice.payment.settledAt
+        ? 'تسویه‌شده'
+        : 'وصول‌شده';
+  const paymentClass = !invoice.payment || invoice.payment.discrepancy !== 0
+    ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
+    : invoice.payment.settledAt
+      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
+      : 'border-blue-300 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-200';
+
   return (
     <Fragment>
-      <TableRow hover>
-        <TableCell sx={{ width: 48 }}>
-          <IconButton size="small" aria-label="نمایش اقلام فاکتور" onClick={onToggle}>
-            <ExpandMoreRoundedIcon
-              sx={{
-                transition: 'transform .2s ease',
-                transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-              }}
-            />
-          </IconButton>
+      <TableRow>
+        <TableCell className="w-12 px-2">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8"
+            aria-label={open ? 'بستن اقلام فاکتور' : 'نمایش اقلام فاکتور'}
+            aria-expanded={open}
+            aria-controls={`invoice-lines-${invoice.id}`}
+            onClick={onToggle}
+          >
+            <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </Button>
         </TableCell>
         <TableCell>{invoice.number}</TableCell>
         <TableCell>
@@ -52,67 +56,47 @@ export default function AccountingInvoiceRows({ invoice, open, onToggle, onRefun
         </TableCell>
         <TableCell>{invoice.customer || '—'}</TableCell>
         <TableCell>
-          <Chip size="small" label={invoice.status} />
+          <Badge variant="outline">{invoice.status}</Badge>
         </TableCell>
         <TableCell>
-          <Chip
-            size="small"
-            color={
-              !invoice.payment || invoice.payment.discrepancy !== 0
-                ? 'warning'
-                : invoice.payment.settledAt
-                  ? 'success'
-                  : 'info'
-            }
-            label={
-              !invoice.payment
-                ? 'بدون تراکنش'
-                : invoice.payment.discrepancy !== 0
-                  ? 'مغایرت مبلغ'
-                  : invoice.payment.settledAt
-                    ? 'تسویه‌شده'
-                    : 'وصول‌شده'
-            }
-          />
+          <Badge variant="outline" className={paymentClass}>{paymentLabel}</Badge>
         </TableCell>
-        <TableCell>{money(invoice.grandTotal)}</TableCell>
+        <TableCell className="font-medium tabular-nums">{money(invoice.grandTotal)}</TableCell>
       </TableRow>
-      <TableRow>
-        <TableCell colSpan={7} sx={{ py: 0, borderBottom: 0 }}>
-          <Collapse in={open} unmountOnExit>
-            <Box sx={{ py: 1.5 }}>
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>کالا</TableCell>
-                      <TableCell>SKU</TableCell>
-                      <TableCell>تعداد</TableCell>
-                      <TableCell>قیمت واحد</TableCell>
-                      <TableCell>جمع</TableCell>
+      {open ? (
+        <TableRow id={`invoice-lines-${invoice.id}`} className="bg-muted/30 hover:bg-muted/30">
+          <TableCell colSpan={7} className="p-3">
+            <div className="space-y-3">
+              <Table className="bg-background [&_th]:h-10 [&_th]:px-3 [&_th]:py-2 [&_td]:px-3 [&_td]:py-2">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>کالا</TableHead>
+                    <TableHead>SKU</TableHead>
+                    <TableHead>تعداد</TableHead>
+                    <TableHead>قیمت واحد</TableHead>
+                    <TableHead>جمع</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {invoice.lines.map((line, index) => (
+                    <TableRow key={`${line.sku}-${index}`}>
+                      <TableCell>
+                        <div>{line.title}</div>
+                        {line.variantSummary ? (
+                          <div className="mt-1 text-xs text-muted-foreground">
+                            {line.variantSummary}
+                          </div>
+                        ) : null}
+                      </TableCell>
+                      <TableCell>{line.sku}</TableCell>
+                      <TableCell>{count(line.qty)}</TableCell>
+                      <TableCell>{money(line.unitPrice)}</TableCell>
+                      <TableCell>{money(line.lineTotal)}</TableCell>
                     </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {invoice.lines.map((line, index) => (
-                      <TableRow key={`${line.sku}-${index}`}>
-                        <TableCell>
-                          {line.title}
-                          {line.variantSummary ? (
-                            <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                              {line.variantSummary}
-                            </Typography>
-                          ) : null}
-                        </TableCell>
-                        <TableCell>{line.sku}</TableCell>
-                        <TableCell>{count(line.qty)}</TableCell>
-                        <TableCell>{money(line.unitPrice)}</TableCell>
-                        <TableCell>{money(line.lineTotal)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-              <Stack direction="row" gap={2} flexWrap="wrap" sx={{ mt: 1.5, fontSize: 13 }}>
+                  ))}
+                </TableBody>
+              </Table>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <span>جمع اقلام: {money(invoice.subtotal)}</span>
                 <span>تخفیف: {money(invoice.discountTotal)}</span>
                 <span>ارسال: {money(invoice.shippingTotal)}</span>
@@ -129,15 +113,20 @@ export default function AccountingInvoiceRows({ invoice, open, onToggle, onRefun
                   </span>
                 ) : null}
                 {invoice.status === 'paid' && !invoice.refund ? (
-                  <Button size="small" color="warning" onClick={onRefund}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="border-amber-300 text-amber-800 hover:bg-amber-50"
+                    onClick={onRefund}
+                  >
                     بازپرداخت کامل
                   </Button>
                 ) : null}
-              </Stack>
-            </Box>
-          </Collapse>
-        </TableCell>
-      </TableRow>
+              </div>
+            </div>
+          </TableCell>
+        </TableRow>
+      ) : null}
     </Fragment>
   );
 }
