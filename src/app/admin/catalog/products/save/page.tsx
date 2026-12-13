@@ -1,6 +1,5 @@
-import { Container, NoSsr } from '@mui/material';
-import ProductSave from '@/views/admin/catalog/products/save';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
+import ProductSaveClient from './product-save-client';
 
 const CREATE_TITLE = 'ایجاد محصول جدید';
 const EDIT_TITLE = 'ویرایش محصول';
@@ -22,10 +21,8 @@ export async function generateMetadata({ searchParams }: { searchParams?: Promis
 
 export default function Page() {
   return (
-    <Container maxWidth="lg">
-      <NoSsr>
-        <ProductSave />
-      </NoSsr>
-    </Container>
+    <main className="mx-auto w-full max-w-6xl px-4 py-6">
+      <ProductSaveClient />
+    </main>
   );
 }
