@@ -68,9 +68,7 @@ function itemClassName(active: boolean): string {
   return [
     'flex h-full min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg text-foreground no-underline transition-colors duration-150',
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary',
-    'active:bg-accent [&_.MuiIconButton-root]:h-11 [&_.MuiIconButton-root]:w-11 [&_.MuiIconButton-root]:p-0',
-    '[&_.MuiButton-root]:h-11 [&_.MuiButton-root]:w-11 [&_.MuiButton-root]:min-w-11 [&_.MuiButton-root]:p-0 [&_.MuiButton-root]:text-[0px]',
-    '[&_.MuiAvatar-root]:h-7 [&_.MuiAvatar-root]:w-7',
+    'active:bg-accent',
     active && 'bg-secondary/10 text-secondary [&_svg]:text-secondary [&_button]:text-secondary',
   ]
     .filter(Boolean)
