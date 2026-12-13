@@ -1,8 +1,10 @@
 'use client';
 
-import { Box, Chip, Container, Paper, Stack, Tab, Tabs, Typography } from '@mui/material';
-import { LocalOfferRounded, LocalShippingRounded, QrCodeScannerRounded } from '@mui/icons-material';
+import { PackageOpen, QrCode, Truck } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import LabelPreview from './components/LabelPreview';
 import LabelQueuePanel from './components/LabelQueuePanel';
 import LabelSearchPanel from './components/LabelSearchPanel';
@@ -13,97 +15,77 @@ import OrderSearchPanel from './components/OrderSearchPanel';
 import OrderSettingsPanel from './components/OrderSettingsPanel';
 import ScannerStation from './components/ScannerStation';
 import type { useLabelsController } from './index.labels-controller';
-import { adminCardSx } from '@/components/admin/admin-tokens';
 
 type Model = ReturnType<typeof useLabelsController>;
 
-const TWO_COLUMN = {
-  display: 'grid',
-  gridTemplateColumns: { xs: 'minmax(0, 1fr)', xl: 'minmax(0, 1fr) minmax(0, 1fr)' },
-  gap: 2.5,
-  alignItems: 'start',
-} as const;
+const TWO_COLUMN = 'grid min-w-0 items-start gap-5 xl:grid-cols-2';
 
 function Header({ model }: { model: Model }) {
   const queued = model.totalLabels;
   const queuedOrders = model.orders.totalLabels;
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        ...adminCardSx,
-        p: { xs: 2, md: 3 },
-      }}
-    >
-      <Stack direction="row" spacing={1.5} alignItems="flex-start">
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h4" fontWeight={950}>
-            لیبل و بارکد
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 820 }}>
-            لیبل کالا، کدهای فروشندگی و بارنامهٔ سفارش‌ها را با اندازهٔ دقیق لیبل‌زن خودتان چاپ
-            کنید. تنظیمات روی همین مرورگر ذخیره می‌شود.
-          </Typography>
-        </Box>
-        <Stack spacing={0.5} alignItems="flex-end">
-          {queued > 0 && (
-            <Chip size="small" color="primary" label={`${queued.toLocaleString('fa-IR')} لیبل`} />
-          )}
-          {queuedOrders > 0 && (
-            <Chip
-              size="small"
-              color="secondary"
-              label={`${queuedOrders.toLocaleString('fa-IR')} بارنامه`}
-            />
-          )}
-        </Stack>
-      </Stack>
+    <Card>
+      <CardContent className="space-y-5 p-5 md:p-6">
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <CardTitle className="text-2xl">لیبل و بارکد</CardTitle>
+            <CardDescription className="mt-2 max-w-4xl leading-6">
+              لیبل کالا، کدهای فروشندگی و بارنامهٔ سفارش‌ها را با اندازهٔ دقیق لیبل‌زن خودتان چاپ
+              کنید. تنظیمات روی همین مرورگر ذخیره می‌شود.
+            </CardDescription>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            {queued > 0 ? (
+              <Badge>{queued.toLocaleString('fa-IR')} لیبل</Badge>
+            ) : null}
+            {queuedOrders > 0 ? (
+              <Badge variant="secondary">
+                {queuedOrders.toLocaleString('fa-IR')} بارنامه
+              </Badge>
+            ) : null}
+          </div>
+        </div>
 
-      <Tabs
-        value={model.tab}
-        onChange={(_, value) => model.setTab(value)}
-        sx={{ mt: 2, minHeight: 0 }}
-        variant="scrollable"
-        allowScrollButtonsMobile
-      >
-        <Tab
-          value="print"
-          icon={<LocalOfferRounded fontSize="small" />}
-          iconPosition="start"
-          label="لیبل کالا"
-          sx={{ minHeight: 44 }}
-        />
-        <Tab
-          value="orders"
-          icon={<LocalShippingRounded fontSize="small" />}
-          iconPosition="start"
-          label="لیبل سفارش"
-          sx={{ minHeight: 44 }}
-        />
-        <Tab
-          value="scanner"
-          icon={<QrCodeScannerRounded fontSize="small" />}
-          iconPosition="start"
-          label="لیبل‌خوان"
-          sx={{ minHeight: 44 }}
-        />
-      </Tabs>
-    </Paper>
+        <Tabs value={model.tab} onValueChange={(value) => model.setTab(value as Model['tab'])}>
+          <div className="overflow-x-auto">
+            <TabsList className="h-auto min-w-max">
+              <TabsTrigger value="print" className="gap-2">
+                <PackageOpen className="size-4" />
+                لیبل کالا
+              </TabsTrigger>
+              <TabsTrigger value="orders" className="gap-2">
+                <Truck className="size-4" />
+                لیبل سفارش
+              </TabsTrigger>
+              <TabsTrigger value="scanner" className="gap-2">
+                <QrCode className="size-4" />
+                لیبل‌خوان
+              </TabsTrigger>
+            </TabsList>
+          </div>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SectionHeading({ title, description }: { title: string; description: string }) {
+  return (
+    <div>
+      <h2 className="text-lg font-bold">{title}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+    </div>
   );
 }
 
 function ProductTab({ model }: { model: Model }) {
   return (
-    <Stack spacing={2.5} sx={{ minWidth: 0 }}>
-      <Box>
-        <Typography variant="h6" fontWeight={900}>
-          ۱. انتخاب کالا و واریانت
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          همهٔ مشخصات هر واریانت را ببینید و موارد لازم را به صف اضافه کنید.
-        </Typography>
-      </Box>
+    <div className="min-w-0 space-y-5">
+      <SectionHeading
+        title="۱. انتخاب کالا و واریانت"
+        description="همهٔ مشخصات هر واریانت را ببینید و موارد لازم را به صف اضافه کنید."
+      />
       <LabelSearchPanel
         query={model.query}
         setQuery={model.setQuery}
@@ -123,14 +105,10 @@ function ProductTab({ model }: { model: Model }) {
         addToQueue={model.addToQueue}
         addManyToQueue={model.addManyToQueue}
       />
-      <Box>
-        <Typography variant="h6" fontWeight={900}>
-          ۲. بررسی صف چاپ
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          تعداد نسخه‌ها و کد انتخابی هر قلم را پیش از چاپ کنترل کنید.
-        </Typography>
-      </Box>
+      <SectionHeading
+        title="۲. بررسی صف چاپ"
+        description="تعداد نسخه‌ها و کد انتخابی هر قلم را پیش از چاپ کنترل کنید."
+      />
       <LabelQueuePanel
         queue={model.queue}
         settings={model.settings}
@@ -143,15 +121,11 @@ function ProductTab({ model }: { model: Model }) {
         print={model.print}
         downloadHtml={model.downloadHtml}
       />
-      <Box>
-        <Typography variant="h6" fontWeight={900}>
-          ۳. طراحی و کنترل خروجی
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          تغییرات تنظیمات بلافاصله در پیش‌نمایش اعمال و در همین مرورگر ذخیره می‌شوند.
-        </Typography>
-      </Box>
-      <Box sx={TWO_COLUMN}>
+      <SectionHeading
+        title="۳. طراحی و کنترل خروجی"
+        description="تغییرات تنظیمات بلافاصله در پیش‌نمایش اعمال و در همین مرورگر ذخیره می‌شوند."
+      />
+      <div className={TWO_COLUMN}>
         <LabelPreview
           items={model.expanded}
           settings={model.settings}
@@ -169,16 +143,16 @@ function ProductTab({ model }: { model: Model }) {
           resetElementLayouts={model.resetElementLayouts}
           resetSettings={model.resetSettings}
         />
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }
 
 function OrdersTab({ model }: { model: Model }) {
   const orders = model.orders;
   return (
-    <Box sx={TWO_COLUMN}>
-      <Stack spacing={2.5}>
+    <div className={TWO_COLUMN}>
+      <div className="space-y-5">
         <OrderSearchPanel
           query={orders.query}
           setQuery={orders.setQuery}
@@ -205,13 +179,9 @@ function OrdersTab({ model }: { model: Model }) {
           print={orders.print}
           downloadHtml={orders.downloadHtml}
         />
-      </Stack>
-      <Stack spacing={2.5}>
-        <OrderLabelPreview
-          orders={orders.expanded}
-          sender={orders.sender}
-          settings={orders.settings}
-        />
+      </div>
+      <div className="space-y-5">
+        <OrderLabelPreview orders={orders.expanded} sender={orders.sender} settings={orders.settings} />
         <OrderSettingsPanel
           settings={orders.settings}
           applyPreset={orders.applyPreset}
@@ -221,42 +191,34 @@ function OrdersTab({ model }: { model: Model }) {
           toggleField={orders.toggleField}
           resetSettings={orders.resetSettings}
         />
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }
 
 export function renderLabels(model: Model) {
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 }, minWidth: 0, overflow: 'visible' }}>
-      <Stack spacing={2.5}>
-        <Header model={model} />
-
-        {model.tab === 'print' && <ProductTab model={model} />}
-        {model.tab === 'orders' && <OrdersTab model={model} />}
-        {model.tab === 'scanner' && (
-          <Box
-            sx={{
-              ...TWO_COLUMN,
-              gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.2fr) minmax(0, 1fr)' },
-            }}
-          >
-            <ScannerStation lookupCode={model.lookupCode} addToQueue={model.addToQueue} />
-            <LabelQueuePanel
-              queue={model.queue}
-              settings={model.settings}
-              totalLabels={model.totalLabels}
-              issues={model.issues}
-              printing={model.printing}
-              setCopies={model.setCopies}
-              removeFromQueue={model.removeFromQueue}
-              clearQueue={model.clearQueue}
-              print={model.print}
-              downloadHtml={model.downloadHtml}
-            />
-          </Box>
-        )}
-      </Stack>
-    </Container>
+    <div className="mx-auto w-full max-w-[1600px] min-w-0 space-y-5 overflow-visible px-4 py-6 lg:py-10">
+      <Header model={model} />
+      {model.tab === 'print' ? <ProductTab model={model} /> : null}
+      {model.tab === 'orders' ? <OrdersTab model={model} /> : null}
+      {model.tab === 'scanner' ? (
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[1.2fr_1fr]">
+          <ScannerStation lookupCode={model.lookupCode} addToQueue={model.addToQueue} />
+          <LabelQueuePanel
+            queue={model.queue}
+            settings={model.settings}
+            totalLabels={model.totalLabels}
+            issues={model.issues}
+            printing={model.printing}
+            setCopies={model.setCopies}
+            removeFromQueue={model.removeFromQueue}
+            clearQueue={model.clearQueue}
+            print={model.print}
+            downloadHtml={model.downloadHtml}
+          />
+        </div>
+      ) : null}
+    </div>
   );
 }

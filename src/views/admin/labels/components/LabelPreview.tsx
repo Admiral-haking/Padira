@@ -1,16 +1,10 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Paper,
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { buildLabelCss, buildSheetHtml } from '../label-markup';
 import { labelPageGeometry } from '../label-sheet-geometry';
 import type { LabelElementKey, LabelSettings, LabelVariantRow } from '../labels-types';
@@ -18,6 +12,12 @@ import type { LabelElementKey, LabelSettings, LabelVariantRow } from '../labels-
 const MM_TO_PX = 96 / 25.4;
 /** One page is enough to judge the design; more just slows the editor down. */
 const MAX_PREVIEW_LABELS = 24;
+const zoomOptions = [
+  { value: 'fit', label: 'اندازهٔ کادر' },
+  { value: '1', label: '۱:۱' },
+  { value: '1.5', label: '۱۵۰٪' },
+  { value: '2', label: '۲۰۰٪' },
+] as const;
 
 type Props = {
   items: LabelVariantRow[];
@@ -30,6 +30,7 @@ export default function LabelPreview({ items, settings, updateElementLayout }: P
   const [scale, setScale] = useState(1);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState<LabelElementKey | null>(null);
+  const previewId = useId();
 
   const preview = useMemo(() => items.slice(0, MAX_PREVIEW_LABELS), [items]);
   const css = useMemo(() => buildLabelCss(settings), [settings]);
@@ -51,6 +52,7 @@ export default function LabelPreview({ items, settings, updateElementLayout }: P
   const { layout } = settings;
   const pageWidthPx = geometry.pageWidthMm * MM_TO_PX;
   const pageHeightPx = geometry.pageHeightMm * MM_TO_PX;
+  const previewClass = `label-preview-${previewId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   useLayoutEffect(() => {
     if (zoom !== 'fit') {
@@ -104,108 +106,100 @@ export default function LabelPreview({ items, settings, updateElementLayout }: P
     };
   }, [settings.freeLayout, updateElementLayout]);
 
+  const dragStyles = settings.freeLayout
+    ? `.${previewClass} [data-label-element] { cursor: ${dragging ? 'grabbing' : 'grab'}; outline: 0.2mm dashed transparent; } .${previewClass} [data-label-element]:hover { outline-color: rgba(25,118,210,.75); }`
+    : '';
+
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: { xs: 1.5, md: 2 }, borderRadius: 2, border: 1, borderColor: 'divider' }}
-    >
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-        <Box>
-          <Typography variant="subtitle1" fontWeight={800}>
-            پیش‌نمایش زنده
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
+    <Card className="min-w-0">
+      <CardHeader className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="space-y-1">
+          <CardTitle>پیش‌نمایش زنده</CardTitle>
+          <CardDescription className="leading-5">
             دقیقاً همان چیزی که چاپ می‌شود — {layout.widthMm}×{layout.heightMm} میلی‌متر
             {geometry.paged
               ? ` روی برگهٔ ${geometry.pageWidthMm}×${geometry.pageHeightMm} میلی‌متر`
               : ''}
             {settings.freeLayout ? ' · برای جابه‌جایی هر بخش آن را با ماوس بکشید.' : ''}
-          </Typography>
-        </Box>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          value={zoom}
-          onChange={(_, value) => value != null && setZoom(value)}
+          </CardDescription>
+        </div>
+        <div className="flex flex-wrap gap-1 rounded-md bg-muted p-1">
+          {zoomOptions.map((option) => {
+            const active = String(zoom) === option.value;
+            return (
+              <Button
+                key={option.value}
+                size="sm"
+                variant={active ? 'default' : 'ghost'}
+                aria-pressed={active}
+                onClick={() =>
+                  setZoom(option.value === 'fit' ? 'fit' : (Number(option.value) as 1 | 1.5 | 2))
+                }
+              >
+                {option.label}
+              </Button>
+            );
+          })}
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        <div
+          id={previewId}
+          ref={containerRef}
+          dir="rtl"
+          className={`overflow-x-auto overflow-y-visible rounded-lg bg-muted p-3 ${previewClass}`}
+          style={{
+            backgroundImage:
+              'linear-gradient(45deg, rgba(0,0,0,.03) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.03) 75%), linear-gradient(45deg, rgba(0,0,0,.03) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.03) 75%)',
+            backgroundSize: '16px 16px',
+            backgroundPosition: '0 0, 8px 8px',
+          }}
         >
-          <ToggleButton value="fit">اندازهٔ کادر</ToggleButton>
-          <ToggleButton value={1}>۱:۱</ToggleButton>
-          <ToggleButton value={1.5}>۱۵۰٪</ToggleButton>
-          <ToggleButton value={2}>۲۰۰٪</ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
+          {preview.length === 0 ? (
+            <p className="py-12 text-center text-sm text-muted-foreground">
+              هنوز کالایی به صف چاپ اضافه نشده است.
+            </p>
+          ) : (
+            <div style={{ width: pageWidthPx * scale, height: pageHeightPx * scale }}>
+              <style>{`${css}\n${dragStyles}`}</style>
+              <div
+                style={{
+                  width: pageWidthPx,
+                  height: pageHeightPx,
+                  boxSizing: 'border-box',
+                  backgroundColor: geometry.paged ? '#fff' : 'transparent',
+                  boxShadow: geometry.paged ? '0 0 0 1px rgba(0,0,0,.12)' : 'none',
+                  padding: geometry.paged
+                    ? `${geometry.marginYMm * MM_TO_PX}px ${geometry.marginXMm * MM_TO_PX}px`
+                    : 0,
+                  transform: `scale(${scale})`,
+                  transformOrigin: 'top right',
+                  overflow: 'visible',
+                }}
+              >
+                <div dangerouslySetInnerHTML={{ __html: html }} />
+              </div>
+            </div>
+          )}
+        </div>
 
-      <Box
-        ref={containerRef}
-        sx={{
-          bgcolor: 'grey.100',
-          borderRadius: 2,
-          p: 1.5,
-          overflowX: 'auto',
-          overflowY: 'visible',
-          backgroundImage:
-            'linear-gradient(45deg, rgba(0,0,0,.03) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.03) 75%), linear-gradient(45deg, rgba(0,0,0,.03) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.03) 75%)',
-          backgroundSize: '16px 16px',
-          backgroundPosition: '0 0, 8px 8px',
-        }}
-      >
-        {preview.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
-            هنوز کالایی به صف چاپ اضافه نشده است.
-          </Typography>
-        ) : (
-          // The scaled page is transform-only, so the wrapper carries the real
-          // box size — otherwise a zoomed-out preview leaves a page of dead space.
-          <Box
-            sx={{
-              width: pageWidthPx * scale,
-              height: pageHeightPx * scale,
-              '& [data-label-element]': settings.freeLayout
-                ? {
-                    cursor: dragging ? 'grabbing' : 'grab',
-                    outline: '0.2mm dashed transparent',
-                    '&:hover': { outlineColor: 'rgba(25,118,210,.75)' },
-                  }
-                : undefined,
-            }}
-          >
-            <style>{css}</style>
-            <Box
-              sx={{
-                width: pageWidthPx,
-                height: pageHeightPx,
-                boxSizing: 'border-box',
-                bgcolor: geometry.paged ? '#fff' : 'transparent',
-                boxShadow: geometry.paged ? '0 0 0 1px rgba(0,0,0,.12)' : 'none',
-                padding: geometry.paged
-                  ? `${geometry.marginYMm * MM_TO_PX}px ${geometry.marginXMm * MM_TO_PX}px`
-                  : 0,
-                transform: `scale(${scale})`,
-                transformOrigin: 'top right',
-                overflow: 'visible',
-              }}
-            >
-              <div dangerouslySetInnerHTML={{ __html: html }} />
-            </Box>
-          </Box>
-        )}
-      </Box>
+        {!geometry.fits ? (
+          <Alert className="mt-3 border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            <span className="text-xs leading-5">
+              چیدمان ({geometry.gridWidthMm}×{geometry.gridHeightMm} میلی‌متر) با حاشیه‌ها از برگهٔ{' '}
+              {geometry.pageWidthMm}×{geometry.pageHeightMm} میلی‌متر بزرگ‌تر است؛ اندازهٔ لیبل،
+              فاصله‌ها یا حاشیه‌ها را کم کنید.
+            </span>
+          </Alert>
+        ) : null}
 
-      {!geometry.fits && (
-        <Alert severity="warning" variant="outlined" sx={{ mt: 1.5 }}>
-          <Typography variant="caption">
-            چیدمان ({geometry.gridWidthMm}×{geometry.gridHeightMm} میلی‌متر) با حاشیه‌ها از برگهٔ{' '}
-            {geometry.pageWidthMm}×{geometry.pageHeightMm} میلی‌متر بزرگ‌تر است؛ اندازهٔ لیبل،
-            فاصله‌ها یا حاشیه‌ها را کم کنید.
-          </Typography>
-        </Alert>
-      )}
-
-      {items.length > MAX_PREVIEW_LABELS && (
-        <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-          {MAX_PREVIEW_LABELS} لیبل اول نمایش داده شده؛ در چاپ هر {items.length} لیبل خروجی می‌گیرد.
-        </Typography>
-      )}
-    </Paper>
+        {items.length > MAX_PREVIEW_LABELS ? (
+          <p className="mt-3 text-xs text-muted-foreground">
+            {MAX_PREVIEW_LABELS} لیبل اول نمایش داده شده؛ در چاپ هر {items.length} لیبل خروجی می‌گیرد.
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

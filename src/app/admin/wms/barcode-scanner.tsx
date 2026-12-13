@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
-import { CameraAltRounded, StopCircleRounded } from '@mui/icons-material';
+import { Camera, CircleStop } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { normalizeBarcodeInput } from '@/utils/barcode-input';
 
 type Props = {
@@ -80,46 +81,33 @@ export default function BarcodeScanner({ onDetected, cooldownMs = 1500 }: Props)
 
   if (!supported) {
     return (
-      <Alert severity="info" variant="outlined">
+      <Alert className="border-blue-300 bg-blue-50 text-blue-950 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-100">
         اسکنر دوربین در این مرورگر پشتیبانی نمی‌شود؛ از فیلد بارکد یا اسکنر سخت‌افزاری استفاده کنید.
       </Alert>
     );
   }
 
   return (
-    <Stack spacing={1}>
+    <div className="space-y-3">
       <Button
-        variant={active ? 'outlined' : 'contained'}
-        color={active ? 'error' : 'primary'}
-        startIcon={active ? <StopCircleRounded /> : <CameraAltRounded />}
+        variant={active ? 'destructive' : 'default'}
         onClick={() => {
           setError(null);
           setActive((value) => !value);
         }}
       >
+        {active ? <CircleStop className="size-4" /> : <Camera className="size-4" />}
         {active ? 'توقف اسکنر دوربین' : 'اسکن با دوربین'}
       </Button>
-      {error && <Alert severity="error">{error}</Alert>}
-      {active && (
-        <Box
-          sx={{
-            position: 'relative',
-            borderRadius: 1,
-            overflow: 'hidden',
-            border: '2px solid',
-            borderColor: 'primary.main',
-            maxWidth: 360,
-          }}
-        >
-          <video ref={videoRef} muted playsInline style={{ width: '100%', display: 'block' }} />
-          <Typography
-            variant="caption"
-            sx={{ position: 'absolute', bottom: 4, insetInlineStart: 8, color: 'common.white' }}
-          >
+      {error ? <Alert className="border-destructive/40 text-destructive">{error}</Alert> : null}
+      {active ? (
+        <div className="relative max-w-[360px] overflow-hidden rounded-lg border-2 border-primary">
+          <video ref={videoRef} muted playsInline className="block w-full" />
+          <p className="absolute bottom-1 start-2 text-xs text-white drop-shadow">
             بارکد را مقابل دوربین بگیرید
-          </Typography>
-        </Box>
-      )}
-    </Stack>
+          </p>
+        </div>
+      ) : null}
+    </div>
   );
 }
