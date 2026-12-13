@@ -1,19 +1,15 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Divider,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { LoaderCircle } from 'lucide-react';
+import Link from 'next/link';
 
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 import type {
   VoiceAgent,
   VoiceCall,
@@ -78,6 +74,14 @@ export function callColor(state: string): 'success' | 'error' | 'warning' | 'def
   return 'default';
 }
 
+function callBadgeClass(state: string) {
+  const color = callColor(state);
+  if (color === 'success') return 'border-success/40 text-success';
+  if (color === 'error') return 'border-destructive/40 text-destructive';
+  if (color === 'warning') return 'border-warning/40 text-warning-foreground';
+  return 'text-muted-foreground';
+}
+
 export function isActive(state: string) {
   return !['ended', 'failed', 'canceled', 'missed', 'voicemail'].includes(state);
 }
@@ -89,30 +93,39 @@ type ProviderReadinessCardProps = {
 
 export function ProviderReadinessCard({ providers, capabilities }: ProviderReadinessCardProps) {
   return (
-    <Card>
-      <CardContent>
-        <Stack spacing={1.5}>
-          <Typography variant="h6">آمادگی providerها</Typography>
-          <Stack direction="row" gap={1} flexWrap="wrap">
-            {providers.length === 0 ? (
-              <Chip label="provider تنظیم نشده" color="warning" />
-            ) : (
-              providers.map((item) => (
-                <Chip
-                  key={item.provider}
-                  label={`${item.provider === 'faratamas' ? 'فراتماس' : 'Asterisk'}: ${item.ready ? 'آماده' : readinessCodeLabels[item.code ?? ''] || item.code || 'آماده نیست'}`}
-                  color={item.ready ? 'success' : 'warning'}
-                />
-              ))
-            )}
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            قابلیت‌های provider انتخاب‌شده:{' '}
-            {capabilities.length
-              ? capabilities.map((item) => capabilityLabels[item] || item).join('، ')
-              : 'نامشخص'}
-          </Typography>
-        </Stack>
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardContent className="space-y-4 p-4 sm:p-5">
+        <CardTitle className="text-base font-bold">آمادگی providerها</CardTitle>
+        <div className="flex flex-wrap gap-2">
+          {providers.length === 0 ? (
+            <Badge variant="outline" className="border-warning/40 text-warning-foreground">
+              provider تنظیم نشده
+            </Badge>
+          ) : (
+            providers.map((item) => (
+              <Badge
+                key={item.provider}
+                variant="outline"
+                className={
+                  item.ready
+                    ? 'border-success/40 text-success'
+                    : 'border-warning/40 text-warning-foreground'
+                }
+              >
+                {item.provider === 'faratamas' ? 'فراتماس' : 'Asterisk'}:{' '}
+                {item.ready
+                  ? 'آماده'
+                  : readinessCodeLabels[item.code ?? ''] || item.code || 'آماده نیست'}
+              </Badge>
+            ))
+          )}
+        </div>
+        <p className="text-sm leading-7 text-muted-foreground">
+          قابلیت‌های provider انتخاب‌شده:{' '}
+          {capabilities.length
+            ? capabilities.map((item) => capabilityLabels[item] || item).join('، ')
+            : 'نامشخص'}
+        </p>
       </CardContent>
     </Card>
   );
@@ -133,6 +146,8 @@ type OutboundCallCardProps = {
   onStartCall: () => void;
 };
 
+const PROVIDER_MANAGED_AGENT = '__provider_managed__';
+
 export function OutboundCallCard({
   provider,
   providerName,
@@ -148,64 +163,71 @@ export function OutboundCallCard({
   onStartCall,
 }: OutboundCallCardProps) {
   return (
-    <Card>
-      <CardContent>
-        <Stack spacing={2}>
-          <Typography variant="h6">تماس خروجی</Typography>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-            <TextField
-              select
-              label="provider"
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardContent className="space-y-4 p-4 sm:p-5">
+        <CardTitle className="text-base font-bold">تماس خروجی</CardTitle>
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="min-w-0 space-y-2">
+            <Label htmlFor="voice-provider">provider</Label>
+            <Select
               value={provider}
-              onChange={(event) => onProviderChange(event.target.value as VoiceProvider)}
-              sx={{ minWidth: 190 }}
+              onValueChange={(value) => onProviderChange(value as VoiceProvider)}
             >
-              <MenuItem value="faratamas">فراتماس</MenuItem>
-              <MenuItem value="asterisk">Asterisk / Nexfon</MenuItem>
-            </TextField>
-            <TextField
-              select
-              label="داخلی / agent"
-              value={agentId}
-              onChange={(event) => onAgentChange(event.target.value)}
-              sx={{ minWidth: 220 }}
+              <SelectTrigger id="voice-provider">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="faratamas">فراتماس</SelectItem>
+                <SelectItem value="asterisk">Asterisk / Nexfon</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="min-w-0 space-y-2">
+            <Label htmlFor="voice-agent">داخلی / agent</Label>
+            <Select
+              value={agentId || PROVIDER_MANAGED_AGENT}
+              onValueChange={(value) =>
+                onAgentChange(value === PROVIDER_MANAGED_AGENT ? '' : value)
+              }
             >
-              <MenuItem value="">provider مدیریت می‌کند</MenuItem>
-              {agents
-                .filter((agent) => agent.enabled)
-                .map((agent) => (
-                  <MenuItem key={agent.agentId} value={agent.agentId}>
-                    {agent.label}
-                  </MenuItem>
-                ))}
-            </TextField>
-            <TextField
-              label="شماره موبایل مشتری"
+              <SelectTrigger id="voice-agent">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={PROVIDER_MANAGED_AGENT}>provider مدیریت می‌کند</SelectItem>
+                {agents
+                  .filter((agent) => agent.enabled)
+                  .map((agent) => (
+                    <SelectItem key={agent.agentId} value={agent.agentId}>
+                      {agent.label}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="min-w-0 space-y-2">
+            <Label htmlFor="voice-customer-number">شماره موبایل مشتری</Label>
+            <Input
+              id="voice-customer-number"
+              type="tel"
+              dir="ltr"
               value={customerNumber}
               onChange={(event) => onCustomerNumberChange(event.target.value)}
               inputMode="tel"
               placeholder="09xxxxxxxxx"
-              fullWidth
             />
-          </Stack>
-          <Button
-            variant="contained"
-            onClick={onStartCall}
-            disabled={!canCall || !customerNumber.trim()}
-            sx={{ alignSelf: 'flex-start', minHeight: 44 }}
-          >
-            {calling ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              `برقراری تماس با ${providerName}`
-            )}
-          </Button>
-          {unavailableReason && (
-            <Typography variant="caption" color="text.secondary">
-              {unavailableReason}
-            </Typography>
-          )}
-        </Stack>
+          </div>
+        </div>
+
+        <Button type="button" onClick={onStartCall} disabled={!canCall || !customerNumber.trim()}>
+          {calling ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
+          {calling ? 'در حال اتصال…' : `برقراری تماس با ${providerName}`}
+        </Button>
+        {unavailableReason ? (
+          <p className="text-xs leading-6 text-muted-foreground">{unavailableReason}</p>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -220,63 +242,66 @@ type CallItemProps = {
 function CallItem({ call, onAction, onReconcile }: CallItemProps) {
   const capabilities = call.capabilities ?? [];
   return (
-    <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1.5 }}>
-      <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" gap={1}>
-        <Box>
-          <Typography fontWeight={700}>
+    <Card className="gap-3 rounded-xl border-border p-4 shadow-none">
+      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
+        <div className="min-w-0 space-y-1">
+          <p className="break-all font-bold">
             {call.provider === 'faratamas'
               ? 'فراتماس'
               : call.provider === 'asterisk'
                 ? 'Asterisk'
                 : 'provider نامشخص'}{' '}
             · {call.callId}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+          </p>
+          <p className="break-all text-sm leading-6 text-muted-foreground">
             عملیات: {call.operationId || 'نامشخص'} · شناسه provider:{' '}
             {call.providerCallId || 'دریافت نشده'}
-          </Typography>
-        </Box>
-        <Chip color={callColor(call.state)} label={stateLabels[call.state] || 'نامشخص'} />
-      </Stack>
-      <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>
-        {capabilities.includes('cancel') && isActive(call.state) && (
-          <Button size="small" onClick={() => onAction(call.callId, 'cancel')}>
+          </p>
+        </div>
+        <Badge variant="outline" className={callBadgeClass(call.state)}>
+          {stateLabels[call.state] || 'نامشخص'}
+        </Badge>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {capabilities.includes('cancel') && isActive(call.state) ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onAction(call.callId, 'cancel')}>
             لغو
           </Button>
-        )}
-        {capabilities.includes('hold') && call.state === 'connected' && (
-          <Button size="small" onClick={() => onAction(call.callId, 'hold')}>
+        ) : null}
+        {capabilities.includes('hold') && call.state === 'connected' ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onAction(call.callId, 'hold')}>
             hold
           </Button>
-        )}
-        {capabilities.includes('resume') && call.state === 'held' && (
-          <Button size="small" onClick={() => onAction(call.callId, 'resume')}>
+        ) : null}
+        {capabilities.includes('resume') && call.state === 'held' ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onAction(call.callId, 'resume')}>
             ادامه
           </Button>
-        )}
-        {capabilities.includes('mute') && call.state === 'connected' && (
-          <Button size="small" onClick={() => onAction(call.callId, 'mute')}>
+        ) : null}
+        {capabilities.includes('mute') && call.state === 'connected' ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onAction(call.callId, 'mute')}>
             mute
           </Button>
-        )}
-        {call.state === 'pending_reconciliation' && (
-          <Button size="small" onClick={() => onReconcile(call.callId)}>
+        ) : null}
+        {call.state === 'pending_reconciliation' ? (
+          <Button type="button" size="sm" variant="outline" onClick={() => onReconcile(call.callId)}>
             بررسی مجدد
           </Button>
-        )}
-        {call.recordingState === 'available' && (
-          <Button
-            size="small"
-            component="a"
-            href={`/api/admin/voice/calls/${encodeURIComponent(call.callId)}/recording`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            پخش ضبط
+        ) : null}
+        {call.recordingState === 'available' ? (
+          <Button asChild size="sm" variant="outline">
+            <Link
+              href={`/api/admin/voice/calls/${encodeURIComponent(call.callId)}/recording`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              پخش ضبط
+            </Link>
           </Button>
-        )}
-      </Stack>
-    </Box>
+        ) : null}
+      </div>
+    </Card>
   );
 }
 
@@ -289,26 +314,29 @@ type CallHistoryCardProps = {
 
 export function CallHistoryCard({ calls, loading, onAction, onReconcile }: CallHistoryCardProps) {
   return (
-    <Card>
-      <CardContent>
-        <Stack spacing={1.5}>
-          <Typography variant="h6">آخرین تماس‌ها</Typography>
-          <Divider />
-          {loading && calls.length === 0 ? (
-            <CircularProgress size={24} />
-          ) : calls.length === 0 ? (
-            <Typography color="text.secondary">تماسی برای نمایش نیست.</Typography>
-          ) : (
-            calls.map((call) => (
+    <Card className="gap-0 rounded-xl border-border p-0 shadow-none">
+      <CardContent className="space-y-4 p-4 sm:p-5">
+        <CardTitle className="text-base font-bold">آخرین تماس‌ها</CardTitle>
+        <Separator />
+        {loading && calls.length === 0 ? (
+          <div role="status" className="grid min-h-28 place-items-center">
+            <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-primary" />
+            <span className="sr-only">در حال بارگیری تماس‌ها</span>
+          </div>
+        ) : calls.length === 0 ? (
+          <p className="text-sm text-muted-foreground">تماسی برای نمایش نیست.</p>
+        ) : (
+          <div className="space-y-3">
+            {calls.map((call) => (
               <CallItem
                 key={call.callId}
                 call={call}
                 onAction={onAction}
                 onReconcile={onReconcile}
               />
-            ))
-          )}
-        </Stack>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
