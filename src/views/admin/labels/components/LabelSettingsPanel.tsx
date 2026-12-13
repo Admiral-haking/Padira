@@ -1,8 +1,18 @@
 'use client';
 
-import { Box, Button, Divider, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
-import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
+import { RotateCcw } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import BarcodeFields from './BarcodeFields';
 import FreeLayoutEditor from './FreeLayoutEditor';
 import LabelContentFields from './LabelContentFields';
@@ -31,11 +41,7 @@ type Props = {
 };
 
 function SectionTitle({ children }: { children: string }) {
-  return (
-    <Typography variant="overline" color="text.secondary" fontWeight={800}>
-      {children}
-    </Typography>
-  );
+  return <h3 className="text-xs font-bold tracking-wide text-muted-foreground">{children}</h3>;
 }
 
 export default function LabelSettingsPanel({
@@ -50,85 +56,68 @@ export default function LabelSettingsPanel({
   resetElementLayouts,
   resetSettings,
 }: Props) {
+  const selectedPreset = LABEL_PRESETS.find((preset) => preset.id === settings.presetId);
+  const selectedPresetLabel = selectedPreset?.title ?? 'سفارشی (ابعاد دستی)';
+  const selectedThemeLabel = THEME_LABELS[settings.theme] ?? settings.theme;
+
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 1.5, md: 2.5 },
-        borderRadius: 1,
-        border: 1,
-        borderColor: 'divider',
-        minWidth: 0,
-      }}
-    >
-      <Stack spacing={2}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-          <Box>
-            <Typography variant="subtitle1" fontWeight={900}>
-              تنظیمات چاپ
-            </Typography>
-            <Typography variant="caption" color="success.main">
+    <Card className="min-w-0 p-4 md:p-6">
+      <div className="space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <CardTitle>تنظیمات چاپ</CardTitle>
+            <CardDescription className="text-emerald-700 dark:text-emerald-400">
               ذخیرهٔ خودکار فعال است
-            </Typography>
-          </Box>
-          <Button
-            size="small"
-            color="inherit"
-            startIcon={<RestartAltRounded />}
-            onClick={resetSettings}
-          >
+            </CardDescription>
+          </div>
+          <Button size="sm" variant="ghost" onClick={resetSettings}>
+            <RotateCcw className="size-4" />
             بازنشانی همه
           </Button>
-        </Stack>
+        </div>
 
-        <Divider />
+        <Separator />
 
-        <Box>
+        <section className="space-y-3">
           <SectionTitle>اندازهٔ لیبل و لیبل‌زن</SectionTitle>
-          <TextField
-            select
-            size="small"
-            fullWidth
-            label="اندازهٔ آماده"
-            value={settings.presetId}
-            onChange={(event) => applyPreset(event.target.value)}
-            sx={{ mt: 1 }}
-          >
-            {LABEL_PRESETS.map((preset) => (
-              <MenuItem key={preset.id} value={preset.id}>
-                <Stack>
-                  <Typography variant="body2">{preset.title}</Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {preset.hint}
-                  </Typography>
-                </Stack>
-              </MenuItem>
-            ))}
-            <MenuItem value={CUSTOM_PRESET_ID}>سفارشی (ابعاد دستی)</MenuItem>
-          </TextField>
-          <TextField
-            select
-            size="small"
-            fullWidth
-            label="طرح لیبل"
-            value={settings.theme}
-            onChange={(event) => updateSettings({ theme: event.target.value as LabelTheme })}
-            sx={{ mt: 1.5 }}
-          >
-            {Object.entries(THEME_LABELS).map(([value, title]) => (
-              <MenuItem key={value} value={value}>
-                {title}
-              </MenuItem>
-            ))}
-          </TextField>
-          <Box sx={{ mt: 1.5 }}>
-            <LayoutFields
-              layout={settings.layout}
-              updateLayout={updateLayout}
-              setMode={setLayoutMode}
-            />
-          </Box>
-        </Box>
+          <div className="grid gap-1.5">
+            <Label htmlFor="product-label-preset">اندازهٔ آماده</Label>
+            <Select className="w-full" value={settings.presetId} onValueChange={applyPreset}>
+              <SelectTrigger id="product-label-preset">
+                <SelectValue>{selectedPresetLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {LABEL_PRESETS.map((preset) => (
+                  <SelectItem key={preset.id} value={preset.id}>
+                    <span className="flex flex-col items-start gap-1">
+                      <span>{preset.title}</span>
+                      <span className="text-xs text-muted-foreground">{preset.hint}</span>
+                    </span>
+                  </SelectItem>
+                ))}
+                <SelectItem value={CUSTOM_PRESET_ID}>سفارشی (ابعاد دستی)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="product-label-theme">طرح لیبل</Label>
+            <Select
+              className="w-full"
+              value={settings.theme}
+              onValueChange={(theme) => updateSettings({ theme: theme as LabelTheme })}
+            >
+              <SelectTrigger id="product-label-theme">
+                <SelectValue>{selectedThemeLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(THEME_LABELS).map(([value, title]) => (
+                  <SelectItem key={value} value={value}>{title}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <LayoutFields layout={settings.layout} updateLayout={updateLayout} setMode={setLayoutMode} />
+        </section>
 
         <FreeLayoutEditor
           settings={settings}
@@ -137,26 +126,24 @@ export default function LabelSettingsPanel({
           resetElementLayouts={resetElementLayouts}
         />
 
-        <Divider />
+        <Separator />
 
-        <Box>
+        <section className="space-y-3">
           <SectionTitle>بارکد</SectionTitle>
-          <Box sx={{ mt: 1 }}>
-            <BarcodeFields settings={settings} updateSettings={updateSettings} />
-          </Box>
-        </Box>
+          <BarcodeFields settings={settings} updateSettings={updateSettings} />
+        </section>
 
-        <Divider />
+        <Separator />
 
-        <Box>
+        <section className="space-y-3">
           <SectionTitle>محتوای لیبل</SectionTitle>
           <LabelContentFields
             settings={settings}
             updateSettings={updateSettings}
             toggleField={toggleField}
           />
-        </Box>
-      </Stack>
-    </Paper>
+        </section>
+      </div>
+    </Card>
   );
 }

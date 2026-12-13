@@ -1,7 +1,6 @@
 'use client';
 
-import { Box, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-
+import { Button } from '@/components/ui/button';
 import NumberField from './NumberField';
 import type { LabelLayout } from '../labels-types';
 
@@ -38,19 +37,27 @@ export default function LayoutFields({
     layout.mode === 'sheet' && layout.rows > 1 ? layout.columns * layout.rows : layout.columns;
 
   return (
-    <Stack spacing={1.5}>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        fullWidth
-        value={layout.mode}
-        onChange={(_, value) => value != null && setMode(value)}
-      >
-        <ToggleButton value="roll">رول (هر لیبل یک صفحه)</ToggleButton>
-        <ToggleButton value="sheet">برگه (چند لیبل در صفحه)</ToggleButton>
-      </ToggleButtonGroup>
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 rounded-lg bg-muted p-1" role="group" aria-label="حالت چاپ">
+        <Button
+          size="sm"
+          variant={layout.mode === 'roll' ? 'default' : 'ghost'}
+          aria-pressed={layout.mode === 'roll'}
+          onClick={() => setMode('roll')}
+        >
+          رول (هر لیبل یک صفحه)
+        </Button>
+        <Button
+          size="sm"
+          variant={layout.mode === 'sheet' ? 'default' : 'ghost'}
+          aria-pressed={layout.mode === 'sheet'}
+          onClick={() => setMode('sheet')}
+        >
+          برگه (چند لیبل در صفحه)
+        </Button>
+      </div>
 
-      <Stack direction="row" spacing={1}>
+      <div className="grid grid-cols-2 gap-3">
         <NumberField
           label="عرض لیبل"
           value={layout.widthMm}
@@ -63,9 +70,9 @@ export default function LayoutFields({
           onChange={(heightMm) => updateLayout({ heightMm })}
           min={minHeightMm}
         />
-      </Stack>
+      </div>
 
-      <Stack direction="row" spacing={1}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <NumberField
           label="تعداد در عرض"
           value={layout.columns}
@@ -88,11 +95,11 @@ export default function LayoutFields({
           max={50}
           step={0.5}
         />
-      </Stack>
+      </div>
 
-      {layout.mode === 'sheet' && (
+      {layout.mode === 'sheet' ? (
         <>
-          <Stack direction="row" spacing={1}>
+          <div className="grid grid-cols-2 gap-3">
             <NumberField
               label="حاشیهٔ افقی برگه"
               value={layout.marginXMm}
@@ -107,9 +114,9 @@ export default function LayoutFields({
               max={60}
               step={0.5}
             />
-          </Stack>
-          {showPageSize && (
-            <Stack direction="row" spacing={1}>
+          </div>
+          {showPageSize ? (
+            <div className="grid grid-cols-2 gap-3">
               <NumberField
                 label="عرض برگه"
                 value={layout.pageWidthMm ?? 210}
@@ -124,24 +131,24 @@ export default function LayoutFields({
                 min={50}
                 max={500}
               />
-            </Stack>
-          )}
+            </div>
+          ) : null}
         </>
-      )}
+      ) : null}
 
-      <Box>
-        <Typography variant="caption" color="text.secondary" display="block">
+      <div className="space-y-1 text-xs leading-5 text-muted-foreground">
+        <p>
           {layout.mode === 'roll'
             ? 'حالت رول: هر لیبل یک صفحهٔ جدا با همین ابعاد است — همان چیزی که لیبل‌زن حرارتی می‌خواهد.'
             : 'حالت برگه: لیبل‌ها با فاصله‌های بالا روی برگه چیده می‌شوند.'}
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
+        </p>
+        <p>
           {layout.columns > 1 ? `${fa(layout.columns)} لیبل در عرض · ` : ''}
           {layout.mode === 'sheet' && layout.rows > 1
             ? `ظرفیت هر برگه ${fa(capacity)} لیبل است.`
             : 'هر ردیف چاپ، یک صفحه است.'}
-        </Typography>
-      </Box>
-    </Stack>
+        </p>
+      </div>
+    </div>
   );
 }

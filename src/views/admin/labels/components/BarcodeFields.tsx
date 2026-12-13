@@ -1,11 +1,18 @@
 'use client';
 
-import { Box, MenuItem, Slider, Stack, TextField, Typography } from '@mui/material';
-
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SYMBOLOGY_LABELS, type BarcodeSymbology } from '@/lib/barcode';
 import { CODE_SOURCE_LABELS } from '../label-presets';
 import { MIN_BARCODE_HEIGHT_MM, maxBarcodeHeightMm } from '../label-constraints';
 import type { LabelCodeSource, LabelSettings } from '../labels-types';
+import RangeSlider from './RangeSlider';
 
 type Props = {
   settings: LabelSettings;
@@ -16,53 +23,65 @@ type Props = {
 export default function BarcodeFields({ settings, updateSettings }: Props) {
   const maxHeight = Math.max(MIN_BARCODE_HEIGHT_MM + 1, maxBarcodeHeightMm(settings.layout));
   const height = Math.min(settings.barcodeHeightMm, maxHeight);
+  const codeOptions = Object.entries(CODE_SOURCE_LABELS);
+  const symbologyOptions = Object.entries(SYMBOLOGY_LABELS);
+  const codeId = 'label-code-source';
+  const symbologyId = 'label-barcode-symbology';
 
   return (
-    <Stack spacing={1.5}>
-      <TextField
-        select
-        size="small"
-        fullWidth
-        label="کدی که روی لیبل چاپ می‌شود"
-        value={settings.codeSource}
-        onChange={(event) => updateSettings({ codeSource: event.target.value as LabelCodeSource })}
-      >
-        {Object.entries(CODE_SOURCE_LABELS).map(([value, title]) => (
-          <MenuItem key={value} value={value}>
-            {title}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        select
-        size="small"
-        fullWidth
-        label="استاندارد بارکد"
-        value={settings.symbology}
-        onChange={(event) => updateSettings({ symbology: event.target.value as BarcodeSymbology })}
-      >
-        {Object.entries(SYMBOLOGY_LABELS).map(([value, title]) => (
-          <MenuItem key={value} value={value}>
-            {title}
-          </MenuItem>
-        ))}
-      </TextField>
-      <Box>
-        <Typography variant="caption" color="text.secondary">
+    <div className="space-y-4">
+      <div className="grid gap-1.5">
+        <Label htmlFor={codeId}>کدی که روی لیبل چاپ می‌شود</Label>
+        <Select
+          className="w-full"
+          value={settings.codeSource}
+          onValueChange={(value) => updateSettings({ codeSource: value as LabelCodeSource })}
+        >
+          <SelectTrigger id={codeId}>
+            <SelectValue>
+              {CODE_SOURCE_LABELS[settings.codeSource] ?? settings.codeSource}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {codeOptions.map(([value, title]) => (
+              <SelectItem key={value} value={value}>{title}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor={symbologyId}>استاندارد بارکد</Label>
+        <Select
+          className="w-full"
+          value={settings.symbology}
+          onValueChange={(value) => updateSettings({ symbology: value as BarcodeSymbology })}
+        >
+          <SelectTrigger id={symbologyId}>
+            <SelectValue>{SYMBOLOGY_LABELS[settings.symbology] ?? settings.symbology}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {symbologyOptions.map(([value, title]) => (
+              <SelectItem key={value} value={value}>{title}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">
           ارتفاع بارکد: {height.toLocaleString('fa-IR')} میلی‌متر
-        </Typography>
-        <Slider
-          size="small"
+        </p>
+        <RangeSlider
+          label="ارتفاع بارکد"
           min={MIN_BARCODE_HEIGHT_MM}
           max={maxHeight}
           step={0.5}
           value={height}
-          onChange={(_, value) => updateSettings({ barcodeHeightMm: value as number })}
+          onChange={(barcodeHeightMm) => updateSettings({ barcodeHeightMm })}
         />
-        <Typography variant="caption" color="text.secondary">
+        <p className="text-xs text-muted-foreground">
           بیشینه با توجه به ارتفاع لیبل {maxHeight.toLocaleString('fa-IR')} میلی‌متر است.
-        </Typography>
-      </Box>
-    </Stack>
+        </p>
+      </div>
+    </div>
   );
 }

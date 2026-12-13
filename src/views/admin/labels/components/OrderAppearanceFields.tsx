@@ -1,18 +1,18 @@
 'use client';
 
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
-  Box,
-  Checkbox,
-  FormControlLabel,
-  MenuItem,
-  Slider,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { MIN_BARCODE_HEIGHT_MM, maxBarcodeHeightMm } from '../label-constraints';
 import type { OrderLabelSettings } from '../labels-types';
+import RangeSlider from './RangeSlider';
 
 type Props = {
   settings: OrderLabelSettings;
@@ -31,97 +31,97 @@ const ACCENTS = [
 export default function OrderAppearanceFields({ settings, updateSettings }: Props) {
   const maxBarcodeHeight = Math.max(MIN_BARCODE_HEIGHT_MM + 1, maxBarcodeHeightMm(settings.layout));
   const barcodeHeight = Math.min(settings.barcodeHeightMm, maxBarcodeHeight);
+  const accent = ACCENTS.find((option) => option.value === settings.accentColor);
 
   return (
-    <Stack spacing={1.5} sx={{ mt: 1 }}>
-      <TextField
-        select
-        size="small"
-        fullWidth
-        label="رنگ تأکید"
-        value={settings.accentColor}
-        onChange={(event) => updateSettings({ accentColor: event.target.value })}
-      >
-        {ACCENTS.map((accent) => (
-          <MenuItem key={accent.value} value={accent.value}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Box
-                sx={{
-                  width: 14,
-                  height: 14,
-                  borderRadius: '50%',
-                  bgcolor: accent.value,
-                  border: 1,
-                  borderColor: 'divider',
-                }}
-              />
-              <Typography variant="body2">{accent.label}</Typography>
-            </Stack>
-          </MenuItem>
-        ))}
-      </TextField>
+    <div className="mt-3 space-y-4">
+      <div className="grid gap-1.5">
+        <Label htmlFor="order-label-accent">رنگ تأکید</Label>
+        <Select
+          className="w-full"
+          value={settings.accentColor}
+          onValueChange={(accentColor) => updateSettings({ accentColor })}
+        >
+          <SelectTrigger id="order-label-accent">
+            <SelectValue>{accent?.label ?? settings.accentColor}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {ACCENTS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="size-3.5 rounded-full border"
+                    style={{ backgroundColor: option.value }}
+                  />
+                  {option.label}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <Box>
-        <Typography variant="caption" color="text.secondary">
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">
           حداکثر اقلام روی بارنامه: {settings.maxItems.toLocaleString('fa-IR')}
-        </Typography>
-        <Slider
-          size="small"
+        </p>
+        <RangeSlider
+          label="حداکثر اقلام روی بارنامه"
           min={1}
           max={25}
           step={1}
           value={settings.maxItems}
-          onChange={(_, value) => updateSettings({ maxItems: value as number })}
+          onChange={(maxItems) => updateSettings({ maxItems })}
         />
-      </Box>
+      </div>
 
-      <Box>
-        <Typography variant="caption" color="text.secondary">
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">
           اندازهٔ نوشته‌ها: {Math.round(settings.fontScale * 100).toLocaleString('fa-IR')}٪
-        </Typography>
-        <Slider
-          size="small"
+        </p>
+        <RangeSlider
+          label="اندازهٔ نوشته‌های بارنامه"
           min={0.7}
           max={1.5}
           step={0.05}
           value={settings.fontScale}
-          onChange={(_, value) => updateSettings({ fontScale: value as number })}
+          onChange={(fontScale) => updateSettings({ fontScale })}
         />
-      </Box>
+      </div>
 
-      <Box>
-        <Typography variant="caption" color="text.secondary">
+      <div className="space-y-1">
+        <p className="text-xs text-muted-foreground">
           ارتفاع بارکد: {barcodeHeight.toLocaleString('fa-IR')} میلی‌متر
-        </Typography>
-        <Slider
-          size="small"
+        </p>
+        <RangeSlider
+          label="ارتفاع بارکد بارنامه"
           min={MIN_BARCODE_HEIGHT_MM}
           max={maxBarcodeHeight}
           step={0.5}
           value={barcodeHeight}
-          onChange={(_, value) => updateSettings({ barcodeHeightMm: value as number })}
+          onChange={(barcodeHeightMm) => updateSettings({ barcodeHeightMm })}
         />
-      </Box>
+      </div>
 
-      <TextField
-        size="small"
-        fullWidth
-        label="یادداشت پایین بارنامه"
-        value={settings.footerNote}
-        onChange={(event) => updateSettings({ footerNote: event.target.value })}
-        placeholder="مثلاً شرایط مرجوعی یا تشکر"
-      />
+      <div className="grid gap-1.5">
+        <Label htmlFor="order-label-footer">یادداشت پایین بارنامه</Label>
+        <Input
+          id="order-label-footer"
+          value={settings.footerNote}
+          onChange={(event) => updateSettings({ footerNote: event.target.value })}
+          placeholder="مثلاً شرایط مرجوعی یا تشکر"
+        />
+      </div>
 
-      <FormControlLabel
-        control={
-          <Checkbox
-            size="small"
-            checked={settings.showBorder}
-            onChange={(event) => updateSettings({ showBorder: event.target.checked })}
-          />
-        }
-        label={<Typography variant="body2">کادر دور بارنامه</Typography>}
-      />
-    </Stack>
+      <label htmlFor="order-label-border" className="flex cursor-pointer items-center gap-2 text-sm">
+        <Checkbox
+          id="order-label-border"
+          checked={settings.showBorder}
+          onChange={(event) => updateSettings({ showBorder: event.target.checked })}
+        />
+        کادر دور بارنامه
+      </label>
+    </div>
   );
 }

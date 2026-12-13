@@ -1,19 +1,19 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  Checkbox,
-  Divider,
-  FormControlLabel,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import RestartAltRounded from '@mui/icons-material/RestartAltRounded';
+import { RotateCcw } from 'lucide-react';
 
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import LayoutFields from './LayoutFields';
 import OrderAppearanceFields from './OrderAppearanceFields';
 import { CUSTOM_PRESET_ID, ORDER_FIELD_LABELS, ORDER_LABEL_PRESETS } from '../label-presets';
@@ -30,11 +30,7 @@ type Props = {
 };
 
 function SectionTitle({ children }: { children: string }) {
-  return (
-    <Typography variant="overline" color="text.secondary" fontWeight={800}>
-      {children}
-    </Typography>
-  );
+  return <h3 className="text-xs font-bold tracking-wide text-muted-foreground">{children}</h3>;
 }
 
 export default function OrderSettingsPanel({
@@ -47,114 +43,90 @@ export default function OrderSettingsPanel({
   resetSettings,
 }: Props) {
   const visibleFields = Object.values(settings.fields).filter(Boolean).length;
+  const selectedPreset = ORDER_LABEL_PRESETS.find((preset) => preset.id === settings.presetId);
+  const selectedPresetLabel = selectedPreset?.title ?? 'سفارشی (ابعاد دستی)';
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 1.5, md: 2.5 },
-        borderRadius: 1,
-        border: 1,
-        borderColor: 'divider',
-        minWidth: 0,
-      }}
-    >
-      <Stack spacing={2}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-          <Box>
-            <Typography variant="subtitle1" fontWeight={900}>
-              تنظیمات بارنامه
-            </Typography>
-            <Typography variant="caption" color="success.main">
+    <Card className="min-w-0 p-4 md:p-6">
+      <div className="space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <CardTitle>تنظیمات بارنامه</CardTitle>
+            <CardDescription className="text-emerald-700 dark:text-emerald-400">
               ذخیرهٔ خودکار فعال است
-            </Typography>
-          </Box>
-          <Button
-            size="small"
-            color="inherit"
-            startIcon={<RestartAltRounded />}
-            onClick={resetSettings}
-          >
+            </CardDescription>
+          </div>
+          <Button size="sm" variant="ghost" onClick={resetSettings}>
+            <RotateCcw className="size-4" />
             بازنشانی همه
           </Button>
-        </Stack>
+        </div>
 
-        <Divider />
+        <Separator />
 
-        <Box>
+        <section className="space-y-3">
           <SectionTitle>اندازهٔ بارنامه</SectionTitle>
-          <TextField
-            select
-            size="small"
-            fullWidth
-            label="اندازهٔ آماده"
-            value={settings.presetId}
-            onChange={(event) => applyPreset(event.target.value)}
-            sx={{ mt: 1 }}
-          >
-            {ORDER_LABEL_PRESETS.map((preset) => (
-              <MenuItem key={preset.id} value={preset.id}>
-                <Stack>
-                  <Typography variant="body2">{preset.title}</Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {preset.hint}
-                  </Typography>
-                </Stack>
-              </MenuItem>
-            ))}
-            <MenuItem value={CUSTOM_PRESET_ID}>سفارشی (ابعاد دستی)</MenuItem>
-          </TextField>
-          <Box sx={{ mt: 1.5 }}>
-            <LayoutFields
-              layout={settings.layout}
-              updateLayout={updateLayout}
-              setMode={setLayoutMode}
-              showPageSize
-              minWidthMm={50}
-              minHeightMm={50}
-            />
-          </Box>
-        </Box>
+          <div className="grid gap-1.5">
+            <Label htmlFor="order-label-preset">اندازهٔ آماده</Label>
+            <Select className="w-full" value={settings.presetId} onValueChange={applyPreset}>
+              <SelectTrigger id="order-label-preset">
+                <SelectValue>{selectedPresetLabel}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {ORDER_LABEL_PRESETS.map((preset) => (
+                  <SelectItem key={preset.id} value={preset.id}>
+                    <span className="flex flex-col items-start gap-1">
+                      <span>{preset.title}</span>
+                      <span className="text-xs text-muted-foreground">{preset.hint}</span>
+                    </span>
+                  </SelectItem>
+                ))}
+                <SelectItem value={CUSTOM_PRESET_ID}>سفارشی (ابعاد دستی)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <LayoutFields
+            layout={settings.layout}
+            updateLayout={updateLayout}
+            setMode={setLayoutMode}
+            showPageSize
+            minWidthMm={50}
+            minHeightMm={50}
+          />
+        </section>
 
-        <Divider />
+        <Separator />
 
-        <Box>
+        <section className="space-y-3">
           <SectionTitle>بخش‌های بارنامه</SectionTitle>
-          <Typography variant="caption" color="text.secondary">
+          <p className="text-xs text-muted-foreground">
             {visibleFields.toLocaleString('fa-IR')} بخش از{' '}
             {Object.keys(ORDER_FIELD_LABELS).length.toLocaleString('fa-IR')} بخش چاپ می‌شود.
-          </Typography>
-          <Box
-            sx={{
-              mt: 0.5,
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-              columnGap: 1,
-            }}
-          >
-            {(Object.keys(ORDER_FIELD_LABELS) as OrderLabelFieldKey[]).map((key) => (
-              <FormControlLabel
-                key={key}
-                control={
+          </p>
+          <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+            {(Object.keys(ORDER_FIELD_LABELS) as OrderLabelFieldKey[]).map((key) => {
+              const id = `order-label-field-${key}`;
+              return (
+                <label key={key} htmlFor={id} className="flex cursor-pointer items-center gap-2 text-sm">
                   <Checkbox
-                    size="small"
+                    id={id}
                     checked={settings.fields[key]}
                     onChange={(event) => toggleField(key, event.target.checked)}
                   />
-                }
-                label={<Typography variant="body2">{ORDER_FIELD_LABELS[key]}</Typography>}
-              />
-            ))}
-          </Box>
-        </Box>
+                  {ORDER_FIELD_LABELS[key]}
+                </label>
+              );
+            })}
+          </div>
+        </section>
 
-        <Divider />
+        <Separator />
 
-        <Box>
+        <section className="space-y-3">
           <SectionTitle>ظاهر</SectionTitle>
           <OrderAppearanceFields settings={settings} updateSettings={updateSettings} />
-        </Box>
-      </Stack>
-    </Paper>
+        </section>
+      </div>
+    </Card>
   );
 }

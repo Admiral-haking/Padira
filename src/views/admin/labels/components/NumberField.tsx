@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TextField, Typography } from '@mui/material';
+
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type Props = {
   label: string;
@@ -33,7 +35,6 @@ export default function NumberField({
 }: Props) {
   const [draft, setDraft] = useState(String(value));
 
-  // Adopt values that changed elsewhere (preset, slider, reset, another field).
   useEffect(() => {
     setDraft((current) => (Number(current) === value ? current : String(value)));
   }, [value]);
@@ -49,27 +50,37 @@ export default function NumberField({
     if (next !== value) onChange(next);
   };
 
+  const id = `label-number-${label.replace(/\s+/g, '-')}`;
+
   return (
-    <TextField
-      size="small"
-      type="number"
-      label={label}
-      value={draft}
-      onChange={(event) => {
-        const raw = event.target.value;
-        setDraft(raw);
-        const parsed = Number(raw);
-        if (raw !== '' && Number.isFinite(parsed) && parsed >= min && parsed <= max) {
-          onChange(parsed);
-        }
-      }}
-      onBlur={(event) => commit(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') commit((event.target as HTMLInputElement).value);
-      }}
-      inputProps={{ min, max, step }}
-      InputProps={{ endAdornment: <Typography variant="caption">{adornment}</Typography> }}
-      fullWidth
-    />
+    <div className="grid min-w-0 flex-1 gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type="number"
+          value={draft}
+          min={min}
+          max={max}
+          step={step}
+          className="pe-20"
+          onChange={(event) => {
+            const raw = event.target.value;
+            setDraft(raw);
+            const parsed = Number(raw);
+            if (raw !== '' && Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+              onChange(parsed);
+            }
+          }}
+          onBlur={(event) => commit(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') commit((event.target as HTMLInputElement).value);
+          }}
+        />
+        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-muted-foreground">
+          {adornment}
+        </span>
+      </div>
+    </div>
   );
 }
