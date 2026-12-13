@@ -1,14 +1,15 @@
 'use client';
 
-import { ContentCopyRounded, DownloadRounded } from '@mui/icons-material';
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useMemo, useState, type ReactNode } from 'react';
+import { Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
-function safeJson(value: unknown) {
+import { Button } from '@/components/ui/button';
+
+function safeJson(value: unknown): string {
   if (typeof value === 'string') return value;
   try {
-    return JSON.stringify(value, null, 2);
+    return JSON.stringify(value, null, 2) ?? String(value);
   } catch {
     return String(value);
   }
@@ -27,12 +28,14 @@ export function CopyValueButton({ value, label }: { value: unknown; label: strin
 
   return (
     <Button
-      size="small"
+      type="button"
+      variant="outline"
+      size="icon"
       aria-label={`کپی ${label}`}
       onClick={() => void copy()}
-      sx={{ minWidth: 32, px: 0.5 }}
+      className="size-8"
     >
-      <ContentCopyRounded fontSize="small" />
+      <Copy aria-hidden="true" />
     </Button>
   );
 }
@@ -51,67 +54,50 @@ function JsonTree({
   const isObject = value !== null && typeof value === 'object';
   if (!isObject) {
     return (
-      <Box
+      <div
         dir="ltr"
-        sx={{
-          pl: depth * 1.5,
-          fontFamily: 'monospace',
-          fontSize: 12,
-          lineHeight: 1.8,
-          fontWeight: 750,
-        }}
+        style={{ paddingInlineStart: depth * 12 }}
+        className="font-mono text-xs font-bold leading-relaxed"
       >
-        {name ? (
-          <Typography
-            component="span"
-            sx={{ color: 'info.light', fontFamily: 'inherit', fontSize: 'inherit' }}
-          >
-            {name}:{' '}
-          </Typography>
-        ) : null}
-        <Typography
-          component="span"
-          sx={{
-            color:
-              value === null
-                ? 'warning.light'
-                : typeof value === 'string'
-                  ? 'success.light'
-                  : 'secondary.light',
-            fontFamily: 'inherit',
-            fontSize: 'inherit',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-          }}
+        {name ? <span className="text-primary">{name}: </span> : null}
+        <span
+          className={
+            value === null
+              ? 'text-warning'
+              : typeof value === 'string'
+                ? 'text-success'
+                : 'text-secondary'
+          }
+          style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
         >
           {value === null
             ? 'null'
             : typeof value === 'string'
               ? JSON.stringify(value)
               : String(value)}
-        </Typography>
-      </Box>
+        </span>
+      </div>
     );
   }
+
   const entries = Array.isArray(value)
     ? value.map((item, index) => [String(index), item] as const)
     : Object.entries(value);
+
   return (
-    <Box dir="ltr" sx={{ pl: depth * 1.5, fontWeight: 750 }}>
+    <div dir="ltr" style={{ paddingInlineStart: depth * 12 }} className="font-bold">
       <details open={expandAll || depth === 0}>
-        <summary
-          style={{ cursor: 'pointer', color: '#c4b5fd', fontFamily: 'monospace', fontSize: 12 }}
-        >
+        <summary className="cursor-pointer font-mono text-xs text-violet-300">
           {name ? `${name}: ` : ''}
           {Array.isArray(value) ? '[' : '{'} {entries.length} مورد
         </summary>
-        <Box sx={{ pl: 1 }}>
+        <div className="ps-3">
           {entries.map(([key, item]) => (
             <JsonTree key={key} name={key} value={item} depth={depth + 1} expandAll={expandAll} />
           ))}
-        </Box>
+        </div>
       </details>
-    </Box>
+    </div>
   );
 }
 
@@ -148,87 +134,63 @@ export default function LogJsonPanel({ label, value }: { label: string; value: u
   }
 
   return (
-    <Paper
-      elevation={0}
-      sx={{ overflow: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2 }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ px: 1.5, py: 0.75, bgcolor: 'action.hover' }}
-      >
-        <Typography variant="caption" fontWeight={900}>
-          {label}
-        </Typography>
-        <Stack direction="row" gap={0.5}>
+    <section className="overflow-hidden rounded-xl border border-border">
+      <div className="flex flex-col justify-between gap-2 bg-muted/40 px-3 py-2 sm:flex-row sm:items-center">
+        <h3 className="text-xs font-black">{label}</h3>
+        <div className="flex flex-wrap gap-1">
           {parsed !== undefined ? (
-            <Button size="small" onClick={() => setView(view === 'tree' ? 'raw' : 'tree')}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setView(view === 'tree' ? 'raw' : 'tree')}
+            >
               {view === 'tree' ? 'متن خام' : 'نمایش ساختاری'}
             </Button>
           ) : null}
           {parsed !== undefined && view === 'tree' ? (
-            <Button size="small" onClick={() => setExpandAll((current) => !current)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setExpandAll((current) => !current)}
+            >
               {expandAll ? 'بستن همه' : 'بازکردن همه'}
             </Button>
           ) : null}
-          <Button size="small" onClick={() => void copy()} startIcon={<ContentCopyRounded />}>
+          <Button type="button" size="sm" variant="ghost" onClick={() => void copy()}>
+            <Copy aria-hidden="true" />
             کپی
           </Button>
-          <Button size="small" onClick={download} startIcon={<DownloadRounded />}>
+          <Button type="button" size="sm" variant="ghost" onClick={download}>
+            <Download aria-hidden="true" />
             دانلود
           </Button>
-        </Stack>
-      </Stack>
-      <Box
+        </div>
+      </div>
+
+      <div
         dir="ltr"
-        sx={{
-          maxHeight: 380,
-          overflow: 'auto',
-          bgcolor: '#111827',
-          color: '#f8fafc',
-          p: 1.25,
-          fontWeight: 750,
-        }}
+        className="max-h-[380px] overflow-auto bg-[#111827] p-3 font-bold text-slate-50"
       >
         {view === 'tree' && parsed !== undefined ? (
           <JsonTree value={parsed} expandAll={expandAll} />
         ) : (
           lines.map((line, index) => (
-            <Box
+            <div
               key={`${index}-${line.slice(0, 12)}`}
-              sx={{
-                display: 'flex',
-                minWidth: 'max-content',
-                fontFamily: 'monospace',
-                fontSize: 12,
-                lineHeight: 1.75,
-              }}
+              className="flex min-w-max font-mono text-xs leading-7"
             >
-              <Typography
-                component="span"
-                sx={{
-                  width: 34,
-                  flex: '0 0 34px',
-                  color: 'grey.600',
-                  userSelect: 'none',
-                  textAlign: 'right',
-                  mr: 1,
-                }}
-              >
+              <span className="me-2 w-[34px] shrink-0 select-none text-end text-slate-500">
                 {index + 1}
-              </Typography>
-              <Typography
-                component="span"
-                dir="ltr"
-                sx={{ whiteSpace: 'pre', color: '#f8fafc', fontWeight: 750 }}
-              >
+              </span>
+              <span dir="ltr" className="whitespace-pre text-slate-50">
                 {line || ' '}
-              </Typography>
-            </Box>
+              </span>
+            </div>
           ))
         )}
-      </Box>
-    </Paper>
+      </div>
+    </section>
   );
 }
