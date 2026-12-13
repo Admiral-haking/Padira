@@ -2,16 +2,14 @@
 
 import Socials, { SocialLink } from '@/layout/components/socials';
 import { useSiteInfo } from '@/hooks/admin/site-settings/hooks';
+import { Button } from '@/components/ui/button';
 import {
-  Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
+  DialogDescription,
+  DialogOverlay,
   DialogTitle,
-  Stack,
-  Typography,
-} from '@mui/material';
+} from '@/components/ui/dialog';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -72,58 +70,33 @@ export default function WelcomeLogic() {
   return (
     <Dialog
       open={social}
-      onClose={(_, reason) => {
-        if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
-          handleSocialsClose();
-          return;
-        }
-        handleSocialsClose();
-      }}
-      fullWidth
-      maxWidth="xs"
-      slotProps={{
-        backdrop: {
-          sx: {
-            bgcolor: 'rgba(16,16,16,.34)',
-          },
-        },
-        paper: {
-          sx: {
-            width: 'min(calc(100vw - 24px), 420px)',
-            borderRadius: 1,
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: '0 12px 36px rgba(16,16,16,.16)',
-            overflow: 'hidden',
-            backgroundImage: 'none',
-          },
-        },
+      onOpenChange={(isOpen) => {
+        if (!isOpen) handleSocialsClose();
       }}
     >
-      <Box
-        sx={{
-          bgcolor: 'background.paper',
-        }}
+      <DialogOverlay />
+      <DialogContent
+        aria-labelledby="welcome-social-title"
+        aria-describedby="welcome-social-description"
+        className="w-[min(calc(100vw-24px),420px)] max-w-[420px] overflow-hidden rounded-xl p-0"
       >
-        <DialogTitle sx={{ pb: 0.5, fontSize: 18, fontWeight: 750, textAlign: 'center' }}>
-          ما رو دنبال کن
-        </DialogTitle>
-      </Box>
-      <DialogContent sx={{ px: 2, pb: 1.25 }}>
-        <Stack spacing={1} alignItems="center" textAlign="center">
-          <Typography sx={{ color: 'text.secondary', lineHeight: 1.7, fontSize: 13 }}>
+        <div className="space-y-3 px-5 pb-4 pt-6 text-center">
+          <DialogTitle id="welcome-social-title" className="text-lg font-extrabold">
+            ما رو دنبال کن
+          </DialogTitle>
+          <DialogDescription id="welcome-social-description" className="text-[13px] leading-7">
             در شبکه‌های اجتماعی پادیرا را دنبال کن تا از خبرهای تازه عقب نمانی.
-          </Typography>
+          </DialogDescription>
           <Socials
             links={links.filter((x) => x.platform !== 'torob' && x.platform !== 'digikala')}
           />
-        </Stack>
+        </div>
+        <div className="px-5 pb-5">
+          <Button className="w-full" onClick={handleSocialsClose}>
+            بستن
+          </Button>
+        </div>
       </DialogContent>
-      <DialogActions sx={{ px: 2, pb: 2, pt: 0 }}>
-        <Button fullWidth variant="contained" onClick={handleSocialsClose}>
-          بستن
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }
