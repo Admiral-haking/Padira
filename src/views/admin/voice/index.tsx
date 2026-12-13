@@ -1,8 +1,10 @@
 'use client';
 
-import { Alert, Box, Button, Container, Stack, Typography } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
+import { LoaderCircle, RefreshCw } from 'lucide-react';
 
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import type {
   VoiceAgent,
   VoiceCall,
@@ -11,7 +13,6 @@ import type {
   VoiceReadiness,
 } from '@/services/voice-gateway/contracts';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
-
 import { CallHistoryCard, isActive, OutboundCallCard, ProviderReadinessCard } from './components';
 import VoiceConfigurationCard from './voice-configuration-card';
 
@@ -64,6 +65,7 @@ export default function VoiceCenterView() {
   const [calling, setCalling] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -119,6 +121,7 @@ export default function VoiceCenterView() {
     selectedProvider?.ready === true &&
     !calling;
   const unavailableReason = getUnavailableReason(status, readiness, selectedProvider);
+
   async function startCall() {
     setCalling(true);
     setError('');
@@ -191,64 +194,64 @@ export default function VoiceCenterView() {
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }} dir="rtl">
-      <Stack spacing={2.5}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}>
-          <Box>
-            <Typography variant="h4" fontWeight={800}>
-              مرکز تماس
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-              تماس خروجی، وضعیت provider، تاریخچه و قابلیت‌های قابل استفاده؛ کلیدها و رمز SIP هرگز
-              به مرورگر ارسال نمی‌شوند.
-            </Typography>
-          </Box>
-          <Button
-            variant="outlined"
-            onClick={() => void load()}
-            disabled={loading}
-            sx={{ minHeight: 44 }}
-          >
-            {loading ? 'در حال خواندن…' : 'به‌روزرسانی'}
-          </Button>
-        </Stack>
-        {error && <Alert severity="error">{error}</Alert>}
-        {message && <Alert severity="success">{message}</Alert>}
-        {!status?.config?.configured && (
-          <Alert severity="warning">
-            {unavailableReason || 'تنظیمات Voice Gateway کامل نیست.'} متغیرهای secret فقط روی سرور
-            تنظیم شوند.
-          </Alert>
-        )}
-        {status?.config?.configured && readiness && !readiness.ok && (
-          <Alert severity="info">
-            Gateway پاسخ می‌دهد اما هنوز برای تماس کامل آماده نیست؛ readiness فقط پس از آماده‌شدن
-            Mongo، PBX و recording store سبز می‌شود.
-          </Alert>
-        )}
-        <ProviderReadinessCard providers={providers} capabilities={capabilities} />
-        <VoiceConfigurationCard />
-        <OutboundCallCard
-          provider={provider}
-          providerName={provider === 'faratamas' ? 'فراتماس' : 'Asterisk/Nexfon'}
-          agents={agents}
-          customerNumber={customerNumber}
-          agentId={agentId}
-          calling={calling}
-          canCall={canCall}
-          unavailableReason={unavailableReason}
-          onCustomerNumberChange={setCustomerNumber}
-          onAgentChange={setAgentId}
-          onProviderChange={setProvider}
-          onStartCall={() => void startCall()}
-        />
-        <CallHistoryCard
-          calls={calls}
-          loading={loading}
-          onAction={(callId, actionName) => void action(callId, actionName)}
-          onReconcile={(callId) => void reconcile(callId)}
-        />
-      </Stack>
-    </Container>
+    <main dir="rtl" className="container mx-auto max-w-7xl space-y-5 px-4 py-5 md:space-y-6 md:py-10">
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-extrabold">مرکز تماس</h1>
+          <p className="max-w-4xl text-sm leading-7 text-muted-foreground">
+            تماس خروجی، وضعیت provider، تاریخچه و قابلیت‌های قابل استفاده؛ کلیدها و رمز SIP هرگز
+            به مرورگر ارسال نمی‌شوند.
+          </p>
+        </div>
+        <Button type="button" variant="outline" onClick={() => void load()} disabled={loading}>
+          {loading ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <RefreshCw aria-hidden="true" />}
+          {loading ? 'در حال خواندن…' : 'به‌روزرسانی'}
+        </Button>
+      </header>
+
+      {error ? (
+        <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+          {error}
+        </Alert>
+      ) : null}
+      {message ? (
+        <Alert className="border-success/40 bg-success/5 text-success">{message}</Alert>
+      ) : null}
+      {!status?.config?.configured ? (
+        <Alert className="border-warning/40 bg-warning/5 leading-7 text-warning-foreground">
+          {unavailableReason || 'تنظیمات Voice Gateway کامل نیست.'} متغیرهای secret فقط روی سرور
+          تنظیم شوند.
+        </Alert>
+      ) : null}
+      {status?.config?.configured && readiness && !readiness.ok ? (
+        <Alert className="border-primary/20 bg-primary/[0.04] leading-7 text-muted-foreground">
+          Gateway پاسخ می‌دهد اما هنوز برای تماس کامل آماده نیست؛ readiness فقط پس از آماده‌شدن
+          Mongo، PBX و recording store سبز می‌شود.
+        </Alert>
+      ) : null}
+
+      <ProviderReadinessCard providers={providers} capabilities={capabilities} />
+      <VoiceConfigurationCard />
+      <OutboundCallCard
+        provider={provider}
+        providerName={provider === 'faratamas' ? 'فراتماس' : 'Asterisk/Nexfon'}
+        agents={agents}
+        customerNumber={customerNumber}
+        agentId={agentId}
+        calling={calling}
+        canCall={canCall}
+        unavailableReason={unavailableReason}
+        onCustomerNumberChange={setCustomerNumber}
+        onAgentChange={setAgentId}
+        onProviderChange={setProvider}
+        onStartCall={() => void startCall()}
+      />
+      <CallHistoryCard
+        calls={calls}
+        loading={loading}
+        onAction={(callId, actionName) => void action(callId, actionName)}
+        onReconcile={(callId) => void reconcile(callId)}
+      />
+    </main>
   );
 }
