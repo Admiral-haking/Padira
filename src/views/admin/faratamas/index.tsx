@@ -1,20 +1,12 @@
 'use client';
 
-import {
-  Alert,
-  Box,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Divider,
-  Stack,
-  Tab,
-  Tabs,
-  Typography,
-} from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import { FaratamasCallList, FaratamasJsonPanel, type CallItem } from './faratamas-call-list';
 
@@ -82,54 +74,62 @@ export default function FaratamasView() {
       if (view === 'live') setLive(payload.data ?? []);
       else setExtensions({ extensions: payload.extensions, stats: payload.stats });
     } catch (loadError) {
-      setError(
-        loadError instanceof Error ? loadError.message : 'دریافت اطلاعات فراتماس ناموفق بود.',
-      );
+      setError(loadError instanceof Error ? loadError.message : 'دریافت اطلاعات فراتماس ناموفق بود.');
     } finally {
       setLoading(false);
     }
   }
 
-  function changeTab(_: unknown, value: number) {
-    setTab(value);
-    if (value === 1 && live === null) void loadSecondary('live');
-    if (value === 2 && extensions === null) void loadSecondary('extensions');
+  function changeTab(value: string) {
+    const nextTab = Number(value);
+    setTab(nextTab);
+    if (nextTab === 1 && live === null) void loadSecondary('live');
+    if (nextTab === 2 && extensions === null) void loadSecondary('extensions');
   }
 
+  const configuredClass = configured
+    ? 'border-success/40 text-success'
+    : 'border-warning/40 text-warning-foreground';
+
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
-      <Stack spacing={2.5}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}>
-          <Box>
-            <Typography variant="h4" fontWeight={800}>
-              تماس‌های فراتماس
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-              گزارش تماس، تماس‌های زنده، داخلی‌ها و ضبط‌ها؛ کلید API فقط روی سرور نگهداری می‌شود.
-            </Typography>
-          </Box>
-          <Chip
-            color={configured ? 'success' : 'warning'}
-            label={configured ? 'اتصال تنظیم شده' : 'نیازمند تنظیم env'}
-          />
-        </Stack>
-        {!configured && (
-          <Alert severity="warning">
-            برای فعال‌شدن خواندن داده‌ها، متغیرهای <code>FARATAMAS_API_KEY</code> و{' '}
-            <code>FARATAMAS_WEBHOOK_SECRET</code> را فقط در secret store سرور تنظیم کنید.
-          </Alert>
-        )}
-        {warning && <Alert severity="info">{warning}</Alert>}
-        {error && <Alert severity="error">{error}</Alert>}
-        <Card>
-          <Tabs value={tab} onChange={changeTab} variant="scrollable" allowScrollButtonsMobile>
-            <Tab label="تماس‌ها" />
-            <Tab label="تماس‌های زنده" />
-            <Tab label="داخلی‌ها" />
-          </Tabs>
-          <Divider />
-          <CardContent>
-            {tab === 0 && (
+    <main className="container mx-auto max-w-7xl space-y-5 px-4 py-5 md:space-y-6 md:py-10">
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-extrabold">تماس‌های فراتماس</h1>
+          <p className="text-sm leading-7 text-muted-foreground">
+            گزارش تماس، تماس‌های زنده، داخلی‌ها و ضبط‌ها؛ کلید API فقط روی سرور نگهداری می‌شود.
+          </p>
+        </div>
+        <Badge variant="outline" className={configuredClass}>
+          {configured ? 'اتصال تنظیم شده' : 'نیازمند تنظیم env'}
+        </Badge>
+      </header>
+
+      {!configured ? (
+        <Alert className="border-warning/40 bg-warning/5 leading-7 text-warning-foreground">
+          برای فعال‌شدن خواندن داده‌ها، متغیرهای <code dir="ltr">FARATAMAS_API_KEY</code> و{' '}
+          <code dir="ltr">FARATAMAS_WEBHOOK_SECRET</code> را فقط در secret store سرور تنظیم کنید.
+        </Alert>
+      ) : null}
+      {warning ? (
+        <Alert className="border-primary/20 bg-primary/[0.04] text-muted-foreground">{warning}</Alert>
+      ) : null}
+      {error ? (
+        <Alert role="alert" className="border-destructive/40 bg-destructive/5 text-destructive">
+          {error}
+        </Alert>
+      ) : null}
+
+      <Card className="gap-0 overflow-hidden rounded-xl border-border p-0 shadow-none">
+        <Tabs value={String(tab)} onValueChange={changeTab} className="gap-0">
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-muted/30 p-2">
+            <TabsTrigger value="0">تماس‌ها</TabsTrigger>
+            <TabsTrigger value="1">تماس‌های زنده</TabsTrigger>
+            <TabsTrigger value="2">داخلی‌ها</TabsTrigger>
+          </TabsList>
+          <Separator />
+          <CardContent className="p-4 sm:p-5">
+            <TabsContent value="0">
               <FaratamasCallList
                 calls={calls}
                 from={from}
@@ -139,12 +139,16 @@ export default function FaratamasView() {
                 onToChange={setTo}
                 onRefresh={() => void loadCalls()}
               />
-            )}
-            {tab === 1 && <FaratamasJsonPanel value={live} fallback={[]} />}
-            {tab === 2 && <FaratamasJsonPanel value={extensions} fallback={{}} />}
+            </TabsContent>
+            <TabsContent value="1">
+              <FaratamasJsonPanel value={live} fallback={[]} />
+            </TabsContent>
+            <TabsContent value="2">
+              <FaratamasJsonPanel value={extensions} fallback={{}} />
+            </TabsContent>
           </CardContent>
-        </Card>
-      </Stack>
-    </Container>
+        </Tabs>
+      </Card>
+    </main>
   );
 }

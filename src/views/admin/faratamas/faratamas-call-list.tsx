@@ -1,4 +1,10 @@
-import { Box, Button, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
+import { LoaderCircle } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export type CallItem = {
   providerCallId: string;
@@ -34,44 +40,46 @@ function duration(value?: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+function callStatusClass(status: string) {
+  if (status === 'answered') return 'border-success/40 text-success';
+  if (status === 'failed') return 'border-destructive/40 text-destructive';
+  return 'text-muted-foreground';
+}
+
 function CallRow({ call }: { call: CallItem }) {
   return (
-    <Stack
-      direction={{ xs: 'column', md: 'row' }}
-      justifyContent="space-between"
-      gap={1.5}
-      sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
-    >
-      <Box>
-        <Typography fontWeight={700}>{call.phoneNumber || 'شماره مخفی'}</Typography>
-        <Typography variant="body2" color="text.secondary">
+    <Card className="gap-3 rounded-xl border-border p-4 shadow-none sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-1">
+        <h3 dir="ltr" className="text-start font-bold">
+          {call.phoneNumber || 'شماره مخفی'}
+        </h3>
+        <p className="text-sm leading-6 text-muted-foreground">
           {call.providerCallDate || 'تاریخ نامشخص'} · داخلی {call.extensionNumber || '—'}
-        </Typography>
-      </Box>
-      <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-        <Chip size="small" label={directionLabels[call.direction] || directionLabels.unknown} />
-        <Chip
-          size="small"
-          color={
-            call.status === 'answered' ? 'success' : call.status === 'failed' ? 'error' : 'default'
-          }
-          label={statusLabels[call.status] || statusLabels.unknown}
-        />
-        <Typography variant="body2">
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="secondary">
+          {directionLabels[call.direction] || directionLabels.unknown}
+        </Badge>
+        <Badge variant="outline" className={callStatusClass(call.status)}>
+          {statusLabels[call.status] || statusLabels.unknown}
+        </Badge>
+        <span className="text-sm">
           مدت {duration(call.durationSeconds)} / مکالمه {duration(call.talkSeconds)}
-        </Typography>
-        {call.hasRecording && (
-          <Button
-            size="small"
-            component="a"
-            href={`/api/admin/faratamas/recordings/${encodeURIComponent(call.providerCallId)}`}
-            target="_blank"
-          >
-            پخش ضبط
+        </span>
+        {call.hasRecording ? (
+          <Button asChild size="sm" variant="outline">
+            <a
+              href={`/api/admin/faratamas/recordings/${encodeURIComponent(call.providerCallId)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              پخش ضبط
+            </a>
           </Button>
-        )}
-      </Stack>
-    </Stack>
+        ) : null}
+      </div>
+    </Card>
   );
 }
 
@@ -95,44 +103,61 @@ export function FaratamasCallList({
   onRefresh,
 }: FaratamasCallListProps) {
   return (
-    <Stack spacing={2}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.5}>
-        <TextField
-          label="از تاریخ (میلادی)"
-          value={from}
-          onChange={(event) => onFromChange(event.target.value)}
-          size="small"
-          fullWidth
-        />
-        <TextField
-          label="تا تاریخ (میلادی)"
-          value={to}
-          onChange={(event) => onToChange(event.target.value)}
-          size="small"
-          fullWidth
-        />
-        <Button variant="contained" onClick={onRefresh} disabled={loading}>
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+        <div className="space-y-2">
+          <Label htmlFor="faratamas-from">از تاریخ (میلادی)</Label>
+          <Input
+            id="faratamas-from"
+            value={from}
+            onChange={(event) => onFromChange(event.target.value)}
+            placeholder="YYYY-MM-DD"
+            dir="ltr"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="faratamas-to">تا تاریخ (میلادی)</Label>
+          <Input
+            id="faratamas-to"
+            value={to}
+            onChange={(event) => onToChange(event.target.value)}
+            placeholder="YYYY-MM-DD"
+            dir="ltr"
+          />
+        </div>
+        <Button type="button" onClick={onRefresh} disabled={loading}>
+          {loading ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
           به‌روزرسانی
         </Button>
-      </Stack>
+      </div>
+
       {loading && calls.length === 0 ? (
-        <CircularProgress size={28} />
+        <div role="status" className="grid min-h-32 place-items-center text-muted-foreground">
+          <LoaderCircle aria-hidden="true" className="size-6 animate-spin text-primary" />
+          <span className="sr-only">در حال بارگیری تماس‌ها</span>
+        </div>
       ) : calls.length === 0 ? (
-        <Typography color="text.secondary">تماسی برای نمایش وجود ندارد.</Typography>
+        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          تماسی برای نمایش وجود ندارد.
+        </p>
       ) : (
-        calls.map((call) => <CallRow key={call.providerCallId} call={call} />)
+        <div className="space-y-3">
+          {calls.map((call) => (
+            <CallRow key={call.providerCallId} call={call} />
+          ))}
+        </div>
       )}
-    </Stack>
+    </div>
   );
 }
 
 export function FaratamasJsonPanel({ value, fallback }: { value: unknown; fallback: unknown }) {
   return (
-    <Box
-      component="pre"
-      sx={{ m: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', direction: 'ltr' }}
+    <pre
+      dir="ltr"
+      className="max-h-[520px] overflow-auto rounded-lg bg-muted p-4 text-left font-mono text-xs leading-6"
     >
       {JSON.stringify(value ?? fallback, null, 2)}
-    </Box>
+    </pre>
   );
 }
