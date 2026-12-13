@@ -1,33 +1,29 @@
 'use client';
-import React from 'react';
+
+import Image from 'next/image';
 import {
-  Alert,
-  Box,
-  Typography,
-  Stack,
-  Paper,
-  Divider,
-  Tooltip,
-  Chip,
-  IconButton,
-  Button,
-  Grid,
-  Container,
-  Skeleton,
-  ButtonBase,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  ShoppingBag,
+  Tag,
+  Trash2,
+  Truck,
+} from 'lucide-react';
+import {
   Accordion,
-  AccordionDetails,
-  AccordionSummary,
-} from '@mui/material';
-import ShoppingBagRoundedIcon from '@mui/icons-material/ShoppingBagRounded';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded';
-import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
-import DiscountRoundedIcon from '@mui/icons-material/DiscountRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import CartLineItem from './CartLineItem';
 import OfferInput from './OfferInput';
 import CarrierSelect from './CarrierSelect';
@@ -51,30 +47,15 @@ export function renderCartPageContent(model: Model) {
     availability,
     savedLines,
     clear,
-    addFixedLine,
-    addPerUnitLine,
-    syncLineConstraints,
     upsellProducts,
-    setUpsellProducts,
     isUpsellLoading,
-    setIsUpsellLoading,
     carouselRef,
-    carouselControls,
-    setCarouselControls,
-    recentlyAddedTimer,
     recentlyAddedId,
-    setRecentlyAddedId,
-    variantConstraintsCache,
-    productConstraintsInFlight,
-    updateCarouselControls,
     handleUpsellClick,
     scrollCarousel,
     steps,
     activeStep,
     setActiveStep,
-    handleNext,
-    handleBack,
-    stepMessage,
     showCart,
     showAddress,
     showPayment,
@@ -83,6 +64,7 @@ export function renderCartPageContent(model: Model) {
     addressSummary,
     shippingSummary,
     renderStepper,
+    stepMessage,
   } = model;
   const pageTitle = ['سبد خرید', 'آدرس و ارسال', 'پرداخت'][activeStep] ?? 'سبد خرید';
   const pageHint = [
@@ -90,512 +72,301 @@ export function renderCartPageContent(model: Model) {
     'آدرس و روش ارسال را مشخص کنید.',
     'روش پرداخت را انتخاب و سفارش را نهایی کنید.',
   ][activeStep];
+
   return (
-    <>
-      <Container maxWidth="lg" sx={{ px: { xs: 1.25, sm: 2 } }}>
-        <Box sx={{ position: 'relative', py: { xs: 1.25, md: 2 } }}>
-          <CheckoutPageHeader title={pageTitle} hint={pageHint} />
+    <div className="mx-auto w-full max-w-6xl px-3 sm:px-4">
+      <div className="relative py-3 md:py-5">
+        <CheckoutPageHeader title={pageTitle} hint={pageHint} />
+        <CheckoutProgressNav steps={steps} activeStep={activeStep} onSelect={setActiveStep} />
 
-          <CheckoutProgressNav steps={steps} activeStep={activeStep} onSelect={setActiveStep} />
-
-          {/* Main Content */}
-          <Grid container spacing={{ xs: 1, md: 1.25 }} alignItems="flex-start">
-            {showCart && (
-              <Grid size={{ xs: 12, md: 8 }}>
-                <Stack spacing={1.25}>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: { xs: 0.75, md: 1.25 },
-                      borderRadius: 1.6,
-                      border: 1,
-                      borderColor: 'divider',
-                      boxShadow: 'none',
-                    }}
-                  >
-                    <Stack spacing={{ xs: 0.75, md: 1 }}>
-                      <Stack
-                        direction="row"
-                        alignItems="center"
-                        justifyContent="space-between"
-                        gap={1}
-                      >
-                        <Stack direction="row" gap={0.75} alignItems="center" minWidth={0}>
-                          <Box
-                            sx={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 1.25,
-                              display: 'grid',
-                              placeItems: 'center',
-                              color: 'secondary.main',
-                              bgcolor: 'rgba(var(--mui-palette-secondary-mainChannel) / 0.12)',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <ShoppingBagRoundedIcon fontSize="small" />
-                          </Box>
-                          <Typography variant="subtitle1" fontWeight={850}>
-                            اقلام سبد
-                          </Typography>
-                          {!!lines.length && (
-                            <Chip
-                              label={`${lines.length} مورد`}
-                              size="small"
-                              sx={{ borderRadius: 1.5 }}
-                            />
-                          )}
-                        </Stack>
-                        {!!lines.length && (
-                          <Tooltip title="خالی کردن سبد">
-                            <span>
-                              <IconButton
-                                size="small"
-                                color="error"
-                                onClick={() => {
-                                  if (window.confirm('همه کالاهای سبد خرید حذف شوند؟')) clear();
-                                }}
-                                aria-label="خالی کردن سبد خرید"
-                              >
-                                <DeleteOutlineRoundedIcon />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                        )}
-                      </Stack>
-
-                      <Divider
-                        variant="fullWidth"
-                        sx={{ display: { xs: 'none', sm: 'block' }, opacity: 0.65 }}
-                      />
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ display: { xs: 'none', sm: 'block' } }}
-                      >
-                        فقط تعداد و گزینه‌های ضروری را نهایی کنید.
-                      </Typography>
-
-                      {lines.length === 0 ? (
-                        <CartEmptyState />
-                      ) : (
-                        <Stack spacing={1.1}>
-                          {lines.map((line) => (
-                            <CartLineItem
-                              key={line.variantId}
-                              line={line}
-                              availability={availability.get(line.variantId)}
-                            />
-                          ))}
-                        </Stack>
-                      )}
-                    </Stack>
-                  </Paper>
-                  <SavedCartLines lines={savedLines} />
-                  {(isUpsellLoading || upsellProducts.length > 0) && (
-                    <Accordion
-                      disableGutters
-                      elevation={0}
-                      sx={{
-                        borderRadius: 1.5,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'rgba(var(--mui-palette-background-defaultChannel) / 0.42)',
-                        '&:before': { display: 'none' },
-                      }}
-                    >
-                      <AccordionSummary
-                        expandIcon={<ExpandMoreRoundedIcon />}
-                        sx={{ px: { xs: 1, md: 1.35 }, minHeight: 56 }}
-                      >
-                        <Stack
-                          direction="row"
-                          alignItems="center"
-                          justifyContent="space-between"
-                          sx={{ width: '100%' }}
-                        >
-                          <Box>
-                            <Typography variant="subtitle2" fontWeight={800}>
-                              خریدهای مکمل
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              اختیاری است؛ فقط در صورت نیاز اضافه کنید.
-                            </Typography>
-                          </Box>
-                          <Stack direction="row" spacing={0.5} sx={{ mr: 1 }}>
-                            <IconButton
-                              size="small"
-                              onClick={() => scrollCarousel(-1)}
-                              aria-label="اسکرول به عقب"
-                              sx={{
-                                bgcolor: 'background.paper',
-                                border: '1px solid',
-                                borderColor: 'divider',
-                              }}
-                            >
-                              <ChevronRightRoundedIcon fontSize="small" />
-                            </IconButton>
-                            <IconButton
-                              size="small"
-                              onClick={() => scrollCarousel(1)}
-                              aria-label="اسکرول به جلو"
-                              sx={{
-                                bgcolor: 'background.paper',
-                                border: '1px solid',
-                                borderColor: 'divider',
-                              }}
-                            >
-                              <ChevronLeftRoundedIcon fontSize="small" />
-                            </IconButton>
-                          </Stack>
-                        </Stack>
-                      </AccordionSummary>
-                      <AccordionDetails sx={{ px: { xs: 1, md: 1.35 }, pb: { xs: 1, md: 1.35 } }}>
-                        <Box sx={{ position: 'relative' }}>
-                          <Box
-                            ref={carouselRef}
-                            sx={{
-                              display: 'flex',
-                              gap: 0.85,
-                              overflowX: 'auto',
-                              scrollSnapType: 'x proximity',
-                              scrollBehavior: 'smooth',
-                              direction: 'ltr',
-                              px: 0.25,
-                              py: 0.25,
-                              '&::-webkit-scrollbar': { display: 'none' },
-                              scrollbarWidth: 'none',
-                            }}
-                          >
-                            {isUpsellLoading && upsellProducts.length === 0 ? (
-                              <>
-                                {[...Array(4)].map((_, index) => (
-                                  <Skeleton
-                                    key={`upsell-skeleton-${index}`}
-                                    variant="rounded"
-                                    width={160}
-                                    height={198}
-                                    sx={{ flex: '0 0 auto', borderRadius: 1.6 }}
-                                  />
-                                ))}
-                              </>
-                            ) : (
-                              upsellProducts.map((product) => {
-                                const isRecentlyAdded = recentlyAddedId === product.line.variantId;
-                                return (
-                                  <ButtonBase
-                                    key={product.line.variantId}
-                                    focusRipple
-                                    disabled={!product.inStock}
-                                    onClick={() => handleUpsellClick(product)}
-                                    sx={{
-                                      flex: '0 0 auto',
-                                      width: { xs: 132, sm: 156 },
-                                      borderRadius: 1.4,
-                                      overflow: 'hidden',
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      alignItems: 'stretch',
-                                      border: '1px solid',
-                                      borderColor: isRecentlyAdded ? 'primary.main' : 'divider',
-                                      bgcolor: 'background.paper',
-                                      p: 0,
-                                      textAlign: 'right',
-                                      direction: 'rtl',
-                                      position: 'relative',
-                                      transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                                      '&:hover': product.inStock
-                                        ? {
-                                            transform: 'translateY(-2px)',
-                                            boxShadow: 2,
-                                          }
-                                        : undefined,
-                                      '&.Mui-disabled': {
-                                        opacity: 1,
-                                        bgcolor: 'action.disabledBackground',
-                                      },
-                                      scrollSnapAlign: 'start',
-                                    }}
-                                  >
-                                    {isRecentlyAdded && (
-                                      <Chip
-                                        label="افزوده شد"
-                                        color="primary"
-                                        size="small"
-                                        sx={{ position: 'absolute', top: 8, left: 8, zIndex: 1 }}
-                                      />
-                                    )}
-                                    <Box
-                                      sx={{
-                                        position: 'relative',
-                                        width: '100%',
-                                        aspectRatio: '1 / 1',
-                                        overflow: 'hidden',
-                                      }}
-                                    >
-                                      <Box
-                                        component="img"
-                                        alt={product.title}
-                                        src={product.imageUrl ?? UPSELL_FALLBACK_IMAGE}
-                                        style={{
-                                          objectFit: 'contain',
-                                          filter: product.inStock ? 'none' : 'grayscale(100%)',
-                                          transition: 'transform 0.3s ease',
-                                          position: 'absolute',
-                                          left: 0,
-                                          top: 0,
-                                          right: 0,
-                                          bottom: 0,
-                                          width: '100%',
-                                          height: '100%',
-                                        }}
-                                      />
-                                      {!product.inStock && (
-                                        <Box
-                                          sx={{
-                                            position: 'absolute',
-                                            inset: 0,
-                                            bgcolor:
-                                              'rgba(var(--mui-palette-common-onBackgroundChannel) / 0.35)',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                          }}
-                                        >
-                                          <Typography variant="caption" color="common.white">
-                                            ناموجود
-                                          </Typography>
-                                        </Box>
-                                      )}
-                                    </Box>
-                                    <Stack spacing={0.4} sx={{ p: 0.9, width: '100%' }}>
-                                      <Typography
-                                        variant="caption"
-                                        color="text.primary"
-                                        noWrap
-                                        sx={{ fontWeight: 700 }}
-                                      >
-                                        {product.title}
-                                      </Typography>
-                                      <Stack direction="row" spacing={0.75} alignItems="baseline">
-                                        {typeof product.originalPrice === 'number' &&
-                                          product.originalPrice > product.finalPrice && (
-                                            <Typography
-                                              variant="caption"
-                                              color="text.secondary"
-                                              sx={{ textDecoration: 'line-through' }}
-                                            >
-                                              {formatPrice(product.originalPrice)}
-                                            </Typography>
-                                          )}
-                                        <Typography
-                                          variant="body2"
-                                          color="text.primary"
-                                          fontWeight={800}
-                                        >
-                                          {formatPrice(product.finalPrice)}
-                                        </Typography>
-                                      </Stack>
-                                      {typeof product.discountPercent === 'number' &&
-                                      product.discountPercent > 0 ? (
-                                        <Typography variant="caption" color="success.main">
-                                          {product.discountPercent}% تخفیف
-                                        </Typography>
-                                      ) : null}
-                                      {product.inStock ? (
-                                        <Typography
-                                          variant="caption"
-                                          color="primary.main"
-                                          sx={{ fontWeight: 700 }}
-                                        >
-                                          افزودن سریع
-                                        </Typography>
-                                      ) : (
-                                        <Typography variant="caption" color="text.secondary">
-                                          محصول ناموجود است
-                                        </Typography>
-                                      )}
-                                    </Stack>
-                                  </ButtonBase>
-                                );
-                              })
-                            )}
-                          </Box>
-                        </Box>
-                      </AccordionDetails>
-                    </Accordion>
-                  )}
-                </Stack>
-              </Grid>
-            )}
-
-            {/* Middle: Progressive Details (Address + Shipping) */}
-            {showAddress && (
-              <Grid size={{ xs: 12, md: 8 }}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: { xs: 0.75, md: 1.1 },
-                    borderRadius: 1.6,
-                    border: 1,
-                    borderColor: 'divider',
-                    boxShadow: 'none',
-                  }}
-                >
-                  <Stack spacing={0.75}>
-                    <Box
-                      sx={{
-                        p: 0.85,
-                        borderRadius: 1.5,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'background.paper',
-                      }}
-                    >
-                      <Stack direction="row" alignItems="center" gap={0.75} sx={{ mb: 0.75 }}>
-                        <Box
-                          sx={{
-                            width: 30,
-                            height: 30,
-                            borderRadius: 1.25,
-                            display: 'grid',
-                            placeItems: 'center',
-                            color: 'secondary.main',
-                            bgcolor: 'rgba(var(--mui-palette-secondary-mainChannel) / 0.12)',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <LocationOnRoundedIcon fontSize="small" />
-                        </Box>
-                        <Box minWidth={0} flex={1}>
-                          <Typography variant="subtitle1" fontWeight={850}>
-                            اطلاعات تحویل
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: { xs: 'none', sm: 'block' } }}
-                          >
-                            گیرنده، شهر و نشانی دقیق سفارش
-                          </Typography>
-                        </Box>
-                        <CheckoutStatusChip complete={hasAddressSnapshot} />
-                      </Stack>
-                      <AddressForm />
-                    </Box>
-
-                    <Box
-                      sx={{
-                        p: 0.85,
-                        borderRadius: 1.5,
-                        border: '1px solid',
-                        borderColor: hasTransportSelection ? 'success.main' : 'divider',
-                        bgcolor: hasTransportSelection
-                          ? 'rgba(var(--mui-palette-success-mainChannel) / 0.035)'
-                          : 'background.paper',
-                      }}
-                    >
-                      <Stack direction="row" alignItems="center" gap={0.75} sx={{ mb: 0.75 }}>
-                        <Box
-                          sx={{
-                            width: 30,
-                            height: 30,
-                            borderRadius: 1.25,
-                            display: 'grid',
-                            placeItems: 'center',
-                            color: 'success.main',
-                            bgcolor: 'rgba(var(--mui-palette-success-mainChannel) / 0.1)',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <LocalShippingRoundedIcon fontSize="small" />
-                        </Box>
-                        <Box minWidth={0} flex={1}>
-                          <Typography variant="subtitle1" fontWeight={850}>
-                            روش و هزینه ارسال
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: { xs: 'none', sm: 'block' } }}
-                          >
-                            روش حمل و زمان پرداخت هزینه ارسال را مشخص کنید
-                          </Typography>
-                        </Box>
-                        <CheckoutStatusChip
-                          complete={hasTransportSelection}
-                          completeLabel="انتخاب شده"
-                          pendingLabel="انتخاب نشده"
-                        />
-                      </Stack>
-                      <CarrierSelect />
-                    </Box>
-                  </Stack>
-                </Paper>
-              </Grid>
-            )}
-            {showPayment && (
-              <CartPaymentContext
-                addressSummary={addressSummary}
-                shippingSummary={shippingSummary}
-                onEditShipping={() => setActiveStep(1)}
-              />
-            )}
-            {/* Right: Summary (unchanged behavior; sticky) */}
-            <Grid size={{ xs: 12, md: activeStep === 2 ? 8 : 4 }}>
-              <Box sx={{ position: { md: 'sticky' }, top: { md: 24 }, zIndex: 1 }}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: { xs: 1, md: 1.2 },
-                    borderRadius: 1.9,
-                    border: 1,
-                    borderColor: 'divider',
-                    boxShadow: 'none',
-                  }}
-                >
-                  {activeStep === 2 && (
-                    <Accordion
-                      disableGutters
-                      elevation={0}
-                      sx={{
-                        mb: 1,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        borderRadius: '8px !important',
-                        bgcolor: 'background.default',
-                        '&:before': { display: 'none' },
-                      }}
-                    >
-                      <AccordionSummary
-                        expandIcon={<ExpandMoreRoundedIcon />}
-                        sx={{
-                          minHeight: 48,
-                          px: 1.25,
-                          '& .MuiAccordionSummary-content': { my: 1 },
+        <div className="grid items-start gap-3 md:grid-cols-12">
+          {showCart ? (
+            <div className="space-y-3 md:col-span-8">
+              <Card className="gap-0 rounded-2xl p-3 shadow-none sm:p-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                        <ShoppingBag className="size-4" aria-hidden="true" />
+                      </span>
+                      <h2 className="text-base font-extrabold">اقلام سبد</h2>
+                      {lines.length > 0 ? (
+                        <Badge variant="secondary" className="rounded-lg">
+                          {lines.length} مورد
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {lines.length > 0 ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        title="خالی کردن سبد"
+                        onClick={() => {
+                          if (window.confirm('همه کالاهای سبد خرید حذف شوند؟')) clear();
                         }}
+                        aria-label="خالی کردن سبد خرید"
+                        className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
                       >
-                        <Stack direction="row" alignItems="center" gap={1} minWidth={0}>
-                          <DiscountRoundedIcon color="primary" fontSize="small" />
-                          <Typography variant="subtitle2" fontWeight={800}>
-                            کد تخفیف
-                          </Typography>
-                        </Stack>
-                      </AccordionSummary>
-                      <AccordionDetails sx={{ px: 1.25, pt: 0, pb: 1.25 }}>
-                        <OfferInput />
-                      </AccordionDetails>
-                    </Accordion>
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
+
+                  <Separator className="hidden opacity-70 sm:block" />
+                  <p className="hidden text-xs text-muted-foreground sm:block">
+                    فقط تعداد و گزینه‌های ضروری را نهایی کنید.
+                  </p>
+
+                  {lines.length === 0 ? (
+                    <CartEmptyState />
+                  ) : (
+                    <div className="space-y-2">
+                      {lines.map((line) => (
+                        <CartLineItem
+                          key={line.variantId}
+                          line={line}
+                          availability={availability.get(line.variantId)}
+                        />
+                      ))}
+                    </div>
                   )}
-                  {stepMessage ? <Alert severity="warning">{stepMessage}</Alert> : null}
-                  <CartSummary show={activeStep === 2} action={renderStepper} />
-                </Paper>
-              </Box>
-            </Grid>
-          </Grid>
-          {/* Navigation */}
-        </Box>
-      </Container>
-    </>
+                </div>
+              </Card>
+
+              <SavedCartLines lines={savedLines} />
+
+              {isUpsellLoading || upsellProducts.length > 0 ? (
+                <Accordion
+                  type="single"
+                  collapsible
+                  className="rounded-2xl border border-border bg-muted/20"
+                >
+                  <AccordionItem value="complementary-products" className="border-0">
+                    <div className="flex items-center gap-1 px-2 sm:px-3">
+                      <AccordionTrigger className="min-w-0 flex-1 py-3 text-right hover:no-underline">
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-extrabold">خریدهای مکمل</span>
+                          <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                            اختیاری است؛ فقط در صورت نیاز اضافه کنید.
+                          </span>
+                        </span>
+                      </AccordionTrigger>
+                      <div dir="ltr" className="flex shrink-0 gap-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => scrollCarousel(-1)}
+                          aria-label="اسکرول به عقب"
+                          className="size-9 rounded-lg bg-card"
+                        >
+                          <ChevronRight className="size-4" aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => scrollCarousel(1)}
+                          aria-label="اسکرول به جلو"
+                          className="size-9 rounded-lg bg-card"
+                        >
+                          <ChevronLeft className="size-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+                    <AccordionContent className="px-3 pb-3">
+                      <div
+                        ref={carouselRef}
+                        dir="ltr"
+                        className="flex snap-x snap-proximity gap-2 overflow-x-auto scroll-smooth px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                      >
+                        {isUpsellLoading && upsellProducts.length === 0
+                          ? Array.from({ length: 4 }, (_, index) => (
+                              <Skeleton
+                                key={'upsell-skeleton-' + index}
+                                className="h-[198px] w-[160px] flex-none rounded-2xl"
+                              />
+                            ))
+                          : upsellProducts.map((product) => {
+                              const isRecentlyAdded = recentlyAddedId === product.line.variantId;
+                              return (
+                                <button
+                                  key={product.line.variantId}
+                                  type="button"
+                                  dir="rtl"
+                                  disabled={!product.inStock}
+                                  onClick={() => handleUpsellClick(product)}
+                                  aria-label={'افزودن ' + product.title + ' به سبد'}
+                                  className={cn(
+                                    'relative flex w-[132px] flex-none snap-start flex-col items-stretch overflow-hidden rounded-xl border bg-card text-right transition duration-200 sm:w-[156px]',
+                                    product.inStock
+                                      ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md'
+                                      : 'cursor-not-allowed opacity-75',
+                                    isRecentlyAdded ? 'border-primary' : 'border-border',
+                                  )}
+                                >
+                                  {isRecentlyAdded ? (
+                                    <Badge className="absolute left-2 top-2 z-10 rounded-lg">
+                                      افزوده شد
+                                    </Badge>
+                                  ) : null}
+                                  <div className="relative aspect-square w-full overflow-hidden bg-muted/40">
+                                    <Image
+                                      alt={product.title}
+                                      src={product.imageUrl ?? UPSELL_FALLBACK_IMAGE}
+                                      fill
+                                      sizes="(max-width: 640px) 132px, 156px"
+                                      unoptimized
+                                      className={cn(
+                                        'object-contain transition-transform duration-300',
+                                        !product.inStock && 'grayscale',
+                                      )}
+                                    />
+                                    {!product.inStock ? (
+                                      <div className="absolute inset-0 grid place-items-center bg-black/45 text-sm font-bold text-white">
+                                        ناموجود
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                  <span className="flex w-full flex-col gap-1 p-2">
+                                    <span className="line-clamp-1 text-xs font-bold text-foreground">
+                                      {product.title}
+                                    </span>
+                                    <span className="flex flex-wrap items-baseline gap-2">
+                                      {typeof product.originalPrice === 'number' &&
+                                      product.originalPrice > product.finalPrice ? (
+                                        <span className="text-[11px] text-muted-foreground line-through">
+                                          {formatPrice(product.originalPrice)}
+                                        </span>
+                                      ) : null}
+                                      <span className="text-sm font-extrabold">
+                                        {formatPrice(product.finalPrice)}
+                                      </span>
+                                    </span>
+                                    {typeof product.discountPercent === 'number' &&
+                                    product.discountPercent > 0 ? (
+                                      <Badge
+                                        variant="secondary"
+                                        className="w-fit rounded-md bg-emerald-600/10 text-emerald-700 dark:text-emerald-400"
+                                      >
+                                        {product.discountPercent}% تخفیف
+                                      </Badge>
+                                    ) : null}
+                                    <span
+                                      className={cn(
+                                        'text-xs font-bold',
+                                        product.inStock ? 'text-primary' : 'text-muted-foreground',
+                                      )}
+                                    >
+                                      {product.inStock ? 'افزودن سریع' : 'محصول ناموجود است'}
+                                    </span>
+                                  </span>
+                                </button>
+                              );
+                            })}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              ) : null}
+            </div>
+          ) : null}
+
+          {showAddress ? (
+            <div className="md:col-span-8">
+              <Card className="gap-3 rounded-2xl p-3 shadow-none sm:p-4">
+                <section className="rounded-xl border border-border bg-background p-3">
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                      <MapPin className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-base font-extrabold">اطلاعات تحویل</h2>
+                      <p className="hidden text-xs text-muted-foreground sm:block">
+                        گیرنده، شهر و نشانی دقیق سفارش
+                      </p>
+                    </div>
+                    <CheckoutStatusChip complete={hasAddressSnapshot} />
+                  </div>
+                  <AddressForm />
+                </section>
+
+                <section
+                  className={cn(
+                    'rounded-xl border bg-background p-3',
+                    hasTransportSelection
+                      ? 'border-emerald-600/40 bg-emerald-600/[0.035]'
+                      : 'border-border',
+                  )}
+                >
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400">
+                      <Truck className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-base font-extrabold">روش و هزینه ارسال</h2>
+                      <p className="hidden text-xs text-muted-foreground sm:block">
+                        روش حمل و زمان پرداخت هزینه ارسال را مشخص کنید
+                      </p>
+                    </div>
+                    <CheckoutStatusChip
+                      complete={hasTransportSelection}
+                      completeLabel="انتخاب شده"
+                      pendingLabel="انتخاب نشده"
+                    />
+                  </div>
+                  <CarrierSelect />
+                </section>
+              </Card>
+            </div>
+          ) : null}
+
+          {showPayment ? (
+            <CartPaymentContext
+              addressSummary={addressSummary}
+              shippingSummary={shippingSummary}
+              onEditShipping={() => setActiveStep(1)}
+            />
+          ) : null}
+
+          <div
+            className={cn(
+              'md:sticky md:top-6 md:z-10',
+              activeStep === 2 ? 'md:col-span-8' : 'md:col-span-4',
+              'col-span-12',
+            )}
+          >
+            <Card className="gap-3 rounded-2xl p-3 shadow-none sm:p-4">
+              {activeStep === 2 ? (
+                <Accordion
+                  type="single"
+                  collapsible
+                  className="rounded-xl border border-border bg-muted/20"
+                >
+                  <AccordionItem value="offer-code" className="border-0">
+                    <AccordionTrigger className="px-3 py-3 text-right hover:no-underline">
+                      <span className="flex flex-1 items-center gap-2">
+                        <Tag className="size-4 text-primary" aria-hidden="true" />
+                        <span className="text-sm font-extrabold">کد تخفیف</span>
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <OfferInput />
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              ) : null}
+              {stepMessage ? (
+                <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200">
+                  {stepMessage}
+                </Alert>
+              ) : null}
+              <CartSummary show={activeStep === 2} action={renderStepper} />
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

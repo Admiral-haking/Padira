@@ -1,4 +1,3 @@
-import { Stack, Typography } from '@mui/material';
 import ContextHelpButton from '@/components/help/context-help-button';
 
 type CheckoutPageHeaderProps = {
@@ -8,32 +7,19 @@ type CheckoutPageHeaderProps = {
 
 export function CheckoutPageHeader({ title, hint }: CheckoutPageHeaderProps) {
   return (
-    <Stack spacing={0.35} sx={{ mb: 1 }}>
-      <Stack direction="row" alignItems="center" gap={0.5}>
-        <Typography
+    <header className="mb-2 space-y-1">
+      <div className="flex items-center gap-2">
+        <h1
           id="checkout-step-title"
           tabIndex={-1}
-          variant="h4"
-          fontWeight={900}
-          sx={{
-            fontSize: { xs: '1.25rem', md: '1.6rem' },
-            scrollMarginTop: 'calc(var(--top-promo-height, 0px) + 76px)',
-            outline: 'none',
-          }}
+          className="scroll-mt-24 text-xl font-black outline-none md:text-2xl"
+          style={{ scrollMarginTop: 'calc(var(--top-promo-height, 0px) + 76px)' }}
         >
           {title}
-        </Typography>
+        </h1>
         <ContextHelpButton label={title} />
-      </Stack>
-      {hint ? (
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ display: { xs: 'none', sm: 'block' }, fontSize: { xs: 12.5, sm: 14 } }}
-        >
-          {hint}
-        </Typography>
-      ) : null}
-    </Stack>
+      </div>
+      {hint ? <p className="hidden text-sm text-muted-foreground sm:block">{hint}</p> : null}
+    </header>
   );
 }

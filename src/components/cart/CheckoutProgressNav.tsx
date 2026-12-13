@@ -1,5 +1,4 @@
-import { Stack } from '@mui/material';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type CheckoutProgressNavProps = {
@@ -10,12 +9,7 @@ type CheckoutProgressNavProps = {
 
 export function CheckoutProgressNav({ steps, activeStep, onSelect }: CheckoutProgressNavProps) {
   return (
-    <Stack
-      component="nav"
-      aria-label="مراحل ثبت سفارش"
-      direction="row"
-      sx={{ mb: { xs: 1.25, md: 1.5 }, maxWidth: 520 }}
-    >
+    <nav aria-label="مراحل ثبت سفارش" className="mb-3 flex max-w-[520px] md:mb-4">
       {steps.map((label, index) => {
         const active = activeStep === index;
         const done = activeStep > index;
@@ -44,12 +38,12 @@ export function CheckoutProgressNav({ steps, activeStep, onSelect }: CheckoutPro
                   : 'bg-muted text-muted-foreground'
               }`}
             >
-              {done ? <CheckRoundedIcon className="size-4" /> : index + 1}
+              {done ? <Check className="size-4" /> : index + 1}
             </span>
             {label}
           </Button>
         );
       })}
-    </Stack>
+    </nav>
   );
 }

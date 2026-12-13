@@ -1,39 +1,30 @@
 import Link from 'next/link';
-import { Box, Typography } from '@mui/material';
-import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
+import Image from 'next/image';
+import { Store } from 'lucide-react';
 import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 import { Button } from '@/components/ui/button';
 
 export function CartEmptyState() {
   return (
-    <Box
-      sx={{
-        p: { xs: 3, md: 4 },
-        border: '1px dashed',
-        borderColor: 'divider',
-        borderRadius: 1.6,
-        textAlign: 'center',
-      }}
-    >
-      <Box
-        component="img"
+    <section className="rounded-2xl border border-dashed border-border p-8 text-center md:p-10">
+      <Image
         src={PADIRA_FALLBACK_ASSETS.tools}
         alt=""
-        aria-hidden="true"
-        sx={{ width: { xs: 150, md: 190 }, maxWidth: '60%', mb: 1, opacity: 0.96 }}
+        width={190}
+        height={190}
+        unoptimized
+        className="mx-auto mb-2 h-auto w-[min(60%,190px)] opacity-95"
       />
-      <Typography variant="subtitle1" color="text.secondary" sx={{ mb: 1 }}>
-        سبد خرید شما خالی است.
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <h2 className="mb-2 text-base font-bold text-muted-foreground">سبد خرید شما خالی است.</h2>
+      <p className="mb-4 text-sm text-muted-foreground">
         محصولات مورد نظر خود را به سبد اضافه کنید.
-      </Typography>
+      </p>
       <Button asChild size="lg" className="rounded-lg font-extrabold">
         <Link href="/store">
-          <StorefrontRoundedIcon />
+          <Store className="size-4" aria-hidden="true" />
           مشاهده محصولات
         </Link>
       </Button>
-    </Box>
+    </section>
   );
 }
