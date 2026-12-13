@@ -1,7 +1,8 @@
 'use client';
 
-import { JSX } from 'react';
-import { Avatar, Box, Stack, Typography } from '@mui/material';
+import type { JSX } from 'react';
+import { Button } from '@/components/ui/button';
+import { Avatar } from '@/components/ui/avatar';
 import type { AuthUser } from '@/auth';
 import { getAvatarSrc, getDisplayName, getInitials } from './helpers';
 
@@ -21,97 +22,34 @@ export default function UserAvatarButton({
   const initials = getInitials(user);
 
   return (
-    <Box
-      component="button"
+    <Button
       type="button"
+      variant="ghost"
       onClick={onClick}
       aria-label="حساب کاربری"
       aria-haspopup="dialog"
       aria-controls="account-navigation-drawer"
       aria-expanded={open}
-      sx={{
-        cursor: 'pointer',
-        border: '1px solid rgba(var(--mui-palette-secondary-mainChannel) / 0.28)',
-        borderRadius: 1,
-        p: '1px',
-        display: 'inline-flex',
-        alignItems: 'center',
-        background: 'var(--mui-palette-background-paper)',
-        boxShadow: 'none',
-        transition: 'border-color .2s ease',
-        '&:hover': {
-          borderColor: 'var(--mui-palette-secondary-main)',
-        },
-        '&:focus-visible': {
-          outline: '3px solid rgba(var(--mui-palette-secondary-mainChannel) / 0.28)',
-          outlineOffset: 3,
-        },
-      }}
+      className="h-auto min-w-0 rounded-lg border border-secondary/30 bg-background p-px text-foreground shadow-none transition-colors hover:border-secondary hover:bg-background focus-visible:ring-2"
     >
-      <Stack
-        direction="row"
-        spacing={{ xs: 0, sm: 1 }}
-        alignItems="center"
-        sx={{
-          minHeight: 42,
-          px: { xs: 0.38, sm: 0.75, xl: 1.25 },
-          py: 0.38,
-          borderRadius: 1,
-          background: 'var(--mui-palette-background-paper)',
-          color: 'text.primary',
-          boxShadow: 'none',
-        }}
-      >
-        <Box
-          sx={{
-            position: 'relative',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              right: 1,
-              bottom: 1,
-              width: 9,
-              height: 9,
-              borderRadius: '50%',
-              bgcolor: 'success.main',
-              border: '2px solid var(--mui-palette-background-paper)',
-            },
-          }}
-        >
+      <span className="flex min-h-[42px] items-center gap-0 rounded-lg px-1 py-[3px] sm:gap-2 sm:px-1.5 min-[1536px]:px-2.5">
+        <span className="relative shrink-0">
           <Avatar
-            alt={displayName}
-            sx={{
-              width: 35,
-              height: 35,
-              fontSize: 15,
-              fontWeight: 900,
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
-            }}
-            variant="circular"
             src={getAvatarSrc(user)}
-          >
-            <Typography component="span" sx={{ fontWeight: 900, lineHeight: 1 }}>
-              {initials ?? displayName.charAt(0)}
-            </Typography>
-          </Avatar>
-        </Box>
-
-        <Typography
-          component="span"
-          sx={{
-            display: { xs: 'none', xl: 'block' },
-            maxWidth: 104,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            fontSize: 13,
-            fontWeight: 900,
-          }}
-        >
+            alt={displayName}
+            fallback={initials ?? displayName.charAt(0)}
+            imageSizes="35px"
+            className="size-[35px] text-[15px] font-black"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute right-0.5 bottom-0.5 size-[9px] rounded-full border-2 border-background bg-success"
+          />
+        </span>
+        <span className="hidden max-w-[104px] truncate text-[13px] font-black min-[1536px]:block">
           {displayName}
-        </Typography>
-      </Stack>
-    </Box>
+        </span>
+      </span>
+    </Button>
   );
 }

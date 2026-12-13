@@ -1,10 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { JSX, useState } from 'react';
-import { Avatar, Box, Button, CircularProgress } from '@mui/material';
-import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import { useState, type JSX } from 'react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth, useLoginDialog } from '@/auth';
+import { UserRound } from 'lucide-react';
 import UserAvatarButton from './user-avatar-button';
 
 const AccountDrawer = dynamic(() => import('./account-drawer'), {
@@ -19,72 +20,39 @@ export default function UserButton({ compact = false }: { compact?: boolean } = 
   const [open, setOpen] = useState(false);
 
   if (status === 'loading' || status === 'idle') {
-    if (compact) {
-      return (
-        <Box sx={{ display: 'grid', placeItems: 'center', width: 28, height: 28 }}>
-          <CircularProgress size={18} />
-        </Box>
-      );
-    }
-    return (
-      <Avatar sx={{ bgcolor: 'background.paper', color: 'text.primary' }}>
-        <CircularProgress size={20} />
-      </Avatar>
+    return compact ? (
+      <Skeleton className="size-7 rounded-full" role="status" aria-label="در حال بارگذاری حساب" />
+    ) : (
+      <Skeleton className="size-11 rounded-full" role="status" aria-label="در حال بارگذاری حساب" />
     );
   }
 
   if (!user) {
     if (compact) {
       return (
-        <Box
-          component="button"
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           aria-label="ورود یا ثبت‌نام"
           onClick={() => openLogin()}
-          sx={{
-            display: 'grid',
-            placeItems: 'center',
-            width: 28,
-            height: 28,
-            p: 0,
-            border: 0,
-            bgcolor: 'transparent',
-            color: 'text.primary',
-            cursor: 'pointer',
-          }}
+          className="size-7 rounded-full p-0 text-foreground"
         >
-          <PersonOutlineRoundedIcon sx={{ fontSize: 23 }} />
-        </Box>
+          <UserRound size={23} />
+        </Button>
       );
     }
 
     return (
       <Button
+        type="button"
+        variant="secondary"
         onClick={() => openLogin()}
-        variant="contained"
-        color="secondary"
-        size="small"
-        startIcon={<PersonOutlineRoundedIcon sx={{ fontSize: 20 }} />}
-        sx={{
-          height: 48,
-          minWidth: 130,
-          px: 2.5,
-          border: 0,
-          borderRadius: 999,
-          color: 'secondary.contrastText',
-          fontSize: 14,
-          fontWeight: 700,
-          whiteSpace: 'nowrap',
-          bgcolor: 'secondary.main',
-          boxShadow: 'none',
-          '&:hover': {
-            bgcolor: 'secondary.dark',
-            boxShadow: 'none',
-          },
-          '& .MuiButton-startIcon': { m: 0, me: 0.75 },
-        }}
+        aria-label="ورود یا ثبت‌نام"
+        className="h-12 min-w-[130px] gap-2 rounded-full border-0 px-5 text-sm font-bold whitespace-nowrap shadow-none"
       >
-        ورود | ثبت‌نام
+        <UserRound size={20} />
+        <span>ورود | ثبت‌نام</span>
       </Button>
     );
   }
