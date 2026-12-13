@@ -1,36 +1,13 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Grid,
-  IconButton,
-  MenuItem,
-  Stack,
-  Typography,
-} from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Form, Field } from '@/components/hook-form';
 import {
-  objectIdRegex,
-  slugRegex,
-  BlogCategoryOption,
-  BlogCategorySeoDTO,
-  BlogCategoryDTO,
   BlogCategorySaveProps,
   categoryFormSchema,
-  CategoryFormValues,
-  slugify,
-  formatJson,
   parseJson,
   normalizeParentId,
   trimmed,
