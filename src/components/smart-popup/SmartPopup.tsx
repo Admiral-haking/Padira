@@ -1,18 +1,11 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogContent,
-  IconButton,
-  LinearProgress,
-  Stack,
-  Typography,
-} from '@mui/material';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog';
 import type { SmartPopupConfig, SmartPopupStep } from '@/hooks/admin/site-settings/hooks';
 
 type SmartPopupProps = {
@@ -50,6 +43,7 @@ export default function SmartPopup({ config }: SmartPopupProps) {
   const pages = useMemo(() => normalizePages(config?.pages), [config?.pages]);
   const storageKey = `smart-popup:${config?.version || '1'}`;
   const currentStep = steps[stepIndex];
+  const dialogTitleId = useId();
 
   useEffect(() => {
     if (!config?.enabled || !steps.length || !pageMatches(pathname, pages)) {
@@ -88,188 +82,103 @@ export default function SmartPopup({ config }: SmartPopupProps) {
     setOpen(false);
   }
 
-  if (!config?.enabled || !currentStep) {
-    return null;
-  }
+  if (!config?.enabled || !currentStep) return null;
 
   const imageUrl = currentStep.imageUrl?.trim();
+  const progress = Math.round(((stepIndex + 1) / steps.length) * 100);
 
   return (
     <Dialog
       open={open}
-      onClose={closePopup}
-      maxWidth={false}
-      aria-labelledby="smart-popup-title"
-      slotProps={{
-        backdrop: {
-          sx: {
-            backgroundColor: 'rgba(16, 16, 16, 0.34)',
-          },
-        },
-        paper: {
-          sx: {
-            position: 'fixed',
-            insetInlineEnd: { xs: 12, sm: 24 },
-            insetInlineStart: { xs: 12, sm: 'auto' },
-            bottom: { xs: 66, sm: 16 },
-            m: 0,
-            width: { xs: 'auto', sm: 380 },
-            maxWidth: 'calc(100vw - 24px)',
-            maxHeight: { xs: 'calc(100dvh - 104px)', sm: 'calc(100dvh - 48px)' },
-            borderRadius: 1,
-            overflow: 'hidden',
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: '0 12px 36px rgba(16,16,16,.16)',
-            backgroundImage: 'none',
-          },
-        },
-      }}
-      sx={{
-        '& .MuiDialog-container': {
-          alignItems: 'flex-end',
-          justifyContent: 'flex-start',
-        },
-        '& .MuiDialog-paper': {
-          animation: 'smartPopupIn 320ms cubic-bezier(.22,1,.36,1)',
-        },
-        '@keyframes smartPopupIn': {
-          from: { opacity: 0, transform: 'translateX(28px) translateY(8px) scale(.98)' },
-          to: { opacity: 1, transform: 'translateX(0) translateY(0) scale(1)' },
-        },
-        '@media (prefers-reduced-motion: reduce)': {
-          '& .MuiDialog-paper': { animation: 'none' },
-        },
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) setOpen(true);
+        else closePopup();
       }}
     >
-      <Box
-        sx={{
-          position: 'relative',
-          bgcolor: 'background.paper',
-        }}
+      <DialogOverlay className="bg-foreground/35" />
+      <DialogContent
+        aria-labelledby={dialogTitleId}
+        className="bottom-[66px] top-auto mx-0 max-h-[calc(100dvh-6.5rem)] w-[calc(100%-2rem)] max-w-[380px] translate-y-0 overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-xl sm:inset-x-auto sm:end-6 sm:bottom-4 sm:max-h-[calc(100dvh-3rem)] sm:w-[380px]"
       >
-        <IconButton
-          aria-label="بستن"
-          onClick={closePopup}
-          sx={{
-            position: 'absolute',
-            top: 8,
-            insetInlineEnd: 8,
-            zIndex: 2,
-            bgcolor: 'rgba(255,255,255,.88)',
-            color: 'text.primary',
-            width: 44,
-            height: 44,
-            border: '1px solid',
-            borderColor: 'divider',
-            '&:hover': { bgcolor: 'common.white' },
-          }}
-        >
-          <CloseRoundedIcon />
-        </IconButton>
+        <div className="relative bg-card">
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            aria-label="بستن پیشنهاد"
+            onClick={closePopup}
+            className="absolute end-2 top-2 z-10 size-11 rounded-full border bg-card/95 shadow-sm hover:bg-card"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </Button>
 
-        {imageUrl ? (
-          <Box
-            component="img"
-            src={imageUrl}
-            alt={currentStep.title || 'smart popup'}
-            sx={{
-              display: 'block',
-              width: '100%',
-              height: { xs: 140, sm: 170 },
-              objectFit: 'contain',
-              p: { xs: 1.25, sm: 1.5 },
-              bgcolor: 'grey.100',
-            }}
-          />
-        ) : null}
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={currentStep.title || 'پیشنهاد پادیرا'}
+              className="h-36 w-full bg-muted object-contain p-3 sm:h-[170px] sm:p-4"
+            />
+          ) : null}
 
-        <SmartPopupStepContent
-          currentStep={currentStep}
-          stepIndex={stepIndex}
-          stepCount={steps.length}
-          closePopup={closePopup}
-          onNext={() => setStepIndex((current) => current + 1)}
-        />
-      </Box>
+          <div className="space-y-3 px-4 py-4">
+            {steps.length > 1 ? (
+              <div
+                role="progressbar"
+                aria-label="پیشرفت مراحل پیشنهاد"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                className="h-1 overflow-hidden rounded-full bg-muted"
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300"
+                  style={{ width: String(progress) + '%' }}
+                />
+              </div>
+            ) : null}
+
+            <div className="space-y-1.5">
+              <DialogTitle id={dialogTitleId} className="text-base font-bold">
+                {currentStep.title || 'پیشنهاد ویژهٔ پادیرا'}
+              </DialogTitle>
+              {currentStep.body ? (
+                <p className="whitespace-pre-line text-[13px] leading-7 text-muted-foreground">
+                  {currentStep.body}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex min-w-0 gap-2">
+              {currentStep.actionHref?.trim() && currentStep.actionLabel ? (
+                <Button asChild className="min-h-11 min-w-0 flex-1 font-bold">
+                  <a href={currentStep.actionHref.trim()} onClick={closePopup}>
+                    <span className="truncate">{currentStep.actionLabel}</span>
+                  </a>
+                </Button>
+              ) : null}
+
+              {stepIndex >= steps.length - 1 ? (
+                <Button
+                  type="button"
+                  variant={currentStep.actionHref?.trim() ? 'outline' : 'default'}
+                  onClick={closePopup}
+                  className="min-h-11 min-w-0 flex-1 font-bold"
+                >
+                  بستن
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => setStepIndex((current) => current + 1)}
+                  className="min-h-11 min-w-0 flex-1 font-bold"
+                >
+                  مرحلهٔ بعد
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
     </Dialog>
-  );
-}
-
-function SmartPopupStepContent({
-  currentStep,
-  stepIndex,
-  stepCount,
-  closePopup,
-  onNext,
-}: {
-  currentStep: SmartPopupStep;
-  stepIndex: number;
-  stepCount: number;
-  closePopup: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <DialogContent sx={{ px: 1.5, py: 1.5 }}>
-      <Stack spacing={1}>
-        {stepCount > 1 ? (
-          <LinearProgress
-            variant="determinate"
-            value={((stepIndex + 1) / stepCount) * 100}
-            sx={{ height: 4, borderRadius: 999 }}
-          />
-        ) : null}
-
-        <Stack spacing={0.5}>
-          {currentStep.title ? (
-            <Typography id="smart-popup-title" sx={{ fontSize: 16, fontWeight: 700 }}>
-              {currentStep.title}
-            </Typography>
-          ) : null}
-          {currentStep.body ? (
-            <Typography
-              variant="body1"
-              color="text.secondary"
-              sx={{ whiteSpace: 'pre-line', lineHeight: 1.7, fontSize: 13 }}
-            >
-              {currentStep.body}
-            </Typography>
-          ) : null}
-        </Stack>
-
-        <Stack direction="row" gap={1} sx={{ '& > *': { minWidth: 0 } }}>
-          {currentStep.actionHref?.trim() && currentStep.actionLabel ? (
-            <Button
-              variant="contained"
-              href={currentStep.actionHref?.trim()}
-              onClick={closePopup}
-              fullWidth
-              sx={{ minHeight: 42, borderRadius: 1, fontWeight: 700 }}
-            >
-              {currentStep.actionLabel}
-            </Button>
-          ) : null}
-          {stepIndex >= stepCount - 1 ? (
-            <Button
-              variant={currentStep.actionHref?.trim() ? 'outlined' : 'contained'}
-              onClick={closePopup}
-              fullWidth
-              sx={{ minHeight: 42, borderRadius: 1, fontWeight: 700 }}
-            >
-              بستن
-            </Button>
-          ) : (
-            <Button
-              variant="contained"
-              onClick={onNext}
-              fullWidth
-              sx={{ minHeight: 42, borderRadius: 1, fontWeight: 700 }}
-            >
-              مرحله بعد
-            </Button>
-          )}
-        </Stack>
-      </Stack>
-    </DialogContent>
   );
 }
