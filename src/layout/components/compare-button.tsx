@@ -1,7 +1,8 @@
 'use client';
 
-import CompareArrowsRoundedIcon from '@mui/icons-material/CompareArrowsRounded';
-import { Badge, IconButton, NoSsr, Tooltip } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ArrowLeftRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -16,25 +17,6 @@ function readCompareCount(): number {
   } catch {
     return 0;
   }
-}
-
-function CompareButtonShell() {
-  return (
-    <IconButton
-      color="inherit"
-      aria-label="مقایسه کالاها"
-      sx={{
-        width: 42,
-        height: 42,
-        border: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        boxShadow: '0 8px 20px rgba(var(--mui-palette-text-primaryChannel) / 0.08)',
-      }}
-    >
-      <CompareArrowsRoundedIcon fontSize="small" />
-    </IconButton>
-  );
 }
 
 export default function CompareButton() {
@@ -53,42 +35,25 @@ export default function CompareButton() {
   }, []);
 
   return (
-    <NoSsr fallback={<CompareButtonShell />}>
-      <Tooltip title={count > 0 ? `مقایسه ${count} کالا` : 'مقایسه کالاها'}>
-        <IconButton
-          color="inherit"
-          onClick={() => router.push('/compare')}
-          aria-label="مقایسه کالاها"
-          sx={{
-            width: 42,
-            height: 42,
-            border: 1,
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: '0 8px 20px rgba(var(--mui-palette-text-primaryChannel) / 0.08)',
-            '&:hover': {
-              bgcolor: 'action.hover',
-            },
-          }}
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={() => router.push('/compare')}
+      aria-label="مقایسه کالاها"
+      title={count > 0 ? `مقایسه ${count} کالا` : 'مقایسه کالاها'}
+      className="relative h-[42px] w-[42px] rounded-full border border-border bg-background text-foreground shadow-sm hover:bg-muted"
+    >
+      <ArrowLeftRight size={19} />
+      {count > 0 ? (
+        <Badge
+          variant="secondary"
+          aria-hidden="true"
+          className="absolute -end-1 -top-1 h-[18px] min-w-[18px] rounded-full border-0 px-1 text-[11px] font-extrabold leading-none"
         >
-          <Badge
-            color="secondary"
-            badgeContent={count > 0 ? count : null}
-            overlap="circular"
-            aria-hidden="true"
-            sx={{
-              '& .MuiBadge-badge': {
-                minWidth: 18,
-                height: 18,
-                fontSize: 12,
-                fontWeight: 800,
-              },
-            }}
-          >
-            <CompareArrowsRoundedIcon fontSize="small" />
-          </Badge>
-        </IconButton>
-      </Tooltip>
-    </NoSsr>
+          {count}
+        </Badge>
+      ) : null}
+    </Button>
   );
 }
