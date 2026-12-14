@@ -1,6 +1,8 @@
 import { SiteInfoDocument } from '@/business/model-access/settings/SiteInfo';
 import StoreCategoryCircles from '@/views/store/components/StoreCategoryCircles';
 import { loadRootCategories } from '@/views/store/data';
+import { PADIRA_DEMO_CATALOG_ENABLED } from '@/content/padira-demo-content';
+import { DemoCategoryPreview } from './demo-catalog-preview';
 
 /**
  * Root categories on the homepage.
@@ -12,7 +14,9 @@ import { loadRootCategories } from '@/views/store/data';
  */
 export default async function Categories({ siteInfo: _siteInfo }: { siteInfo: SiteInfoDocument }) {
   const categories = await loadRootCategories();
-  if (categories.length === 0) return null;
+  if (categories.length === 0) {
+    return PADIRA_DEMO_CATALOG_ENABLED ? <DemoCategoryPreview /> : null;
+  }
 
   return (
     <section id="home-categories" className="lg:-mb-2">

@@ -32,6 +32,60 @@ export const PADIRA_DEMO_CATEGORIES = [
   },
 ] as const;
 
+/** Local-only examples for reviewing the storefront before the admin catalog is filled. */
+export const PADIRA_DEMO_CATALOG_ENABLED = process.env.NODE_ENV === 'development';
+
+export const PADIRA_DEMO_PRODUCTS = [
+  {
+    id: 'demo-cocoa-powder',
+    title: 'پودر کاکائو قنادی',
+    detail: 'بستهٔ ۲۵۰ گرمی',
+    category: 'مواد اولیه',
+    samplePrice: 168000,
+    imageSrc: PADIRA_FALLBACK_ASSETS.materials,
+  },
+  {
+    id: 'demo-gel-color',
+    title: 'رنگ خوراکی ژله‌ای',
+    detail: 'قوطی ۳۰ گرمی',
+    category: 'مواد اولیه',
+    samplePrice: 83000,
+    imageSrc: PADIRA_FALLBACK_ASSETS.materials,
+  },
+  {
+    id: 'demo-baking-powder',
+    title: 'بیکینگ‌پودر',
+    detail: 'بستهٔ ۱۰۰ گرمی',
+    category: 'مواد اولیه',
+    samplePrice: 59000,
+    imageSrc: PADIRA_FALLBACK_ASSETS.materials,
+  },
+  {
+    id: 'demo-springform-pan',
+    title: 'قالب کمربندی گرد',
+    detail: 'قطر ۲۳ سانتی‌متر',
+    category: 'قالب و پخت',
+    samplePrice: 265000,
+    imageSrc: PADIRA_FALLBACK_ASSETS.tools,
+  },
+  {
+    id: 'demo-piping-nozzles',
+    title: 'ست ماسورهٔ استیل',
+    detail: '۱۲ عددی',
+    category: 'ابزار قنادی',
+    samplePrice: 198000,
+    imageSrc: PADIRA_FALLBACK_ASSETS.tools,
+  },
+  {
+    id: 'demo-silicone-spatula',
+    title: 'لیسک سیلیکونی',
+    detail: 'یک عدد',
+    category: 'ابزار قنادی',
+    samplePrice: 125000,
+    imageSrc: PADIRA_FALLBACK_ASSETS.tools,
+  },
+] as const;
+
 export const PADIRA_DEMO_COPY = {
   hero: {
     title: 'مواد اولیه و ابزار قنادی را یکجا ببین',
@@ -52,6 +106,7 @@ export const PADIRA_DEMO_COPY = {
     popular: 'ابزارهای پرکاربرد',
     discount: 'پیشنهادهای امروز قنادی',
     categories: 'دسته‌بندی‌های لوازم قنادی',
+    demoProducts: 'نمونه کالاهای قنادی',
   },
   footer: {
     bio: 'فروشگاه تخصصی مواد اولیه، ابزار و ملزومات قنادی برای خانه و کارگاه.',
