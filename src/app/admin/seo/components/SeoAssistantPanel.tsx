@@ -2,17 +2,10 @@
 
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import { useCallback, useState } from 'react';
-import { SendRounded } from '@mui/icons-material';
-import {
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { LoaderCircle, Send } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
@@ -73,89 +66,80 @@ export function SeoAssistantPanel({ onAfterAction }: { onAfterAction: () => void
   );
 
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={0.5}>
-        گفتگو با موتور سئو
-      </Typography>
-      <Typography variant="caption" color="text.secondary">
-        سؤال بپرس یا دستور بده؛ دستیار وضعیت را گزارش می‌دهد و عملیات را اجرا می‌کند.
-      </Typography>
-      {messages.length > 0 && (
-        <Stack
-          spacing={1}
-          sx={{
-            mt: 1.5,
-            maxHeight: 320,
-            overflow: 'auto',
-            p: 1,
-            bgcolor: 'action.hover',
-            borderRadius: 1,
-          }}
-        >
-          {messages.map((message, index) => (
-            <Box
-              key={index}
-              sx={{
-                alignSelf: message.role === 'user' ? 'flex-start' : 'flex-end',
-                maxWidth: '85%',
-                px: 1.5,
-                py: 1,
-                borderRadius: 2,
-                bgcolor: message.role === 'user' ? 'primary.main' : 'background.paper',
-                color: message.role === 'user' ? 'primary.contrastText' : 'text.primary',
-                border: message.role === 'assistant' ? '1px solid' : 'none',
-                borderColor: 'divider',
-              }}
-            >
-              <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <div>
+          <h2 className="font-extrabold">گفتگو با موتور سئو</h2>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground">
+            سؤال بپرس یا دستور بده؛ دستیار وضعیت را گزارش می‌دهد و عملیات را اجرا می‌کند.
+          </p>
+        </div>
+        {messages.length > 0 ? (
+          <div
+            role="log"
+            aria-label="گفت‌وگو با موتور سئو"
+            aria-live="polite"
+            className="flex max-h-80 flex-col gap-2 overflow-auto rounded-lg bg-muted/50 p-3"
+          >
+            {messages.map((message, index) => (
+              <div
+                key={index}
+                className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm leading-6 ${
+                  message.role === 'user'
+                    ? 'self-start bg-primary text-primary-foreground'
+                    : 'self-end border bg-background text-foreground'
+                }`}
+              >
                 {message.content}
-              </Typography>
-            </Box>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {suggestions.map((suggestion) => (
+            <Button
+              key={suggestion}
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void send(suggestion)}
+              disabled={sending}
+              className="h-auto min-h-8 whitespace-normal text-right leading-5"
+            >
+              {suggestion}
+            </Button>
           ))}
-        </Stack>
-      )}
-      <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1.5 }}>
-        {suggestions.map((suggestion) => (
-          <Chip
-            key={suggestion}
-            size="small"
-            label={suggestion}
-            onClick={() => void send(suggestion)}
+        </div>
+        <div className="flex items-end gap-2">
+          <Textarea
+            rows={2}
+            className="max-h-32 min-h-11 resize-y"
+            placeholder="پیام خود را بنویسید…"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                void send(input);
+              }
+            }}
             disabled={sending}
-            variant="outlined"
           />
-        ))}
-      </Stack>
-      <Stack direction="row" gap={1} sx={{ mt: 1.5 }} alignItems="flex-end">
-        <TextField
-          fullWidth
-          size="small"
-          multiline
-          maxRows={4}
-          placeholder="پیام خود را بنویسید…"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              void send(input);
-            }
-          }}
-          disabled={sending}
-        />
-        <Button
-          variant="contained"
-          onClick={() => void send(input)}
-          disabled={sending || !input.trim()}
-          sx={{ minWidth: 0, px: 2 }}
-        >
-          {sending ? (
-            <CircularProgress size={18} color="inherit" />
-          ) : (
-            <SendRounded fontSize="small" />
-          )}
-        </Button>
-      </Stack>
-    </Paper>
+          <Button
+            type="button"
+            aria-label="ارسال پیام"
+            onClick={() => void send(input)}
+            disabled={sending || !input.trim()}
+            className="size-11 shrink-0 p-0"
+          >
+            {sending ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <Send aria-hidden="true" className="size-4" />
+            )}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
