@@ -1,51 +1,40 @@
 'use client';
 
 import Link from 'next/link';
-import { Alert, Box, Button, Divider, Paper, Stack, Typography } from '@mui/material';
-import LaunchRounded from '@mui/icons-material/LaunchRounded';
+import { ExternalLink } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import type { developerProtectedPages } from '@/lib/developer-access';
 
 export function DeveloperToolsLinks({ pages }: { pages: typeof developerProtectedPages }) {
   return (
-    <Stack spacing={2}>
-      <Alert severity="info">
+    <div className="space-y-4">
+      <Alert className="border-blue-500/30 bg-blue-500/5 text-foreground">
         صفحه های زیر از منوی عمومی ادمین حذف شده اند و فقط از این بخش باز می شوند.
       </Alert>
-      <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
-        <Stack divider={<Divider />}>
-          {pages.map((page) => (
-            <Stack
-              key={page.href}
-              direction={{ xs: 'column', sm: 'row' }}
-              alignItems={{ xs: 'stretch', sm: 'center' }}
-              justifyContent="space-between"
-              spacing={1.5}
-              sx={{ p: { xs: 1.5, sm: 2 }, minWidth: 0 }}
-            >
-              <Box sx={{ minWidth: 0 }}>
-                <Typography fontWeight={700}>{page.title}</Typography>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  dir="ltr"
-                  sx={{ overflowWrap: 'anywhere' }}
-                >
-                  {page.href}
-                </Typography>
-              </Box>
-              <Button
-                LinkComponent={Link}
-                href={page.href}
-                variant="outlined"
-                startIcon={<LaunchRounded />}
-                sx={{ alignSelf: { xs: 'stretch', sm: 'center' }, flexShrink: 0 }}
-              >
+      <div className="overflow-hidden rounded-xl border">
+        {pages.map((page, index) => (
+          <div
+            key={page.href}
+            className={`flex min-w-0 flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center ${
+              index > 0 ? 'border-t' : ''
+            }`}
+          >
+            <div className="min-w-0">
+              <p className="font-bold">{page.title}</p>
+              <p className="break-all text-sm text-muted-foreground" dir="ltr">
+                {page.href}
+              </p>
+            </div>
+            <Button asChild variant="outline" className="shrink-0 max-sm:w-full">
+              <Link href={page.href}>
+                <ExternalLink aria-hidden="true" className="size-4" />
                 نمایش
-              </Button>
-            </Stack>
-          ))}
-        </Stack>
-      </Paper>
-    </Stack>
+              </Link>
+            </Button>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

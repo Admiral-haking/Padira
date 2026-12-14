@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
-import CodeRounded from '@mui/icons-material/CodeRounded';
+import { Code2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 import { getPaymentGatewayControls } from '@/services/payments/paymentGatewayControls';
 import {
@@ -51,34 +52,23 @@ export default async function DeveloperPage({ searchParams }: DeveloperPageProps
       : [[], true, true];
 
   return (
-    <Box sx={{ p: { xs: 1.5, sm: 2, md: 4 }, maxWidth: '100%', overflowX: 'hidden' }}>
-      <Stack spacing={3}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'flex-start', sm: 'center' }}
-          spacing={1.5}
-          sx={{ minWidth: 0 }}
-        >
-          <CodeRounded color="primary" />
-          <Typography variant="h4" fontWeight={800}>
-            توسعه دهنده
-          </Typography>
-          <Chip
-            size="small"
-            label={unlocked ? 'باز' : 'قفل'}
-            color={unlocked ? 'success' : 'default'}
-          />
-        </Stack>
+    <main className="max-w-full overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      <div className="space-y-6">
+        <header className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <Code2 aria-hidden="true" className="size-6 text-primary" />
+          <h1 className="text-2xl font-extrabold sm:text-3xl">توسعه دهنده</h1>
+          <Badge variant={unlocked ? 'default' : 'secondary'}>{unlocked ? 'باز' : 'قفل'}</Badge>
+        </header>
 
         {!unlocked ? (
-          <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, borderRadius: 2, maxWidth: 520 }}>
-            <Stack spacing={2}>
-              <Typography variant="h6" fontWeight={700}>
-                ورود به بخش توسعه دهنده
-              </Typography>
+          <Card className="max-w-[520px] gap-4 rounded-2xl shadow-none">
+            <CardHeader>
+              <CardTitle className="text-lg font-bold">ورود به بخش توسعه دهنده</CardTitle>
+            </CardHeader>
+            <CardContent>
               <UnlockForm nextPath={nextPath} />
-            </Stack>
-          </Paper>
+            </CardContent>
+          </Card>
         ) : (
           <DeveloperTabs
             paymentGatewayControls={paymentGatewayControls}
@@ -87,7 +77,7 @@ export default async function DeveloperPage({ searchParams }: DeveloperPageProps
             pages={developerProtectedPages}
           />
         )}
-      </Stack>
-    </Box>
+      </div>
+    </main>
   );
 }

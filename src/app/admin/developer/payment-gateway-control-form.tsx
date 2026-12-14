@@ -1,18 +1,12 @@
 'use client';
 
 import { useActionState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  FormControlLabel,
-  Paper,
-  Stack,
-  Switch,
-  Typography,
-} from '@mui/material';
-import SaveRounded from '@mui/icons-material/SaveRounded';
+import { Save } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 import type { PaymentGatewayControl } from '@/services/payments/paymentGatewayControls';
 import { updateDeveloperPaymentGateways, type DeveloperPaymentGatewayActionState } from './actions';
 
@@ -28,120 +22,70 @@ export default function PaymentGatewayControlForm({ controls }: PaymentGatewayCo
   const [state, formAction, pending] = useActionState(updateDeveloperPaymentGateways, initialState);
 
   return (
-    <Stack component="form" action={formAction} spacing={2}>
-      {state?.error ? <Alert severity="error">{state.error}</Alert> : null}
-      {state?.success ? <Alert severity="success">{state.success}</Alert> : null}
+    <form action={formAction} className="space-y-4">
+      {state?.error ? (
+        <Alert role="alert" className="border-destructive/30 bg-destructive/10 text-destructive">
+          {state.error}
+        </Alert>
+      ) : null}
+      {state?.success ? (
+        <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+          {state.success}
+        </Alert>
+      ) : null}
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            lg: 'repeat(2, minmax(320px, 1fr))',
-          },
-          gap: 1.5,
-          minWidth: 0,
-        }}
-      >
+      <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
         {controls.map((control) => (
-          <Paper
-            key={control.gateway}
-            variant="outlined"
-            sx={{
-              p: { xs: 1.5, sm: 2 },
-              borderRadius: 2,
-              bgcolor: 'background.paper',
-              minWidth: 0,
-            }}
-          >
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              alignItems={{ xs: 'stretch', md: 'center' }}
-              justifyContent="space-between"
-              spacing={1.5}
-              sx={{ minWidth: 0 }}
-            >
-              <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={1}
-                  useFlexGap
-                  flexWrap="wrap"
-                  sx={{ minWidth: 0 }}
-                >
-                  <Typography fontWeight={800} sx={{ overflowWrap: 'anywhere' }}>
-                    {control.label}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={control.configured ? 'env کامل' : 'env ناقص'}
-                    color={control.configured ? 'success' : 'warning'}
-                    variant={control.configured ? 'filled' : 'outlined'}
-                    sx={{ maxWidth: '100%' }}
-                  />
-                </Stack>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  dir="ltr"
-                  sx={{ overflowWrap: 'anywhere' }}
-                >
+          <Card key={control.gateway} className="min-w-0 gap-0 rounded-xl py-0 shadow-none">
+            <CardContent className="flex min-w-0 flex-col justify-between gap-4 p-4 md:flex-row md:items-center sm:p-5">
+              <div className="min-w-0 space-y-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <p className="break-words font-extrabold">{control.label}</p>
+                  <Badge
+                    variant={control.configured ? 'default' : 'outline'}
+                    className={
+                      control.configured
+                        ? ''
+                        : 'border-amber-500/40 text-amber-700 dark:text-amber-300'
+                    }
+                  >
+                    {control.configured ? 'env کامل' : 'env ناقص'}
+                  </Badge>
+                </div>
+                <p className="break-all text-xs text-muted-foreground" dir="ltr">
                   {control.gateway}
-                </Typography>
-              </Stack>
+                </p>
+              </div>
 
-              <Stack
-                direction={{ xs: 'column', sm: 'row', md: 'column', xl: 'row' }}
-                spacing={1}
-                sx={{
-                  flexShrink: 0,
-                  '& .MuiFormControlLabel-root': {
-                    m: 0,
-                    justifyContent: { xs: 'space-between', sm: 'flex-start' },
-                    minWidth: { xs: '100%', sm: 'max-content' },
-                  },
-                  '& .MuiFormControlLabel-label': {
-                    whiteSpace: 'normal',
-                    overflowWrap: 'anywhere',
-                  },
-                }}
-              >
-                <FormControlLabel
-                  control={
-                    <Switch
-                      name={`${control.gateway}:visible`}
-                      defaultChecked={control.visible}
-                      disabled={pending}
-                    />
-                  }
-                  label="نمایش در سبد"
-                />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      name={`${control.gateway}:enabled`}
-                      defaultChecked={control.enabled}
-                      disabled={pending}
-                    />
-                  }
-                  label="در دسترس برای پرداخت"
-                />
-              </Stack>
-            </Stack>
-          </Paper>
+              <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col xl:flex-row">
+                <div className="flex min-w-0 items-center justify-between gap-3 sm:min-w-max">
+                  <span className="text-sm leading-6">نمایش در سبد</span>
+                  <Switch
+                    name={`${control.gateway}:visible`}
+                    aria-label={`${control.label}: نمایش در سبد`}
+                    defaultChecked={control.visible}
+                    disabled={pending}
+                  />
+                </div>
+                <div className="flex min-w-0 items-center justify-between gap-3 sm:min-w-max">
+                  <span className="text-sm leading-6">در دسترس برای پرداخت</span>
+                  <Switch
+                    name={`${control.gateway}:enabled`}
+                    aria-label={`${control.label}: در دسترس برای پرداخت`}
+                    defaultChecked={control.enabled}
+                    disabled={pending}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         ))}
-      </Box>
+      </div>
 
-      <Button
-        type="submit"
-        variant="contained"
-        startIcon={<SaveRounded />}
-        disabled={pending}
-        sx={{ alignSelf: { xs: 'stretch', sm: 'flex-start' } }}
-      >
+      <Button type="submit" variant="default" disabled={pending} className="w-full sm:w-auto">
+        <Save aria-hidden="true" className="size-4" />
         ذخیره تنظیمات درگاه ها
       </Button>
-    </Stack>
+    </form>
   );
 }
