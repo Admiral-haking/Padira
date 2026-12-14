@@ -69,11 +69,15 @@ if [[ "${NODE_ENV:-development}" != "production" ]]; then
   export PADIRA_DEV_LOGIN_FALLBACK="${PADIRA_DEV_LOGIN_FALLBACK:-true}"
   export PADIRA_DEV_LOGIN_PHONE="${PADIRA_DEV_LOGIN_PHONE:-09354395264}"
   export DEVELOPER_PHONE="${DEVELOPER_PHONE:-$PADIRA_DEV_LOGIN_PHONE}"
-  if [[ -z "${PADIRA_DEV_LOGIN_CODE:-}" ]]; then
-    PADIRA_DEV_LOGIN_CODE="$(node -e "const { randomInt } = require('node:crypto'); console.log(String(randomInt(1000, 10000)))")"
-    export PADIRA_DEV_LOGIN_CODE
-    echo "Padira temporary login code for ${PADIRA_DEV_LOGIN_PHONE}: ${PADIRA_DEV_LOGIN_CODE}"
-  fi
+  case "${PADIRA_DEV_LOGIN_FALLBACK,,}" in
+    1|true|yes|on)
+      if [[ -z "${PADIRA_DEV_LOGIN_CODE:-}" ]]; then
+        PADIRA_DEV_LOGIN_CODE="$(node -e "const { randomInt } = require('node:crypto'); console.log(String(randomInt(1000, 10000)))")"
+        export PADIRA_DEV_LOGIN_CODE
+        echo "Padira temporary login code for ${PADIRA_DEV_LOGIN_PHONE}: ${PADIRA_DEV_LOGIN_CODE}"
+      fi
+      ;;
+  esac
 fi
 # Local dev must NOT run the production sync/SEO cron: it hammers OpenAI (429s)
 # and Google, and an aborted upstream socket can destabilize the dev server's

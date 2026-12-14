@@ -157,9 +157,10 @@ by the API or stored in plaintext. Remove the flag and code as soon as SMS is
 available; all other phone numbers continue through the normal SMS flow.
 
 When using `npm run dev`, the development helper enables this fallback only for
-the same phone and generates a temporary four-digit code in the terminal if
-`PADIRA_DEV_LOGIN_CODE` was not supplied. This development convenience is not
-enabled by `npm run start` or a production deployment.
+the same phone by default; set `PADIRA_DEV_LOGIN_FALLBACK=false` to turn it off.
+It generates a temporary four-digit code in the terminal only while the fallback
+is enabled and `PADIRA_DEV_LOGIN_CODE` was not supplied. This development
+convenience is not enabled by `npm run start` or a production deployment.
 
 ### Useful Commands
 
