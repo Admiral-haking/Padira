@@ -1,32 +1,5 @@
 'use client';
 import React, { useMemo, useRef, useState, useCallback, useEffect } from 'react';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  alpha,
-  Box,
-  Button,
-  Checkbox,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogProps,
-  DialogTitle,
-  Divider,
-  FormControlLabel,
-  IconButton,
-  ImageList,
-  ImageListItem,
-  ImageListItemBar,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import axios from 'axios';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'sonner';
@@ -39,15 +12,9 @@ import {
   sanitizeFileNameSegment,
   buildGeneratedFileName,
 } from './ai-image-helpers';
-import { Props } from './index';
+import type { Props } from './index';
 
-export function useAiImageDialogController({
-  open,
-  onClose,
-  onSave,
-  sampleMediaIds = [],
-  ...rest
-}: Props) {
+export function useAiImageDialogController({ open, onClose, onSave, sampleMediaIds = [] }: Props) {
   const [url] = useLocalStorage('gpt');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<EditedItem[]>([]);
@@ -375,7 +342,6 @@ export function useAiImageDialogController({
     onClose,
     onSave,
     sampleMediaIds,
-    rest,
     url,
     fileInputRef,
     items,
