@@ -1,202 +1,149 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import FormHelperText from '@mui/material/FormHelperText';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import Chip from '@mui/material/Chip';
-import type { MediaScope } from '@/types';
-import { uploadMedia, type MediaUploadResult } from '@/media/client/uploadMedia';
+
+import { Images, ImagePlus, LoaderCircle, Sparkles } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import AiImageDialog from '../ai-image';
 import MediaGalleryPicker from '../media-gallery-picker';
-import {
-  PreviewMap,
-  BaseImageUploaderProps,
-  SingleImageUploaderProps,
-  MultipleImageUploaderProps,
-  ImageUploaderProps,
-} from './index';
-
 import type { useImageUploaderController } from './index.image-uploader-controller';
 
 type Model = ReturnType<typeof useImageUploaderController>;
 
 export function renderImageUploader(model: Model) {
   const {
-    props,
     label,
-    helperText,
-    errorText,
-    scope,
     maxFiles,
     disabled,
     accept,
-    onUploaded,
-    multiple,
-    inputRef,
-    isControlled,
-    internalValue,
-    setInternalValue,
     uploading,
-    setUploading,
-    uploadError,
-    setUploadError,
     previews,
-    setPreviews,
-    llm,
     setLlm,
     galleryOpen,
     setGalleryOpen,
-    selectedValue,
     currentIds,
-    emitChange,
     effectiveHelper,
     hasError,
     reachedLimit,
+    multiple,
+    inputRef,
     handleFiles,
     removeId,
     makePrimary,
     handleGallerySelect,
   } = model;
-  return (
-    <Stack gap={1.5}>
-      {label && (
-        <Typography variant="subtitle2" color={hasError ? 'error' : undefined}>
-          {label}
-        </Typography>
-      )}
 
-      <Stack direction="row" alignItems="center" gap={1}>
+  const actionsDisabled = disabled || uploading || reachedLimit;
+
+  return (
+    <div className="space-y-3">
+      {label ? (
+        <div className={cn('text-sm font-medium', hasError && 'text-destructive')}>{label}</div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
         <Button
-          size="small"
-          variant="outlined"
-          disabled={disabled || uploading || reachedLimit}
+          size="sm"
+          variant="outline"
+          disabled={actionsDisabled}
           onClick={() => inputRef.current?.click()}
         >
-          {multiple ? 'اضافه کردن تصویر' : 'اپلود تصویر'}
+          <ImagePlus aria-hidden="true" />
+          {multiple ? 'اضافه کردن تصویر' : 'آپلود تصویر'}
         </Button>
         <Button
-          size="small"
-          variant="outlined"
-          color="secondary"
-          disabled={disabled || uploading || reachedLimit}
+          size="sm"
+          variant="outline"
+          disabled={actionsDisabled}
           onClick={() => setGalleryOpen(true)}
         >
+          <Images aria-hidden="true" />
           انتخاب از گالری
         </Button>
-        <Button
-          size="small"
-          variant="contained"
-          disabled={disabled || uploading || reachedLimit}
-          onClick={() => setLlm(true)}
-        >
+        <Button size="sm" disabled={actionsDisabled} onClick={() => setLlm(true)}>
+          <Sparkles aria-hidden="true" />
           ساخت تصویر با هوش مصنوعی
         </Button>
-        {uploading && <CircularProgress size={24} sx={{ ml: 2, verticalAlign: 'middle' }} />}
-      </Stack>
+        {uploading ? (
+          <LoaderCircle
+            aria-label="در حال بارگذاری"
+            className="size-5 animate-spin text-muted-foreground"
+          />
+        ) : null}
+      </div>
 
-      <Stack direction="row" gap={1} flexWrap="wrap">
-        {currentIds.map((id, index) => {
-          const previewUrl = previews.get(id);
-          const isPrimary = multiple && index === 0;
-          return (
-            <Stack key={id} alignItems="center" gap={0.5} sx={{ width: 100 }}>
-              <Box
-                onClick={() => makePrimary(id)}
-                role={multiple ? 'button' : undefined}
-                tabIndex={multiple ? 0 : undefined}
-                onKeyDown={(event) => {
-                  if (!multiple) return;
-                  if (event.key === 'Enter' || event.key === ' ') {
+      {currentIds.length ? (
+        <div className="flex flex-wrap gap-3">
+          {currentIds.map((id, index) => {
+            const previewUrl = previews.get(id);
+            const isPrimary = multiple && index === 0;
+
+            return (
+              <div key={id} className="flex w-24 flex-col items-center gap-1.5 sm:w-28">
+                <div
+                  onClick={() => makePrimary(id)}
+                  role={multiple ? 'button' : undefined}
+                  tabIndex={multiple ? 0 : undefined}
+                  aria-label={
+                    multiple ? `انتخاب تصویر ${index + 1} به عنوان تصویر اصلی` : undefined
+                  }
+                  aria-pressed={multiple ? isPrimary : undefined}
+                  onKeyDown={(event) => {
+                    if (!multiple || (event.key !== 'Enter' && event.key !== ' ')) return;
                     event.preventDefault();
                     makePrimary(id);
-                  }
-                }}
-                sx={{
-                  position: 'relative',
-                  width: '100%',
-                  aspectRatio: '1 / 1',
-                  borderRadius: 1,
-                  border: isPrimary ? 3 : 1,
-                  borderColor: isPrimary ? 'warning.main' : 'divider',
-                  overflow: 'hidden',
-                  bgcolor: 'background.default',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  p: 0.5,
-                  cursor: multiple && !disabled && !uploading ? 'pointer' : 'default',
-                  boxShadow: isPrimary
-                    ? '0 0 0 2px rgba(var(--mui-palette-warning-mainChannel) / 0.18)'
-                    : 'none',
-                  transition: 'border-color .15s ease, box-shadow .15s ease',
-                  '&:hover': multiple
-                    ? {
-                        borderColor: isPrimary ? 'warning.main' : 'primary.main',
-                      }
-                    : undefined,
-                }}
-              >
-                {isPrimary && (
-                  <Chip
-                    label="اصلی"
-                    color="warning"
-                    size="small"
-                    sx={{
-                      position: 'absolute',
-                      top: 4,
-                      right: 4,
-                      zIndex: 1,
-                      height: 22,
-                      fontWeight: 700,
-                    }}
+                  }}
+                  className={cn(
+                    'relative aspect-square w-full overflow-hidden rounded-lg border bg-muted/30 p-1 transition-colors',
+                    isPrimary ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-border',
+                    multiple && !disabled && !uploading
+                      ? 'cursor-pointer hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                      : 'cursor-default',
+                  )}
+                >
+                  {isPrimary ? (
+                    <Badge className="absolute right-2 top-2 z-10 border-amber-200 bg-amber-100 text-amber-950 hover:bg-amber-100">
+                      اصلی
+                    </Badge>
+                  ) : null}
+                  <img
+                    src={previewUrl ?? `/api/media/${id}`}
+                    alt={`پیش‌نمایش تصویر ${index + 1}`}
+                    className="size-full rounded-md object-cover"
                   />
-                )}
-                {previewUrl ? (
-                  <Box
-                    component="img"
-                    src={previewUrl}
-                    alt="Uploaded preview"
-                    sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                ) : (
-                  <Box
-                    component="img"
-                    src={`/api/media/${id}`}
-                    alt="Uploaded preview"
-                    sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                )}
-              </Box>
-              <Button
-                size="small"
-                variant="text"
-                color={isPrimary ? 'warning' : 'secondary'}
-                onClick={() => (isPrimary ? undefined : makePrimary(id))}
-                disabled={disabled || uploading || isPrimary || !multiple}
-              >
-                {isPrimary ? 'تصویر اصلی' : 'اصلی شود'}
-              </Button>
-              <Button
-                size="small"
-                variant="text"
-                color="secondary"
-                onClick={() => removeId(id)}
-                disabled={disabled || uploading}
-              >
-                حذف
-              </Button>
-            </Stack>
-          );
-        })}
-      </Stack>
+                </div>
+                <Button
+                  size="sm"
+                  variant={isPrimary ? 'secondary' : 'ghost'}
+                  className={cn('h-7 w-full px-1 text-xs', isPrimary && 'text-amber-800')}
+                  onClick={() => (isPrimary ? undefined : makePrimary(id))}
+                  disabled={disabled || uploading || isPrimary || !multiple}
+                >
+                  {isPrimary ? 'تصویر اصلی' : 'اصلی شود'}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 w-full px-1 text-xs text-muted-foreground hover:text-destructive"
+                  onClick={() => removeId(id)}
+                  disabled={disabled || uploading}
+                >
+                  حذف تصویر
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
 
-      {(effectiveHelper || hasError) && (
-        <FormHelperText error={hasError}>{effectiveHelper}</FormHelperText>
-      )}
+      {effectiveHelper ? (
+        <p
+          role={hasError ? 'alert' : undefined}
+          className={cn('text-sm', hasError ? 'text-destructive' : 'text-muted-foreground')}
+        >
+          {effectiveHelper}
+        </p>
+      ) : null}
 
       <input
         ref={inputRef}
@@ -212,7 +159,7 @@ export function renderImageUploader(model: Model) {
       />
       <AiImageDialog
         onClose={() => setLlm(false)}
-        open={llm}
+        open={model.llm}
         onSave={handleFiles}
         sampleMediaIds={currentIds}
       />
@@ -223,6 +170,6 @@ export function renderImageUploader(model: Model) {
         maxFiles={maxFiles}
         onSelect={handleGallerySelect}
       />
-    </Stack>
+    </div>
   );
 }
