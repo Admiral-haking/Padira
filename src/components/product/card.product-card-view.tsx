@@ -123,7 +123,7 @@ export function renderProductCard(model: Model) {
             ))}
             {sizeCount > 0 ? (
               <span className="ms-0.5 whitespace-nowrap text-[11px]">
-                {faNumber(sizeCount)} سایز
+                {faNumber(sizeCount)} تنوع
               </span>
             ) : null}
           </div>
