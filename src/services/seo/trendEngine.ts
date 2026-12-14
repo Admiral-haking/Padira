@@ -311,7 +311,7 @@ export async function getActiveKeywords(categories: string[] = [], limit = 6): P
     .lean();
 
   // Token sets of the entity's categories for fuzzy (substring/word) matching, so
-  // "کفش ورزشی مردانه" still matches a "کفش ورزشی" keyword category.
+  // "پودر کاکائو تلخ" still matches a "پودر کاکائو" keyword category.
   const catTokens = new Set(
     categories.flatMap((c) =>
       c
