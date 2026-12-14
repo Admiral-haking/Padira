@@ -1,7 +1,8 @@
 'use client';
 
-import { Chip, Grid, Paper, Stack, Typography } from '@mui/material';
-import { ReactNode } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import type { ReactNode } from 'react';
 
 export type GscDashboard = {
   configured: boolean;
@@ -45,63 +46,48 @@ const fmt = new Intl.NumberFormat('fa-IR');
 
 function StatCard({ label, value, hint }: { label: string; value: string; hint?: ReactNode }) {
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography variant="caption" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="h4" fontWeight={900}>
-        {value}
-      </Typography>
-      {hint && (
-        <Typography variant="caption" color="text.secondary">
-          {hint}
-        </Typography>
-      )}
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-1 p-4">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-2xl font-black sm:text-3xl">{value}</p>
+        {hint ? <p className="text-xs leading-6 text-muted-foreground">{hint}</p> : null}
+      </CardContent>
+    </Card>
   );
 }
 
 export function SeoOverviewPanels({ dashboard }: { dashboard: SeoDashboard }) {
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            label="میانگین امتیاز سئو"
-            value={`${fmt.format(dashboard.averageScore)} / ۱۰۰`}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            label="کل صفحات پایش‌شده"
-            value={fmt.format(dashboard.totalEntities)}
-            hint={`${fmt.format(dashboard.autoManaged)} مورد مدیریت خودکار`}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            label="وضعیت صفحات"
-            value={`${fmt.format(dashboard.distribution.good)} خوب`}
-            hint={`${fmt.format(dashboard.distribution.medium)} متوسط · ${fmt.format(dashboard.distribution.poor)} ضعیف`}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard label="اقدامات ۷ روز اخیر" value={fmt.format(dashboard.recentTasks)} />
-        </Grid>
-      </Grid>
-      <Paper sx={{ p: 2 }}>
-        <Typography fontWeight={900} mb={1}>
-          امتیاز به تفکیک نوع
-        </Typography>
-        <Stack direction="row" gap={1} flexWrap="wrap">
-          {dashboard.byType.map((row) => (
-            <Chip
-              key={row.type}
-              label={`${typeLabels[row.type] ?? row.type}: ${fmt.format(row.averageScore)}/۱۰۰ (${fmt.format(row.count)})`}
-            />
-          ))}
-        </Stack>
-      </Paper>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard
+          label="میانگین امتیاز سئو"
+          value={`${fmt.format(dashboard.averageScore)} / ۱۰۰`}
+        />
+        <StatCard
+          label="کل صفحات پایش‌شده"
+          value={fmt.format(dashboard.totalEntities)}
+          hint={`${fmt.format(dashboard.autoManaged)} مورد مدیریت خودکار`}
+        />
+        <StatCard
+          label="وضعیت صفحات"
+          value={`${fmt.format(dashboard.distribution.good)} خوب`}
+          hint={`${fmt.format(dashboard.distribution.medium)} متوسط · ${fmt.format(dashboard.distribution.poor)} ضعیف`}
+        />
+        <StatCard label="اقدامات ۷ روز اخیر" value={fmt.format(dashboard.recentTasks)} />
+      </div>
+      <Card className="gap-0 rounded-xl py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <h2 className="font-extrabold">امتیاز به تفکیک نوع</h2>
+          <div className="flex flex-wrap gap-2">
+            {dashboard.byType.map((row) => (
+              <Badge key={row.type} variant="secondary">
+                {`${typeLabels[row.type] ?? row.type}: ${fmt.format(row.averageScore)}/۱۰۰ (${fmt.format(row.count)})`}
+              </Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
       {dashboard.gsc && <GscOverviewPanel gsc={dashboard.gsc} />}
     </>
   );
@@ -118,63 +104,60 @@ function GscOverviewPanel({ gsc }: { gsc: GscDashboard }) {
 
   if (!gsc.configured) {
     return (
-      <Paper sx={{ p: 2 }}>
-        <Typography fontWeight={900} mb={0.5}>
-          گوگل سرچ کنسول
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          هنوز متصل نشده. برای فعال‌سازی، credential سرویس‌اکانت را در تنظیمات سایت وارد کنید.
-        </Typography>
-        <Stack direction="row" spacing={1} mt={1} flexWrap="wrap" useFlexGap>
-          <Chip
-            size="small"
-            color={gsc.proxy?.supported ? 'success' : gsc.proxy?.configured ? 'warning' : 'default'}
-            label={proxyLabel}
-          />
-        </Stack>
-      </Paper>
+      <Card className="gap-0 rounded-xl py-0 shadow-none">
+        <CardContent className="space-y-2 p-4">
+          <h2 className="font-extrabold">گوگل سرچ کنسول</h2>
+          <p className="text-xs leading-6 text-muted-foreground">
+            هنوز متصل نشده. برای فعال‌سازی، credential سرویس‌اکانت را در تنظیمات سایت وارد کنید.
+          </p>
+          <Badge
+            variant="outline"
+            className={
+              gsc.proxy?.supported
+                ? 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                : gsc.proxy?.configured
+                  ? 'border-amber-500/40 text-amber-700 dark:text-amber-300'
+                  : ''
+            }
+          >
+            {proxyLabel}
+          </Badge>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard label="کلیک (گوگل)" value={fmt.format(gsc.totals.clicks)} />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard label="نمایش (گوگل)" value={fmt.format(gsc.totals.impressions)} />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            label="ایندکس‌شده"
-            value={fmt.format(gsc.indexing.indexed)}
-            hint={`${fmt.format(gsc.indexing.notIndexed)} ایندکس‌نشده · ${fmt.format(gsc.indexing.error)} خطا`}
-          />
-        </Grid>
-        <Grid size={{ xs: 6, md: 3 }}>
-          <StatCard
-            label="فرصت‌های رتبه"
-            value={fmt.format(gsc.opportunities.length)}
-            hint={proxyLabel}
-          />
-        </Grid>
-      </Grid>
-      {gsc.opportunities.length > 0 && (
-        <Paper sx={{ p: 2 }}>
-          <Typography fontWeight={900} mb={1}>
-            فرصت‌های رشد سریع (نزدیک صفحه ۱)
-          </Typography>
-          <Stack gap={0.5}>
-            {gsc.opportunities.slice(0, 10).map((o, i) => (
-              <Typography key={`${o.slug}-${i}`} variant="body2">
-                «{o.query}» — رتبه {fmt.format(Math.round(o.position))} ·{' '}
-                {fmt.format(o.impressions)} نمایش · {o.slug}
-              </Typography>
-            ))}
-          </Stack>
-        </Paper>
-      )}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label="کلیک (گوگل)" value={fmt.format(gsc.totals.clicks)} />
+        <StatCard label="نمایش (گوگل)" value={fmt.format(gsc.totals.impressions)} />
+        <StatCard
+          label="ایندکس‌شده"
+          value={fmt.format(gsc.indexing.indexed)}
+          hint={`${fmt.format(gsc.indexing.notIndexed)} ایندکس‌نشده · ${fmt.format(gsc.indexing.error)} خطا`}
+        />
+        <StatCard
+          label="فرصت‌های رتبه"
+          value={fmt.format(gsc.opportunities.length)}
+          hint={proxyLabel}
+        />
+      </div>
+      {gsc.opportunities.length > 0 ? (
+        <Card className="gap-0 rounded-xl py-0 shadow-none">
+          <CardContent className="space-y-3 p-4">
+            <h2 className="font-extrabold">فرصت‌های رشد سریع (نزدیک صفحه ۱)</h2>
+            <div className="space-y-1">
+              {gsc.opportunities.slice(0, 10).map((o, i) => (
+                <p key={`${o.slug}-${i}`} className="text-sm leading-6">
+                  «{o.query}» — رتبه {fmt.format(Math.round(o.position))} ·{' '}
+                  {fmt.format(o.impressions)} نمایش · {o.slug}
+                </p>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
     </>
   );
 }

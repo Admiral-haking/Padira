@@ -1,4 +1,3 @@
-import { Container } from '@mui/material';
 import MetaOverridesAdminView from '@/views/admin/seo/meta-overrides';
 import { buildAdminMetadata } from '@/lib/admin-metadata';
 
@@ -22,8 +21,8 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Se
   const q = resolveQueryParam(resolvedSearchParams?.q);
 
   return (
-    <Container maxWidth="lg" sx={{ py: 0 }}>
+    <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
       <MetaOverridesAdminView q={q} />
-    </Container>
+    </div>
   );
 }
