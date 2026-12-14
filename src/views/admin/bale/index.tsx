@@ -1,39 +1,42 @@
 'use client';
 
-import useRequestCache from '@/hooks/use-request-cache';
-import { axiosRequest } from '@/utils/axios-request';
+import { useMemo, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Container,
-  Grid,
-  LinearProgress,
-  MenuItem,
-  Paper,
-  Stack,
+  CheckCircle2,
+  CircleAlert,
+  LoaderCircle,
+  Send,
+  ShieldCheck,
+  Users,
+  RefreshCw,
+  Webhook,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Alert } from '@/components/ui/alert';
+import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import {
-  ChatRounded,
-  CheckCircleRounded,
-  LinkRounded,
-  SendRounded,
-  WarningAmberRounded,
-} from '@mui/icons-material';
-import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
-import { adminCardSx } from '@/components/admin/admin-tokens';
+} from '@/components/ui/table';
+import { cn } from '@/lib/utils';
+import useRequestCache from '@/hooks/use-request-cache';
+import { axiosRequest } from '@/utils/axios-request';
 
 type BaleOverview = {
   config: {
@@ -131,83 +134,59 @@ function StatCard({
   value: string | number;
 }) {
   return (
-    <Paper elevation={0} sx={{ p: 2, borderRadius: 3, border: 1, borderColor: 'divider' }}>
-      <Stack direction="row" spacing={1.5} alignItems="center">
-        <Box
-          sx={{
-            width: 42,
-            height: 42,
-            borderRadius: 2,
-            display: 'grid',
-            placeItems: 'center',
-            bgcolor: 'rgba(var(--mui-palette-info-mainChannel) / 0.12)',
-            color: 'info.dark',
-          }}
-        >
+    <Card>
+      <CardContent className="flex items-center gap-3 p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
           {icon}
-        </Box>
-        <Box>
-          <Typography variant="caption" color="text.secondary">
-            {label}
-          </Typography>
-          <Typography variant="h6" fontWeight={950}>
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="mt-1 text-xl font-bold tabular-nums">
             {typeof value === 'number' ? value.toLocaleString('fa-IR') : value}
-          </Typography>
-        </Box>
-      </Stack>
-    </Paper>
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
 function BaleHeader({ isValidating, onRefresh }: { isValidating: boolean; onRefresh: () => void }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        ...adminCardSx,
-        p: { xs: 2.5, md: 3.5 },
-      }}
-    >
-      <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={2}>
-        <Box>
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 1 }}>
-            مرکز کنترل ربات بله
-          </Typography>
-          <Typography variant="h4" fontWeight={950} sx={{ mt: 0.5 }}>
-            مدیریت ربات بله
-          </Typography>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 1, maxWidth: 760, lineHeight: 1.9 }}
-          >
-            وضعیت واقعی اتصال، وبهوک، قابلیت‌های فعال، ارسال دستی، تست عملیاتی و لاگ‌های ربات بله را
-            یکجا می‌بینی. دستورهای داخل ربات هم کامل‌تر شده‌اند: <bdi>/help</bdi>،{' '}
-            <bdi>/chatid</bdi>،<bdi>/status</bdi> و <bdi>/summary</bdi>.
-          </Typography>
-        </Box>
-        <Stack spacing={1} alignItems={{ xs: 'stretch', md: 'flex-end' }}>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={onRefresh}
-            startIcon={isValidating ? <CircularProgress size={16} color="inherit" /> : null}
-            sx={{ borderRadius: 1, fontWeight: 900 }}
-          >
-            به‌روزرسانی
-          </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+    <Card className="overflow-hidden border-primary/15 bg-gradient-to-l from-primary/5 to-card">
+      <CardContent className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
+        <div className="max-w-3xl space-y-2">
+          <p className="text-xs font-semibold tracking-wide text-primary">مرکز کنترل ربات بله</p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">مدیریت ربات بله</h1>
+          <p className="text-sm leading-7 text-muted-foreground">
+            وضعیت اتصال، وبهوک، قابلیت‌ها، ارسال دستی و گزارش‌های ربات بله را از اینجا مدیریت کنید.
+            دستورهای <bdi>/help</bdi>، <bdi>/chatid</bdi>، <bdi>/status</bdi> و <bdi>/summary</bdi>{' '}
+            نیز در دسترس هستند.
+          </p>
+        </div>
+        <Button type="button" onClick={onRefresh} disabled={isValidating} className="shrink-0">
+          {isValidating ? (
+            <LoaderCircle aria-hidden="true" className="animate-spin" />
+          ) : (
+            <RefreshCw aria-hidden="true" />
+          )}
+          به‌روزرسانی
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 
 function BaleLoadState({ error, isLoading }: { error: unknown; isLoading: boolean }) {
   return (
     <>
-      {isLoading ? <LinearProgress /> : null}
+      {isLoading ? (
+        <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-primary" />
+          در حال دریافت اطلاعات بله…
+        </div>
+      ) : null}
       {error ? (
-        <Alert severity="error">
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
           {error instanceof Error ? error.message : 'خطا در بارگیری بله'}
         </Alert>
       ) : null}
@@ -217,43 +196,33 @@ function BaleLoadState({ error, isLoading }: { error: unknown; isLoading: boolea
 
 function BaleStatsGrid({ overview }: { overview: BaleOverview }) {
   return (
-    <Grid container spacing={1.5}>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-        <StatCard
-          icon={<CheckCircleRounded />}
-          label="ادمین ارشد"
-          value={overview.config.seniorAdminChatIds.length}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-        <StatCard
-          icon={<ChatRounded />}
-          label="چت ادمین"
-          value={overview.config.adminChatIds.length}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-        <StatCard
-          icon={<CheckCircleRounded />}
-          label="ارسال موفق"
-          value={overview.stats.sentLogs}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-        <StatCard
-          icon={<WarningAmberRounded />}
-          label="ارسال ناموفق"
-          value={overview.stats.failedLogs}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-        <StatCard
-          icon={<LinkRounded />}
-          label="صف وبهوک"
-          value={Number(overview.webhook?.pending_update_count ?? 0)}
-        />
-      </Grid>
-    </Grid>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <StatCard
+        icon={<ShieldCheck aria-hidden="true" className="size-5" />}
+        label="ادمین ارشد"
+        value={overview.config.seniorAdminChatIds.length}
+      />
+      <StatCard
+        icon={<Users aria-hidden="true" className="size-5" />}
+        label="چت ادمین"
+        value={overview.config.adminChatIds.length}
+      />
+      <StatCard
+        icon={<CheckCircle2 aria-hidden="true" className="size-5" />}
+        label="ارسال موفق"
+        value={overview.stats.sentLogs}
+      />
+      <StatCard
+        icon={<CircleAlert aria-hidden="true" className="size-5" />}
+        label="ارسال ناموفق"
+        value={overview.stats.failedLogs}
+      />
+      <StatCard
+        icon={<Webhook aria-hidden="true" className="size-5" />}
+        label="صف وبهوک"
+        value={Number(overview.webhook?.pending_update_count ?? 0)}
+      />
+    </div>
   );
 }
 
@@ -289,30 +258,26 @@ function BaleOperationsGrid({
   text: string;
 }) {
   return (
-    <Grid container spacing={2}>
-      <Grid size={{ xs: 12, lg: 5 }}>
-        <BaleStatusPanel
-          featureItems={featureItems}
-          onRegisterWebhook={onRegisterWebhook}
-          onSendSummary={onSendSummary}
-          onTestBot={onTestBot}
-          overview={overview}
-          sendingSummary={sendingSummary}
-          settingWebhook={settingWebhook}
-          testing={testing}
-        />
-      </Grid>
-      <Grid size={{ xs: 12, lg: 7 }}>
-        <BaleManualSendPanel
-          chatId={chatId}
-          onChatIdChange={onChatIdChange}
-          onManualSend={onManualSend}
-          onTextChange={onTextChange}
-          sending={sending}
-          text={text}
-        />
-      </Grid>
-    </Grid>
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <BaleStatusPanel
+        featureItems={featureItems}
+        onRegisterWebhook={onRegisterWebhook}
+        onSendSummary={onSendSummary}
+        onTestBot={onTestBot}
+        overview={overview}
+        sendingSummary={sendingSummary}
+        settingWebhook={settingWebhook}
+        testing={testing}
+      />
+      <BaleManualSendPanel
+        chatId={chatId}
+        onChatIdChange={onChatIdChange}
+        onManualSend={onManualSend}
+        onTextChange={onTextChange}
+        sending={sending}
+        text={text}
+      />
+    </div>
   );
 }
 
@@ -336,22 +301,25 @@ function BaleStatusPanel({
   testing: boolean;
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: 2.5, borderRadius: 3, border: 1, borderColor: 'divider', height: '100%' }}
-    >
-      <Stack spacing={2}>
-        <Typography variant="h6" fontWeight={900}>
-          وضعیت و قابلیت‌ها
-        </Typography>
-        <Alert severity={overview.config.token ? 'success' : 'warning'}>
-          توکن: {overview.config.token ? 'تنظیم شده' : 'تنظیم نشده'}
-        </Alert>
-        <Alert severity={overview.webhook?.url ? 'success' : 'warning'}>
-          وبهوک: {overview.webhook?.url || 'ثبت نشده'}
-        </Alert>
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>وضعیت و قابلیت‌ها</CardTitle>
+        <CardDescription>وضعیت اتصال و تنظیم‌های فعلی ربات</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <StatusAlert
+          success={Boolean(overview.config.token)}
+          label={`توکن: ${overview.config.token ? 'تنظیم شده' : 'تنظیم نشده'}`}
+        />
+        <StatusAlert
+          success={Boolean(overview.webhook?.url)}
+          label={`وبهوک: ${overview.webhook?.url || 'ثبت نشده'}`}
+          dir="ltr"
+        />
         {overview.webhook?.last_error_message ? (
-          <Alert severity="error">{overview.webhook.last_error_message}</Alert>
+          <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+            {overview.webhook.last_error_message}
+          </Alert>
         ) : null}
         <BaleFeatureChips items={featureItems} />
         <BaleActionButtons
@@ -362,23 +330,55 @@ function BaleStatusPanel({
           settingWebhook={settingWebhook}
           testing={testing}
         />
-      </Stack>
-    </Paper>
+      </CardContent>
+    </Card>
+  );
+}
+
+function StatusAlert({
+  success,
+  label,
+  dir,
+}: {
+  success: boolean;
+  label: string;
+  dir?: 'rtl' | 'ltr';
+}) {
+  return (
+    <div
+      dir={dir}
+      className={cn(
+        'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm',
+        success
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
+          : 'border-amber-200 bg-amber-50 text-amber-950',
+      )}
+    >
+      {success ? (
+        <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+      ) : (
+        <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+      )}
+      <span className="break-all">{label}</span>
+    </div>
   );
 }
 
 function BaleFeatureChips({ items }: { items: FeatureItem[] }) {
   return (
-    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+    <div className="flex flex-wrap gap-2">
       {items.map(([label, enabled]) => (
-        <Chip
+        <Badge
           key={label}
-          label={`${label}: ${enabled ? 'فعال' : 'غیرفعال'}`}
-          color={enabled ? 'success' : 'default'}
-          variant={enabled ? 'filled' : 'outlined'}
-        />
+          variant={enabled ? 'secondary' : 'outline'}
+          className={cn(
+            enabled ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : 'text-muted-foreground',
+          )}
+        >
+          {label}: {enabled ? 'فعال' : 'غیرفعال'}
+        </Badge>
       ))}
-    </Stack>
+    </div>
   );
 }
 
@@ -398,17 +398,32 @@ function BaleActionButtons({
   testing: boolean;
 }) {
   return (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} useFlexGap flexWrap="wrap">
-      <Button variant="outlined" disabled={testing} onClick={onTestBot}>
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <Button type="button" size="sm" variant="outline" disabled={testing} onClick={onTestBot}>
+        {testing ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
         تست ربات
       </Button>
-      <Button variant="outlined" disabled={settingWebhook} onClick={onRegisterWebhook}>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={settingWebhook}
+        onClick={onRegisterWebhook}
+      >
+        {settingWebhook ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
         ثبت وبهوک
       </Button>
-      <Button variant="outlined" disabled={sendingSummary} onClick={onSendSummary}>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={sendingSummary}
+        onClick={onSendSummary}
+      >
+        {sendingSummary ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
         ارسال خلاصه
       </Button>
-    </Stack>
+    </div>
   );
 }
 
@@ -428,40 +443,50 @@ function BaleManualSendPanel({
   text: string;
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{ p: 2.5, borderRadius: 3, border: 1, borderColor: 'divider', height: '100%' }}
-    >
-      <Stack spacing={2}>
-        <Typography variant="h6" fontWeight={900}>
-          ارسال دستی و هدف‌دار
-        </Typography>
-        <TextField
-          label="چت‌آی‌دی مقصد"
-          value={chatId}
-          onChange={(event) => onChatIdChange(event.target.value)}
-          helperText="اگر خالی بماند، پیام برای همه ادمین‌های بله فرستاده می‌شود."
-        />
-        <TextField
-          label="متن پیام"
-          value={text}
-          onChange={(event) => onTextChange(event.target.value)}
-          multiline
-          minRows={6}
-          helperText="برای تست واقعی متن، هشدار یا اطلاع‌رسانی دستی استفاده کن."
-        />
-        <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button
-            variant="contained"
-            onClick={onManualSend}
-            startIcon={sending ? <CircularProgress size={16} color="inherit" /> : <SendRounded />}
-            disabled={sending}
-          >
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>ارسال دستی و هدف‌دار</CardTitle>
+        <CardDescription>ارسال به یک چت مشخص یا همهٔ ادمین‌های بله</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="bale-target-chat">چت‌آی‌دی مقصد</Label>
+          <Input
+            id="bale-target-chat"
+            value={chatId}
+            onChange={(event) => onChatIdChange(event.target.value)}
+            dir="ltr"
+            inputMode="numeric"
+          />
+          <p className="text-xs text-muted-foreground">
+            اگر خالی بماند، پیام برای همه ادمین‌های بله فرستاده می‌شود.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="bale-message-text">متن پیام</Label>
+          <Textarea
+            id="bale-message-text"
+            value={text}
+            onChange={(event) => onTextChange(event.target.value)}
+            rows={6}
+            className="min-h-36"
+          />
+          <p className="text-xs text-muted-foreground">
+            برای تست واقعی متن، هشدار یا اطلاع‌رسانی دستی استفاده کنید.
+          </p>
+        </div>
+        <div className="flex justify-end">
+          <Button type="button" onClick={onManualSend} disabled={sending}>
+            {sending ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" />
+            ) : (
+              <Send aria-hidden="true" />
+            )}
             ارسال پیام
           </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -473,22 +498,28 @@ function BaleAdminChats({
   seniorChatIds?: string[];
 }) {
   return (
-    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: 1, borderColor: 'divider' }}>
-      <Stack spacing={1.5}>
-        <Typography variant="h6" fontWeight={900}>
-          چت‌های ادمین ثبت‌شده
-        </Typography>
-        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          {chatIds.length ? (
-            chatIds.map((id) => (
-              <Chip key={id} label={seniorChatIds.includes(id) ? `${id} · ارشد` : id} />
-            ))
-          ) : (
-            <Alert severity="warning">هنوز هیچ چت ادمینی برای بله ثبت نشده است.</Alert>
-          )}
-        </Stack>
-      </Stack>
-    </Paper>
+    <Card>
+      <CardHeader>
+        <CardTitle>چت‌های ادمین ثبت‌شده</CardTitle>
+        <CardDescription>چت‌هایی که اعلان‌های ربات به آن‌ها ارسال می‌شود.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {chatIds.length ? (
+          <div className="flex flex-wrap gap-2">
+            {chatIds.map((id) => (
+              <Badge key={id} variant="secondary" dir="ltr" className="max-w-full break-all">
+                {id}
+                {seniorChatIds.includes(id) ? ' · ارشد' : ''}
+              </Badge>
+            ))}
+          </div>
+        ) : (
+          <Alert className="border-amber-200 bg-amber-50 text-amber-950">
+            هنوز هیچ چت ادمینی برای بله ثبت نشده است.
+          </Alert>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -508,100 +539,114 @@ function BaleAdminChatEditor({
   onRoleChange: (value: 'admin' | 'senior') => void;
 }) {
   return (
-    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: 1, borderColor: 'divider' }}>
-      <Stack spacing={1.5}>
-        <Typography variant="h6" fontWeight={900}>
-          افزودن ادمین بله
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
+    <Card>
+      <CardHeader>
+        <CardTitle>افزودن ادمین بله</CardTitle>
+        <CardDescription>
           چت‌آی‌دی را از دستور <bdi>/chatid</bdi> ربات بله بردارید و اینجا ثبت کنید.
-        </Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <TextField
-            fullWidth
-            size="small"
-            label="چت‌آی‌دی ادمین"
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px_auto] sm:items-end">
+        <div className="space-y-2">
+          <Label htmlFor="bale-admin-chat-id">چت‌آی‌دی ادمین</Label>
+          <Input
+            id="bale-admin-chat-id"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            inputProps={{ inputMode: 'numeric' }}
+            inputMode="numeric"
+            dir="ltr"
           />
-          <TextField
-            select
-            size="small"
-            label="نقش"
-            value={role}
-            onChange={(event) => onRoleChange(event.target.value as 'admin' | 'senior')}
-            sx={{ minWidth: 150 }}
-          >
-            <MenuItem value="admin">ادمین اعلان‌ها</MenuItem>
-            <MenuItem value="senior">ادمین ارشد</MenuItem>
-          </TextField>
-          <Button variant="contained" disabled={saving || !value.trim()} onClick={onAdd}>
-            {saving ? <CircularProgress size={18} color="inherit" /> : 'ثبت ادمین'}
-          </Button>
-        </Stack>
-      </Stack>
-    </Paper>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="bale-admin-role">نقش</Label>
+          <Select value={role} onValueChange={(next) => onRoleChange(next as 'admin' | 'senior')}>
+            <SelectTrigger id="bale-admin-role">
+              <SelectValue placeholder="انتخاب نقش" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="admin">ادمین اعلان‌ها</SelectItem>
+              <SelectItem value="senior">ادمین ارشد</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button type="button" disabled={saving || !value.trim()} onClick={onAdd}>
+          {saving ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
+          ثبت ادمین
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 
 function BaleLogsTable({ logs }: { logs: BaleLog[] }) {
   return (
-    <TableContainer
-      component={Paper}
-      elevation={0}
-      sx={{ borderRadius: 3, border: 1, borderColor: 'divider', overflowX: 'auto' }}
-    >
-      <Table sx={{ minWidth: { xs: 760, md: 1100 }, tableLayout: 'fixed' }}>
-        <TableHead>
-          <TableRow>
-            <TableCell>زمان</TableCell>
-            <TableCell>نوع</TableCell>
-            <TableCell>وضعیت</TableCell>
-            <TableCell>چت</TableCell>
-            <TableCell>خلاصه</TableCell>
-            <TableCell>تلاش</TableCell>
-            <TableCell>خطا</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {logs.map((log) => (
-            <BaleLogRow key={log._id} log={log} />
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <Card className="min-w-0 overflow-hidden">
+      <CardHeader>
+        <CardTitle>گزارش ارسال‌ها</CardTitle>
+        <CardDescription>آخرین رویدادهای ثبت‌شده برای ربات بله</CardDescription>
+      </CardHeader>
+      <CardContent className="min-w-0 px-0 sm:px-2">
+        {logs.length ? (
+          <Table className="min-w-[920px]">
+            <TableHeader>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead>زمان</TableHead>
+                <TableHead>نوع</TableHead>
+                <TableHead>وضعیت</TableHead>
+                <TableHead>چت</TableHead>
+                <TableHead>خلاصه</TableHead>
+                <TableHead>تلاش</TableHead>
+                <TableHead>خطا</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {logs.map((log) => (
+                <BaleLogRow key={log._id} log={log} />
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+            هنوز گزارشی از ارسال پیام ثبت نشده است.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 function BaleLogRow({ log }: { log: BaleLog }) {
+  const sent = log.status === 'sent';
+  const failed = log.status === 'failed';
+
   return (
-    <TableRow hover>
-      <TableCell>{formatDate(log.createdAt)}</TableCell>
+    <TableRow>
+      <TableCell className="whitespace-nowrap">{formatDate(log.createdAt)}</TableCell>
       <TableCell>{typeLabel(log.type)}</TableCell>
       <TableCell>
-        <Chip
-          size="small"
-          label={statusLabel(log.status)}
-          color={log.status === 'sent' ? 'success' : log.status === 'failed' ? 'error' : 'default'}
-          variant={log.status === 'sent' ? 'filled' : 'outlined'}
-        />
-      </TableCell>
-      <TableCell>{log.chatId}</TableCell>
-      <TableCell sx={{ maxWidth: 280, wordBreak: 'break-word' }}>
-        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-          {log.payloadSummary || log.dedupeKey}
-        </Typography>
-      </TableCell>
-      <TableCell>{Number(log.attempts ?? 0).toLocaleString('fa-IR')}</TableCell>
-      <TableCell sx={{ maxWidth: 320, wordBreak: 'break-word' }}>
-        <Typography
-          variant="caption"
-          sx={{ overflowWrap: 'anywhere' }}
-          color={log.lastError ? 'error.main' : 'text.secondary'}
+        <Badge
+          variant={sent ? 'secondary' : failed ? 'destructive' : 'outline'}
+          className={sent ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : undefined}
         >
-          {log.lastError || '—'}
-        </Typography>
+          {statusLabel(log.status)}
+        </Badge>
+      </TableCell>
+      <TableCell dir="ltr" className="text-end">
+        {log.chatId}
+      </TableCell>
+      <TableCell className="max-w-[280px] whitespace-normal break-words">
+        {log.payloadSummary || log.dedupeKey}
+      </TableCell>
+      <TableCell className="tabular-nums">
+        {Number(log.attempts ?? 0).toLocaleString('fa-IR')}
+      </TableCell>
+      <TableCell
+        className={cn(
+          'max-w-[320px] whitespace-normal break-words text-sm',
+          log.lastError ? 'text-destructive' : 'text-muted-foreground',
+        )}
+      >
+        {log.lastError || '—'}
       </TableCell>
     </TableRow>
   );
@@ -726,46 +771,44 @@ export default function BaleAdminView() {
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
-      <Stack spacing={3}>
-        <BaleHeader isValidating={isValidating} onRefresh={() => void mutate()} />
-        <BaleLoadState error={error} isLoading={isLoading} />
+    <main dir="rtl" className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:space-y-6 sm:py-8">
+      <BaleHeader isValidating={isValidating} onRefresh={() => void mutate()} />
+      <BaleLoadState error={error} isLoading={isLoading} />
 
-        {overview ? (
-          <>
-            <BaleStatsGrid overview={overview} />
-            <BaleOperationsGrid
-              chatId={chatId}
-              featureItems={featureItems}
-              onChatIdChange={setChatId}
-              onManualSend={() => void handleManualSend()}
-              onRegisterWebhook={handleRegisterWebhook}
-              onSendSummary={handleSendSummary}
-              onTestBot={handleTestBot}
-              onTextChange={setText}
-              overview={overview}
-              sending={sending}
-              sendingSummary={sendingSummary}
-              settingWebhook={settingWebhook}
-              testing={testing}
-              text={text}
-            />
-            <BaleAdminChats
-              chatIds={overview.config.adminChatIds}
-              seniorChatIds={overview.config.seniorAdminChatIds}
-            />
-            <BaleAdminChatEditor
-              value={adminChatId}
-              onChange={setAdminChatId}
-              onAdd={handleAddAdmin}
-              saving={addingAdmin}
-              role={adminRole}
-              onRoleChange={setAdminRole}
-            />
-            <BaleLogsTable logs={overview.logs} />
-          </>
-        ) : null}
-      </Stack>
-    </Container>
+      {overview ? (
+        <>
+          <BaleStatsGrid overview={overview} />
+          <BaleOperationsGrid
+            chatId={chatId}
+            featureItems={featureItems}
+            onChatIdChange={setChatId}
+            onManualSend={() => void handleManualSend()}
+            onRegisterWebhook={handleRegisterWebhook}
+            onSendSummary={handleSendSummary}
+            onTestBot={handleTestBot}
+            onTextChange={setText}
+            overview={overview}
+            sending={sending}
+            sendingSummary={sendingSummary}
+            settingWebhook={settingWebhook}
+            testing={testing}
+            text={text}
+          />
+          <BaleAdminChats
+            chatIds={overview.config.adminChatIds}
+            seniorChatIds={overview.config.seniorAdminChatIds}
+          />
+          <BaleAdminChatEditor
+            value={adminChatId}
+            onChange={setAdminChatId}
+            onAdd={handleAddAdmin}
+            saving={addingAdmin}
+            role={adminRole}
+            onRoleChange={setAdminRole}
+          />
+          <BaleLogsTable logs={overview.logs} />
+        </>
+      ) : null}
+    </main>
   );
 }
