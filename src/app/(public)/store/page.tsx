@@ -12,7 +12,11 @@ import RecentlyViewed from '@/components/product/recently-viewed';
 import { loadNewest } from '@/views/home/components/loaders';
 import StoreCategoryCircles from '@/views/store/components/StoreCategoryCircles';
 import StoreGsapAnimations from '@/views/store/components/store-gsap-animations';
-import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
+import { PADIRA_DEMO_CATALOG_ENABLED, PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
+import {
+  DemoCategoryPreview,
+  DemoProductPreview,
+} from '@/views/home/components/demo-catalog-preview';
 
 // Rendered per request because root categories come from MongoDB.
 export const dynamic = 'force-dynamic';
@@ -135,12 +139,18 @@ export default async function Page() {
         <StoreSection title={PADIRA_DEMO_COPY.sections.categories}>
           <StoreCategoryCircles items={categories} ariaLabel="دسته‌بندی‌های فروشگاه" home />
         </StoreSection>
+      ) : PADIRA_DEMO_CATALOG_ENABLED ? (
+        <DemoCategoryPreview />
       ) : null}
 
-      <NewestProducts products={visibleProducts} categories={categories} />
+      {visibleProducts.length > 0 ? (
+        <NewestProducts products={visibleProducts} categories={categories} />
+      ) : PADIRA_DEMO_CATALOG_ENABLED ? (
+        <DemoProductPreview />
+      ) : null}
       <RecentlyViewed />
 
-      {categories.length === 0 ? (
+      {categories.length === 0 && !PADIRA_DEMO_CATALOG_ENABLED ? (
         <section className="flex flex-col items-center gap-2 rounded-xl border bg-card px-4 py-14 text-center">
           <h2 className="text-base font-extrabold">هنوز دسته‌بندی‌ای در فروشگاه فعال نشده است.</h2>
           <p className="text-sm text-muted-foreground">
