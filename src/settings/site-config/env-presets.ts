@@ -582,6 +582,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     category: 'auth',
     secret: true,
     minLength: 24,
+    group: 'sync-worker',
   },
   {
     key: 'JWT_TTL_SECONDS',
@@ -694,6 +695,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     secret: false,
     optional: true,
     format: 'boolean',
+    group: 'torob',
     example: 'true',
   },
   {
@@ -935,6 +937,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     category: 'notifications',
     secret: true,
     minLength: 16,
+    group: 'ghasedak',
     docUrl: 'https://ghasedak.me/docs#VerificationOldBox',
   },
   {
@@ -1191,6 +1194,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     secret: false,
     optional: true,
     format: 'number',
+    group: 'sync-worker',
     example: '5000',
   },
   {
@@ -1201,6 +1205,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     secret: false,
     optional: true,
     format: 'number',
+    group: 'sync-worker',
     example: '2',
   },
   {
@@ -1211,6 +1216,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     secret: false,
     optional: true,
     format: 'number',
+    group: 'sync-worker',
     example: '2',
   },
   {

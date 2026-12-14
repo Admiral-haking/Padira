@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { isPadiraSystemDisabled } from '@/config/padira';
 import { CONFIG_SECTIONS, type ConfigFieldDefinition } from '../config-field-presets';
 import type { EnvVariableSummary } from '@/hooks/admin/site-settings/hooks';
 
@@ -206,6 +207,11 @@ export default function EssentialConfigFieldset({
   return (
     <div className="space-y-4">
       {CONFIG_SECTIONS.map((section) => {
+        const visibleFields = section.fields.filter(
+          (field) => !field.disabledSystem || !isPadiraSystemDisabled(field.disabledSystem),
+        );
+        if (!visibleFields.length) return null;
+
         const Icon = sectionIconMap[section.id] ?? ShoppingBag;
         const accent = sectionAccentMap[section.id] ?? 'bg-primary/10 text-primary';
 
@@ -224,7 +230,7 @@ export default function EssentialConfigFieldset({
               </div>
             </CardHeader>
             <CardContent className="grid gap-3 p-4 md:grid-cols-2 md:gap-4 sm:p-5">
-              {section.fields.map((field) => (
+              {visibleFields.map((field) => (
                 <div
                   key={field.key}
                   className={field.type === 'textarea' ? 'md:col-span-2' : undefined}

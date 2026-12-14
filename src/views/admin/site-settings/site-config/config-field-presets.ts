@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { PadiraDisabledSystem } from '@/config/padira';
 
 function optionalString() {
   return z
@@ -144,6 +145,7 @@ export type ConfigFieldInputType = 'text' | 'textarea' | 'url' | 'switch' | 'tel
 export interface ConfigFieldDefinition {
   key: ConfigFieldKey;
   label: string;
+  disabledSystem?: PadiraDisabledSystem;
   helperText?: string;
   placeholder?: string;
   type?: ConfigFieldInputType;
@@ -170,6 +172,7 @@ export const CONFIG_SECTIONS: ConfigSectionDefinition[] = [
       {
         key: 'showDigikalaOfferOnProductCards',
         label: 'نمایش پیشنهاد دیجی‌کالا زیر کارت کالا',
+        disabledSystem: 'digikala',
         helperText:
           'فقط کارت «خرید از دیجی‌کالا» را برای کالاهای دارای لینک معتبر نشان یا پنهان می‌کند؛ اتصال، قیمت، موجودی و همگام‌سازی دیجی‌کالا تغییر نمی‌کند.',
         type: 'switch',
@@ -216,6 +219,7 @@ export const CONFIG_SECTIONS: ConfigSectionDefinition[] = [
       {
         key: 'inventoryAutoReconcileEnabled',
         label: 'اصلاح خودکار اختلاف موجودی مارکت‌پلیس',
+        disabledSystem: 'marketplaces',
         helperText:
           'اگر روشن باشد، سیستم اختلاف موجودی‌های لینک‌شده را در syncهای دوره‌ای به‌صورت خودکار پیدا و اصلاح می‌کند.',
         type: 'switch',
@@ -223,6 +227,7 @@ export const CONFIG_SECTIONS: ConfigSectionDefinition[] = [
       {
         key: 'marketplaceStockBuffer',
         label: 'ذخیره ایمنی مارکت‌پلیس',
+        disabledSystem: 'marketplaces',
         helperText:
           'به‌صورت پیش‌فرض صفر است تا موجودی مارکت‌پلیس دقیقاً با موجودی سایت برابر باشد؛ در صورت نیاز عدد مثبت وارد کنید.',
         placeholder: '0',
@@ -237,6 +242,7 @@ export const CONFIG_SECTIONS: ConfigSectionDefinition[] = [
       {
         key: 'torobOrderTrackingEnabled',
         label: 'رهگیری سفارشات ترب (Torob)',
+        disabledSystem: 'marketplaces',
         helperText: 'با فعال‌سازی این گزینه، ترب می‌تواند از طریق API از وضعیت سفارشات مطلع شود.',
         type: 'switch',
       },
@@ -311,36 +317,41 @@ export const CONFIG_SECTIONS: ConfigSectionDefinition[] = [
   },
   {
     id: 'schedules',
-    title: 'زمان‌بندی و سیکل‌های خودکار',
-    subtitle: 'فاصله اجرای syncها، sweepها و jobهای سئو را کنترل کنید.',
+    title: 'زمان‌بندی سئو',
+    subtitle: 'فاصله اجرای jobهای سئو را کنترل کنید.',
     fields: [
       {
         key: 'syncWorkerTickSeconds',
         label: 'تیک worker اصلی (ثانیه)',
+        disabledSystem: 'worker',
         helperText: 'هر چند ثانیه worker وضعیت صف و jobهای آماده اجرا را بررسی کند.',
         placeholder: '5',
       },
       {
         key: 'ordersSyncPeriodMinutes',
         label: 'دریافت سفارش‌ها از مارکت‌پلیس‌ها (دقیقه)',
+        disabledSystem: 'worker',
         helperText: 'فاصله ساخت job برای دریافت سفارش‌های جدید دیجی‌کالا، باسلام و اسنپ.',
         placeholder: '1',
       },
       {
         key: 'stockFromServicesPeriodMinutes',
         label: 'دریافت کالا/موجودی از سرویس‌ها (دقیقه)',
+        disabledSystem: 'worker',
         helperText: 'فاصله sync واریانت‌ها و اطلاعات موجودی از مارکت‌پلیس‌ها به کش داخلی.',
         placeholder: '2',
       },
       {
         key: 'stockToServicesPeriodMinutes',
         label: 'ارسال موجودی سایت به سرویس‌ها (دقیقه)',
+        disabledSystem: 'worker',
         helperText: 'فاصله push موجودی سایت و اصلاح اختلاف‌ها به مارکت‌پلیس‌ها.',
         placeholder: '1',
       },
       {
         key: 'holooAutoSweepPeriodMinutes',
         label: 'sweep خودکار هلو (دقیقه)',
+        disabledSystem: 'holoo',
         helperText: 'فاصله بررسی فاکتور/مرجوعی‌های ارسال‌نشده به هلو.',
         placeholder: '2',
       },
@@ -367,7 +378,7 @@ export const CONFIG_SECTIONS: ConfigSectionDefinition[] = [
   {
     id: 'ai',
     title: 'هوش مصنوعی',
-    subtitle: 'انتخاب موتور هوش مصنوعی برای تولید محصول و انتقال از دیجی‌کالا.',
+    subtitle: 'انتخاب موتور هوش مصنوعی برای کمک به ویرایش محصولات و محتوا.',
     fields: [
       {
         key: 'aiProvider',

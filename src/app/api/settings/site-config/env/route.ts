@@ -5,6 +5,7 @@ import { requirePermission } from '@/lib/auth';
 import { getSiteConfig, updateSiteConfig } from '@/services/settings/settingsService';
 import { sealEnvSecret } from '@/services/settings/env-secret-vault';
 import { ENV_REQUIREMENTS } from '@/settings/site-config/env-presets';
+import { padiraDisabledSystemForEnvGroup } from '@/config/padira';
 import { actorFromUser, logAuditLater, requestContext } from '@/observability/audit-log';
 
 const schema = z.object({
@@ -46,6 +47,9 @@ export async function PATCH(request: NextRequest) {
   const requirement = ENV_REQUIREMENTS.find((item) => item.key === parsed.data.key);
   if (!requirement || (!requirement.secret && !requirement.siteEditable)) {
     return NextResponse.json({ ok: false, code: 'ENV_KEY_NOT_ALLOWED' }, { status: 400 });
+  }
+  if (requirement.group && padiraDisabledSystemForEnvGroup(requirement.group)) {
+    return NextResponse.json({ ok: false, code: 'PADIRA_SYSTEM_DISABLED' }, { status: 409 });
   }
   if (parsed.data.key === 'SITE_CONFIG_ENCRYPTION_KEY') {
     return NextResponse.json({ ok: false, code: 'BOOTSTRAP_SECRET_NOT_EDITABLE' }, { status: 400 });

@@ -11,6 +11,7 @@ import {
 import type { SiteConfigDocument } from '@/business/model-access/settings/SiteConfig';
 import { requirePermission } from '@/lib/auth';
 import { ENV_REQUIREMENTS } from '@/settings/site-config/env-presets';
+import { padiraDisabledSystemForEnvGroup } from '@/config/padira';
 import {
   actorFromUser,
   diffChanges,
@@ -440,7 +441,9 @@ export async function GET(request: NextRequest) {
   await requirePermission(request, 'users:write');
   await connectMongoose();
   const [config, status] = await Promise.all([getSiteConfig(), isConfigured()]);
-  const env = buildEnvSummary(config);
+  const env = buildEnvSummary(config).filter(
+    (item) => !item.group || !padiraDisabledSystemForEnvGroup(item.group),
+  );
   const { envSecrets: _envSecrets, ...safeConfig } = (config ?? {}) as SiteConfigDocument & {
     envSecrets?: unknown;
   };
