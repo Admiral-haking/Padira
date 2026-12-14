@@ -3,35 +3,7 @@
 import { axiosRequest, safeJson } from '@/utils/axios-request';
 import { useSlideAdminViewController } from './index.slide-admin-view-controller';
 import { renderSlideAdminView } from './index.slide-admin-view-view';
-
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import useRequestCache from '@/hooks/use-request-cache';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  IconButton,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { toast } from 'sonner';
-
-import { Form, Field } from '@/components/hook-form';
-import Splash from '@/components/splash';
 import {
   SLIDE_PLACEMENTS,
   SLIDE_PLACEMENT_KEYS,
@@ -161,27 +133,12 @@ export function formatDate(value?: string): string {
 
 export function renderPreview(mediaId?: string) {
   if (!mediaId) {
-    return (
-      <Typography variant="caption" color="text.secondary">
-        —
-      </Typography>
-    );
+    return <span className="text-sm text-muted-foreground">—</span>;
   }
 
   return (
-    <Box
-      sx={{
-        width: 120,
-        height: 70,
-        borderRadius: 1,
-        overflow: 'hidden',
-        bgcolor: 'background.default',
-        border: 1,
-        borderColor: 'divider',
-      }}
-    >
-      <Box
-        component="img"
+    <div className="h-[70px] w-[120px] overflow-hidden rounded-md border bg-muted/30">
+      <img
         // A bare `/api/media/<id>` serves `thumbId` — a 320x320 `fit: 'cover'`
         // crop — so this preview showed a square with the banner's sides cut
         // off, making a perfectly good 2880x780 upload look rejected. Ask for
@@ -189,9 +146,9 @@ export function renderPreview(mediaId?: string) {
         // and still only a ~240px file.
         src={`/api/media/${mediaId}?type=original&w=240`}
         alt="Slide preview"
-        sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+        className="size-full object-contain"
       />
-    </Box>
+    </div>
   );
 }
 

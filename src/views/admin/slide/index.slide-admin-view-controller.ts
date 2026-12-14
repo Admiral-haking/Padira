@@ -6,47 +6,19 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import useRequestCache from '@/hooks/use-request-cache';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  IconButton,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { toast } from 'sonner';
-import { Form, Field } from '@/components/hook-form';
-import Splash from '@/components/splash';
 import {
-  SlideListItem,
-  SlideResponse,
-  objectIdRegex,
   slideFormSchema,
-  SlideFormValues,
   fetcher,
-  formatDate,
-  renderPreview,
   DEFAULT_SLIDE_PLACEMENT,
   SLIDE_PLACEMENTS,
   DEFAULT_SLIDE_DEVICE,
   SLIDE_DEVICES,
-  type SlideDevice,
-  type SlidePlacement,
 } from './index';
-import { useTheme } from '@mui/material/styles';
+import type { SlideListItem, SlideFormValues, SlideDevice, SlidePlacement } from './index';
 import { buildSlidePrompt, type SlideArtworkKind } from '@/content/slide-prompts';
 import { copyTextToClipboard } from '@/views/admin/digikala/components/variant-helpers';
+import { padiraBrandTokens } from '@/theme/padira-tokens';
 
 /** The PUT/POST body. Both routes take a complete slide, never a patch. */
 type SlideWritePayload = {
@@ -106,17 +78,16 @@ export function useSlideAdminViewController() {
 
   const slides = useMemo<SlideListItem[]>(() => data?.data ?? [], [data?.data]);
 
-  // The prompt quotes the live accent rather than a hex written into the prompt
-  // file, which would go stale the next time the palette moves — and it has
-  // moved more than once.
-  const theme = useTheme();
-  const promptBrandColor = theme.palette.secondary.main;
-
   // `copyTextToClipboard` rather than `navigator.clipboard` directly: the admin
   // is served over plain HTTP in production, where the Clipboard API is not
   // exposed at all. That helper already falls back to the legacy execCommand
   // path, which still works on an insecure origin.
   const copyPrompt = async (kind: SlideArtworkKind) => {
+    const promptBrandColor =
+      typeof document === 'undefined'
+        ? padiraBrandTokens.primitive.colors.cherry
+        : getComputedStyle(document.documentElement).getPropertyValue('--padira-cherry').trim() ||
+          padiraBrandTokens.primitive.colors.cherry;
     const prompt = buildSlidePrompt(selectedPlacement, kind, promptBrandColor);
     try {
       await copyTextToClipboard(prompt);

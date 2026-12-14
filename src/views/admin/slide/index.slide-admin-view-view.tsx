@@ -1,36 +1,23 @@
 'use client';
 
 import { axiosRequest, safeJson } from '@/utils/axios-request';
-import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import useRequestCache from '@/hooks/use-request-cache';
+import { toast } from 'sonner';
+import { Copy, LoaderCircle, Pencil, Trash2 } from 'lucide-react';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  IconButton,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  Typography,
-} from '@mui/material';
-import Grid from '@mui/material/Grid';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { toast } from 'sonner';
+} from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import { Form, Field } from '@/components/hook-form';
 import Splash from '@/components/splash';
-import Chip from '@mui/material/Chip';
 import {
   DEFAULT_SLIDE_DEVICE,
   DEFAULT_SLIDE_PLACEMENT,
@@ -38,14 +25,6 @@ import {
   SLIDE_DEVICE_KEYS,
   SLIDE_PLACEMENTS,
   SLIDE_PLACEMENT_KEYS,
-} from '@/content/slide-placements';
-import {
-  SlideListItem,
-  SlideResponse,
-  objectIdRegex,
-  slideFormSchema,
-  SlideFormValues,
-  fetcher,
   formatDate,
   renderPreview,
 } from './index';
@@ -65,7 +44,6 @@ export function renderSlideAdminView(model: Model) {
     mutate,
     methods,
     handleSubmit,
-    reset,
     isSubmitting,
     slides,
     onSubmit,
@@ -81,13 +59,16 @@ export function renderSlideAdminView(model: Model) {
     togglingId,
     toggleActive,
   } = model;
-  if (isLoading) {
-    return <Splash />;
-  }
+
+  if (isLoading) return <Splash />;
 
   if (error) {
     const message = error instanceof Error ? error.message : 'خطا در دریافت اسلایدها';
-    return <Alert severity="error">{message}</Alert>;
+    return (
+      <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+        {message}
+      </Alert>
+    );
   }
 
   const handleDelete = async (id: string) => {
@@ -126,333 +107,300 @@ export function renderSlideAdminView(model: Model) {
   };
 
   return (
-    <Stack
-      spacing={3}
-      sx={{ width: '100%', minWidth: 0, maxWidth: '100%', overflow: 'hidden', py: 4 }}
-    >
-      <Typography variant="h4">اسلایدها</Typography>
+    <div dir="rtl" className="w-full min-w-0 space-y-6 overflow-hidden py-6 sm:py-8">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">اسلایدها</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          بنرهای فروشگاه را برای جایگاه‌های مختلف و نمایش دسکتاپ یا موبایل مدیریت کنید.
+        </p>
+      </div>
 
-      {formError && <Alert severity="error">{formError}</Alert>}
+      {formError ? (
+        <Alert role="alert" className="border-destructive/30 bg-destructive/5 text-destructive">
+          {formError}
+        </Alert>
+      ) : null}
 
       <Form methods={methods} onSubmit={onSubmit}>
-        <Card
-          id="slide-editor"
-          sx={{
-            minWidth: 0,
-            scrollMarginTop: 16,
-            '& .MuiTypography-root': { overflowWrap: 'anywhere' },
-          }}
-        >
-          <CardHeader
-            title={editingId ? 'ویرایش اسلاید' : 'اسلاید جدید'}
-            subheader={
-              editingId
-                ? 'در حال ویرایش یک اسلاید موجود هستید. برای ساخت اسلاید تازه، «انصراف از ویرایش» را بزنید.'
-                : 'دسکتاپ و موبایل می‌توانند اسلایدهای جدا داشته باشند؛ لازم نیست هر اسلاید هر دو نسخه را داشته باشد.'
-            }
-            action={
-              editingId ? (
-                <Button size="small" color="inherit" onClick={cancelEdit}>
-                  انصراف از ویرایش
-                </Button>
-              ) : null
-            }
-          />
-          <CardContent>
-            <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Field.Select name="placement" label="جایگاه نمایش *" fullWidth>
-                  {SLIDE_PLACEMENT_KEYS.map((key) => (
-                    <option key={key} value={key}>
-                      {SLIDE_PLACEMENTS[key].label}
-                    </option>
-                  ))}
-                </Field.Select>
-              </Grid>
+        <Card id="slide-editor" className="min-w-0 scroll-mt-4 overflow-hidden [&_*]:break-words">
+          <CardHeader className="flex flex-col gap-3 border-b sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-2">
+              <CardTitle>{editingId ? 'ویرایش اسلاید' : 'اسلاید جدید'}</CardTitle>
+              <CardDescription>
+                {editingId
+                  ? 'در حال ویرایش یک اسلاید موجود هستید. برای ساخت اسلاید تازه، «انصراف از ویرایش» را بزنید.'
+                  : 'دسکتاپ و موبایل می‌توانند اسلایدهای جدا داشته باشند؛ لازم نیست هر اسلاید هر دو نسخه را داشته باشد.'}
+              </CardDescription>
+            </div>
+            {editingId ? (
+              <Button type="button" size="sm" variant="outline" onClick={cancelEdit}>
+                انصراف از ویرایش
+              </Button>
+            ) : null}
+          </CardHeader>
 
-              {/* Lets one slot run a different rotation per viewport: a phone
-                  hero with five slides and a desktop hero with two, each with
-                  its own artwork and links. */}
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Field.Select
-                  name="device"
-                  label="نمایش در *"
-                  fullWidth
-                  helperText={activeDevice.hint}
-                >
-                  {SLIDE_DEVICE_KEYS.map((key) => (
-                    <option key={key} value={key}>
-                      {SLIDE_DEVICES[key].label}
-                    </option>
-                  ))}
-                </Field.Select>
-              </Grid>
+          <CardContent className="space-y-4 pt-5">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field.Select name="placement" label="جایگاه نمایش *" fullWidth>
+                {SLIDE_PLACEMENT_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {SLIDE_PLACEMENTS[key].label}
+                  </option>
+                ))}
+              </Field.Select>
 
-              {/* Required sizes for the chosen slot, restated as the operator
-                  switches placements. Every slot crops to fill and they have very
-                  different shapes, so uploading hero artwork into the 40px promo
-                  strip otherwise just yields an unreadable sliver. */}
-              <Grid size={{ xs: 12 }}>
-                <Alert severity="info" icon={false} sx={{ borderRadius: 1 }}>
-                  <Stack spacing={0.5}>
-                    <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
-                      ابعاد پیشنهادی برای «{activePlacement.label}»
-                    </Typography>
-                    <Typography sx={{ fontSize: 13 }}>
-                      دسکتاپ: {activePlacement.desktop} — موبایل: {activePlacement.mobile}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                      حداقل وضوح: دسکتاپ {activePlacement.minDesktopSize[0]}×
-                      {activePlacement.minDesktopSize[1]} — موبایل{' '}
-                      {activePlacement.minMobileSize[0]}×{activePlacement.minMobileSize[1]}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                      نسبت: دسکتاپ {activePlacement.desktopRatioLabel} — موبایل{' '}
-                      {activePlacement.mobileRatioLabel} | فرمت: {activePlacement.formats} | سقف:{' '}
-                      {activePlacement.maxUploadMB} مگابایت | نمایش:{' '}
-                      {activePlacement.objectFit === 'contain'
-                        ? 'بدون برش (contain)'
-                        : 'پوشش کامل (cover)'}
-                    </Typography>
-                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                      {activePlacement.hint}
-                    </Typography>
-                  </Stack>
-                </Alert>
-              </Grid>
+              {/* One placement can have different artwork and rotation on each viewport. */}
+              <Field.Select
+                name="device"
+                label="نمایش در *"
+                fullWidth
+                helperText={activeDevice.hint}
+              >
+                {SLIDE_DEVICE_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {SLIDE_DEVICES[key].label}
+                  </option>
+                ))}
+              </Field.Select>
+
+              <Alert className="border-sky-200 bg-sky-50 text-sky-950 md:col-span-2">
+                <AlertTitle>ابعاد پیشنهادی برای «{activePlacement.label}»</AlertTitle>
+                <div className="space-y-1 text-sm">
+                  <p>
+                    دسکتاپ: {activePlacement.desktop} — موبایل: {activePlacement.mobile}
+                  </p>
+                  <p className="text-sky-900/80">
+                    حداقل وضوح: دسکتاپ {activePlacement.minDesktopSize[0]}×
+                    {activePlacement.minDesktopSize[1]} — موبایل {activePlacement.minMobileSize[0]}×
+                    {activePlacement.minMobileSize[1]}
+                  </p>
+                  <p className="text-sky-900/80">
+                    نسبت: دسکتاپ {activePlacement.desktopRatioLabel} — موبایل{' '}
+                    {activePlacement.mobileRatioLabel} | فرمت: {activePlacement.formats} | سقف:{' '}
+                    {activePlacement.maxUploadMB} مگابایت | نمایش:{' '}
+                    {activePlacement.objectFit === 'contain'
+                      ? 'بدون برش (contain)'
+                      : 'پوشش کامل (cover)'}
+                  </p>
+                  <p className="text-sky-900/80">{activePlacement.hint}</p>
+                </div>
+              </Alert>
 
               {showsDesktopField ? (
-                <Grid size={{ xs: 12, md: 6 }}>
-                  <Stack spacing={1}>
-                    <Field.UploadImage
-                      name="mediaDesktopId"
-                      label="تصویر بنر دسکتاپ *"
-                      helperText={`ابعاد پیشنهادی: ${activePlacement.desktop}. ${activePlacement.hint}`}
-                      scope="gallery"
-                      expectedAspectRatio={activePlacement.desktopRatio}
-                      aspectRatioTolerance={0.06}
-                      previewAspectRatio={activePlacement.desktopRatio}
-                    />
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      startIcon={<ContentCopyIcon fontSize="small" />}
-                      onClick={() => copyPrompt('desktop')}
-                      sx={{ alignSelf: 'flex-start' }}
-                    >
-                      کپی پرامپت ساخت تصویر دسکتاپ
-                    </Button>
-                  </Stack>
-                </Grid>
+                <div className="min-w-0 space-y-2">
+                  <Field.UploadImage
+                    name="mediaDesktopId"
+                    label="تصویر بنر دسکتاپ *"
+                    helperText={`ابعاد پیشنهادی: ${activePlacement.desktop}. ${activePlacement.hint}`}
+                    scope="gallery"
+                    expectedAspectRatio={activePlacement.desktopRatio}
+                    aspectRatioTolerance={0.06}
+                    previewAspectRatio={activePlacement.desktopRatio}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => copyPrompt('desktop')}
+                  >
+                    <Copy aria-hidden="true" />
+                    کپی پرامپت ساخت تصویر دسکتاپ
+                  </Button>
+                </div>
               ) : null}
+
               {showsMobileField ? (
-                <Grid size={{ xs: 12, md: showsDesktopField ? 6 : 12 }}>
-                  <Stack spacing={1}>
-                    <Field.UploadImage
-                      name="mediaMobileId"
-                      label={mobileFieldRequired ? 'تصویر بنر موبایل *' : 'تصویر بنر موبایل'}
-                      helperText={`ابعاد پیشنهادی: ${activePlacement.mobile}. ${activeDevice.hint}`}
-                      scope="gallery"
-                      expectedAspectRatio={activePlacement.mobileRatio}
-                      aspectRatioTolerance={0.06}
-                      previewAspectRatio={activePlacement.mobileRatio}
-                    />
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      startIcon={<ContentCopyIcon fontSize="small" />}
-                      onClick={() => copyPrompt('mobile')}
-                      sx={{ alignSelf: 'flex-start' }}
-                    >
-                      کپی پرامپت ساخت تصویر موبایل
-                    </Button>
-                  </Stack>
-                </Grid>
+                <div className="min-w-0 space-y-2">
+                  <Field.UploadImage
+                    name="mediaMobileId"
+                    label={mobileFieldRequired ? 'تصویر بنر موبایل *' : 'تصویر بنر موبایل'}
+                    helperText={`ابعاد پیشنهادی: ${activePlacement.mobile}. ${activeDevice.hint}`}
+                    scope="gallery"
+                    expectedAspectRatio={activePlacement.mobileRatio}
+                    aspectRatioTolerance={0.06}
+                    previewAspectRatio={activePlacement.mobileRatio}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => copyPrompt('mobile')}
+                  >
+                    <Copy aria-hidden="true" />
+                    کپی پرامپت ساخت تصویر موبایل
+                  </Button>
+                </div>
               ) : null}
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Field.Text
-                  name="href"
-                  label="لینک مقصد *"
-                  fullWidth
-                  helperText="مثال: /store یا https://example.com"
-                />
-              </Grid>
 
-              <Grid size={{ xs: 6, md: 3 }}>
-                <Field.Text
-                  name="position"
-                  label="ترتیب"
-                  type="number"
-                  fullWidth
-                  helperText="عدد کوچک‌تر جلوتر نمایش داده می‌شود"
-                />
-              </Grid>
+              <Field.Text
+                name="href"
+                label="لینک مقصد *"
+                fullWidth
+                helperText="مثال: /store یا https://example.com"
+              />
 
-              <Grid size={{ xs: 6, md: 3 }}>
-                <Field.Switch
-                  name="active"
-                  label="فعال"
-                  helperText="اسلاید غیرفعال در سایت نمایش داده نمی‌شود"
-                />
-              </Grid>
-            </Grid>
+              <Field.Text
+                name="position"
+                label="ترتیب"
+                type="number"
+                fullWidth
+                helperText="عدد کوچک‌تر جلوتر نمایش داده می‌شود"
+              />
+
+              <Field.Switch
+                name="active"
+                label="فعال"
+                helperText="اسلاید غیرفعال در سایت نمایش داده نمی‌شود"
+              />
+            </div>
           </CardContent>
         </Card>
 
-        <Stack
-          direction="row"
-          justifyContent="flex-end"
-          alignItems="center"
-          spacing={2}
-          sx={{ mt: 2 }}
-        >
-          {isSubmitting && <CircularProgress size={24} />}
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+          {isSubmitting ? (
+            <LoaderCircle aria-label="در حال ذخیره" className="size-5 animate-spin text-primary" />
+          ) : null}
           {editingId ? (
-            <Button color="inherit" onClick={cancelEdit} disabled={isSubmitting}>
+            <Button type="button" variant="ghost" onClick={cancelEdit} disabled={isSubmitting}>
               انصراف
             </Button>
           ) : null}
-          <Button type="submit" variant="contained" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
             {editingId ? 'ذخیره تغییرات' : 'ذخیره اسلاید'}
           </Button>
-        </Stack>
+        </div>
       </Form>
 
-      <Card sx={{ minWidth: 0, overflow: 'hidden' }}>
-        <CardHeader title="لیست اسلایدها" />
-        <CardContent sx={{ px: { xs: 1, sm: 2 }, overflow: 'hidden' }}>
+      <Card className="min-w-0 overflow-hidden">
+        <CardHeader className="border-b">
+          <CardTitle>لیست اسلایدها</CardTitle>
+          <CardDescription>وضعیت و ترتیب بنرهای فعال فروشگاه را مدیریت کنید.</CardDescription>
+        </CardHeader>
+        <CardContent className="min-w-0 px-0 sm:px-2">
           {slides.length === 0 ? (
-            <Typography color="text.secondary">هنوز اسلایدی ثبت نشده است.</Typography>
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+              هنوز اسلایدی ثبت نشده است.
+            </p>
           ) : (
-            <Box sx={{ width: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-              <Table
-                size="small"
-                sx={{
-                  minWidth: 1120,
-                  '& th, & td': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
-                }}
-              >
-                <TableHead>
-                  <TableRow>
-                    <TableCell align="center">ترتیب</TableCell>
-                    <TableCell>جایگاه</TableCell>
-                    <TableCell>نمایش در</TableCell>
-                    <TableCell>وضعیت</TableCell>
-                    <TableCell>دسکتاپ</TableCell>
-                    <TableCell>موبایل</TableCell>
-                    <TableCell>لینک</TableCell>
-                    <TableCell align="right">تاریخ ثبت</TableCell>
-                    <TableCell align="right" sx={stickyActionCellSx}>
-                      عملیات
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {slides.map((slide) => {
-                    const device = slide.device ?? DEFAULT_SLIDE_DEVICE;
-                    // A mobile-only slide has no desktop artwork, so its cell shows
-                    // the placeholder dash rather than borrowing the mobile file
-                    // and implying an export that does not exist.
-                    const desktopPreview =
-                      device === 'mobile' ? undefined : slide.mediaDesktopId || slide.mediaId;
-                    const mobilePreview =
-                      device === 'desktop'
-                        ? undefined
-                        : slide.mediaMobileId || slide.mediaDesktopId || slide.mediaId;
+            <Table className="min-w-[1120px] [&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal">
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="text-center">ترتیب</TableHead>
+                  <TableHead>جایگاه</TableHead>
+                  <TableHead>نمایش در</TableHead>
+                  <TableHead>وضعیت</TableHead>
+                  <TableHead>دسکتاپ</TableHead>
+                  <TableHead>موبایل</TableHead>
+                  <TableHead>لینک</TableHead>
+                  <TableHead className="text-end">تاریخ ثبت</TableHead>
+                  <TableHead className="sticky left-0 z-10 border-s bg-card text-end">
+                    عملیات
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {slides.map((slide) => {
+                  const device = slide.device ?? DEFAULT_SLIDE_DEVICE;
+                  // A mobile-only slide has no desktop artwork; do not imply that one exists.
+                  const desktopPreview =
+                    device === 'mobile' ? undefined : slide.mediaDesktopId || slide.mediaId;
+                  const mobilePreview =
+                    device === 'desktop'
+                      ? undefined
+                      : slide.mediaMobileId || slide.mediaDesktopId || slide.mediaId;
+                  const isActive = slide.active !== false;
+                  const placementLabel =
+                    SLIDE_PLACEMENTS[slide.placement ?? DEFAULT_SLIDE_PLACEMENT]?.label ??
+                    SLIDE_PLACEMENTS[DEFAULT_SLIDE_PLACEMENT].label;
 
-                    const isActive = slide.active !== false;
-
-                    return (
-                      // A retired slide is dimmed so the running order reads at a
-                      // glance without having to scan the status column.
-                      <TableRow key={slide.id} sx={{ opacity: isActive ? 1 : 0.55 }}>
-                        <TableCell align="center">
-                          <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
-                            {slide.position ?? 0}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          {/* Slides predating placements have none stored; the
-                            loader treats those as hero, so label them the same
-                            rather than showing a blank cell. */}
-                          <Chip
-                            size="small"
-                            label={
-                              SLIDE_PLACEMENTS[slide.placement ?? DEFAULT_SLIDE_PLACEMENT]?.label ??
-                              SLIDE_PLACEMENTS[DEFAULT_SLIDE_PLACEMENT].label
-                            }
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            variant={device === 'both' ? 'outlined' : 'filled'}
-                            color={device === 'both' ? 'default' : 'secondary'}
-                            label={SLIDE_DEVICES[device]?.label ?? SLIDE_DEVICES.both.label}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            size="small"
-                            clickable
-                            onClick={() => toggleActive(slide)}
-                            disabled={togglingId === slide.id}
-                            color={isActive ? 'success' : 'default'}
-                            variant={isActive ? 'filled' : 'outlined'}
-                            label={isActive ? 'فعال' : 'غیرفعال'}
-                          />
-                        </TableCell>
-                        <TableCell>{renderPreview(desktopPreview)}</TableCell>
-                        <TableCell>{renderPreview(mobilePreview)}</TableCell>
-                        <TableCell sx={{ maxWidth: 220 }}>
-                          <Box
-                            component="a"
-                            href={slide.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            sx={{ display: 'block', overflowWrap: 'anywhere' }}
+                  return (
+                    <TableRow key={slide.id} className={cn(!isActive && 'opacity-55')}>
+                      <TableCell className="text-center font-semibold tabular-nums">
+                        {slide.position ?? 0}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{placementLabel}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={device === 'both' ? 'outline' : 'secondary'}
+                          className={device === 'both' ? undefined : 'bg-primary/10 text-primary'}
+                        >
+                          {SLIDE_DEVICES[device]?.label ?? SLIDE_DEVICES.both.label}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={isActive ? 'secondary' : 'outline'}
+                          className={cn(
+                            'h-7 px-2 text-xs',
+                            isActive && 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200',
+                          )}
+                          aria-pressed={isActive}
+                          onClick={() => toggleActive(slide)}
+                          disabled={togglingId === slide.id}
+                        >
+                          {togglingId === slide.id ? (
+                            <LoaderCircle aria-hidden="true" className="animate-spin" />
+                          ) : null}
+                          {isActive ? 'فعال' : 'غیرفعال'}
+                        </Button>
+                      </TableCell>
+                      <TableCell>{renderPreview(desktopPreview)}</TableCell>
+                      <TableCell>{renderPreview(mobilePreview)}</TableCell>
+                      <TableCell className="max-w-[220px]">
+                        <a
+                          href={slide.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block break-words text-primary underline-offset-4 hover:underline"
+                        >
+                          {slide.href}
+                        </a>
+                      </TableCell>
+                      <TableCell className="text-end">{formatDate(slide.createdAt)}</TableCell>
+                      <TableCell className="sticky left-0 z-10 border-s bg-card text-end">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`ویرایش اسلاید ${slide.href}`}
+                            title="ویرایش اسلاید"
+                            className={cn(editingId === slide.id && 'text-primary')}
+                            onClick={() => startEdit(slide)}
                           >
-                            {slide.href}
-                          </Box>
-                        </TableCell>
-                        <TableCell align="right">{formatDate(slide.createdAt)}</TableCell>
-                        <TableCell align="right" sx={stickyActionCellSx}>
-                          <Stack direction="row" spacing={0.5} justifyContent="flex-end">
-                            <IconButton
-                              aria-label={`ویرایش اسلاید ${slide.href}`}
-                              color={editingId === slide.id ? 'secondary' : 'default'}
-                              onClick={() => startEdit(slide)}
-                            >
-                              <EditOutlinedIcon />
-                            </IconButton>
-                            <IconButton
-                              aria-label={`حذف اسلاید ${slide.href}`}
-                              color="error"
-                              onClick={() => handleDelete(slide.id)}
-                              disabled={deletingId === slide.id}
-                            >
-                              <DeleteOutlineIcon />
-                            </IconButton>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </Box>
+                            <Pencil aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`حذف اسلاید ${slide.href}`}
+                            title="حذف اسلاید"
+                            className="text-muted-foreground hover:text-destructive"
+                            onClick={() => void handleDelete(slide.id)}
+                            disabled={deletingId === slide.id}
+                          >
+                            {deletingId === slide.id ? (
+                              <LoaderCircle aria-hidden="true" className="animate-spin" />
+                            ) : (
+                              <Trash2 aria-hidden="true" />
+                            )}
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
-    </Stack>
+    </div>
   );
 }
-
-const stickyActionCellSx = {
-  position: 'sticky',
-  left: 0,
-  zIndex: 2,
-  bgcolor: 'background.paper',
-  borderInlineStart: '1px solid',
-  borderColor: 'divider',
-} as const;
