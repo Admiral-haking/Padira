@@ -6,9 +6,7 @@ import { connectMongoose } from '@/lib/mongoose';
 import { InvoiceModel } from '@/business/model-access/orders/Invoice';
 import UserModel from '@/business/model-access/User';
 import { logErrorLater } from '@/observability/error-log';
-import { loadSiteInfo } from '@/lib/cache';
-import { siteLabel } from '@/catalog/site-labels';
-import { currentSiteKey } from '@/services/settings/siteScope';
+import { resolveStoreName } from '@/services/settings/storeName';
 import { getHolooAutoSyncHealth } from '@/services/holoo/auto-sync-sweep';
 import { getInventoryRiskSweepSummary } from '@/services/inventory/inventory-risk-sweep';
 
@@ -544,8 +542,7 @@ export async function GET(request: NextRequest) {
     // The panel's heading names the store. Both repos share the dashboard view,
     // so the name has to come from the server that is actually serving it —
     // falling back to the site key's label when no appName is configured.
-    const siteInfo = await loadSiteInfo();
-    const siteName = siteInfo?.appName?.trim() || siteLabel(currentSiteKey());
+    const siteName = await resolveStoreName();
 
     return NextResponse.json({ data: { ...payload, siteName } });
   } catch (error) {

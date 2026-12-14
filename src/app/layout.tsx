@@ -136,7 +136,7 @@ export default async function RootLayout({
     ? String(logoField.thumbId ?? logoField.mobileId ?? logoField.originalId ?? '')
     : '';
   const logoSrc = logoId ? `/api/media/${logoId}` : null;
-  const appName = info?.appName?.trim() || (await resolveStoreName());
+  const appName = await resolveStoreName();
   const description = info?.description?.trim() || buildDefaultDescription(appName);
   const absoluteLogoUrl = logoId ? buildMediaUrl(logoId, baseUrlObj ?? undefined) : undefined;
 

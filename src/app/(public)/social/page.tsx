@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { resolveStoreName } from '@/services/settings/storeName';
 
 const ICONS: Record<string, JSX.Element> = {
   telegram: (
@@ -217,7 +218,7 @@ function safeExternalUrl(value: string): string | null {
 }
 
 export default async function Page() {
-  const info = await loadSiteInfo();
+  const [info, appName] = await Promise.all([loadSiteInfo(), resolveStoreName()]);
 
   if (!info) return notFound();
   const socialLinks = (info.socials ?? [])
@@ -232,7 +233,7 @@ export default async function Page() {
             <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary/10 text-secondary">
               <Globe2 aria-hidden="true" className="size-6" />
             </div>
-            <h1 className="text-xl font-extrabold sm:text-2xl">راه‌های ارتباط با {info.appName}</h1>
+            <h1 className="text-xl font-extrabold sm:text-2xl">راه‌های ارتباط با {appName}</h1>
             <p className="text-sm leading-7 text-muted-foreground">
               از این راه‌ها به فروشگاه پادیرا سر بزنید یا با ما تماس بگیرید.
             </p>
@@ -242,7 +243,7 @@ export default async function Page() {
             <Button asChild size="lg" className="h-12 w-full rounded-xl">
               <Link href="/">
                 <Globe2 aria-hidden="true" className="size-4" />
-                وب‌سایت {info.appName}
+                وب‌سایت {appName}
                 <ArrowUpRight aria-hidden="true" className="ms-auto size-4" />
               </Link>
             </Button>

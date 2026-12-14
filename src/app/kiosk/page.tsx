@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 
 import { loadSiteConfig, loadSiteInfo } from '@/lib/cache';
+import { resolveStoreName } from '@/services/settings/storeName';
 import KioskView from '@/views/admin/kiosk';
 import '@/views/admin/kiosk/kiosk.css';
 
@@ -37,7 +38,11 @@ function readSetting(values: Record<string, unknown>, key: string): string {
  * gates it behind the same sign-in as /admin.
  */
 export default async function Page() {
-  const [info, config] = await Promise.all([loadSiteInfo(), loadSiteConfig()]);
+  const [info, config, appName] = await Promise.all([
+    loadSiteInfo(),
+    loadSiteConfig(),
+    resolveStoreName(),
+  ]);
 
   const values =
     config?.values && typeof config.values === 'object'
@@ -48,7 +53,7 @@ export default async function Page() {
 
   return (
     <KioskView
-      appName={info?.appName ?? 'پادیرا'}
+      appName={appName}
       logoUrl={logoId ? `/api/media/${logoId.toString()}` : null}
       message={readSetting(values, 'kioskMessage') || DEFAULT_MESSAGE}
       exitCode={readSetting(values, 'kioskExitCode') || DEFAULT_EXIT_CODE}

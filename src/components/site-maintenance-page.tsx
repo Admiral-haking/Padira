@@ -1,87 +1,55 @@
+import Image from 'next/image';
+import { Cake } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { loadSiteInfo } from '@/lib/cache';
+import { resolveStoreName } from '@/services/settings/storeName';
 
 export default async function SiteMaintenancePage() {
-  const info = await loadSiteInfo();
+  const [info, name] = await Promise.all([loadSiteInfo(), resolveStoreName()]);
   const logoId = info?.logo?.thumbId ?? info?.logo?.mobileId ?? info?.logo?.originalId;
-  const name = info?.appName?.trim() || 'فروشگاه پادیرا';
+  const logoSrc = logoId ? `/api/media/${String(logoId)}` : null;
 
   return (
     <main
       dir="rtl"
-      style={{
-        minHeight: '100svh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '32px 20px',
-        boxSizing: 'border-box',
-        background: 'linear-gradient(145deg, #fff8f8 0%, #ffffff 48%, #f4f7ff 100%)',
-        color: '#171923',
-        fontFamily: 'Tahoma, Arial, sans-serif',
-      }}
+      aria-labelledby="maintenance-title"
+      className="grid min-h-dvh place-items-center bg-background px-4 py-10 text-foreground"
     >
-      <section style={{ width: 'min(100%, 620px)', textAlign: 'center' }}>
-        <div
-          style={{
-            width: 104,
-            height: 104,
-            margin: '0 auto 24px',
-            borderRadius: 32,
-            display: 'grid',
-            placeItems: 'center',
-            background: '#fff',
-            boxShadow: '0 18px 55px rgba(31, 41, 83, 0.14)',
-            border: '1px solid rgba(31, 41, 83, 0.08)',
-            overflow: 'hidden',
-          }}
-        >
-          {logoId ? (
-            <img
-              src={`/api/media/${logoId}`}
-              alt={name}
-              style={{ maxWidth: '78%', maxHeight: '78%', objectFit: 'contain' }}
-            />
-          ) : (
-            <span style={{ color: '#d71920', fontSize: 58, lineHeight: 1 }}>♥</span>
-          )}
-        </div>
-        <p style={{ margin: '0 0 10px', color: '#d71920', fontWeight: 700, fontSize: 14 }}>
-          در حال به‌روزرسانی
-        </p>
-        <h1 style={{ margin: '0 0 16px', fontSize: 'clamp(28px, 6vw, 46px)', lineHeight: 1.35 }}>
-          {name} به‌زودی برمی‌گردد
-        </h1>
-        <p
-          style={{ margin: '0 auto', maxWidth: 500, color: '#596174', fontSize: 17, lineHeight: 2 }}
-        >
-          در حال انجام به‌روزرسانی و بررسی‌های فنی هستیم. اطلاعات شما محفوظ است و سایت در کوتاه‌ترین
-          زمان دوباره در دسترس قرار می‌گیرد.
-        </p>
-        <div
-          style={{
-            margin: '30px auto 0',
-            width: 180,
-            height: 6,
-            borderRadius: 99,
-            background: '#e8ebf3',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              width: '42%',
-              height: '100%',
-              borderRadius: 99,
-              background: '#d71920',
-              animation: 'maintenance-progress 1.6s ease-in-out infinite',
-            }}
-          />
-        </div>
-        <style>
-          {
-            '@keyframes maintenance-progress{0%,100%{transform:translateX(230%)}50%{transform:translateX(0)}}'
-          }
-        </style>
-      </section>
+      <Card className="w-full max-w-xl gap-0 overflow-hidden rounded-3xl border-border/70 bg-card p-0 shadow-sm">
+        <div aria-hidden="true" className="h-1.5 bg-primary" />
+        <CardHeader className="items-center gap-4 px-6 pb-5 pt-9 text-center sm:px-10 sm:pt-12">
+          <div className="grid size-20 place-items-center overflow-hidden rounded-3xl border border-primary/15 bg-primary/5 text-primary">
+            {logoSrc ? (
+              <Image
+                src={logoSrc}
+                alt={name}
+                width={56}
+                height={56}
+                unoptimized
+                className="size-14 object-contain"
+              />
+            ) : (
+              <Cake aria-hidden="true" className="size-10" />
+            )}
+          </div>
+          <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">
+            فروشگاه لوازم قنادی
+          </Badge>
+          <h1 id="maintenance-title" className="text-2xl font-black leading-relaxed sm:text-3xl">
+            فروشگاه {name} در حال به‌روزرسانی است
+          </h1>
+          <CardDescription className="max-w-md text-sm leading-8 sm:text-base">
+            در حال انجام به‌روزرسانی و بررسی‌های فنی هستیم. اطلاعات شما محفوظ است و فروشگاه به‌زودی
+            دوباره در دسترس قرار می‌گیرد.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="px-6 pb-9 text-center sm:px-10 sm:pb-12">
+          <div aria-hidden="true" className="mx-auto h-px max-w-xs bg-border" />
+          <p className="mt-5 text-xs font-medium text-muted-foreground">با سپاس از شکیبایی شما</p>
+        </CardContent>
+      </Card>
     </main>
   );
 }

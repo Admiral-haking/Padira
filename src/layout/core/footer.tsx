@@ -338,7 +338,7 @@ function FooterApps({ cd }: { cd: Record<string, unknown> }) {
 
 export default async function Footer() {
   const siteInfo = await loadSiteInfo();
-  const appName = siteInfo?.appName?.trim() || (await resolveStoreName());
+  const appName = await resolveStoreName();
   const addresses = siteInfo?.addresses ?? [];
   const phones = siteInfo?.phones ?? [];
   const bio = siteInfo?.bio ?? siteInfo?.description ?? '';

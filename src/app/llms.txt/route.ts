@@ -6,6 +6,7 @@ import {
   loadPopularProducts,
 } from '@/lib/cache';
 import { resolveSiteBaseUrl } from '@/seo/utils/url';
+import { resolveStoreName } from '@/services/settings/storeName';
 
 export const runtime = 'nodejs';
 // Cache for an hour — the catalogue map doesn't change minute to minute.
@@ -24,7 +25,8 @@ export const revalidate = 3600;
 export async function GET(): Promise<Response> {
   const baseUrl = (resolveSiteBaseUrl()?.toString() || 'http://62.3.41.87').replace(/\/+$/, '');
 
-  const [info, categories, pages, posts, popular] = await Promise.all([
+  const [appName, info, categories, pages, posts, popular] = await Promise.all([
+    resolveStoreName().catch(() => 'پادیرا'),
     loadSiteInfo().catch(() => null),
     loadCategoryTree().catch((): any[] => []),
     loadPublishedPages().catch((): any[] => []),
@@ -35,7 +37,6 @@ export async function GET(): Promise<Response> {
       .catch((): any[] => []),
   ]);
 
-  const appName = info?.appName ?? 'فروشگاه آنلاین';
   const description = info?.description ?? '';
 
   const lines: string[] = [];
