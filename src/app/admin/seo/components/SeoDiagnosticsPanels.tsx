@@ -1,19 +1,16 @@
 'use client';
 
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import {
-  Box,
-  Chip,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  Typography,
-} from '@mui/material';
-import {
+} from '@/components/ui/table';
+import type {
   SeoDuplicateMeta,
   SeoGuardrailReport,
   SeoRouteVitals,
@@ -24,18 +21,27 @@ import {
 const fmt = new Intl.NumberFormat('fa-IR');
 const indexStateLabels: Record<
   string,
-  { label: string; color: 'success' | 'warning' | 'error' | 'default' }
+  { label: string; tone: 'success' | 'warning' | 'error' | 'default' }
 > = {
-  indexed: { label: 'ایندکس‌شده', color: 'success' },
-  crawled_not_indexed: { label: 'Crawled / ایندکس نشده', color: 'warning' },
-  discovered_not_indexed: { label: 'Discovered / ایندکس نشده', color: 'warning' },
-  excluded: { label: 'Excluded', color: 'default' },
-  error: { label: 'خطا', color: 'error' },
-  unknown: { label: 'نامشخص', color: 'default' },
+  indexed: { label: 'ایندکس‌شده', tone: 'success' },
+  crawled_not_indexed: { label: 'Crawled / ایندکس نشده', tone: 'warning' },
+  discovered_not_indexed: { label: 'Discovered / ایندکس نشده', tone: 'warning' },
+  excluded: { label: 'Excluded', tone: 'default' },
+  error: { label: 'خطا', tone: 'error' },
+  unknown: { label: 'نامشخص', tone: 'default' },
 };
+
+const badgeToneClass: Record<(typeof indexStateLabels)[string]['tone'], string> = {
+  success: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  warning: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  error: 'border-destructive/30 bg-destructive/10 text-destructive',
+  default: 'border-border bg-muted text-muted-foreground',
+};
+
 function pct(value: number) {
   return `${fmt.format(Math.round(value * 1000) / 10)}٪`;
 }
+
 function dateLabel(value?: string) {
   if (!value) return '—';
   try {
@@ -45,6 +51,20 @@ function dateLabel(value?: string) {
   } catch {
     return value;
   }
+}
+
+function IndexStateBadge({
+  tone,
+  children,
+}: {
+  tone: keyof typeof badgeToneClass;
+  children: string;
+}) {
+  return (
+    <Badge variant="outline" className={badgeToneClass[tone]}>
+      {children}
+    </Badge>
+  );
 }
 
 function MetricTable({
@@ -57,87 +77,84 @@ function MetricTable({
   empty: string;
 }) {
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Typography fontWeight={900} sx={{ p: 2, pb: 1 }}>
+    <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-none">
+      <h3 className="px-4 pb-3 pt-4 font-extrabold">
         {title} ({fmt.format(items.length)})
-      </Typography>
-      <TableContainer>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>صفحه</TableCell>
-              <TableCell>کلیک/نمایش</TableCell>
-              <TableCell>CTR</TableCell>
-              <TableCell>رتبه</TableCell>
-              <TableCell>ایندکس</TableCell>
-              <TableCell>آخرین sync</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {items.map((row) => {
-              const state = indexStateLabels[row.indexState] ?? indexStateLabels.unknown;
-              return (
-                <TableRow key={`${title}-${row.slug}`} hover>
-                  <TableCell sx={{ minWidth: 260 }}>
-                    <Typography variant="body2" fontWeight={700} dir="ltr">
-                      {row.slug}
-                    </Typography>
-                    {row.topQueries.length > 0 && (
-                      <Typography variant="caption" color="text.secondary">
-                        {row.topQueries
-                          .slice(0, 3)
-                          .map((q) => q.query)
-                          .join('، ')}
-                      </Typography>
-                    )}
-                    {row.indexDetail && (
-                      <Typography variant="caption" color="text.secondary" display="block">
-                        {row.indexDetail}
-                      </Typography>
-                    )}
-                  </TableCell>
-                  <TableCell dir="ltr">
-                    {fmt.format(row.clicks)} / {fmt.format(row.impressions)}
-                  </TableCell>
-                  <TableCell>{pct(row.ctr)}</TableCell>
-                  <TableCell>
-                    {row.position ? fmt.format(Math.round(row.position * 10) / 10) : '—'}
-                  </TableCell>
-                  <TableCell>
-                    <Chip size="small" color={state.color} label={state.label} />
-                  </TableCell>
-                  <TableCell>{dateLabel(row.syncedAt)}</TableCell>
-                </TableRow>
-              );
-            })}
-            {!items.length && (
-              <TableRow>
-                <TableCell colSpan={6}>
-                  <Typography color="text.secondary" variant="body2" sx={{ py: 2 }}>
-                    {empty}
-                  </Typography>
+      </h3>
+      <Table className="min-w-[900px]">
+        <caption className="sr-only">{title}</caption>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead>صفحه</TableHead>
+            <TableHead>کلیک/نمایش</TableHead>
+            <TableHead>CTR</TableHead>
+            <TableHead>رتبه</TableHead>
+            <TableHead>ایندکس</TableHead>
+            <TableHead>آخرین sync</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((row) => {
+            const state = indexStateLabels[row.indexState] ?? indexStateLabels.unknown;
+            return (
+              <TableRow key={`${title}-${row.slug}`}>
+                <TableCell className="min-w-[260px]">
+                  <p className="text-sm font-bold" dir="ltr">
+                    {row.slug}
+                  </p>
+                  {row.topQueries.length > 0 ? (
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      {row.topQueries
+                        .slice(0, 3)
+                        .map((query) => query.query)
+                        .join('، ')}
+                    </p>
+                  ) : null}
+                  {row.indexDetail ? (
+                    <p className="mt-1 text-xs text-muted-foreground">{row.indexDetail}</p>
+                  ) : null}
                 </TableCell>
+                <TableCell dir="ltr">
+                  {fmt.format(row.clicks)} / {fmt.format(row.impressions)}
+                </TableCell>
+                <TableCell>{pct(row.ctr)}</TableCell>
+                <TableCell>
+                  {row.position ? fmt.format(Math.round(row.position * 10) / 10) : '—'}
+                </TableCell>
+                <TableCell>
+                  <IndexStateBadge tone={state.tone}>{state.label}</IndexStateBadge>
+                </TableCell>
+                <TableCell>{dateLabel(row.syncedAt)}</TableCell>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Paper>
+            );
+          })}
+          {!items.length ? (
+            <TableRow>
+              <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                {empty}
+              </TableCell>
+            </TableRow>
+          ) : null}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }
 
 export function SearchConsolePanel({ metrics }: { metrics: SeoSearchMetrics | null }) {
-  if (!metrics)
+  if (!metrics) {
     return (
-      <Paper sx={{ p: 2 }}>
-        <Typography fontWeight={900}>گزارش جزئی سرچ کنسول</Typography>
-        <Typography color="text.secondary" variant="body2" mt={0.5}>
-          هنوز داده‌ای بارگذاری نشده است.
-        </Typography>
-      </Paper>
+      <Card className="gap-0 rounded-xl py-0 shadow-none">
+        <CardContent className="space-y-1 p-4">
+          <h2 className="font-extrabold">گزارش جزئی سرچ کنسول</h2>
+          <p className="text-sm text-muted-foreground">هنوز داده‌ای بارگذاری نشده است.</p>
+        </CardContent>
+      </Card>
     );
+  }
+
   return (
-    <Stack spacing={2}>
+    <div className="space-y-4">
       <MetricTable
         title="صفحات پربازده گوگل"
         items={metrics.topPages}
@@ -153,103 +170,115 @@ export function SearchConsolePanel({ metrics }: { metrics: SeoSearchMetrics | nu
         items={metrics.indexingIssues}
         empty="فعلاً مشکل ایندکس ثبت‌شده‌ای وجود ندارد."
       />
-      {metrics.stalePages.length > 0 && (
+      {metrics.stalePages.length > 0 ? (
         <MetricTable
           title="داده‌های قدیمی و نیازمند sync"
           items={metrics.stalePages}
           empty="داده قدیمی وجود ندارد."
         />
-      )}
-    </Stack>
+      ) : null}
+    </div>
   );
 }
 
 export function WebVitalsPanel({ rows }: { rows: SeoRouteVitals[] }) {
   if (!rows.length) return null;
-  const fmtMetric = (m?: { value: number }, unit = 'ms') =>
-    !m ? '—' : unit === 'ms' ? `${fmt.format(Math.round(m.value))}ms` : fmt.format(m.value);
+  const fmtMetric = (metric?: { value: number }, unit = 'ms') =>
+    !metric
+      ? '—'
+      : unit === 'ms'
+        ? `${fmt.format(Math.round(metric.value))}ms`
+        : fmt.format(metric.value);
+
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Typography fontWeight={900} sx={{ p: 2, pb: 1 }}>
-        سرعت صفحات (Core Web Vitals واقعی کاربران)
-      </Typography>
-      <TableContainer>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>صفحه</TableCell>
-              <TableCell>LCP</TableCell>
-              <TableCell>INP</TableCell>
-              <TableCell>CLS</TableCell>
-              <TableCell>نمونه</TableCell>
-              <TableCell>وضعیت</TableCell>
+    <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-none">
+      <h2 className="px-4 pb-3 pt-4 font-extrabold">سرعت صفحات (Core Web Vitals واقعی کاربران)</h2>
+      <Table className="min-w-[720px]">
+        <caption className="sr-only">Core Web Vitals واقعی کاربران</caption>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead>صفحه</TableHead>
+            <TableHead>LCP</TableHead>
+            <TableHead>INP</TableHead>
+            <TableHead>CLS</TableHead>
+            <TableHead>نمونه</TableHead>
+            <TableHead>وضعیت</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.route}>
+              <TableCell className="min-w-[240px]">
+                <p className="text-sm font-bold" dir="ltr">
+                  {row.route}
+                </p>
+              </TableCell>
+              <TableCell dir="ltr">{fmtMetric(row.metrics.LCP)}</TableCell>
+              <TableCell dir="ltr">{fmtMetric(row.metrics.INP)}</TableCell>
+              <TableCell dir="ltr">{fmtMetric(row.metrics.CLS, '')}</TableCell>
+              <TableCell>{fmt.format(row.samples)}</TableCell>
+              <TableCell>
+                <IndexStateBadge tone={row.poor ? 'error' : 'success'}>
+                  {row.poor ? 'کند' : 'خوب'}
+                </IndexStateBadge>
+              </TableCell>
             </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.route} hover>
-                <TableCell sx={{ minWidth: 240 }}>
-                  <Typography variant="body2" fontWeight={700} dir="ltr">
-                    {r.route}
-                  </Typography>
-                </TableCell>
-                <TableCell dir="ltr">{fmtMetric(r.metrics.LCP)}</TableCell>
-                <TableCell dir="ltr">{fmtMetric(r.metrics.INP)}</TableCell>
-                <TableCell dir="ltr">{fmtMetric(r.metrics.CLS, '')}</TableCell>
-                <TableCell>{fmt.format(r.samples)}</TableCell>
-                <TableCell>
-                  <Chip
-                    size="small"
-                    color={r.poor ? 'error' : 'success'}
-                    label={r.poor ? 'کند' : 'خوب'}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Paper>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }
 
 export function DuplicatesPanel({ data }: { data: SeoDuplicateMeta | null }) {
   if (!data || data.groups.length === 0) return null;
+
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={0.5}>
-        محتوای تکراری ({fmt.format(data.affectedPages)} صفحه)
-      </Typography>
-      <Typography variant="caption" color="text.secondary">
-        {fmt.format(data.duplicateTitleGroups)} عنوان و{' '}
-        {fmt.format(data.duplicateDescriptionGroups)} توضیحات تکراری بین صفحات — گوگل صفحات با متای
-        یکسان را رقیب هم می‌بیند.
-      </Typography>
-      <Stack spacing={1.5} mt={1.5}>
-        {data.groups.map((g, i) => (
-          <Paper key={`${g.field}-${i}`} variant="outlined" sx={{ p: 1.5 }}>
-            <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-              <Chip
-                size="small"
-                color={g.field === 'title' ? 'warning' : 'default'}
-                label={g.field === 'title' ? 'عنوان' : 'توضیحات'}
-              />
-              <Typography variant="body2" fontWeight={700} sx={{ flex: 1, minWidth: 0 }}>
-                {g.value}
-              </Typography>
-              <Chip size="small" label={`${fmt.format(g.pages.length)} صفحه`} />
-            </Stack>
-            <Stack mt={0.5}>
-              {g.pages.slice(0, 6).map((p) => (
-                <Typography key={p.slug} variant="caption" color="text.secondary" dir="ltr">
-                  {p.slug}
-                </Typography>
-              ))}
-            </Stack>
-          </Paper>
-        ))}
-      </Stack>
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <div>
+          <h2 className="font-extrabold">محتوای تکراری ({fmt.format(data.affectedPages)} صفحه)</h2>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground">
+            {fmt.format(data.duplicateTitleGroups)} عنوان و{' '}
+            {fmt.format(data.duplicateDescriptionGroups)} توضیحات تکراری بین صفحات — گوگل صفحات با
+            متای یکسان را رقیب هم می‌بیند.
+          </p>
+        </div>
+        <div className="space-y-3">
+          {data.groups.map((group, index) => (
+            <Card key={`${group.field}-${index}`} className="gap-0 rounded-lg py-0 shadow-none">
+              <CardContent className="space-y-2 p-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Badge
+                    variant="outline"
+                    className={
+                      group.field === 'title'
+                        ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                        : ''
+                    }
+                  >
+                    {group.field === 'title' ? 'عنوان' : 'توضیحات'}
+                  </Badge>
+                  <p className="min-w-0 flex-1 text-sm font-bold">{group.value}</p>
+                  <Badge variant="secondary">{fmt.format(group.pages.length)} صفحه</Badge>
+                </div>
+                <ul className="space-y-1">
+                  {group.pages.slice(0, 6).map((page) => (
+                    <li
+                      key={page.slug}
+                      className="break-all text-xs text-muted-foreground"
+                      dir="ltr"
+                    >
+                      {page.slug}
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -259,52 +288,58 @@ export function GuardrailsPanel({ data }: { data: SeoGuardrailReport | null }) {
     (data.thinContent.length === 0 &&
       data.wrongNoindex.length === 0 &&
       data.cannibalization.length === 0)
-  )
+  ) {
     return null;
+  }
+
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={1}>
-        Guardrailهای سئو
-      </Typography>
-      <Stack spacing={1.5}>
-        {data.thinContent.length > 0 && (
-          <Paper variant="outlined" sx={{ p: 1.5 }}>
-            <Typography variant="body2" fontWeight={700} mb={0.5}>
-              محتوای نازک
-            </Typography>
-            {data.thinContent.slice(0, 5).map((row) => (
-              <Typography key={row.slug} variant="caption" color="text.secondary" dir="ltr">
-                {row.slug} · {fmt.format(row.contentLength)} chars
-              </Typography>
-            ))}
-          </Paper>
-        )}
-        {data.wrongNoindex.length > 0 && (
-          <Paper variant="outlined" sx={{ p: 1.5 }}>
-            <Typography variant="body2" fontWeight={700} mb={0.5}>
-              noindex مشکوک
-            </Typography>
-            {data.wrongNoindex.slice(0, 5).map((row) => (
-              <Typography key={row.slug} variant="caption" color="text.secondary" dir="ltr">
-                {row.slug} · {fmt.format(row.impressions)} impression · {row.indexState}
-              </Typography>
-            ))}
-          </Paper>
-        )}
-        {data.cannibalization.length > 0 && (
-          <Paper variant="outlined" sx={{ p: 1.5 }}>
-            <Typography variant="body2" fontWeight={700} mb={0.5}>
-              cannibalization کوئری
-            </Typography>
-            {data.cannibalization.slice(0, 5).map((row) => (
-              <Typography key={row.query} variant="caption" color="text.secondary">
-                {row.query} · {fmt.format(row.pages.length)} صفحه ·{' '}
-                {fmt.format(row.totalImpressions)} impression
-              </Typography>
-            ))}
-          </Paper>
-        )}
-      </Stack>
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <h2 className="font-extrabold">Guardrailهای سئو</h2>
+        {data.thinContent.length > 0 ? (
+          <Card className="gap-2 rounded-lg py-0 shadow-none">
+            <CardContent className="space-y-2 p-3">
+              <h3 className="text-sm font-bold">محتوای نازک</h3>
+              <ul className="space-y-1">
+                {data.thinContent.slice(0, 5).map((row) => (
+                  <li key={row.slug} className="break-all text-xs text-muted-foreground" dir="ltr">
+                    {row.slug} · {fmt.format(row.contentLength)} chars
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
+        {data.wrongNoindex.length > 0 ? (
+          <Card className="gap-2 rounded-lg py-0 shadow-none">
+            <CardContent className="space-y-2 p-3">
+              <h3 className="text-sm font-bold">noindex مشکوک</h3>
+              <ul className="space-y-1">
+                {data.wrongNoindex.slice(0, 5).map((row) => (
+                  <li key={row.slug} className="break-all text-xs text-muted-foreground" dir="ltr">
+                    {row.slug} · {fmt.format(row.impressions)} impression · {row.indexState}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
+        {data.cannibalization.length > 0 ? (
+          <Card className="gap-2 rounded-lg py-0 shadow-none">
+            <CardContent className="space-y-2 p-3">
+              <h3 className="text-sm font-bold">cannibalization کوئری</h3>
+              <ul className="space-y-1">
+                {data.cannibalization.slice(0, 5).map((row) => (
+                  <li key={row.query} className="text-xs leading-6 text-muted-foreground">
+                    {row.query} · {fmt.format(row.pages.length)} صفحه ·{' '}
+                    {fmt.format(row.totalImpressions)} impression
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
