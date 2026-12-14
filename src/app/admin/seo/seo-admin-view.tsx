@@ -1,25 +1,18 @@
 'use client';
 
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
-  TableContainer,
-  Alert,
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  Grid,
-  LinearProgress,
-  Paper,
-  Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
+  TableHeader,
   TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { UndoRounded } from '@mui/icons-material';
+} from '@/components/ui/table';
+import { Undo2 } from 'lucide-react';
 import { SeoAdminHeader } from './components/SeoAdminHeader';
 import { SeoAssistantPanel } from './components/SeoAssistantPanel';
 import { SeoOverviewPanels } from './components/SeoOverviewPanels';
@@ -173,18 +166,6 @@ function dateLabel(value?: string) {
     return value;
   }
 }
-
-const indexStateLabels: Record<
-  string,
-  { label: string; color: 'success' | 'warning' | 'error' | 'default' }
-> = {
-  indexed: { label: 'ایندکس‌شده', color: 'success' },
-  crawled_not_indexed: { label: 'Crawled / ایندکس نشده', color: 'warning' },
-  discovered_not_indexed: { label: 'Discovered / ایندکس نشده', color: 'warning' },
-  excluded: { label: 'Excluded', color: 'default' },
-  error: { label: 'خطا', color: 'error' },
-  unknown: { label: 'نامشخص', color: 'default' },
-};
 
 function num(value: unknown): number | undefined {
   const parsed = Number(value);
@@ -353,98 +334,85 @@ function summarizeReport(report: AutomationReport): ReportLine[] {
   return lines;
 }
 
-const toneColor: Record<ReportLine['tone'], 'success' | 'warning' | 'error' | 'default'> = {
-  ok: 'success',
-  warn: 'warning',
-  error: 'error',
-  muted: 'default',
+const reportToneClass: Record<ReportLine['tone'], string> = {
+  ok: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  warn: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  error: 'border-destructive/30 bg-destructive/10 text-destructive',
+  muted: 'border-border bg-muted text-muted-foreground',
+};
+
+const taskStatusClass: Record<string, string> = {
+  success: reportToneClass.ok,
+  warning: reportToneClass.warn,
+  error: reportToneClass.error,
+  default: reportToneClass.muted,
 };
 
 function AutomationReportPanel({ report }: { report: AutomationReport | null }) {
   if (!report) return null;
   const lines = summarizeReport(report);
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={1}>
-        گزارش آخرین عملیات
-      </Typography>
-      {lines.length > 0 ? (
-        <Stack spacing={1}>
-          {lines.map((line) => (
-            <Stack
-              key={line.label}
-              direction="row"
-              gap={1}
-              alignItems="center"
-              justifyContent="space-between"
-              flexWrap="wrap"
-            >
-              <Chip
-                size="small"
-                color={toneColor[line.tone]}
-                label={line.label}
-                sx={{ minWidth: 130 }}
-              />
-              <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }}>
-                {line.value}
-              </Typography>
-            </Stack>
-          ))}
-        </Stack>
-      ) : (
-        <Typography color="text.secondary" variant="body2">
-          عملیات اجرا شد اما گزارش قابل‌نمایشی برنگرداند.
-        </Typography>
-      )}
-      <Box component="details" sx={{ mt: 1.5 }}>
-        <Box component="summary" sx={{ cursor: 'pointer', fontSize: 12, color: 'text.secondary' }}>
-          نمایش جزئیات خام (JSON)
-        </Box>
-        <Box
-          component="pre"
-          dir="ltr"
-          sx={{
-            m: 0,
-            mt: 1,
-            p: 1.5,
-            maxHeight: 320,
-            overflow: 'auto',
-            bgcolor: 'action.hover',
-            borderRadius: 1,
-            fontSize: 12,
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {JSON.stringify(report, null, 2)}
-        </Box>
-      </Box>
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <h2 className="font-extrabold">گزارش آخرین عملیات</h2>
+        {lines.length > 0 ? (
+          <div className="space-y-2">
+            {lines.map((line) => (
+              <div key={line.label} className="flex flex-wrap items-center justify-between gap-2">
+                <Badge
+                  variant="outline"
+                  className={`min-w-[130px] justify-center ${reportToneClass[line.tone]}`}
+                >
+                  {line.label}
+                </Badge>
+                <p className="min-w-0 flex-1 text-sm leading-6">{line.value}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            عملیات اجرا شد اما گزارش قابل‌نمایشی برنگرداند.
+          </p>
+        )}
+        <details className="text-sm">
+          <summary className="cursor-pointer text-xs text-muted-foreground">
+            نمایش جزئیات خام (JSON)
+          </summary>
+          <pre
+            dir="ltr"
+            className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs"
+          >
+            {JSON.stringify(report, null, 2)}
+          </pre>
+        </details>
+      </CardContent>
+    </Card>
   );
 }
 
 function KeywordsPanel({ keywords }: { keywords: Keyword[] }) {
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={1}>
-        کلمات کلیدی ترند فعال ({fmt.format(keywords.length)})
-      </Typography>
-      {keywords.length ? (
-        <Stack direction="row" gap={1} flexWrap="wrap">
-          {keywords.slice(0, 40).map((k) => (
-            <Chip
-              key={k._id}
-              size="small"
-              color={k.kind === 'occasion' || k.kind === 'seasonal' ? 'secondary' : 'default'}
-              label={k.occasion ? `${k.term} · ${k.occasion}` : k.term}
-            />
-          ))}
-        </Stack>
-      ) : (
-        <Typography color="text.secondary" variant="body2">
-          هنوز کلمه‌ای ثبت نشده — «بروزرسانی ترندها» را بزنید.
-        </Typography>
-      )}
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <h2 className="font-extrabold">کلمات کلیدی ترند فعال ({fmt.format(keywords.length)})</h2>
+        {keywords.length ? (
+          <div className="flex flex-wrap gap-2">
+            {keywords.slice(0, 40).map((k) => (
+              <Badge
+                key={k._id}
+                variant={k.kind === 'occasion' || k.kind === 'seasonal' ? 'secondary' : 'outline'}
+              >
+                {k.occasion ? `${k.term} · ${k.occasion}` : k.term}
+              </Badge>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            هنوز کلمه‌ای ثبت نشده — «بروزرسانی ترندها» را بزنید.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -460,75 +428,66 @@ function TasksTable({
   onRevert: (id: string) => void;
 }) {
   return (
-    <Paper sx={{ overflow: 'hidden' }}>
-      <Typography fontWeight={900} sx={{ p: 2, pb: 1 }}>
-        اقدامات اخیر موتور
-      </Typography>
-      <TableContainer>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>صفحه</TableCell>
-              <TableCell>نوع</TableCell>
-              <TableCell>امتیاز</TableCell>
-              <TableCell>وضعیت</TableCell>
-              <TableCell />
+    <Card className="gap-0 overflow-hidden rounded-xl py-0 shadow-none">
+      <h2 className="px-4 pb-3 pt-4 font-extrabold">اقدامات اخیر موتور</h2>
+      <Table className="min-w-[760px]">
+        <caption className="sr-only">اقدامات اخیر موتور سئو</caption>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead>صفحه</TableHead>
+            <TableHead>نوع</TableHead>
+            <TableHead>امتیاز</TableHead>
+            <TableHead>وضعیت</TableHead>
+            <TableHead />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tasks.map((task) => (
+            <TableRow key={task._id}>
+              <TableCell>
+                <p className="text-sm font-bold">{task.entityTitle || task.slug}</p>
+                <p className="text-xs text-muted-foreground" dir="ltr">
+                  {task.slug}
+                </p>
+                {task.error ? <p className="text-xs text-destructive">{task.error}</p> : null}
+              </TableCell>
+              <TableCell>{typeLabels[task.entityType] ?? task.entityType}</TableCell>
+              <TableCell dir="ltr">
+                {task.scoreBefore ?? '-'} → {task.scoreAfter ?? '-'}
+              </TableCell>
+              <TableCell>
+                <Badge
+                  variant="outline"
+                  className={taskStatusClass[statusLabels[task.status]?.color ?? 'default']}
+                >
+                  {statusLabels[task.status]?.label ?? task.status}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-left">
+                {task.status === 'applied' ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy !== null}
+                    onClick={() => onRevert(task._id)}
+                  >
+                    <Undo2 aria-hidden="true" className="size-4" />
+                    بازگردانی
+                  </Button>
+                ) : null}
+              </TableCell>
             </TableRow>
-          </TableHead>
-          <TableBody>
-            {tasks.map((task) => (
-              <TableRow key={task._id} hover>
-                <TableCell>
-                  <Typography variant="body2" fontWeight={700}>
-                    {task.entityTitle || task.slug}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary" dir="ltr">
-                    {task.slug}
-                  </Typography>
-                  {task.error && (
-                    <Typography variant="caption" color="error.main" display="block">
-                      {task.error}
-                    </Typography>
-                  )}
-                </TableCell>
-                <TableCell>{typeLabels[task.entityType] ?? task.entityType}</TableCell>
-                <TableCell dir="ltr">
-                  {task.scoreBefore ?? '-'} → {task.scoreAfter ?? '-'}
-                </TableCell>
-                <TableCell>
-                  <Chip
-                    size="small"
-                    color={statusLabels[task.status]?.color ?? 'default'}
-                    label={statusLabels[task.status]?.label ?? task.status}
-                  />
-                </TableCell>
-                <TableCell align="left">
-                  {task.status === 'applied' && (
-                    <Button
-                      size="small"
-                      startIcon={<UndoRounded />}
-                      disabled={busy !== null}
-                      onClick={() => onRevert(task._id)}
-                    >
-                      بازگردانی
-                    </Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-            {!tasks.length && !loading && (
-              <TableRow>
-                <TableCell colSpan={5}>
-                  <Typography color="text.secondary" variant="body2" sx={{ py: 2 }}>
-                    هنوز اقدامی ثبت نشده است.
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Paper>
+          ))}
+          {!tasks.length && !loading ? (
+            <TableRow>
+              <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                هنوز اقدامی ثبت نشده است.
+              </TableCell>
+            </TableRow>
+          ) : null}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }
 
@@ -542,58 +501,50 @@ function SuggestionsPanel({
   onApply: (id: string) => void;
 }) {
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={1}>
-        پیشنهادهای بازنویسی متن ({fmt.format(items.length)})
-      </Typography>
-      {items.length ? (
-        <Stack spacing={1.5}>
-          {items.map((s) => (
-            <Paper key={s._id} variant="outlined" sx={{ p: 1.5 }}>
-              <Stack direction="row" justifyContent="space-between" gap={1} flexWrap="wrap">
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography variant="body2" fontWeight={700}>
-                    {typeLabels[s.entityType] ?? s.entityType}: {s.entityTitle || s.slug}
-                  </Typography>
-                  {s.note && (
-                    <Typography variant="caption" color="text.secondary">
-                      {s.note}
-                    </Typography>
-                  )}
-                </Box>
-                <Button
-                  size="small"
-                  variant="contained"
-                  color="success"
-                  disabled={busy !== null}
-                  onClick={() => onApply(s._id)}
-                >
-                  تأیید و اعمال
-                </Button>
-              </Stack>
-              {s.after?.content && (
-                <Box
-                  sx={{
-                    mt: 1,
-                    p: 1,
-                    maxHeight: 140,
-                    overflow: 'auto',
-                    bgcolor: 'action.hover',
-                    borderRadius: 1,
-                    fontSize: 12,
-                  }}
-                  dangerouslySetInnerHTML={{ __html: s.after.content }}
-                />
-              )}
-            </Paper>
-          ))}
-        </Stack>
-      ) : (
-        <Typography color="text.secondary" variant="body2">
-          پیشنهادی در صف نیست — «تولید پیشنهاد» را بزنید.
-        </Typography>
-      )}
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <h2 className="font-extrabold">پیشنهادهای بازنویسی متن ({fmt.format(items.length)})</h2>
+        {items.length ? (
+          <div className="space-y-3">
+            {items.map((s) => (
+              <Card key={s._id} className="gap-0 rounded-lg py-0 shadow-none">
+                <CardContent className="space-y-3 p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold">
+                        {typeLabels[s.entityType] ?? s.entityType}: {s.entityTitle || s.slug}
+                      </p>
+                      {s.note ? (
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">{s.note}</p>
+                      ) : null}
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="default"
+                      className="bg-emerald-700 text-white hover:bg-emerald-800"
+                      disabled={busy !== null}
+                      onClick={() => onApply(s._id)}
+                    >
+                      تأیید و اعمال
+                    </Button>
+                  </div>
+                  {s.after?.content ? (
+                    <div
+                      className="max-h-36 overflow-auto rounded-md bg-muted p-3 text-xs"
+                      dangerouslySetInnerHTML={{ __html: s.after.content }}
+                    />
+                  ) : null}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            پیشنهادی در صف نیست — «تولید پیشنهاد» را بزنید.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -617,48 +568,59 @@ function LandingPanel({
   onApply: (id: string) => void;
 }) {
   return (
-    <Paper sx={{ p: 2 }}>
-      <Typography fontWeight={900} mb={1}>
-        صفحات فرود مناسبتی ({fmt.format(items.length)})
-      </Typography>
-      {items.length ? (
-        <Stack spacing={1}>
-          {items.map((l) => (
-            <Stack key={l._id} direction="row" justifyContent="space-between" gap={1}>
-              <Box sx={{ minWidth: 0 }}>
-                <Typography variant="body2">
-                  {l.note ? `${l.note} — ` : ''}
-                  {l.entityTitle || l.slug}
-                </Typography>
-              </Box>
-              <Stack direction="row" gap={1} alignItems="center">
-                {l.status === 'suggested' && (
-                  <Button
-                    size="small"
-                    variant="contained"
-                    color="success"
-                    disabled={busy !== null}
-                    onClick={() => onApply(l._id)}
-                  >
-                    تأیید و انتشار
-                  </Button>
-                )}
-                <Chip
-                  size="small"
-                  label={landingStatusUi(l.status).label}
-                  color={landingStatusUi(l.status).color}
-                />
-              </Stack>
-            </Stack>
-          ))}
-        </Stack>
-      ) : (
-        <Typography color="text.secondary" variant="body2">
-          صفحه‌ای ساخته نشده — «ساخت صفحه فرود» را بزنید. صفحات پس از کنترل کیفیت به‌صورت draft
-          ساخته می‌شوند و بعد از تأیید منتشر می‌شوند.
-        </Typography>
-      )}
-    </Paper>
+    <Card className="gap-0 rounded-xl py-0 shadow-none">
+      <CardContent className="space-y-3 p-4">
+        <h2 className="font-extrabold">صفحات فرود مناسبتی ({fmt.format(items.length)})</h2>
+        {items.length ? (
+          <div className="space-y-2">
+            {items.map((landing) => {
+              const status = landingStatusUi(landing.status);
+              const statusTone =
+                status.color === 'success'
+                  ? reportToneClass.ok
+                  : status.color === 'warning'
+                    ? reportToneClass.warn
+                    : status.color === 'error'
+                      ? reportToneClass.error
+                      : reportToneClass.muted;
+
+              return (
+                <div
+                  key={landing._id}
+                  className="flex flex-col justify-between gap-3 border-b pb-3 last:border-b-0 last:pb-0 sm:flex-row sm:items-center"
+                >
+                  <p className="min-w-0 text-sm leading-6">
+                    {landing.note ? `${landing.note} — ` : ''}
+                    {landing.entityTitle || landing.slug}
+                  </p>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {landing.status === 'suggested' ? (
+                      <Button
+                        size="sm"
+                        variant="default"
+                        className="bg-emerald-700 text-white hover:bg-emerald-800"
+                        disabled={busy !== null}
+                        onClick={() => onApply(landing._id)}
+                      >
+                        تأیید و انتشار
+                      </Button>
+                    ) : null}
+                    <Badge variant="outline" className={statusTone}>
+                      {status.label}
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-sm leading-7 text-muted-foreground">
+            صفحه‌ای ساخته نشده — «ساخت صفحه فرود» را بزنید. صفحات پس از کنترل کیفیت به‌صورت draft
+            ساخته می‌شوند و بعد از تأیید منتشر می‌شوند.
+          </p>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -683,7 +645,7 @@ export default function SeoAdminView() {
   } = useSeoAdminData();
 
   return (
-    <Stack spacing={3} dir="rtl" sx={{ p: { xs: 2, md: 3 } }}>
+    <main className="space-y-6 p-4 sm:p-6" dir="rtl">
       <SeoAdminHeader
         loading={loading}
         busy={busy}
@@ -692,8 +654,21 @@ export default function SeoAdminView() {
         onFullAutomation={() => void runFullAutomation()}
       />
 
-      {error && <Alert severity="error">{error}</Alert>}
-      {loading && <LinearProgress />}
+      {error ? (
+        <Alert role="alert" className="border-destructive/30 bg-destructive/10 text-destructive">
+          {error}
+        </Alert>
+      ) : null}
+      {loading ? (
+        <div
+          role="progressbar"
+          aria-label="در حال بارگذاری داده‌های SEO"
+          aria-valuetext="در حال بارگذاری"
+          className="h-1 w-full overflow-hidden rounded-full bg-primary/15"
+        >
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+        </div>
+      ) : null}
 
       {dashboard && <SeoOverviewPanels dashboard={dashboard} />}
       <SeoAssistantPanel onAfterAction={() => void load()} />
@@ -719,6 +694,6 @@ export default function SeoAdminView() {
         busy={busy}
         onRevert={(id) => void action({ key: id, url: `/api/admin/seo/tasks/${id}/revert` })}
       />
-    </Stack>
+    </main>
   );
 }
