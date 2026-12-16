@@ -34,6 +34,7 @@
     "inventory:release-legacy-freezes": "tsx scripts/release-legacy-variant-freezes.mts",
     "snapp:reconcile-reservations": "tsx scripts/reconcile-snapp-reservations.mts",
     "seed:store-artwork": "tsx scripts/seed-store-artwork.mts",
+    "seed:padira-demo": "bash scripts/seed-padira-demo-catalog.sh",
     "snapp:repair-prices": "rm -f .snapp-repair.cjs && esbuild scripts/repair-snapp-prices.mts --bundle --platform=node --format=cjs --packages=external --alias:@=./src --outfile=.snapp-repair.cjs && node .snapp-repair.cjs",
     "bsl:debug": "rm -f .bsl-debug.cjs && esbuild scripts/bsl-debug.mts --bundle --platform=node --format=cjs --packages=external --alias:@=./src --outfile=.bsl-debug.cjs && node .bsl-debug.cjs; rm -f .bsl-debug.cjs",
     "bsl:zero-prices": "rm -f .bsl-zero.cjs && esbuild scripts/bsl-zero-prices.mts --bundle --platform=node --format=cjs --packages=external --alias:@=./src --outfile=.bsl-zero.cjs && node .bsl-zero.cjs; rm -f .bsl-zero.cjs",
