@@ -26,10 +26,7 @@ export function PadiraPublicShell({
   className,
 }: PadiraPublicShellProps) {
   return (
-    <div
-      data-ui="padira-shadcn"
-      className={cn('min-h-screen bg-background text-foreground', className)}
-    >
+    <div className={cn('min-h-screen bg-background text-foreground', className)}>
       <a
         href={`#${id}`}
         className="sr-only fixed start-3 top-3 z-[100] rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-md focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-ring"

@@ -1,5 +1,6 @@
 export const PADIRA_FALLBACK_ASSETS = {
   hero: '/posters/padira-home-hero.svg',
+  heroMobile: '/posters/padira-home-hero-mobile.svg',
   materials: '/posters/padira-category-materials.svg',
   tools: '/posters/padira-category-tools.svg',
   promo: '/posters/padira-category-tools.svg',
@@ -88,9 +89,9 @@ export const PADIRA_DEMO_PRODUCTS = [
 
 export const PADIRA_DEMO_COPY = {
   hero: {
-    title: 'مواد اولیه و ابزار قنادی را یکجا ببین',
-    description: 'برای هر دستور، از انتخاب مواد تا آخرین جزئیات تزئین، آماده‌ایم.',
-    action: 'ورود به فروشگاه',
+    title: 'لوازم قنادی، برای هر دستور',
+    description: 'مواد اولیه، قالب و ابزارهای قنادی را برای خرید روزمره یکجا پیدا کن.',
+    action: 'دیدن محصولات',
     alt: 'مواد اولیه و ابزار قنادی پادیرا',
   },
   store: {

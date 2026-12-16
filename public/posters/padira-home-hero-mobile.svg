@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 608" role="img" aria-labelledby="title desc">
+  <title id="title">ابزارهای قنادی پادیرا</title>
+  <desc id="desc">تصویرسازی کاسه و ابزار قنادی در پس‌زمینهٔ روشن</desc>
+  <rect width="1080" height="608" fill="#E7DCCF"/>
+  <circle cx="1010" cy="38" r="210" fill="#E5B94F" opacity=".28"/>
+  <circle cx="900" cy="600" r="260" fill="#8FA477" opacity=".22"/>
+  <path d="M650 608c79-132 136-196 228-192 79 4 120 67 202 63v129z" fill="#A93643" opacity=".12"/>
+
+  <g stroke="#2C1A16" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+    <g transform="translate(750 54) rotate(-8 120 66)">
+      <path d="M23 70h28m168 0h32" fill="none" stroke-width="20"/>
+      <rect x="50" y="44" width="178" height="52" rx="26" fill="#FFF8EC"/>
+      <path d="M88 45v50m106-50v50" fill="none" stroke="#A93643" stroke-width="8"/>
+    </g>
+
+    <g transform="translate(912 48) rotate(12 80 82)">
+      <path d="M82 0v76" fill="none" stroke-width="16"/>
+      <path d="M82 72c-2 38-42 54-43 88-1 22 15 38 35 38 24 0 41-17 38-40-3-28-28-42-30-86m0 0c-2 38 24 52 25 81m-25-80c-3 32-28 51-28 78" fill="none" stroke="#A93643" stroke-width="8"/>
+      <path d="M82 0v28" fill="none" stroke="#E5B94F" stroke-width="18"/>
+    </g>
+
+    <g>
+      <path d="M744 332h330l-32 119c-12 41-40 63-78 63H854c-38 0-66-22-78-63z" fill="#FFF8EC"/>
+      <ellipse cx="909" cy="332" rx="165" ry="43" fill="#A93643"/>
+      <path d="M778 358c37 19 83 28 131 28s94-9 131-28" fill="none" stroke="#E5B94F" stroke-width="9"/>
+      <path d="M804 455c45 27 168 27 210 0" fill="none" stroke="#8FA477" stroke-width="8"/>
+    </g>
+
+    <g transform="translate(1020 230) rotate(18)">
+      <path d="M0 0h23v42l-4 113c0 22-30 22-31 0L-15 42V0z" fill="#E5B94F"/>
+      <path d="M-13 42h32" fill="none" stroke-width="7"/>
+    </g>
+  </g>
+
+  <g fill="#2C1A16">
+    <circle cx="705" cy="306" r="7"/>
+    <path d="M700 408l7 16 16 7-16 7-7 16-7-16-16-7 16-7z" fill="#E5B94F"/>
+    <path d="M1032 514l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#A93643"/>
+  </g>
+</svg>

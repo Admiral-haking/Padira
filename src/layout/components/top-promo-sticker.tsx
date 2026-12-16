@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Truck, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { SLIDE_PLACEMENTS } from '@/content/slide-placements';
@@ -12,22 +12,17 @@ const PROMO_HEIGHT_DESKTOP = 40;
 /** Remembers a dismissal for the rest of the visit, not forever. */
 const DISMISS_KEY = 'app:top-promo-dismissed:v1';
 
-const FALLBACK_MESSAGES = [
-  'ارسال رایگان برای خریدهای منتخب پادیرا',
-  'ضمانت اصالت کالا و بازگشت آسان',
-  'تخفیف‌های تازه هر روز در پادیرا',
-];
+const FALLBACK_MESSAGES = ['لوازم و مواد اولیهٔ قنادی پادیرا'];
 
 export type TopPromoArtwork = { id: string; src: string; href?: string };
 
 function safePromoBackground(value?: string): string {
   const candidate = value?.trim();
-  if (!candidate || /url\s*\(|[;{}]/i.test(candidate)) {
-    return 'linear-gradient(90deg, #8F1D1D, #B83232)';
-  }
-  return /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|linear-gradient\()/i.test(candidate)
-    ? candidate
-    : 'linear-gradient(90deg, #8F1D1D, #B83232)';
+  if (!candidate) return '#2C1A16';
+  const isSolidColor =
+    /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(candidate) ||
+    /^(?:rgba?|hsla?)\([0-9.%\s,/+-]+\)$/i.test(candidate);
+  return isSolidColor ? candidate : '#2C1A16';
 }
 
 export type TopPromoConfig = {
@@ -219,7 +214,6 @@ function PromoTextArtwork({
             animationFillMode: 'forwards',
           }}
         >
-          <Truck size={18} className="shrink-0" aria-hidden="true" />
           <span
             title={message}
             className="block min-w-0 overflow-hidden whitespace-nowrap text-[11.5px] font-semibold leading-[1.4] min-[900px]:text-[13px]"

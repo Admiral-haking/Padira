@@ -4,6 +4,7 @@ import { showsOnDesktop, showsOnMobile } from '@/content/slide-placements';
 import { PADIRA_FALLBACK_ASSETS } from '@/content/padira-demo-content';
 import { loadSlides } from '@/lib/cache';
 import HeroSliderClient, { type HeroSlide } from './hero-slider.client';
+import HomeHero from './home-hero';
 
 /**
  * The homepage hero.
@@ -16,22 +17,24 @@ import HeroSliderClient, { type HeroSlide } from './hero-slider.client';
  * slide marked `mobile` never reaches the desktop rotation and needs no desktop
  * artwork, and vice versa. Slides marked `both` appear in each.
  *
- * Deliberately not wrapped in a `SectionCard`: the hero is the one full-bleed
- * element on the page, so a heading and a border around it would just make it
- * another row.
+ * The hero uses a filled editorial label over the existing full-width slide
+ * artwork so the main message stays readable when an operator changes slides.
  */
 export default async function HeroSlider() {
   const slides = await loadSlides();
-  if (!slides.length) {
-    const fallbackSlide: HeroSlide = {
-      id: 'padira-demo-hero',
-      href: '/store',
-      desktopSrc: PADIRA_FALLBACK_ASSETS.hero,
-      mobileSrc: PADIRA_FALLBACK_ASSETS.hero,
-      alt: 'مواد اولیه و ابزار قنادی پادیرا',
-    };
-    return <HeroSliderClient desktopSlides={[fallbackSlide]} mobileSlides={[fallbackSlide]} />;
-  }
+  const fallbackSlide: HeroSlide = {
+    id: 'padira-demo-hero',
+    href: '/store',
+    desktopSrc: PADIRA_FALLBACK_ASSETS.hero,
+    mobileSrc: PADIRA_FALLBACK_ASSETS.heroMobile,
+    alt: '',
+  };
+  const fallbackHero = (
+    <HomeHero>
+      <HeroSliderClient desktopSlides={[fallbackSlide]} mobileSlides={[fallbackSlide]} />
+    </HomeHero>
+  );
+  if (!slides.length) return fallbackHero;
 
   const toItem = (slide: (typeof slides)[number]): HeroSlide => {
     // `mediaId` is the legacy single-image field; desktop/mobile were added
@@ -57,7 +60,11 @@ export default async function HeroSlider() {
   const desktopSlides = slides.filter((slide) => showsOnDesktop(slide.device)).map(toItem);
   const mobileSlides = slides.filter((slide) => showsOnMobile(slide.device)).map(toItem);
 
-  if (!desktopSlides.length && !mobileSlides.length) return null;
+  if (!desktopSlides.length && !mobileSlides.length) return fallbackHero;
 
-  return <HeroSliderClient desktopSlides={desktopSlides} mobileSlides={mobileSlides} />;
+  return (
+    <HomeHero>
+      <HeroSliderClient desktopSlides={desktopSlides} mobileSlides={mobileSlides} />
+    </HomeHero>
+  );
 }

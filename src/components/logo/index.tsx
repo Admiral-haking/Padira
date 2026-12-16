@@ -12,7 +12,6 @@ function BrandWordmark({ name, logoSize }: { name: string; logoSize: number }) {
         fontFamily:
           '"IranNastaliq", "Noto Nastaliq Urdu", "Noto Nastaliq Arabic", var(--font-default), Tahoma, sans-serif',
         fontSize: Math.max(logoSize * 0.56, 18),
-        textShadow: '0 1px 0 rgba(255,255,255,.9), 0 7px 18px rgba(16,16,16,.16)',
       }}
     >
       {name}

@@ -9,7 +9,6 @@ import { Welcome } from '@/components/welcome';
 import { loadCategoryTree, loadSiteConfig, loadSiteInfo, loadSlides } from '@/lib/cache';
 import BlogRail from './components/blog-rail';
 import Brands from './components/brands';
-import Benefits from './components/benefits';
 import Categories from './components/categories';
 import ConfigurableBanner from './components/configurable-banner';
 import DiscountProducts from './components/discount';
@@ -31,7 +30,11 @@ function SectionSkeleton({ rows = 1 }: { rows?: number }) {
       <div className="mb-4 h-7 w-44 animate-pulse rounded bg-muted" aria-hidden="true" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
         {Array.from({ length: rows * 4 }).map((_, index) => (
-          <div key={index} className="h-[280px] animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+          <div
+            key={index}
+            className="h-[280px] animate-pulse rounded-lg bg-muted"
+            aria-hidden="true"
+          />
         ))}
       </div>
     </Card>
@@ -120,6 +123,12 @@ export default async function HomeView({ showWelcome = false }: { showWelcome?: 
       src: `/api/media/${slide.mediaMobileId}?type=original`,
       href: slide.href,
     }));
+  const hasHomeBannerArtwork = Boolean(
+    homeBannerImageUrl ||
+    homeBannerMobileImageUrl ||
+    homeBannerDesktopSlides.length ||
+    homeBannerMobileSlides.length,
+  );
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-3 py-0 sm:px-4 md:px-6 md:py-4 lg:py-5">
@@ -139,8 +148,6 @@ export default async function HomeView({ showWelcome = false }: { showWelcome?: 
         <Suspense fallback={null}>
           <HeroSlider />
         </Suspense>
-
-        <Benefits />
 
         <Suspense fallback={<CategoriesSkeleton />}>
           {siteInfo ? <Categories siteInfo={siteInfo} /> : null}
@@ -183,7 +190,7 @@ export default async function HomeView({ showWelcome = false }: { showWelcome?: 
 
         <RecentlyViewed />
 
-        {homeBannerEnabled ? (
+        {homeBannerEnabled && hasHomeBannerArtwork ? (
           <LazyMount minHeight={{ xs: 160, md: 220 }}>
             <ConfigurableBanner
               imageUrl={homeBannerImageUrl}

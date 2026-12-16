@@ -26,14 +26,18 @@ const ART_SIZES = {
 
 export type HeroArtKind = keyof typeof ART_WIDTHS;
 
-/** `base` already carries `?type=original`, so the width is an extra param. */
+function withWidth(src: string, width: number): string {
+  return `${src}${src.includes('?') ? '&' : '?'}w=${width}`;
+}
+
+/** Use the media resize endpoint when present and leave local assets valid. */
 export function heroArtSrcSet(base: string, kind: HeroArtKind): string {
-  return ART_WIDTHS[kind].map((width) => `${base}&w=${width} ${width}w`).join(', ');
+  return ART_WIDTHS[kind].map((width) => `${withWidth(base, width)} ${width}w`).join(', ');
 }
 
 export function heroArtSrc(base: string, kind: HeroArtKind): string {
   const widths = ART_WIDTHS[kind];
-  return `${base}&w=${widths[widths.length - 1]}`;
+  return withWidth(base, widths[widths.length - 1]);
 }
 
 export function heroArtSizes(kind: HeroArtKind): string {

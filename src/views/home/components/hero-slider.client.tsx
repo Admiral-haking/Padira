@@ -25,13 +25,13 @@ const DESKTOP_QUERY = `(min-width: ${HERO_BREAKPOINT}px)`;
 const MOBILE_QUERY = `(max-width: ${HERO_BREAKPOINT - 0.05}px)`;
 
 /**
- * Box ratios match the artwork the `home-hero` placement asks operators to
- * export (2880x780 desktop, 1080x608 mobile), so a correctly sized banner fills
- * its box edge to edge with no letterboxing. The narrow desktop column gets no
- * ratio of its own — see `HeroCarousel`.
+ * Desktop banner artwork uses the operator's 2880x780 export. The phone frame
+ * stays taller for the heading label, while `object-contain` keeps uploaded art
+ * uncropped. The narrow desktop column gets no ratio of its own — see
+ * `HeroCarousel`.
  */
 const HERO_MAIN_RATIO = '48 / 13';
-const HERO_PHONE_RATIO = '135 / 76';
+const HERO_PHONE_RATIO = '108 / 76';
 
 type CarouselVariant = 'main' | 'side' | 'phone';
 
@@ -110,7 +110,7 @@ function HeroCarousel({ slides, variant }: { slides: HeroSlide[]; variant: Carou
 
   return (
     <div
-      className="relative min-w-0 overflow-hidden rounded-2xl"
+      className="relative min-w-0 overflow-hidden"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -130,7 +130,7 @@ function HeroCarousel({ slides, variant }: { slides: HeroSlide[]; variant: Carou
             tabIndex={index === active ? 0 : -1}
             aria-hidden={index !== active}
             aria-label={`${label}، اسلاید ${index + 1} از ${usableSlides.length}`}
-            className="relative block w-full snap-start overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="relative block w-full snap-start overflow-hidden bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             style={ratio ? { aspectRatio: ratio } : { height: '100%' }}
           >
             <HeroSlideArt
