@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">ست ماسورهٔ استیل</title>
+  <rect width="480" height="480" fill="#F4ECDD"/>
+  <circle cx="390" cy="98" r="104" fill="#A93643" opacity=".11"/>
+  <circle cx="92" cy="395" r="105" fill="#8FA477" opacity=".19"/>
+  <ellipse cx="240" cy="397" rx="151" ry="18" fill="#2C1A16" opacity=".12"/>
+  <path d="M176 114h127l-18 126-34 52h-23l-34-52z" fill="#FFF8EC" stroke="#2C1A16" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M192 115h95l-10 78h-75z" fill="#E7DCCF"/>
+  <path d="M229 292h23v34l-12 40-12-40z" fill="#CBD2D4" stroke="#2C1A16" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M166 214h-41l-15 97 36-8 22-38z" fill="#D5DADD" stroke="#2C1A16" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M356 204h-41l9 92 34 14 13-68z" fill="#D5DADD" stroke="#2C1A16" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M132 311h14m184-15h20m-111 70h23" stroke="#2C1A16" stroke-width="6" stroke-linecap="round"/>
+  <path d="M215 149h47" stroke="#A93643" stroke-width="8" stroke-linecap="round"/>
+</svg>

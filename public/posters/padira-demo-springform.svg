@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">قالب کمربندی گرد</title>
+  <rect width="480" height="480" fill="#EBEEF0"/>
+  <circle cx="106" cy="110" r="84" fill="#E5B94F" opacity=".25"/>
+  <circle cx="408" cy="385" r="104" fill="#A93643" opacity=".1"/>
+  <ellipse cx="242" cy="392" rx="150" ry="25" fill="#2C1A16" opacity=".12"/>
+  <ellipse cx="240" cy="275" rx="155" ry="91" fill="#69747B" stroke="#2C1A16" stroke-width="9"/>
+  <ellipse cx="240" cy="255" rx="155" ry="91" fill="#AEB8BE" stroke="#2C1A16" stroke-width="9"/>
+  <ellipse cx="240" cy="250" rx="121" ry="66" fill="#EBEEF0" stroke="#2C1A16" stroke-width="8"/>
+  <path d="M90 251c5-67 70-111 150-111s145 44 150 111" fill="none" stroke="#F7FAFB" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+  <path d="M350 266h38v54h-38z" rx="7" fill="#E5B94F" stroke="#2C1A16" stroke-width="7"/>
+  <path d="M369 275v36" stroke="#2C1A16" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="369" cy="248" r="10" fill="#A93643" stroke="#2C1A16" stroke-width="5"/>
+</svg>

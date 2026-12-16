@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">بستهٔ پودر کاکائو</title>
+  <rect width="480" height="480" fill="#F1E8DC"/>
+  <circle cx="390" cy="96" r="100" fill="#E5B94F" opacity=".28"/>
+  <circle cx="82" cy="402" r="116" fill="#8FA477" opacity=".2"/>
+  <ellipse cx="244" cy="400" rx="136" ry="24" fill="#2C1A16" opacity=".12"/>
+  <path d="m155 115 38-42h102l36 42v254H155z" fill="#C9A987" stroke="#2C1A16" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m155 115 38-42 22 42-9 254h-51z" fill="#B89470"/>
+  <path d="M193 75h101l-12 40h-79z" fill="#E8D7C2" stroke="#2C1A16" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M175 171h138v145H175z" rx="10" fill="#593B30" stroke="#2C1A16" stroke-width="7"/>
+  <path d="M198 205c22-25 53-25 76 0 22 25 22 51 0 76-23 25-54 25-76 0-22-25-22-51 0-76z" fill="#8B5C42" stroke="#E7CDAE" stroke-width="5"/>
+  <path d="M235 201c-10 21-4 48 19 83" fill="none" stroke="#E7CDAE" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="330" cy="318" r="14" fill="#8B5C42" stroke="#2C1A16" stroke-width="5"/>
+  <circle cx="354" cy="342" r="10" fill="#A36B4D" stroke="#2C1A16" stroke-width="4"/>
+</svg>

@@ -4,6 +4,12 @@ export const PADIRA_FALLBACK_ASSETS = {
   materials: '/posters/padira-category-materials.svg',
   tools: '/posters/padira-category-tools.svg',
   promo: '/posters/padira-category-tools.svg',
+  demoCocoa: '/posters/padira-demo-cocoa.svg',
+  demoGelColor: '/posters/padira-demo-gel-color.svg',
+  demoBakingPowder: '/posters/padira-demo-baking-powder.svg',
+  demoSpringform: '/posters/padira-demo-springform.svg',
+  demoNozzles: '/posters/padira-demo-nozzles.svg',
+  demoSpatula: '/posters/padira-demo-spatula.svg',
 } as const;
 
 export const PADIRA_DEMO_CATEGORIES = [
@@ -11,7 +17,7 @@ export const PADIRA_DEMO_CATEGORIES = [
     slug: 'ingredients',
     label: 'مواد اولیه',
     description: 'آرد، پودرها، رنگ و طعم‌دهنده‌های کاربردی برای شروع هر دستور.',
-    imageSrc: PADIRA_FALLBACK_ASSETS.materials,
+    imageSrc: PADIRA_FALLBACK_ASSETS.demoCocoa,
   },
   {
     slug: 'tools',
@@ -29,7 +35,7 @@ export const PADIRA_DEMO_CATEGORIES = [
     slug: 'decoration-packaging',
     label: 'تزئین و بسته‌بندی',
     description: 'جزئیات آخر برای ارائهٔ تمیز و حرفه‌ای محصولات دست‌ساز.',
-    imageSrc: PADIRA_FALLBACK_ASSETS.materials,
+    imageSrc: PADIRA_FALLBACK_ASSETS.demoGelColor,
   },
 ] as const;
 
@@ -43,7 +49,7 @@ export const PADIRA_DEMO_PRODUCTS = [
     detail: 'بستهٔ ۲۵۰ گرمی',
     category: 'مواد اولیه',
     samplePrice: 168000,
-    imageSrc: PADIRA_FALLBACK_ASSETS.materials,
+    imageSrc: PADIRA_FALLBACK_ASSETS.demoBakingPowder,
   },
   {
     id: 'demo-gel-color',
@@ -67,7 +73,7 @@ export const PADIRA_DEMO_PRODUCTS = [
     detail: 'قطر ۲۳ سانتی‌متر',
     category: 'قالب و پخت',
     samplePrice: 265000,
-    imageSrc: PADIRA_FALLBACK_ASSETS.tools,
+    imageSrc: PADIRA_FALLBACK_ASSETS.demoSpringform,
   },
   {
     id: 'demo-piping-nozzles',
@@ -75,7 +81,7 @@ export const PADIRA_DEMO_PRODUCTS = [
     detail: '۱۲ عددی',
     category: 'ابزار قنادی',
     samplePrice: 198000,
-    imageSrc: PADIRA_FALLBACK_ASSETS.tools,
+    imageSrc: PADIRA_FALLBACK_ASSETS.demoNozzles,
   },
   {
     id: 'demo-silicone-spatula',
@@ -83,7 +89,7 @@ export const PADIRA_DEMO_PRODUCTS = [
     detail: 'یک عدد',
     category: 'ابزار قنادی',
     samplePrice: 125000,
-    imageSrc: PADIRA_FALLBACK_ASSETS.tools,
+    imageSrc: PADIRA_FALLBACK_ASSETS.demoSpatula,
   },
 ] as const;
 

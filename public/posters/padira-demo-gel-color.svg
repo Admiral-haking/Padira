@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">رنگ خوراکی ژله‌ای</title>
+  <rect width="480" height="480" fill="#F7E9E6"/>
+  <circle cx="104" cy="102" r="80" fill="#A93643" opacity=".12"/>
+  <circle cx="398" cy="386" r="110" fill="#E5B94F" opacity=".24"/>
+  <ellipse cx="244" cy="410" rx="118" ry="19" fill="#2C1A16" opacity=".1"/>
+  <path d="M211 83h58v50l35 34v191c0 21-16 37-37 37h-54c-21 0-37-16-37-37V167l35-34z" fill="#FFF8EC" stroke="#2C1A16" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M211 83h58v52h-58z" fill="#A93643" stroke="#2C1A16" stroke-width="8"/>
+  <path d="M198 253h84v99c0 13-10 23-23 23h-38c-13 0-23-10-23-23z" fill="#C84958" opacity=".92"/>
+  <path d="M177 185h126" stroke="#2C1A16" stroke-width="7"/>
+  <path d="M211 210c18-14 40-14 58 0" fill="none" stroke="#E5B94F" stroke-width="8" stroke-linecap="round"/>
+  <path d="M215 302c14 17 36 17 50 0" fill="none" stroke="#FFF8EC" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="126" cy="322" r="18" fill="#A93643" opacity=".72"/>
+  <circle cx="352" cy="154" r="12" fill="#E5B94F"/>
+</svg>

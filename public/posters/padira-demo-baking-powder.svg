@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">بستهٔ بیکینگ‌پودر</title>
+  <rect width="480" height="480" fill="#F4EFDF"/>
+  <circle cx="390" cy="118" r="103" fill="#8FA477" opacity=".2"/>
+  <path d="M102 395c56-39 112-44 168-11" fill="none" stroke="#8FA477" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="238" cy="404" rx="125" ry="18" fill="#2C1A16" opacity=".1"/>
+  <path d="m164 123 31-37h101l30 37v247H164z" fill="#FFF8EC" stroke="#2C1A16" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m164 123 31-37 24 37v247h-55z" fill="#E9DFC8"/>
+  <path d="M195 86h101v38H195z" fill="#E5B94F" stroke="#2C1A16" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M184 170h122v151H184z" fill="#8FA477" stroke="#2C1A16" stroke-width="7"/>
+  <path d="M214 252c6-32 19-48 31-48s25 16 31 48" fill="#FFF8EC" stroke="#2C1A16" stroke-width="6" stroke-linecap="round"/>
+  <path d="M211 263h68v9c0 18-15 33-34 33s-34-15-34-33z" fill="#A93643" stroke="#2C1A16" stroke-width="6"/>
+  <path d="M220 224c-12-17-10-31 2-38m19 34c-6-21 0-34 15-42" fill="none" stroke="#E5B94F" stroke-width="6" stroke-linecap="round"/>
+</svg>
