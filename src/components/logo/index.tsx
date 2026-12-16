@@ -42,9 +42,11 @@ function BrandWordmark({ name, logoSize }: { name: string; logoSize: number }) {
 export default async function Logo({
   size = 40,
   showName = false,
+  priority = false,
 }: {
   size?: number;
   showName?: boolean;
+  priority?: boolean;
 }) {
   const siteInfo = await loadSiteInfo();
   const appName = await resolveStoreName();
@@ -71,7 +73,7 @@ export default async function Logo({
           style={{
             objectFit: 'contain',
           }}
-          priority={false}
+          priority={priority}
         />
       </span>
       {showName ? <BrandWordmark name={appName} logoSize={size} /> : null}

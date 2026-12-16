@@ -9,6 +9,7 @@ type CategoryIconFrameProps = {
   size?: number;
   imageSizes?: string;
   className?: string;
+  priority?: boolean;
 };
 
 export default function CategoryIconFrame({
@@ -17,6 +18,7 @@ export default function CategoryIconFrame({
   size,
   imageSizes = '(max-width: 1023px) 58px, 138px',
   className,
+  priority = false,
 }: CategoryIconFrameProps) {
   const fallbackLabel = name?.trim().charAt(0) || '•';
 
@@ -33,7 +35,8 @@ export default function CategoryIconFrame({
           src={src}
           alt={name ?? ''}
           fill
-          loading="lazy"
+          priority={priority}
+          loading={priority ? undefined : 'lazy'}
           sizes={imageSizes}
           containerStyle={{
             backgroundColor: 'transparent',

@@ -13,7 +13,15 @@ export type CategoryCircleItem = {
   mediaId?: string | null;
 };
 
-function CategoryCircle({ item, home = false }: { item: CategoryCircleItem; home?: boolean }) {
+function CategoryCircle({
+  item,
+  home = false,
+  priority = false,
+}: {
+  item: CategoryCircleItem;
+  home?: boolean;
+  priority?: boolean;
+}) {
   return (
     <Link
       href={`/store/${item.path}`}
@@ -27,6 +35,7 @@ function CategoryCircle({ item, home = false }: { item: CategoryCircleItem; home
       <CategoryIconFrame
         name={item.name}
         src={getCategoryImageSrc(item)}
+        priority={priority}
         imageSizes={
           home
             ? '(max-width: 575px) 42vw, (max-width: 1023px) 22vw, 172px'
@@ -80,8 +89,8 @@ export default function StoreCategoryCircles({
           </span>
         </Link>
       ) : null}
-      {items.map((item) => (
-        <CategoryCircle key={item.id} item={item} home={home} />
+      {items.map((item, index) => (
+        <CategoryCircle key={item.id} item={item} home={home} priority={home && index < 6} />
       ))}
     </nav>
   );

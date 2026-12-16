@@ -29,7 +29,7 @@ export default function HeaderPrimaryRow({ searchPromo }: { searchPromo?: Storef
       </div>
 
       <div className="flex shrink-0 items-center">
-        <Logo size={36} showName />
+        <Logo size={36} showName priority />
       </div>
     </div>
   );
