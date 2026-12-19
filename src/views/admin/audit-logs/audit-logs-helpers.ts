@@ -33,9 +33,20 @@ export function formatRelativeDate(value?: string | null) {
   return `${numberFormatter.format(Math.floor(hours / 24))} روز پیش`;
 }
 
-export const colorVar = (key: PaletteColorKey) => `var(--mui-palette-${key}-main)`;
-export const colorAlpha = (key: PaletteColorKey, opacity: number) =>
-  `rgba(var(--mui-palette-${key}-mainChannel) / ${opacity})`;
+const SEMANTIC_COLOR: Record<PaletteColorKey, string> = {
+  primary: 'var(--primary)',
+  secondary: 'var(--accent)',
+  info: 'var(--muted-foreground)',
+  success: 'var(--success)',
+  warning: 'var(--warning)',
+  error: 'var(--destructive)',
+};
+
+export const colorVar = (key: PaletteColorKey) => SEMANTIC_COLOR[key];
+export const colorAlpha = (key: PaletteColorKey, opacity: number) => {
+  const amount = Math.max(0, Math.min(1, opacity));
+  return `color-mix(in srgb, ${colorVar(key)} ${amount * 100}%, transparent)`;
+};
 
 export const actionMeta: Record<
   AuditAction,
