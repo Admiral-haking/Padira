@@ -44,14 +44,9 @@ export type ProductCardProps = {
 export const CURRENCY_LABEL = 'تومان';
 export const CURRENCY_MARK_SRC = '/payment-logos/toman-mark.png';
 export const FALLBACK_IMAGE = '/posters/padira-category-materials.svg';
-/**
- * Card accent colour. Bound to the theme's `secondary` palette (a CSS variable)
- * so cards stay in sync with the active colour scheme (light/dark) instead of a
- * hard-coded red. Use {@link ACCENT_CHANNEL} when you need an alpha-blended shade.
- */
-export const ACCENT = 'var(--mui-palette-secondary-main)';
-export const ACCENT_CONTRAST = 'var(--mui-palette-secondary-contrastText)';
-export const ACCENT_CHANNEL = 'var(--mui-palette-secondary-mainChannel)';
+/** Padira brand accent tokens for product cards. */
+export const ACCENT = 'var(--accent)';
+export const ACCENT_CONTRAST = 'var(--accent-foreground)';
 export const LOW_STOCK_THRESHOLD = 5;
 export const WISHLIST_KEY = 'app:wishlist:v1';
 export const COMPARE_KEY = 'app:compare-products:v1';

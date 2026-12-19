@@ -3,7 +3,7 @@
 import { forwardRef } from 'react';
 
 import { useSiteInfo } from '@/hooks/admin/site-settings/hooks';
-import { defaultFont } from '@/theme';
+import { defaultFont } from '@/theme/font';
 import { formatToman } from '../constants';
 import { receiptDateFormatter, type InvoiceView } from '../detail-helpers';
 

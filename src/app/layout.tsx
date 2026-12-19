@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import '@/styles/tailwind.css';
 import { headers } from 'next/headers';
 import { resolveStoreName } from '@/services/settings/storeName';
-import AppTheme, { defaultFont } from '@/theme';
+import { defaultFont } from '@/theme/font';
 import CartProvider from '@/components/cart/CartProvider';
 import { AuthProvider, LoginProvider, LoginDialogProvider } from '@/auth';
 import { Toaster } from 'sonner';
@@ -11,7 +11,6 @@ import { resolveSiteBaseUrl, buildMediaUrl } from '@/seo/utils/url';
 import JsonLd from '@/components/seo/json-ld';
 import DeferredClientEffects from '@/components/deferred-client-effects';
 import { isCustomerMonitoringEnabled } from '@/services/settings/settingsService';
-import HelpCenterWidget from '@/components/help/help-center-widget';
 import { PADIRA_DEMO_COPY } from '@/content/padira-demo-content';
 
 // Takes the resolved store name rather than baking one in: this file exists in
@@ -170,7 +169,7 @@ export default async function RootLayout({
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>{logoSrc && <link rel="icon" href={logoSrc} />}</head>
-      <body className={defaultFont.variable} style={{ margin: 0, padding: 0 }}>
+      <body className={`${defaultFont.variable} padira-shadcn`}>
         {/* Minimal fallback for crawlers/browsers with JS disabled (SEO audit item). */}
         <noscript>
           <div style={{ padding: 16, textAlign: 'center', fontFamily: 'inherit' }}>
@@ -200,31 +199,25 @@ export default async function RootLayout({
             Knowledge Panel. */}
         <JsonLd data={organizationJsonLd} />
 
-        {/* The emotion cache (SSR style extraction + RTL) lives inside AppTheme. */}
-        <AppTheme>
-          <AuthProvider>
-            <LoginProvider>
-              <LoginDialogProvider>
-                {/* The storefront shell (header, mega menu, footer) lives in
-                    `(public)/layout.tsx`, not here. This is the ROOT layout, so
-                    wrapping children in it painted the shop header and footer on
-                    top of every admin screen too. Providers stay global — admin
-                    needs auth and toasts — but chrome does not. */}
-                <CartProvider>{children}</CartProvider>
-                <HelpCenterWidget />
-                <Toaster
-                  position="top-right"
-                  richColors
-                  closeButton
-                  duration={5000}
-                  toastOptions={{
-                    style: { borderRadius: 12, padding: '12px 14px', minWidth: 320 },
-                  }}
-                />
-              </LoginDialogProvider>
-            </LoginProvider>
-          </AuthProvider>
-        </AppTheme>
+        <AuthProvider>
+          <LoginProvider>
+            <LoginDialogProvider>
+              {/* The storefront shell (header, mega menu, footer) lives in
+                  `(public)/layout.tsx`, not here. Providers stay global — admin
+                  needs auth and toasts — but storefront chrome does not. */}
+              <CartProvider>{children}</CartProvider>
+              <Toaster
+                position="top-right"
+                richColors
+                closeButton
+                duration={5000}
+                toastOptions={{
+                  style: { borderRadius: 12, padding: '12px 14px', minWidth: 320 },
+                }}
+              />
+            </LoginDialogProvider>
+          </LoginProvider>
+        </AuthProvider>
 
         {/* Non-critical browser-only effects mount after idle to protect LCP/TBT. */}
         {isKiosk ? null : (

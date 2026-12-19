@@ -1,8 +1,9 @@
-/* Tailwind/shadcn shared entry point. Preflight stays disabled for MUI legacy screens. */
+/* Tailwind/shadcn shared entry point. Legacy MUI views are isolated behind disabled routes. */
 @layer theme, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Padira primitive → semantic token bridge. */
 :root {
@@ -35,6 +36,62 @@
   --warning: var(--padira-butter);
   --warning-foreground: var(--padira-espresso);
   --padira-control-focus-color: var(--ring);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    color: var(--foreground);
+    background: var(--background);
+    font-family: var(--font-default), Peyda, Tahoma, sans-serif;
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  button {
+    border: 0 solid;
+    text-transform: none;
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  ::selection {
+    color: var(--foreground);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
 }
 
 .padira-header-stack {

@@ -6,7 +6,6 @@ import { useAuth } from '@/auth/auth-context';
 import { LayoutAdmin } from '@/layout/admin';
 import { userHasAdminAccess } from '@/auth/permissions';
 import { Skeleton } from '@/components/ui/skeleton';
-import AdminTheme from './admin-theme';
 
 interface AdminLayoutWrapperProps {
   children: React.ReactNode;
@@ -58,11 +57,11 @@ function LoadingFallback() {
 
 export function AdminLayoutWrapper({ children }: AdminLayoutWrapperProps) {
   return (
-    <AdminTheme>
+    <div className="padira-shadcn min-h-dvh">
       <AuthGuard fallback={<LoadingFallback />}>
         <GuardedContent>{children}</GuardedContent>
       </AuthGuard>
-    </AdminTheme>
+    </div>
   );
 }
 

@@ -3,20 +3,14 @@
 import { createTheme, SupportedColorScheme } from '@mui/material';
 import colorSchemes from './schema';
 import { HAIRLINE, HAIRLINE_STRONG, SURFACE_MUTED } from './schema/light';
-import localFont from 'next/font/local';
+import { defaultFont } from './font';
 import { priceTypographyVariants } from './typography-variants';
 import { designTokens } from './design-system';
 
 /** دستهٔ اسکرول‌بار — خاکستری خنثی، هم‌خانوادهٔ متن ثانویه. */
 const SCROLLBAR_THUMB = '#C9CBCF';
 
-export const defaultFont = localFont({
-  variable: '--font-default',
-  display: 'swap',
-  src: [{ path: '../../public/fonts/Peyda-Regular.woff2', weight: '400 900', style: 'normal' }],
-  preload: true,
-  fallback: ['tahoma', 'helvetica', 'arial', 'sans-serif'],
-});
+export { defaultFont } from './font';
 
 const useCreateTheme = (defaultColorScheme?: SupportedColorScheme | undefined) =>
   createTheme({

@@ -70,7 +70,7 @@ export default function OptimizedImage(props: OptimizedImageProps) {
         width: props.fill ? '100%' : props.width || '100%',
         height: props.fill ? '100%' : props.height || 'auto',
         aspectRatio: props.fill ? undefined : aspectRatio,
-        backgroundColor: 'rgba(var(--mui-palette-text-secondaryChannel) / 0.12)',
+        backgroundColor: 'var(--muted)',
         borderRadius: 1,
         ...(containerStyle || {}),
       }}

@@ -6,8 +6,7 @@
  * the number hard to read, and it left the dashboard as the only surface in the
  * product not speaking the flat-card language the storefront moved to.
  *
- * Everything below is theme-driven, so light and dark both work without a second
- * palette.
+ * Everything below uses Padira's semantic shadcn tokens.
  */
 
 /** Chart surface, per scheme — the values the palette was validated against. */
@@ -48,19 +47,25 @@ export const SERIES_NEEDS_LABEL = [2];
  * text label. Colour alone is never the carrier.
  */
 export const STATUS_TOKEN = {
-  good: 'success.main',
-  warning: 'warning.main',
-  critical: 'error.main',
-  neutral: 'text.secondary',
+  good: 'var(--success)',
+  warning: 'var(--warning)',
+  critical: 'var(--destructive)',
+  neutral: 'var(--muted-foreground)',
 } as const;
 
-/** Resolve the legacy MUI colour names used by dashboard data into CSS tokens. */
+/** Resolve the dashboard's named palette colours to shared CSS tokens. */
 export function dashboardColor(value: string): string {
   if (value.startsWith('var(')) return value;
-  if (value.endsWith('.main')) {
-    return `var(--mui-palette-${value.replace('.', '-')})`;
-  }
-  return value;
+  const map: Record<string, string> = {
+    'primary.main': 'var(--primary)',
+    'secondary.main': 'var(--accent)',
+    'info.main': 'var(--muted-foreground)',
+    'success.main': 'var(--success)',
+    'warning.main': 'var(--warning)',
+    'error.main': 'var(--destructive)',
+    'text.secondary': 'var(--muted-foreground)',
+  };
+  return map[value] ?? value;
 }
 
 /** Accent colours for the shadcn dashboard surfaces. */
@@ -80,9 +85,9 @@ export type StatusKey = keyof typeof STATUS_TOKEN;
 
 /** Flat card. Same chrome as the storefront's section cards. */
 export const dashboardCardSx = {
-  bgcolor: 'background.paper',
+  bgcolor: 'var(--card)',
   border: '1px solid',
-  borderColor: 'divider',
+  borderColor: 'var(--border)',
   borderRadius: 1,
 } as const;
 

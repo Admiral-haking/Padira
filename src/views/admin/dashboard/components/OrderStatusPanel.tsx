@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { AccentKey } from '../dashboard-helpers';
-import { faNumber, faPercent, faToman, readoutSx } from '../dashboard-tokens';
+import {
+  dashboardAccentColor,
+  faNumber,
+  faPercent,
+  faToman,
+  readoutSx,
+} from '../dashboard-tokens';
 import BarMeter from './BarMeter';
 
 /** Shape the controller's `fulfillmentStats` memo produces. */
@@ -70,7 +76,7 @@ export default function OrderStatusPanel({
                 label={item.title}
                 value={item.progress}
                 valueLabel={item.caption}
-                color={`var(--mui-palette-${item.accentKey}-main)`}
+                color={dashboardAccentColor(item.accentKey)}
                 hint={item.detail}
               />
             ))
