@@ -69,7 +69,8 @@ function itemClassName(active: boolean): string {
     'flex h-full min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg text-foreground no-underline transition-colors duration-150',
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-secondary',
     'active:bg-accent',
-    active && 'bg-secondary/10 text-secondary [&_svg]:text-secondary [&_button]:text-secondary',
+    active &&
+      'bg-secondary/20 font-semibold text-foreground [&_svg]:text-foreground [&_button]:text-foreground',
   ]
     .filter(Boolean)
     .join(' ');

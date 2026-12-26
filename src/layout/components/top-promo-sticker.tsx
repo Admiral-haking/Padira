@@ -5,9 +5,10 @@ import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { SLIDE_PLACEMENTS } from '@/content/slide-placements';
+import { SHELL_HEADER_DESKTOP_TOTAL, SHELL_HEADER_MOBILE } from '@/theme/shell-tokens';
 
-const PROMO_HEIGHT_MOBILE = 32;
-const PROMO_HEIGHT_DESKTOP = 40;
+const PROMO_HEIGHT_MOBILE = 28;
+const PROMO_HEIGHT_DESKTOP = 32;
 
 /** Remembers a dismissal for the rest of the visit, not forever. */
 const DISMISS_KEY = 'app:top-promo-dismissed:v1';
@@ -135,7 +136,7 @@ export default function TopPromoSticker({
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative z-[1110] h-8 w-full overflow-hidden bg-secondary transition-[height] duration-200 min-[1200px]:h-10 motion-reduce:transition-none"
+      className="relative z-[1110] h-7 w-full overflow-hidden bg-secondary transition-[height] duration-200 min-[1200px]:h-8 motion-reduce:transition-none"
     >
       {/* Nothing rendered once dismissed — a clipped 40px subtree still costs
           layout and keeps its images in the document. */}
@@ -171,9 +172,9 @@ export default function TopPromoSticker({
             onClick={dismiss}
             variant="ghost"
             size="icon"
-            className="absolute end-1 top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-black/30 text-white backdrop-blur-[3px] hover:bg-black/45 hover:text-white min-[600px]:end-2.5"
+            className="absolute end-1 top-1/2 z-10 size-7 -translate-y-1/2 rounded-full bg-black/25 text-white backdrop-blur-[3px] hover:bg-black/40 hover:text-white min-[600px]:end-2"
           >
-            <X size={20} />
+            <X size={16} />
           </Button>
         </div>
       ) : null}
@@ -328,9 +329,10 @@ function useTopPromoController(config: TopPromoConfig) {
     const desktop = window.matchMedia(`(min-width: ${SLIDE_PLACEMENTS['top-promo'].breakpoint}px)`);
     const syncOffsets = () => {
       const promoHeight = desktop.matches ? PROMO_HEIGHT_DESKTOP : PROMO_HEIGHT_MOBILE;
+      const headerHeight = desktop.matches ? SHELL_HEADER_DESKTOP_TOTAL : SHELL_HEADER_MOBILE;
       document.documentElement.style.setProperty(
         '--shell-top-offset',
-        visible ? `${100 + promoHeight}px` : '100px',
+        `${headerHeight + (visible ? promoHeight : 0)}px`,
       );
       document.documentElement.style.setProperty(
         '--top-promo-height',

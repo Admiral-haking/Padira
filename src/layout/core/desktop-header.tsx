@@ -34,7 +34,7 @@ export default async function HeaderDesktop() {
       {/* No rule between the two rows: the header is one white block, and its
           only edge is the hairline underneath it. An inner divider cut the
           block in half and made the nav row look like a separate toolbar. */}
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 pb-0.5 pt-2">
+      <div className="mx-auto flex max-w-[1440px] flex-col px-4 py-1">
         <HeaderPrimaryRow searchPromo={searchPromo} />
         <HeaderNavRow
           categories={JSON.parse(JSON.stringify(categories as never))}

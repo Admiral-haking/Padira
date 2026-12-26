@@ -39,33 +39,46 @@ const POLICY_LINKS = [
 type FooterPhone = { label?: string | null; number: string };
 type FooterAddress = { label?: string | null; address: string };
 
-function FooterBrandColumn({ bio, fallbackBio }: { bio: string; fallbackBio: string }) {
+function FooterBrandColumn({
+  bio,
+  fallbackBio,
+  compact = false,
+}: {
+  bio: string;
+  fallbackBio: string;
+  compact?: boolean;
+}) {
   return (
-    <div className="flex flex-col items-stretch gap-5 md:items-start">
-      <div className="inline-flex w-fit max-w-full rounded-xl border border-border bg-muted p-2.5 [&_a]:text-inherit">
-        <Logo size={48} showName />
-      </div>
-      {/*
-        One compact paragraph, clamped to two lines. `bio` is operator-entered and has
-        no length limit, so an over-long value used to stretch this column far
-        past the link columns beside it. The clamp caps the damage without
-        truncating the stored value.
-      */}
-      <p className="line-clamp-2 max-w-[460px] text-xs leading-[1.8] text-muted-foreground [overflow-wrap:anywhere]">
+    <div
+      className={
+        compact ? 'flex min-w-0 items-start gap-3' : 'flex min-w-0 flex-col items-start gap-3'
+      }
+    >
+      <Logo size={compact ? 36 : 40} showName />
+      <p
+        className={`line-clamp-2 min-w-0 text-xs leading-[1.8] text-muted-foreground [overflow-wrap:anywhere] ${compact ? 'flex-1' : 'max-w-[440px]'}`}
+      >
         {bio || fallbackBio}
       </p>
     </div>
   );
 }
 
-function FooterQuickLinks({ showTitle = true }: { showTitle?: boolean } = {}) {
+function FooterQuickLinks({
+  showTitle = true,
+  twoColumns = false,
+}: { showTitle?: boolean; twoColumns?: boolean } = {}) {
+  const linksClassName = twoColumns
+    ? 'grid grid-cols-2 gap-x-3 gap-y-0.5'
+    : 'grid grid-cols-1 gap-y-0.5';
+
   return (
     <>
       {/* عنوان ستون با وزن متوسط تا فوتر آرام و کم‌ارتفاع بماند. */}
       {showTitle ? (
         <h3 className="mb-2 text-sm font-semibold text-foreground">دسترسی سریع</h3>
       ) : null}
-      <div className="grid grid-cols-2 gap-0.5 sm:grid-cols-1">
+      <div className={linksClassName}>
         {QUICK_LINKS.map((item) => (
           <Link
             key={item.href}
@@ -91,21 +104,27 @@ function TrustBadges({
   enamadLink?: unknown;
   zarinLink?: unknown;
 }) {
-  const officialGhalbEnamadCode = `<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=646915&Code=v64cvBncsm6yLoVWsUcpvPP9gLdKSdeo'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=646915&Code=v64cvBncsm6yLoVWsUcpvPP9gLdKSdeo' alt='نماد اعتماد الکترونیکی پادیرا' style='cursor:pointer' code='v64cvBncsm6yLoVWsUcpvPP9gLdKSdeo'></a>`;
-  const exactEnamadCode =
-    officialGhalbEnamadCode ||
-    (typeof enamadCode === 'string' && enamadCode.trim() ? enamadCode : null);
-  const enamadHref =
-    typeof enamadLink === 'string' && /^https?:\/\//i.test(enamadLink.trim())
-      ? enamadLink.trim()
-      : null;
+  const exactEnamadCode = typeof enamadCode === 'string' && enamadCode.trim() ? enamadCode : null;
+  const embeddedHref =
+    exactEnamadCode?.match(/<a\b[^>]*href\s*=\s*["'](https?:\/\/[^"']+)["']/i)?.[1] ?? null;
+  const enamadHref = (() => {
+    const value =
+      typeof enamadLink === 'string' && enamadLink.trim() ? enamadLink.trim() : embeddedHref;
+    if (!value) return null;
+    try {
+      const url = new URL(value);
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null;
+    } catch {
+      return null;
+    }
+  })();
   const enamadImageUrl =
     typeof enamadLogoUrl === 'string' && /^https?:\/\//i.test(enamadLogoUrl.trim())
       ? enamadLogoUrl.trim()
       : exactEnamadCode && /^https?:\/\//i.test(exactEnamadCode.trim())
         ? exactEnamadCode.trim()
         : null;
-  const enamadHtml = exactEnamadCode?.includes('<') ? exactEnamadCode : null;
+  const hasEnamad = Boolean(exactEnamadCode || enamadImageUrl || enamadHref);
   const zarinHref = (() => {
     if (typeof zarinLink !== 'string' || !zarinLink.trim()) return null;
     try {
@@ -117,46 +136,11 @@ function TrustBadges({
   })();
 
   const badgeClassName =
-    'inline-flex size-16 max-w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-2 [&_img]:block [&_img]:h-auto [&_img]:max-h-[58px] [&_img]:w-full [&_img]:object-contain [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[58px] [&_svg]:w-full [&_svg]:object-contain';
+    'inline-flex size-12 min-[1200px]:size-14 max-w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-1.5 [&_img]:block [&_img]:h-auto [&_img]:max-h-9 min-[1200px]:[&_img]:max-h-11 [&_img]:w-full [&_img]:object-contain [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-9 min-[1200px]:[&_svg]:max-h-11 [&_svg]:w-full [&_svg]:object-contain';
 
   return (
     <div className="flex max-w-full flex-wrap items-center gap-2.5 pt-1">
-      <Button asChild variant="ghost" size="icon" className="size-16 rounded-lg bg-muted p-2">
-        <a
-          href="https://emalls.ir/Shop/72297/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="نشان اعتباری ایمالز"
-        >
-          <img
-            width={58}
-            height={86}
-            className="block h-auto max-h-[58px] w-auto max-w-[52px]"
-            alt=""
-            referrerPolicy="origin"
-            src="/neshan"
-            loading="lazy"
-          />
-        </a>
-      </Button>
-      {enamadHtml ? (
-        enamadHref ? (
-          <a
-            className={badgeClassName}
-            href={enamadHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="نماد اعتماد الکترونیکی"
-            dangerouslySetInnerHTML={{ __html: enamadHtml }}
-          />
-        ) : (
-          <span
-            className={badgeClassName}
-            aria-label="نماد اعتماد الکترونیکی"
-            dangerouslySetInnerHTML={{ __html: enamadHtml }}
-          />
-        )
-      ) : enamadImageUrl ? (
+      {hasEnamad ? (
         enamadHref ? (
           <a
             className={badgeClassName}
@@ -165,55 +149,28 @@ function TrustBadges({
             rel="noopener noreferrer"
             aria-label="نماد اعتماد الکترونیکی"
           >
-            <img
-              src={
-                typeof enamadLogoUrl === 'string' && /^https?:\/\//i.test(enamadLogoUrl.trim())
-                  ? '/enamad'
-                  : enamadImageUrl
-              }
-              alt="نماد اعتماد الکترونیکی"
-              loading="lazy"
-            />
+            <Enamad className="size-9 text-foreground" />
           </a>
         ) : (
           <span className={badgeClassName} aria-label="نماد اعتماد الکترونیکی">
-            <img
-              src={
-                typeof enamadLogoUrl === 'string' && /^https?:\/\//i.test(enamadLogoUrl.trim())
-                  ? '/enamad'
-                  : enamadImageUrl
-              }
-              alt="نماد اعتماد الکترونیکی"
-              loading="lazy"
-            />
-          </span>
-        )
-      ) : exactEnamadCode || enamadHref ? (
-        enamadHref ? (
-          <a
-            className={badgeClassName}
-            href={enamadHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="نماد اعتماد الکترونیکی"
-          >
-            <Enamad className="text-secondary" />
-          </a>
-        ) : (
-          <span className={badgeClassName} aria-label="نماد اعتماد الکترونیکی">
-            <Enamad className="text-secondary" />
+            <Enamad className="size-9 text-foreground" />
           </span>
         )
       ) : null}
       {zarinHref ? (
-        <Button asChild variant="ghost" size="icon" className="size-16 rounded-lg bg-muted p-2">
+        <Button
+          asChild
+          variant="ghost"
+          size="icon"
+          className="size-12 min-[1200px]:size-14 rounded-lg bg-muted p-1.5"
+        >
           <a
             href={zarinHref}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="درگاه پرداخت زرین‌پال"
           >
-            <ZarinPalIcon className="size-12" />
+            <ZarinPalIcon className="size-9 min-[1200px]:size-10" />
           </a>
         </Button>
       ) : null}
@@ -226,25 +183,31 @@ function TrustBadges({
  * code-owned because Torob and customers need public URLs that do not depend
  * on an optional CMS record.
  */
-async function FooterServiceLinks({ showTitle = true }: { showTitle?: boolean } = {}) {
+async function FooterServiceLinks({
+  showTitle = true,
+  twoColumns = false,
+}: { showTitle?: boolean; twoColumns?: boolean } = {}) {
   const pages = await loadPublishedPages();
   const policySlugs = new Set(Object.values(STORE_POLICY_ROUTES).map((route) => route.slice(1)));
   const cmsItems = (pages ?? [])
     .filter((item) => !policySlugs.has(String(item.slug)))
     .map((item) => ({ label: item.title, href: `/page/${item.slug}` }));
   const items = [...POLICY_LINKS, ...cmsItems].slice(0, 6);
+  const linksClassName = twoColumns
+    ? 'grid grid-cols-2 gap-x-3 gap-y-0.5'
+    : 'grid grid-cols-1 gap-y-0.5';
 
   return (
     <>
       {showTitle ? (
         <h3 className="mb-2 text-sm font-semibold text-foreground">صفحه‌های فروشگاه</h3>
       ) : null}
-      <div className="flex flex-col items-start">
+      <div className={linksClassName}>
         {items.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="inline-flex min-h-[30px] min-w-0 items-center justify-start rounded-md text-right text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex min-h-[30px] min-w-0 items-center justify-start rounded-md text-right text-[13px] font-normal leading-5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {item.label}
           </Link>
@@ -267,6 +230,8 @@ function FooterContactBlock({
   phones: FooterPhone[];
   addresses: FooterAddress[];
 }) {
+  if (phones.length === 0 && addresses.length === 0) return null;
+
   return (
     <>
       <h3 className="mb-2 text-sm font-semibold text-foreground">تماس با ما</h3>
@@ -319,7 +284,7 @@ function FooterApps({ cd }: { cd: Record<string, unknown> }) {
 
   return (
     <>
-      <h3 className="mb-3 text-[15px] font-semibold text-foreground">اپلیکیشن</h3>
+      <h3 className="mb-2 text-sm font-semibold text-foreground">اپلیکیشن</h3>
       <div className="flex flex-col gap-2">
         {links.map((item) => (
           <Button
@@ -348,12 +313,19 @@ export default async function Footer() {
   const enamadCode = cd.enamad;
   const enamadLogoUrl = cd.enamadLogoUrl;
   const enamadLink = cd.enamadLink;
+  const hasTrustBadges = [enamadCode, enamadLogoUrl, enamadLink, cd.zarinLink].some(
+    (value) => typeof value === 'string' && value.trim().length > 0,
+  );
+  const hasApps = ['androidAppUrl', 'iosAppUrl', 'appUrl'].some(
+    (key) => typeof cd[key] === 'string' && String(cd[key]).trim().length > 0,
+  );
+  const hasContactArea = phones.length > 0 || addresses.length > 0 || hasApps;
 
   return (
-    <footer className="relative bg-background text-foreground">
-      <div className="flex flex-col gap-2 bg-muted/60 p-3 min-[1200px]:hidden">
-        <section className="rounded-xl bg-background px-3">
-          <div className="flex items-center justify-between gap-3 py-2">
+    <footer className="relative border-t border-border bg-muted/30 text-foreground">
+      <div className="px-3 pt-4 pb-[calc(60px+env(safe-area-inset-bottom))] min-[1200px]:hidden">
+        <div className="mx-auto max-w-[640px] overflow-hidden rounded-xl border border-border bg-background px-4">
+          <section className="flex items-center justify-between gap-3 py-3">
             <div>
               <p className="text-sm font-semibold">پشتیبانی {appName}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">هفت روز هفته، ۲۴ ساعته</p>
@@ -362,57 +334,55 @@ export default async function Footer() {
               <Button
                 asChild
                 variant="ghost"
-                className="h-9 shrink-0 gap-2 rounded-full bg-secondary/10 px-4 text-xs text-secondary hover:bg-secondary/15 hover:text-secondary"
+                className="h-9 shrink-0 gap-2 rounded-full bg-secondary/20 px-3 text-xs text-foreground hover:bg-secondary/30 hover:text-foreground"
               >
                 <a href={`tel:${phones[0].number.replace(/\s+/g, '')}`}>
-                  <Phone size={16} aria-hidden="true" />
+                  <Phone size={15} aria-hidden="true" />
                   تماس
                 </a>
               </Button>
             ) : null}
-          </div>
-        </section>
+          </section>
 
-        <section className="rounded-xl bg-background px-3">
-          <Accordion type="single" collapsible>
-            <AccordionItem value="quick-links" className="border-0">
-              <AccordionTrigger className="min-h-11 py-2 text-sm font-semibold hover:no-underline">
-                دسترسی سریع
-              </AccordionTrigger>
-              <AccordionContent className="pb-2">
-                <FooterQuickLinks showTitle={false} />
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-          <Accordion type="single" collapsible>
-            <AccordionItem value="service-links" className="border-t border-border">
-              <AccordionTrigger className="min-h-11 py-2 text-sm font-semibold hover:no-underline">
-                صفحه‌های فروشگاه
-              </AccordionTrigger>
-              <AccordionContent className="pb-2">
-                <FooterServiceLinks showTitle={false} />
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </section>
-
-        <section className="rounded-xl bg-background p-3">
-          <FooterBrandColumn bio={bio} fallbackBio={fallbackBio} />
-          <div className="mt-2">
-            <Socials links={socials ?? []} />
+          <div className="border-y border-border">
+            <Accordion type="multiple" className="divide-y divide-border">
+              <AccordionItem value="quick-links" className="border-0">
+                <AccordionTrigger className="min-h-11 py-2 text-sm font-semibold hover:no-underline">
+                  دسترسی سریع
+                </AccordionTrigger>
+                <AccordionContent className="pb-3">
+                  <FooterQuickLinks showTitle={false} twoColumns />
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="service-links" className="border-0">
+                <AccordionTrigger className="min-h-11 py-2 text-sm font-semibold hover:no-underline">
+                  صفحه‌های فروشگاه
+                </AccordionTrigger>
+                <AccordionContent className="pb-3">
+                  <FooterServiceLinks showTitle={false} twoColumns />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
-          <div className="mt-2 border-t border-border pt-2">
-            <h3 className="mb-1 text-xs font-semibold text-foreground">نشان‌های اعتماد</h3>
-            <TrustBadges
-              enamadCode={enamadCode}
-              enamadLogoUrl={enamadLogoUrl}
-              enamadLink={enamadLink}
-              zarinLink={cd.zarinLink}
-            />
-          </div>
-        </section>
 
-        <div className="flex justify-between gap-2 px-1 py-1 text-[10px] text-muted-foreground">
+          <section className="space-y-2 py-3">
+            <FooterBrandColumn bio={bio} fallbackBio={fallbackBio} compact />
+            {socials.length > 0 ? <Socials links={socials} /> : null}
+            {hasTrustBadges ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                <h3 className="text-xs font-semibold text-foreground">نشان‌های اعتماد</h3>
+                <TrustBadges
+                  enamadCode={enamadCode}
+                  enamadLogoUrl={enamadLogoUrl}
+                  enamadLink={enamadLink}
+                  zarinLink={cd.zarinLink}
+                />
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="mx-auto mt-3 flex max-w-[640px] justify-between gap-2 px-1 text-[10px] text-muted-foreground">
           <span>
             © {new Date().getFullYear()} {appName}
           </span>
@@ -426,38 +396,49 @@ export default async function Footer() {
       </div>
 
       <div className="hidden min-[1200px]:block">
-        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-8 px-4 py-6 sm:grid-cols-2 sm:px-6 min-[1200px]:grid-cols-12">
-          <div className="min-w-0 min-[1200px]:col-span-2">
-            <FooterQuickLinks />
-          </div>
-          <div className="min-w-0 min-[1200px]:col-span-2">
-            <FooterServiceLinks />
-          </div>
-          <div className="min-w-0 min-[1200px]:col-span-4">
-            <FooterContactBlock phones={phones} addresses={addresses} />
-          </div>
-          <div className="min-w-0 min-[1200px]:col-span-4">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-12 items-start gap-8 px-6 py-7">
+          <div className="col-span-4 min-w-0">
             <FooterBrandColumn bio={bio} fallbackBio={fallbackBio} />
-            <div className="mt-2">
-              <FooterApps cd={cd} />
-            </div>
-            <div className="mt-2">
-              <Socials links={socials ?? []} />
-            </div>
-            <div className="mt-2">
-              <h3 className="mb-1 text-xs font-semibold text-foreground">نشان‌های اعتماد</h3>
-              <TrustBadges
-                enamadCode={enamadCode}
-                enamadLogoUrl={enamadLogoUrl}
-                enamadLink={enamadLink}
-                zarinLink={cd.zarinLink}
-              />
-            </div>
+            {socials.length > 0 ? (
+              <div className="mt-4">
+                <Socials links={socials} />
+              </div>
+            ) : null}
+            {hasTrustBadges ? (
+              <div className="mt-4">
+                <h3 className="mb-2 text-xs font-semibold text-foreground">نشان‌های اعتماد</h3>
+                <TrustBadges
+                  enamadCode={enamadCode}
+                  enamadLogoUrl={enamadLogoUrl}
+                  enamadLink={enamadLink}
+                  zarinLink={cd.zarinLink}
+                />
+              </div>
+            ) : null}
           </div>
+
+          <div className={hasContactArea ? 'col-span-2 min-w-0' : 'col-span-4 min-w-0'}>
+            <FooterQuickLinks twoColumns={!hasContactArea} />
+          </div>
+
+          <div className={hasContactArea ? 'col-span-3 min-w-0' : 'col-span-4 min-w-0'}>
+            <FooterServiceLinks twoColumns={!hasContactArea} />
+          </div>
+
+          {hasContactArea ? (
+            <div className="col-span-3 min-w-0">
+              <FooterContactBlock phones={phones} addresses={addresses} />
+              {hasApps ? (
+                <div className="mt-4">
+                  <FooterApps cd={cd} />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
-        <div className="border-t border-border bg-muted/30">
-          <div className="mx-auto flex min-h-10 max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6">
+        <div className="border-t border-border bg-background/70">
+          <div className="mx-auto flex min-h-11 max-w-[1320px] items-center justify-between gap-2 px-6 text-xs text-muted-foreground">
             <span>
               © {new Date().getFullYear()} {appName}
             </span>

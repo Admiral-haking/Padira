@@ -99,12 +99,12 @@
 }
 
 .padira-header-stack:has(#top-promo-sticker[data-visible='true']) {
-  --top-promo-height: 32px;
+  --top-promo-height: 28px;
 }
 
 @media (min-width: 1200px) {
   .padira-header-stack:has(#top-promo-sticker[data-visible='true']) {
-    --top-promo-height: 40px;
+    --top-promo-height: 32px;
   }
 }
 

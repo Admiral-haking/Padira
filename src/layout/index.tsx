@@ -12,7 +12,6 @@ import BackToTop from '@/components/back-to-top';
 import { showsOnDesktop, showsOnMobile } from '@/content/slide-placements';
 import { StorefrontHeader } from '@/components/storefront/storefront-primitives';
 import { PadiraPublicShell } from '@/components/padira/public-shell';
-import { Separator } from '@/components/ui/separator';
 
 function readCustomData(source: unknown): Record<string, unknown> {
   return source && typeof source === 'object' ? (source as Record<string, unknown>) : {};
@@ -86,7 +85,7 @@ export default async function Layout({ children }: ChildrenProps) {
         <div className="padira-header-stack w-full">
           <TopPromoSticker config={topPromo} />
           <StorefrontHeader>
-            <div className="relative z-[1100] min-h-14 min-[1200px]:min-h-[100px]">
+            <div className="relative z-[1100] min-h-14 min-[1200px]:min-h-[93px]">
               <Suspense fallback={null}>
                 <HeaderDesktop />
                 <HeaderMobile />
@@ -97,7 +96,6 @@ export default async function Layout({ children }: ChildrenProps) {
       }
       footer={
         <>
-          <Separator className="mt-5" />
           <LazyMount minHeight={{ xs: 320, md: 280 }}>
             <Footer />
           </LazyMount>

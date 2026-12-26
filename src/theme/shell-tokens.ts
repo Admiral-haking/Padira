@@ -19,11 +19,10 @@
  */
 export const SHELL_BREAKPOINT = 'lg' as const;
 
-/** Desktop header splits into two rows: identity + search, then category nav. */
-export const SHELL_HEADER_PRIMARY_ROW = 44;
-export const SHELL_HEADER_NAV_ROW = 38;
-export const SHELL_HEADER_DESKTOP_TOTAL =
-  SHELL_HEADER_PRIMARY_ROW + SHELL_HEADER_NAV_ROW + 8 + 8 + 2;
+/** Desktop header uses a compact identity/search row and a short nav row. */
+export const SHELL_HEADER_PRIMARY_ROW = 48;
+export const SHELL_HEADER_NAV_ROW = 36;
+export const SHELL_HEADER_DESKTOP_TOTAL = SHELL_HEADER_PRIMARY_ROW + SHELL_HEADER_NAV_ROW + 8 + 1;
 
 /**
  * Nav-row link type.
@@ -39,7 +38,7 @@ export const SHELL_NAV_LINK_FONT_WEIGHT = 500;
 /** Breathing room between nav links. Tight gaps are what made the row read as a toolbar. */
 export const SHELL_NAV_LINK_GAP = 1;
 
-/** Compact header keeps its single row. */
+/** Compact header keeps its single row, with the brand beside search. */
 export const SHELL_HEADER_MOBILE = 56;
 
 /**

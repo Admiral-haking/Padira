@@ -15,7 +15,6 @@ import {
 } from '@/components/ui/navigation-menu';
 
 const NAV_LINKS = [
-  { label: 'ویترین', href: '/' },
   { label: 'فروشگاه', href: '/store' },
   { label: 'تازه‌رسیده‌ها', href: '/store?sort=newest' },
   { label: 'شگفت‌انگیزها', href: '/store?sort=discount' },
@@ -25,7 +24,7 @@ const NAV_LINKS = [
 ];
 
 /**
- * Second header row: the category mega-menu trigger plus flat nav links.
+ * Second header row: category access and the five useful storefront destinations.
  *
  * Digikala gives category navigation its own band under the search row. Pulling
  * it out of the primary row is what frees the search box, and it gives the
@@ -43,12 +42,12 @@ export default function HeaderNavRow({
     <nav
       aria-label="ناوبری اصلی"
       style={{ minHeight: SHELL_HEADER_NAV_ROW, gap: SHELL_NAV_LINK_GAP * 8 }}
-      className="flex w-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:thin] [&::-webkit-scrollbar]:h-1"
+      className="flex w-full min-w-0 items-center overflow-hidden"
     >
       <MegaMenu categories={categories as never} brands={brands} />
 
       <NavigationMenu className="max-w-none flex-1 justify-start">
-        <NavigationMenuList className="justify-start gap-1">
+        <NavigationMenuList className="justify-start gap-0.5">
           {NAV_LINKS.map((link) => (
             <NavigationMenuItem key={link.href}>
               <Button
@@ -59,7 +58,7 @@ export default function HeaderNavRow({
                   fontSize: SHELL_NAV_LINK_FONT_SIZE,
                   fontWeight: SHELL_NAV_LINK_FONT_WEIGHT,
                 }}
-                className="h-10 rounded-lg px-3 text-foreground hover:bg-muted hover:text-foreground"
+                className="h-9 rounded-lg px-2.5 text-foreground hover:bg-muted hover:text-foreground"
               >
                 <Link href={link.href}>{link.label}</Link>
               </Button>
